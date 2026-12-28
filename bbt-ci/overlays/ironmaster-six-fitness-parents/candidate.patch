@@ -1,0 +1,608 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index af82a7af..c9b8680a 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2046,6 +2046,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official speaker family page only. Confirm the exact generation yourself; a photo does not establish finish, pair or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="bowers-wilkins"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official headphone family page only. Your photo does not establish finish, limited edition or package.</Text>}
++                {officialSource&&taggedBrand?.slug==="ironmaster"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official equipment page. Confirm the exact bench, dumbbell set or kettlebell handle; a photo does not establish included weights, attachments or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="powerblock"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.</Text>}
+                 {officialSource&&["shark","bissell"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/fitness/ironmaster.json b/catalog-data/fitness/ironmaster.json
+new file mode 100644
+index 00000000..6a194640
+--- /dev/null
++++ b/catalog-data/fitness/ironmaster.json
+@@ -0,0 +1,132 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "fitness",
++  "brand": {
++    "slug": "ironmaster",
++    "name": "Ironmaster",
++    "websiteUrl": "https://ironmaster.com"
++  },
++  "families": [
++    {
++      "slug": "weight-benches",
++      "name": "Weight Benches",
++      "subcategoryPath": [
++        "training",
++        "weight-benches"
++      ]
++    },
++    {
++      "slug": "free-weights",
++      "name": "Free Weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "ironmaster-super-bench",
++      "name": "Super Bench Adjustable Utility Bench",
++      "family": "weight-benches",
++      "subcategoryPath": [
++        "training",
++        "weight-benches"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/super-bench-adjustable-weightlifting-bench",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ironmaster-super-bench-pro-v2",
++      "name": "Super Bench PRO V2",
++      "family": "weight-benches",
++      "subcategoryPath": [
++        "training",
++        "weight-benches"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/super-bench-pro-v2",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ironmaster-quick-lock-dumbbells-45",
++      "name": "Quick-Lock Adjustable Dumbbell System 45 lb Set",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/quick-lock-dumbbell-system-45-lb-set-original",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ironmaster-quick-lock-dumbbells-75",
++      "name": "Quick-Lock Adjustable Dumbbell System 75 lb Set",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/quick-lock-adjustable-dumbbells-75-original",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ironmaster-quick-lock-kettlebell-handle-12-5",
++      "name": "Quick-Lock Adjustable Kettlebell Handle 12.5 lb",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/quick-lock-adjustable-kettlebell-handle-12",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "ironmaster-quick-lock-kettlebell-handle-22-5",
++      "name": "Quick-Lock Adjustable Kettlebell Handle 22.5 lb",
++      "family": "free-weights",
++      "subcategoryPath": [
++        "training",
++        "free-weights"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://ironmaster.com/products/quick-lock-adjustable-kettlebell-handle",
++        "lastVerifiedAt": "2026-12-28",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index c5e761eb..b1b45571 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -52,6 +52,7 @@ import skiDoo from "../catalog-data/automotive/ski-doo.json" with {type:"json"};
+ import polaris from "../catalog-data/automotive/polaris.json" with {type:"json"};
+ import arcticCat from "../catalog-data/automotive/arctic-cat.json" with {type:"json"};
+ import powerblock from "../catalog-data/fitness/powerblock.json" with {type:"json"};
++import ironmaster from "../catalog-data/fitness/ironmaster.json" with {type:"json"};
+ import rep from "../catalog-data/fitness/rep-fitness.json" with {type:"json"};
+ import rogue from "../catalog-data/fitness/rogue-fitness.json" with {type:"json"};
+ import fellow from "../catalog-data/home/fellow.json" with {type:"json"};
+@@ -270,7 +271,7 @@ const shoesRows=new Map<string,Facet|null>();
+ const energyRows=new Map<string,Facet|null>();
+ const foodRows=new Map<string,Facet|null>();
+ const clothingRows=new Map<string,Facet|null>();
+-const reviewedMakers:readonly {brand:{name:string;slug:string};products:readonly {slug:string;name:string;subcategoryPath:readonly string[];source?:{type:string;market?:string}}[]}[]=[rep,rogue,powerblock];
++const reviewedMakers:readonly {brand:{name:string;slug:string};products:readonly {slug:string;name:string;subcategoryPath:readonly string[];source?:{type:string;market?:string}}[]}[]=[rep,rogue,powerblock,ironmaster];
+ for(const maker of reviewedMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=equipment.get(type);
+  if(!equipmentName||p.subcategoryPath[0]!=="training"||p.source?.type!=="manufacturer")continue;
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 6eda3fbb..7b4b64dd 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -13,7 +13,7 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ // A reviewed typed parent is not printed-label calibration. Keep these
+ // promoted hobby makers out of printed proposals until separate proof.
+-const typedOnlyCatalogNameSlugs=new Set(["bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon"]);
++const typedOnlyCatalogNameSlugs=new Set(["ironmaster","bissell","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","trek","canyon"]);
+ const choices=unique.filter(brand=>!typedOnlyCatalogNameSlugs.has(brand.slug)).map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
+ // Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a33cb247..8e6825be 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -323,6 +323,14 @@ const reviewedPowerBlockPaths:Readonly<Record<string,string>>=Object.freeze({
+   "powerblock-pro-32":"/products/pro-32-adjustable-dumbbells",
+   "powerblock-sport-24":"/products/sport-24-adjustable-dumbbells",
+ });
++const reviewedIronmasterPaths:Readonly<Record<string,string>>=Object.freeze({
++  "ironmaster-super-bench":"/products/super-bench-adjustable-weightlifting-bench",
++  "ironmaster-super-bench-pro-v2":"/products/super-bench-pro-v2",
++  "ironmaster-quick-lock-dumbbells-45":"/products/quick-lock-dumbbell-system-45-lb-set-original",
++  "ironmaster-quick-lock-dumbbells-75":"/products/quick-lock-adjustable-dumbbells-75-original",
++  "ironmaster-quick-lock-kettlebell-handle-12-5":"/products/quick-lock-adjustable-kettlebell-handle-12",
++  "ironmaster-quick-lock-kettlebell-handle-22-5":"/products/quick-lock-adjustable-kettlebell-handle",
++});
+ const reviewedRepFitnessPaths:Readonly<Record<string,string>>=Object.freeze({
+   "rep-fitness-ab-5200-2-0":"/products/ab-5200-2-0",
+   "rep-fitness-blackwing":"/products/blackwing-adjustable-bench",
+@@ -642,6 +650,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.brand==="bang-olufsen"&&row.category==="electronics"&&row.model===null&&host==="www.bang-olufsen.com"&&reviewedBangOlufsenPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="klipsch"&&row.category==="electronics"&&row.model===null&&host==="www.klipsch.com"&&reviewedKlipschPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="bowers-wilkins"&&row.category==="electronics"&&row.model===null&&host==="www.bowerswilkins.com"&&reviewedBowersWilkinsPaths[row.key]===url.pathname)return row.url;
++ if(row.brand==="ironmaster"&&row.category==="fitness"&&row.model===null&&host==="ironmaster.com"&&reviewedIronmasterPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="powerblock"&&row.category==="fitness"&&row.model===null&&host==="powerblock.com"&&reviewedPowerBlockPaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="rep-fitness"&&row.category==="fitness"&&row.model===null&&host==="repfitness.com"&&reviewedRepFitnessPaths[row.key]===url.pathname)return row.url;
+  if(row.category==="shoes"){
+@@ -711,7 +720,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
++ if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index d09e0ea0..2a06e4fb 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -3760,5 +3760,59 @@
+     "model": "3836",
+     "category": "home",
+     "url": "https://www.bissell.com/en-us/product/cleanview-swivel-pet-vacuum-cleaner-3836.html"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-super-bench",
++    "name": "Super Bench Adjustable Utility Bench",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/super-bench-adjustable-weightlifting-bench"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-super-bench-pro-v2",
++    "name": "Super Bench PRO V2",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/super-bench-pro-v2"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-quick-lock-dumbbells-45",
++    "name": "Quick-Lock Adjustable Dumbbell System 45 lb Set",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/quick-lock-dumbbell-system-45-lb-set-original"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-quick-lock-dumbbells-75",
++    "name": "Quick-Lock Adjustable Dumbbell System 75 lb Set",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/quick-lock-adjustable-dumbbells-75-original"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-quick-lock-kettlebell-handle-12-5",
++    "name": "Quick-Lock Adjustable Kettlebell Handle 12.5 lb",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/quick-lock-adjustable-kettlebell-handle-12"
++  },
++  {
++    "brand": "ironmaster",
++    "brandName": "Ironmaster",
++    "key": "ironmaster-quick-lock-kettlebell-handle-22-5",
++    "name": "Quick-Lock Adjustable Kettlebell Handle 22.5 lb",
++    "model": null,
++    "category": "fitness",
++    "url": "https://ironmaster.com/products/quick-lock-adjustable-kettlebell-handle"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index b46e71c2..b50f9acf 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -431,6 +431,10 @@
+     "slug": "irobot",
+     "name": "iRobot"
+   },
++  {
++    "slug": "ironmaster",
++    "name": "Ironmaster"
++  },
+   {
+     "slug": "iwc",
+     "name": "IWC"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index debe446c..ba35bba5 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -698,6 +698,12 @@
+   {"brand":"irobot","slug":"irobot-roomba-combo-j9-plus","name":"Roomba Combo j9+","model":null,"category":"home"},
+   {"brand":"irobot","slug":"irobot-roomba-j7-plus","name":"Roomba j7+","model":null,"category":"home"},
+   {"brand":"irobot","slug":"irobot-roomba-j9-plus","name":"Roomba j9+","model":null,"category":"home"},
++  {"brand":"ironmaster","slug":"ironmaster-quick-lock-dumbbells-45","name":"Quick-Lock Adjustable Dumbbell System 45 lb Set","model":null,"category":"fitness"},
++  {"brand":"ironmaster","slug":"ironmaster-quick-lock-dumbbells-75","name":"Quick-Lock Adjustable Dumbbell System 75 lb Set","model":null,"category":"fitness"},
++  {"brand":"ironmaster","slug":"ironmaster-quick-lock-kettlebell-handle-12-5","name":"Quick-Lock Adjustable Kettlebell Handle 12.5 lb","model":null,"category":"fitness"},
++  {"brand":"ironmaster","slug":"ironmaster-quick-lock-kettlebell-handle-22-5","name":"Quick-Lock Adjustable Kettlebell Handle 22.5 lb","model":null,"category":"fitness"},
++  {"brand":"ironmaster","slug":"ironmaster-super-bench","name":"Super Bench Adjustable Utility Bench","model":null,"category":"fitness"},
++  {"brand":"ironmaster","slug":"ironmaster-super-bench-pro-v2","name":"Super Bench PRO V2","model":null,"category":"fitness"},
+   {"brand":"iwc","slug":"iwc-aquatimer-automatic-iw328802","name":"Aquatimer Automatic IW328802","model":"IW328802","category":"watches"},
+   {"brand":"iwc","slug":"iwc-big-pilot-43-iw329301","name":"Big Pilot's Watch 43 IW329301","model":"IW329301","category":"watches"},
+   {"brand":"iwc","slug":"iwc-ingenieur-automatic-40-iw328901","name":"Ingenieur Automatic 40 IW328901","model":"IW328901","category":"watches"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index bf6c79b6..8f873c35 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -35,6 +35,6 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off","ikea-article-home-on","ikea-article-home-off","garage-opener-model-on","garage-opener-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["home-kitchen","bissell-vacuum"].includes(officialPageMode))return officialPageMode;
+  }
+- if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off"].includes(officialPageMode))return officialPageMode;
++ if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&["rep-fitness","powerblock","powerblock-off","ironmaster-source","ironmaster-source-off"].includes(officialPageMode))return officialPageMode;
+  return null;
+ }
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index ceda3821..616be9c7 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "ba17826cd54e65e336b82df5e3013463a7004bbc6c8bf0c15e704566638eba65",
+-  "starterSha256": "0e12d769fc4cf2bc2f84730536f99ed66fead14e755f17da39785f496c64e8c4",
++  "manifestSha256": "76dac3efbd23982933abfb00e7fa46a28d9ec75ceaad8fc929d3cf3fb37299c5",
++  "starterSha256": "bdecc1f72846a90f53baa0c4cd8bceca87e14918061e419824b8df2d0488a650",
+   "manifest": {
+-    "files": 276,
+-    "brands": 270,
+-    "products": 1680,
+-    "sourceBackedProducts": 662,
++    "files": 277,
++    "brands": 271,
++    "products": 1686,
++    "sourceBackedProducts": 668,
+     "directCodeProducts": 25,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 270,
+-    "products": 1680,
++    "brands": 271,
++    "products": 1686,
+     "directCodeProducts": 25,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1556,
++    "noSupportedCodes": 1562,
+     "globallySuggestible": 25,
+     "globallySuggestibleWithVariantIndexes": 124,
+     "suggestibleWithinBrand": 124,
+@@ -81,10 +81,10 @@
+       },
+       {
+         "category": "fitness",
+-        "products": 45,
++        "products": 51,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 45,
++        "noSupportedCodes": 51,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 0,
+         "suggestibleWithinBrand": 0
+@@ -197,16 +197,16 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 119,
+-    "brands": 28,
++    "parents": 125,
++    "brands": 29,
+     "byCategory": {
+       "automotive": 41,
+       "electronics": 26,
+       "fashion": 25,
+-      "home": 24,
++      "home": 30,
+       "shoes": 3
+     },
+-    "sha256": "bb461199a6562853da9ab3b3bbc28662fa7dc72a0427598fbb8b3a390ca592a3"
++    "sha256": "7ca94da02522a1002b0efc08cc2421838959226f66e66c91f40e7351a99aea88"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4f259bc3..89c17498 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -846,12 +846,16 @@ const baseSuites = Object.freeze({
+   creatorTaggedFitnessMultiMaker:{PENCHANT_SMOKE_CREATOR_TAGGED_FITNESS:"mixed",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenCreatorViewerJourney:{PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBissellCreatorViewerJourney:{PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ironmasterCreatorViewerOn:{PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ironmaster-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellPrintedCreatorViewer:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BISSELL_PRINTED_MODE:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bissell-model-on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitReviewedBissellCreatorViewerJourney:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitIronmasterCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ironmaster-source",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellPrintedCreatorViewer:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BISSELL_PRINTED_MODE:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bissell-model-on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBissellSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ironmasterCreatorViewerOff:{PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ironmaster-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bissellPrintedManualFallback:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BISSELL_PRINTED_MODE:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bissell-model-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitReviewedBissellSourceOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitIronmasterCreatorViewerOff:{PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ironmaster-source-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBissellPrintedManualFallback:{PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BISSELL_PRINTED_MODE:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bissell-model-off",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"bissell-vacuum-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenSourcePublish:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedHomeKitchenSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"home-kitchen-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index 732ba7b5..af168db0 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -111,3 +111,10 @@ test("BISSELL source on and off must reach their exact publish endpoints",()=>{
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{officialPageMode:"bissell-vacuum"}),null);
+  assert.equal(requiredCreatorJourneyEndpoint(null,{officialPageMode:"bissell-vacuum-off"}),"bissell-vacuum-off");
+ });
++
++test("Ironmaster creator source on/off must reach its exact fitness endpoint",()=>{
++ for(const officialPageMode of ["ironmaster-source","ironmaster-source-off"]){
++  assert.equal(requiredCreatorJourneyEndpoint("rep-fitness-tagged",{officialPageMode,repCreatorViewerJourney:true}),officialPageMode);
++  assert.equal(requiredCreatorJourneyEndpoint("rep-fitness-tagged",{officialPageMode}),null);
++ }
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 2a45e028..b576359d 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -557,3 +557,15 @@ test("BISSELL exact creator-written upright labels share the leaf with Shark but
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,type,"shark")),[shark]);
+  assert.deepEqual(creatorTaggedFitnessRows(data,new Set(data.map(r=>r.id)),new Map(),false,"home"),[]);
+ });
++
++test("Ironmaster bench and exact manually named weight-set or handle choices keep leaf and maker identity distinct",()=>{
++ const labels=["Super Bench Adjustable Utility Bench","Super Bench PRO V2","Quick-Lock Adjustable Dumbbell System 45 lb Set","Quick-Lock Adjustable Dumbbell System 75 lb Set","Quick-Lock Adjustable Kettlebell Handle 12.5 lb","Quick-Lock Adjustable Kettlebell Handle 22.5 lb"];
++ const data=labels.map((label,i)=>photo(i+1,{brand:"Ironmaster",product_label:label}));
++ const negatives=[photo(7,{brand:"Ironmaster",product_label:"Quick-Lock Adjustable Dumbbells"}),photo(8,{brand:"Ironmaster",product_label:labels[3]+" with stand"}),photo(9,{brand:"Ironmaster",product_label:"Super Bench"}),photo(10,{brand:"PowerBlock",product_label:labels[3]}),photo(11,{brand:"Ironmaster",product_label:null,title:labels[1]}),photo(12,{brand:"Ironmaster",product_label:labels[1],catalog_product_id:id(99)})];
++ const all=[...data,...negatives],heads=new Set(all.map(x=>x.id)),rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"fitness");
++ assert.deepEqual(rows.map(r=>r.photo.id),data.map(x=>x.id));
++ const bench=chooseCreatorTaggedFitnessStep(rows,{},"weight-benches"),weights=chooseCreatorTaggedFitnessStep(rows,{},"free-weights");
++ assert.equal(creatorTaggedFitnessPhotos(rows,bench).length,2);assert.equal(creatorTaggedFitnessPhotos(rows,weights).length,4);
++ const maker=chooseCreatorTaggedFitnessStep(rows,weights,"ironmaster");assert.equal(creatorTaggedFitnessChoices(rows,maker).length,4);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,"ironmaster-quick-lock-dumbbells-75")),[data[3]]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ae3cba93..0befeeca 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -901,7 +901,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -15971,6 +15971,78 @@ test(discoveryPhotoRecovery
+         await add.press("Enter");assert.equal(await link.inputValue(),"https://www.redbull.com/us-en/energydrink/products/red-bull-red-edition");
+         assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
++      if(officialPageMode==="ironmaster-source"||officialPageMode==="ironmaster-source-off"){
++        const on=officialPageMode==="ironmaster-source",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),text="Synthetic Ironmaster fitness equipment photo";
++        const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),choices=page.getByRole("button",{name:/^Product suggestion:/});
++        const exact="Quick-Lock Adjustable Dumbbell System 75 lb Set",other="Quick-Lock Adjustable Dumbbell System 45 lb Set",expectedUrl="https://ironmaster.com/products/quick-lock-adjustable-dumbbells-75-original",otherUrl="https://ironmaster.com/products/quick-lock-dumbbell-system-45-lb-set-original";
++        await caption.fill(text);
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-ironmaster.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        assert.equal(await brand.inputValue(),"");await brand.fill("ironmaster");await button("Brand suggestion: Ironmaster").waitFor();assert.equal(await button("Brand suggestion: Ironmaster · name only").count(),0);await button("Brand suggestion: Ironmaster").press("Enter");
++        for(const label of [exact,other,"Super Bench Adjustable Utility Bench","Super Bench PRO V2","Quick-Lock Adjustable Kettlebell Handle 12.5 lb","Quick-Lock Adjustable Kettlebell Handle 22.5 lb"])await button("Product suggestion: "+label).waitFor();
++        assert.equal(await choices.count(),6);
++        await search.fill("Quick-Lock");await button("Product suggestion: "+exact).waitFor();await button("Product suggestion: "+other).waitFor();await button("Product suggestion: Super Bench PRO V2").waitFor({state:"hidden"});assert.equal(await choices.count(),4);
++        await search.fill("120 lb");await visibleText("No matching products for Ironmaster. You can still post.").waitFor();assert.equal(await choices.count(),0);
++        const choose=async(label,code)=>{await search.fill(code);await button("Product suggestion: "+label).press("Enter");await visibleText("Fitness · Filled from the product").waitFor();};
++        await choose(other,"45 lb Set");assert.equal(await link.inputValue(),"");await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        if(on){await visibleText("Official equipment page. Confirm the exact bench, dumbbell set or kettlebell handle; a photo does not establish included weights, attachments or package.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),otherUrl);}else assert.equal(await add.count(),0);
++        await change.press("Enter");await choose(exact,"75 lb Set");
++        if(on){assert.equal(await link.inputValue(),otherUrl);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),expectedUrl);await button("Remove source link").press("Enter");await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(await link.inputValue(),"");}
++        assert.equal(await caption.inputValue(),text);assert.equal(await brand.inputValue(),"Ironmaster");assert.equal(publishWrites,0);
++        let uploads=0,posts=0,moderation=0,locator="",published=null;
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/product-images/"),r=>{
++          const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(fixtureAvatarPng));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
++        });
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(fixtureAvatarPng)}):r.fallback());
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
++          if(r.request().method()!=="POST")return r.fallback();let v=r.request().postDataJSON();posts++;assert.equal(v.title,text);assert.equal(v.user_id,commerceCreatorId);assert.equal(v.brand,"Ironmaster");assert.equal(v.category,"fitness");assert.equal(v.product_label,"Quick-Lock Adjustable Dumbbell System 75 lb Set");assert.equal(v.image_url,locator);assert.equal(v.url??null,on?expectedUrl:null);
++          for(const field of ["price","catalog_product_id","catalog_variant_id"])assert.equal(v[field]??null,null);
++          published={...v,id:publishedSellerListingId,price:null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00.000000Z",product_moderation:{product_id:publishedSellerListingId,status:"approved",is_hidden:false,is_blurred:false}};
++          return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedSellerListingId,catalog_product_id:null,catalog_variant_id:null,product_label:v.product_label}});
++        });
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
++        await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
++        assert.deepEqual([uploads,posts,moderation,publishWrites],[0,0,0,0]);const marked=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST"&&r.status()===201);
++        await button("Publish to Feed").press("Enter");await visibleText("Post saved.").waitFor();await marked;assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);assert.equal(state.shopClicks,0);
++        if(repCreatorViewerJourney){
++          assert.ok(published);
++          // Only the isolated fixture marks this synthetic photo approved; no
++          // live moderation or catalog linkage is asserted.
++          const extra=(n,title,product_label,more={})=>{const id="95000000-0000-4000-8000-"+String(n).padStart(12,"0");return {...published,id,title,product_label,url:null,product_moderation:{...published.product_moderation,product_id:id},...more};};
++          const alt=extra(1101,"Synthetic Quick-Lock Adjustable Dumbbell System 45 lb Set photo","Quick-Lock Adjustable Dumbbell System 45 lb Set"),generic=extra(1102,"Synthetic generic weight","Quick-Lock Adjustable Dumbbells"),linked=extra(1103,"Synthetic linked weight","Quick-Lock Adjustable Dumbbell System 75 lb Set",{catalog_product_id:"95000000-0000-4000-8000-000000001104"});
++          state.collectionAdditions??=[];
++          state.collectionAdditions.push(published,alt,generic,linked);
++          await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++          await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++          await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Fitness category").click();
++          await button("Open "+generic.title).waitFor();await button("Open "+linked.title).waitFor();
++          await button("Browse Fitness: Creator-tagged equipment").press("Enter");await visibleText("Creator labels, not verified product identities.").waitFor();
++          assert.equal(await button("Open "+generic.title).count(),0);assert.equal(await button("Open "+linked.title).count(),0);
++          await button("Browse creator-tagged Fitness: Free Weights").press("Enter");await button("Browse creator-tagged Fitness: Ironmaster").press("Enter");
++          await button("Open "+alt.title).waitFor();await button("Browse creator-tagged Fitness: Quick-Lock Adjustable Dumbbell System 75 lb Set").press("Enter");assert.equal(await button("Open "+alt.title).count(),0);
++          const tile=button("Open "+text);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
++          await page.getByRole("heading",{name:text,exact:true}).waitFor();await visibleText("Product named by creator: Quick-Lock Adjustable Dumbbell System 75 lb Set").waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);
++          assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
++          let buyerSaved=false,buyerSaves=0,buyerAttempts=0;
++          await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
++            const req=r.request();if(req.method()==="GET"){assert.equal(new URL(req.url()).searchParams.get("user_id"),"eq."+commerceBuyerId);return r.fulfill({json:buyerSaved?[{product_id:publishedSellerListingId}]:[]});}
++            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.product_id,publishedSellerListingId);assert.equal(v.user_id,commerceBuyerId);buyerSaved=true;buyerSaves++;return r.fulfill({status:201,json:[]});}return r.fallback();
++          });
++          await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/user_events",r=>{
++            const req=r.request(),v=req.method()==="POST"?req.postDataJSON():null;
++            if(v?.event_type==="shop_click"){assert.equal(v.user_id,commerceBuyerId);assert.equal(v.product_id,publishedSellerListingId);buyerAttempts++;return r.fulfill({status:201,body:""});}return r.fallback();
++          });
++          await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
++          await visibleText("Product named by creator: Quick-Lock Adjustable Dumbbell System 75 lb Set").waitFor();if(on)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);if(on)await visibleText("External site: ironmaster.com").waitFor();
++          assert.equal(buyerAttempts,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++          if(on){await page.evaluate(()=>{globalThis.__ironmasterSourceOpens=[];window.open=url=>{globalThis.__ironmasterSourceOpens.push(String(url));return null;};});
++          const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
++          await button("Open Link").press("Enter");await clicked;assert.deepEqual(await page.evaluate(()=>globalThis.__ironmasterSourceOpens),[expectedUrl]);}
++          assert.equal(buyerAttempts,on?1:0);assert.equal(buyerSaves,1);assert.equal(state.commerceBuyerSignIns,1);assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);
++        }
++        assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
++      }
+       if(officialPageMode==="bissell-vacuum"||officialPageMode==="bissell-vacuum-off"){
+         const on=officialPageMode==="bissell-vacuum",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),text="Synthetic BISSELL upright vacuum photo";
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 65cb8a5b..126a4a74 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -331,3 +331,8 @@ test("cycling-word Red Bull browser regressions require exact terminal modes",as
+   assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.deepEqual(selectChecks(["--suite",name,"--plan"]).names,[name]);
+  }
+ });
++
++test("Ironmaster typed catalog expansion does not claim maker-only or package recognition",()=>{
++ assert.equal(localKnownPrintedBrand(lines("IRONMASTER")),null);
++ assert.equal(localAutomaticLabelPick(lines("IRONMASTER","QUICK-LOCK")),null);
++});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index be454d37..6c4c47c4 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,418);
+- assert.equal(new Set(rows.map(r=>r.url)).size,418);
++ assert.equal(rows.length,424);
++ assert.equal(new Set(rows.map(r=>r.url)).size,424);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -532,3 +532,14 @@ test("six exact BISSELL model pages require manually confirmed parent, never a g
+   assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
+  }
+ });
++
++test("six Ironmaster reviewed choices offer only the exact creator-chosen parent page, not inferred set, weight or variant",()=>{
++ const cohort=rows.filter(r=>r.brand==="ironmaster");assert.equal(cohort.length,6);
++ for(const r of cohort){
++  const b=brand(r),p=product(r);assert.equal(r.model,null);assert.equal(officialProductSource(b,p),r.url);
++  for(const changed of [{...p,model:"fixture-sku"},{...p,name:p.name+" + stand"},{...p,category:"home"},{...p,barcodeVariant:{id:"fixture",name:"different package"}}])assert.equal(officialProductSource(b,changed),null);
++  assert.equal(officialProductSource({...b,name:"PowerBlock"},p),null);
++  assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
++  assert.equal(reviewedSourceForDifferentProduct(r.url,cohort.find(x=>x!==r).url),true);
++ }
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index ce049678..b181fb9d 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1391,3 +1391,12 @@ test("BISSELL related creator labels are isolated across both browser engines an
+   assert.equal(env.PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("Ironmaster creator and returning viewer on/off lanes preserve their isolated exact route",()=>{
++ for(const [name,sourceMode,webkit] of [["ironmasterCreatorViewerOn","ironmaster-source",undefined],["ironmasterCreatorViewerOff","ironmaster-source-off",undefined],["webkitIronmasterCreatorViewerOn","ironmaster-source","1"],["webkitIronmasterCreatorViewerOff","ironmaster-source-off","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"not-for-tests",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"unexpected"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++  assert.equal(env.PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER,"1");assert.equal(env.PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL,"rep-fitness-tagged");
++  assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,sourceMode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);
++ }
++});

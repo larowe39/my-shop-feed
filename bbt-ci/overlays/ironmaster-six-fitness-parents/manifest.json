@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "a4936ae2a08c39d07f413c8f9ffb323971fabbac",
+  "baseSource": "49cfb603c2b598b5b65ac26b6e9656626929ec3d",
+  "baseOverlaySha256": "c30d72f720fea61ea71828888a19e7f5d5745f54f32ff69a92139a6a73085582",
+  "patchSha256": "41d0d0eb3020a64b0959ff6f2e0c55eef9ee89047c93e434167d6692fe86504f",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "219ed11074efb272c972b50b5dd56fff345a4cda35454b2eaddf23bbd0ee789c",
+      "afterSha256": "de5f04a77f04eac64f5bff86feb177e030195e24e34c33a4f0c277d3be3d77d1"
+    },
+    {
+      "path": "catalog-data/fitness/ironmaster.json",
+      "beforeSha256": null,
+      "afterSha256": "bd562cd393ef7f580ba17436bb1d2b8b19691c6e5ce186ac54957c3b9d8eef56"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "edd6ef7773f5917f280ab443bfa69de542f9e277e259829238b666b955ffac4f",
+      "afterSha256": "810d1b0a260deda75bac1f522d7041ff89011bc9de12924ffbc2ddae227d9485"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "e87dc7ec7de88c3470a897ecd5c3e4a76ce7e6d199bd07f398001ed85253b2cb",
+      "afterSha256": "41cb4a345159f6861d3d56c600de1c3445273f43834aedcdfc21fb7920280052"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "3d1a86b8afabd18eecfdddcd21d446e1bb86bb3ba6afb4a78d0cda1097b18b1a",
+      "afterSha256": "67a3dcb8075ea3c2091e21db700778928abe8f329c528bc75ff26a7cbb94af37"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c65becca5291c8db027fee98219dcf95a3cb270864ff8f52fab7ebd1a5e0e454",
+      "afterSha256": "e3f9338450b29339306103729e136aa75b723b8f9598a4241e727f7e868ad2e8"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "499e48d3b582af21e99237163373c1fecd6cff5f88475b5c689bbe382c89c57a",
+      "afterSha256": "e5380f6f05e8f4ef3a48cca9c4569161f25d61dc725e20a45773ba7f70c9bd79"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "71d56899dc8ff2e4c36217f41cf525c349666fe2d4dcf4a543d444be6c92c324",
+      "afterSha256": "b823b65796abebedceba58b10e0244d1321a18f93bc5dcf3698776b9cbc458bc"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8c7a15f84fb27c0a39503477979fde218dc8ddde05a84181ae17fc951e1efc79",
+      "afterSha256": "7392323a638a29ef690483e219cfe32059067b414a1e20e7e2c6a062871a2be6"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b94fdc3479563656b38aa101d6d220103437b9719567e1698662005bd518af2b",
+      "afterSha256": "23cedbead2cc38d0f548eb90c65c678fe122655e10d970d824d31489368f4737"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c347b503e64adadf8ef7702f57cd33c1a7647366709f4f3d4646c0e4b690d168",
+      "afterSha256": "0424df87edbe4c8a8dc6034de41648be2adb5556ed29056fba14ce92e9c70855"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "3862b57514a6f5515a6b82dc55535f00703e8fca73e46809576a52d0ea8b9e02",
+      "afterSha256": "a15e1b11793f8e3ca572043bc70148c57580eb781881cb00ab8665594354c7a6"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "1a69b857fc7266ce271812328270fda87f12bb61619ff4a37c298f7bbfb92343",
+      "afterSha256": "7a4b1dd501467664faea782d8726dab921e0c2920cd6b76e8444ae2b5daf1c16"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cc66ce2f41619d70a5e84b60954b15c9bb7dc14421dd5c99ee55bceb12f48444",
+      "afterSha256": "76e87434579a574c8aee19cf5b73fea745a58783273cba7919f6dc6329ca891c"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "40202fac944db07d2b0b245f3b875197e66f636d635463d589eef20f46c5376e",
+      "afterSha256": "eee73a4e6c275d34db3f03c46774adfee6e914ff5e8e07bea35e5364aa9417d7"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "094c86f1a16683dc8d2ddb182b388c005461177a1eb784ac0e9de0749c15aa72",
+      "afterSha256": "5b6c15f83e599861106d5a9ef96ee3bdc41cadd3f0b4f9e128a8c7219ea1bbfe"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "383cf1b512f23c82a62ff564c52cf95ef73fa80e88bf1ea57cc9918c5ec3fecb",
+      "afterSha256": "ca162b46063d7fe18c43fd259a81780636b5097239c1503b5b6f8c2e055041b3"
+    }
+  ]
+}
