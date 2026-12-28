@@ -14,198 +14,99 @@ env:
   EXPO_NO_DOTENV: "1"
   PENCHANT_METRO_WORKERS: "1"
 jobs:
-  overlay-check:
-    name: Discovery and appearance - ${{ matrix.group }}
+  crop-diagnostic:
+    name: Crop and original photo - ${{ matrix.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Held local maker and product choices after photo replacement Chromium
-            engine: chromium
-            mode: app
-            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto studioLocalWebLabelProductChoiceRetirement"
-          - group: Held printed maker choice after same-owner refresh WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
-          - group: Existing printed exact catalog and transcription flows Chromium
-            engine: chromium
-            mode: app
-            suites: "printedExactCatalogPublish printedExactCatalogMissing printedExactCatalogReplace recoveredPrintedPair"
-          - group: Existing crop original photo and automatic Red Bull creator viewer
-            engine: chromium
-            mode: app
-            suites: "studioLocalWebLabelCropKeepsOriginalPhoto coldAccountRedBullCreatorViewer"
-          - group: Recognition choice contact and device receipt policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native exact recognition contact source map with current account
-            engine: none
-            mode: native
-            suites: ""
+          - group: Prior exact 376 baseline crop
+            commit: 1f03079467a4cc6516a70c7873ad3f33d90039cb
+            index: 4c801155ab1f8c148beb6ef5236b138d5c3fffede5d6594d388b632fd305ac11
+            count: 376
+            suite: studioLocalWebLabelCropKeepsOriginalPhoto
+          - group: Exact 377 contact candidate crop
+            commit: 4bdac606ea60991350e53634d83229b7526b2619
+            index: 40e995d82c1a87f8a9b7660f1eb11518c9262bc5baea356b3df106f35b472d11
+            count: 377
+            suite: studioLocalWebLabelCropKeepsOriginalPhoto
+          - group: Exact 377 independent automatic Red Bull creator viewer
+            commit: 4bdac606ea60991350e53634d83229b7526b2619
+            index: 40e995d82c1a87f8a9b7660f1eb11518c9262bc5baea356b3df106f35b472d11
+            count: 377
+            suite: coldAccountRedBullCreatorViewer
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
         with:
+          ref: ${{ matrix.commit }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 377 exact pinned synthetic source verifications
+      - name: Replay exact pinned source and synthetic fixtures
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ matrix.commit }}
+          EXPECTED_INDEX: ${{ matrix.index }}
+          EXPECTED_COUNT: ${{ matrix.count }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
+          python3 bbt-ci/replay/replay.py --sha256 "$EXPECTED_INDEX" --count "$EXPECTED_COUNT"
+      - name: Inspect crop fixture and widen synthetic failure diagnostics only
         shell: bash
         run: |
-          printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 40e995d82c1a87f8a9b7660f1eb11518c9262bc5baea356b3df106f35b472d11 --count 377
+          cd "$RUNNER_TEMP/penchant-source"
+          python3 - <<'PY'
+          import pathlib, re, hashlib
+          p=pathlib.Path("scripts/test-iphone-beta-web.mjs")
+          raw=p.read_text()
+          lines=raw.splitlines(keepends=True)
+          before=hashlib.sha256(raw.encode()).hexdigest()
+          matches=[i for i,l in enumerate(lines) if "Fixture state:" in l]
+          candidates=[]
+          for i in matches:
+              for j in range(max(0,i-3),min(len(lines),i+4)):
+                  if "body" in lines[j].lower() and "assert" not in lines[j] and "expect(" not in lines[j] and re.search(r'\.slice\(0,\s*[1-9][0-9]{2,3}\)',lines[j]):
+                      candidates.append(j)
+          candidates=sorted(set(candidates))
+          if len(candidates)==1:
+              j=candidates[0]
+              original=lines[j]
+              changed=re.sub(r'\.slice\(0,\s*[1-9][0-9]{2,3}\)', '.slice(0, 8000)', original, count=1)
+              if changed!=original:
+                  lines[j]=changed
+                  assert sum(a!=b for a,b in zip(raw.splitlines(keepends=True),lines))==1
+                  p.write_text(''.join(lines))
+                  print("Expanded single existing synthetic failure body diagnostic; assertions unchanged.")
+          else:
+              print("No unique existing synthetic body diagnostic found; exact fixture unchanged.")
+          print("Test source before:",before,"after:",hashlib.sha256(p.read_bytes()).hexdigest())
+          for i,l in enumerate(raw.splitlines()):
+              if 'studioLocalWebLabelCropKeepsOriginalPhoto' in l and ('if (' in l or 'if(' in l):
+                  print("\nCrop branch source excerpt:")
+                  print("\n".join(raw.splitlines()[max(0,i-2):i+100]))
+                  break
+          PY
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install pinned Playwright WebKit
-        timeout-minutes: 8
-        if: matrix.engine == 'webkit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps webkit
       - name: Install pinned Playwright Chromium
         timeout-minutes: 8
-        if: matrix.engine == 'chromium'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify explicit maker-family proof and previous autofill vetoes
-        if: matrix.mode == 'policy'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-recognition-choice-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-barcode-review-receipt.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-thermos-printed-maker.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs
-          npx --no-install tsc --noEmit
-      - name: Pull exact official Playwright browser image instead of repeated apt upgrades
-        if: matrix.engine == 'webkit-container'
-        timeout-minutes: 10
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          test "$(node -p 'require("playwright-core/package.json").version')" = "1.66.1"
-          docker pull mcr.microsoft.com/playwright:v1.66.1-noble
-          image="$(docker image inspect --format '{{index .RepoDigests 0}}' mcr.microsoft.com/playwright:v1.66.1-noble)"
-          if ! [[ "$image" =~ ^mcr\.microsoft\.com/playwright@sha256:[0-9a-f]{64}$ ]]; then exit 1; fi
-          printf '%s\n' "$image" > "$RUNNER_TEMP/penchant-webkit-image"
-          printf 'Exact version browser image: %s\n' "$image"
-      - name: Verify actual WebKit app fixtures in isolated no-network browser container
-        if: matrix.engine == 'webkit-container' && matrix.mode == 'app'
+      - name: Verify isolated crop baseline or previously unrun creator-viewer suite
         timeout-minutes: 12
         env:
-          SUITES: ${{ matrix.suites }}
+          SUITE: ${{ matrix.suite }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
-          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
-          test -x "$pinned_node/bin/node"
-          docker run --rm --init --network none --shm-size=512m \
-            --user "$(id -u):$(id -g)" \
-            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
-            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
-            -w /work -e HOME=/tmp -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-            -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
-            -e PENCHANT_METRO_WORKERS=1 -e SUITES="$SUITES" "$image" bash -euc '
-            export PATH=/opt/pinned-node/bin:$PATH
-            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/penchant-webkit-runtime.XXXXXX)"
-            chmod 700 "$XDG_RUNTIME_DIR"
-            test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
-            test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            read -r -a suite_names <<< "$SUITES"
-            args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-          '
-      - name: Verify actual WebKit Thermos family worker in isolated no-network browser container
-        if: matrix.engine == 'webkit-container' && matrix.mode == 'worker'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
-          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
-          test -x "$pinned_node/bin/node"
-          docker run --rm --init --network none --shm-size=512m \
-            --user "$(id -u):$(id -g)" \
-            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
-            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
-            -w /work -e HOME=/tmp -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-            -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
-            -e PENCHANT_METRO_WORKERS=1 -e SUITES="$SUITES" "$image" bash -euc '
-            export PATH=/opt/pinned-node/bin:$PATH
-            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/penchant-webkit-runtime.XXXXXX)"
-            chmod 700 "$XDG_RUNTIME_DIR"
-            test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
-            test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-thermos-maker-label.mjs
-          '
-      - name: Verify printed and typed creator to viewer on actual app
-        if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
-        timeout-minutes: 12
-        env:
-          SUITES: ${{ matrix.suites }}
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          if [ "${{ matrix.engine }}" = "webkit" ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          read -r -a suite_names <<< "$SUITES"
-          args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned Thermos family local OCR manual maker proposal
-        if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
-        timeout-minutes: 8
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          if [ "${{ matrix.engine }}" = "webkit" ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-thermos-maker-label.mjs
-      - name: Verify actual pinned browser Unicode compatibility
-        if: matrix.mode == 'unicode'
-        timeout-minutes: 5
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          if [ "${{ matrix.engine }}" = "webkit" ]; then
-            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
-          fi
-          node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify paired native reviewed barcode consuming sources
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:9199
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-only
-          EXPO_PUBLIC_POST_SHARE_ORIGIN: https://penchant-share-test.example.invalid
-          EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
-          EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
-          EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK: "1"
-          EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "1"
-          EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1"
-          EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1"
-          EXPO_PUBLIC_PENCHANT_COLLECTION_OVERVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_STORAGE_PRINTED_MAKER_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
-          EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
-          EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --ios-vision-catalog-fixture --weak-reviewed-maker-guidance-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localKnownPrintedBrand.ts lib/uploadCatalog.ts lib/optionalCatalogChoiceContact.ts lib/barcodeReferenceCapture.ts
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite "$SUITE"
