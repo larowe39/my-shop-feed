@@ -1,0 +1,277 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index dcfdabc8..5a3f77a9 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -3,7 +3,7 @@ import {isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {FOREGROUND_PRINTED_PRODUCT_REVIEW} from "../lib/foregroundPrintedProductReview";
+ import {RecognitionFeedbackAction} from "./RecognitionFeedbackAction";
+ import {nativeAutoRecognitionForeground} from "../lib/orderedWebPhotoRecognition";
+-import {labelRecognitionDiagnostic,type NativeAudioGuidance,type NativeCoffeeGuidance,type NativeDrinkwareGuidance} from "../lib/recognitionDiagnosticLedger";
++import {labelRecognitionDiagnostic,type NativeAudioGuidance,type NativeCoffeeGuidance,type NativeDrinkwareGuidance,type NativeActionCameraGuidance} from "../lib/recognitionDiagnosticLedger";
+ import {LOCAL_KNOWN_BRAND_REVIEW,weakReviewedMakerHelp,type LocalKnownPrintedBrand} from "../lib/localKnownPrintedBrand";
+ import React,{useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+ import {AppState,Image,Pressable,StyleSheet,Text,View} from "react-native";
+@@ -13,7 +13,7 @@ import {requestPrintedExactCatalogReview} from "../lib/printedExactCatalogReview
+ import {createUploadVisualExactCatalog,type UploadBrand,type UploadProduct} from "../lib/uploadCatalog";
+ import type {ReviewScope} from "../lib/photoSuggestionReview";
+ import {validatePrintedTextDetails,type PrintedTextDetails} from "../lib/localPrintedProductReview";
+-import {LOCAL_IOS_VISION_AUTO_FILL,LOCAL_IOS_VISION_PRINTED_PAIR,LOCAL_IOS_VISION_EXACT_CATALOG,LOCAL_IOS_AUDIO_LABEL_GUIDANCE,LOCAL_IOS_COFFEE_LABEL_GUIDANCE,LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE} from "../lib/nativeVisionMode";
++import {LOCAL_IOS_VISION_AUTO_FILL,LOCAL_IOS_VISION_PRINTED_PAIR,LOCAL_IOS_VISION_EXACT_CATALOG,LOCAL_IOS_AUDIO_LABEL_GUIDANCE,LOCAL_IOS_COFFEE_LABEL_GUIDANCE,LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE,LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE} from "../lib/nativeVisionMode";
+ import {canInspectNativeVisionPhoto,reviewNativeVisionPhoto,reviewNativeVisionRegion,type NativePrintedChoices} from "../lib/nativeVisionLabelPolicy";
+ import {readNativeVisionLabel,readNativeVisionLabelRegion,supportsNativeVisionLabel,supportsNativeVisionRegion} from "../lib/nativeVisionLabel";
+ import {NATIVE_LABEL_REGION_PRESETS,nativeLabelRegionPreview,type NativeLabelRegionPreset,type NativeLabelRegion} from "../lib/nativeLabelRegion";
+@@ -43,6 +43,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const [audioGuidance,setAudioGuidance]=useState<NativeAudioGuidance|undefined>(undefined);
+  const [coffeeGuidance,setCoffeeGuidance]=useState<NativeCoffeeGuidance|undefined>(undefined);
+  const [drinkwareGuidance,setDrinkwareGuidance]=useState<NativeDrinkwareGuidance|undefined>(undefined);
++ const [actionCameraGuidance,setActionCameraGuidance]=useState<NativeActionCameraGuidance|undefined>(undefined);
+  const [competingBrands,setCompetingBrands]=useState<readonly LocalKnownPrintedBrand[]>([]);
+  const currentCompetingBrands=useRef<readonly LocalKnownPrintedBrand[]>([]);
+  const [foregroundPick,setForegroundPick]=useState<LocalWebLabelPick|null>(null);
+@@ -67,7 +68,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    setExactStatus("idle");setExactPick(null);
+  },[]);
+  const clearPrinted=useCallback(()=>{cancelExact();setChoices(null);setPrintedDraft({brand:null,product:null});setShowChoices(false);},[cancelExact]);
+- const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setMarkedModelGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
++ const cancel=useCallback(()=>{request.current?.abort();request.current=null;setStatus("idle");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setMarkedModelGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setActionCameraGuidance(undefined);setCompetingReview();setRegionMode(false);setRegionPreset("center");clearPrinted();},[clearPrinted,setCompetingReview]);
+  useFocusEffect(useCallback(()=>{active.current=true;setFocused(true);return()=>{active.current=false;setFocused(false);cancel();};},[cancel]));
+  useLayoutEffect(()=>{currentPhotoScope.current={photo,accountMarker};cancel();},[photo,accountMarker,disabled,selectedCategory,printedEnabled,exactEnabled,Boolean(onUseKnownBrand),cancel]);
+  useEffect(()=>{
+@@ -83,10 +84,10 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+  const read=async(automatic=false,region?:NativeLabelRegion)=>{
+   if(!scopeCurrent()||automatic&&explicitlyFocusing()||region&&(!regionReady||!previewConfirmed))return;
+   if(!ready||!active.current||disabled||request.current||AppState.currentState!=="active")return;
+-  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setMarkedModelGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setCompetingReview();
++  clearPrinted();const controller=new AbortController();request.current=controller;setStatus("reading");setPick(null);setKnownBrand(null);setUncertainName(false);setWeakMakerGuidance(false);setMarkedModelGuidance(false);setAudioGuidance(undefined);setCoffeeGuidance(undefined);setDrinkwareGuidance(undefined);setActionCameraGuidance(undefined);setCompetingReview();
+   const stillCurrent=()=>scopeCurrent()&&active.current&&!controller.signal.aborted&&request.current===controller&&AppState.currentState==="active";
+   const options={photo,stillCurrent,signal:controller.signal,
+-    allowPrintedReview:printedEnabled,allowKnownBrandReview:LOCAL_KNOWN_BRAND_REVIEW&&!!onUseKnownBrand,allowForegroundProductReview:FOREGROUND_PRINTED_PRODUCT_REVIEW,allowAudioGuidance:LOCAL_IOS_AUDIO_LABEL_GUIDANCE,allowCoffeeGuidance:LOCAL_IOS_COFFEE_LABEL_GUIDANCE,allowDrinkwareGuidance:LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE,selectedCategory};
++    allowPrintedReview:printedEnabled,allowKnownBrandReview:LOCAL_KNOWN_BRAND_REVIEW&&!!onUseKnownBrand,allowForegroundProductReview:FOREGROUND_PRINTED_PRODUCT_REVIEW,allowAudioGuidance:LOCAL_IOS_AUDIO_LABEL_GUIDANCE,allowCoffeeGuidance:LOCAL_IOS_COFFEE_LABEL_GUIDANCE,allowDrinkwareGuidance:LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE,allowActionCameraGuidance:LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE,selectedCategory};
+   const result=region?await reviewNativeVisionRegion({...options,region,read:readNativeVisionLabelRegion}):
+     await reviewNativeVisionPhoto({...options,read:readNativeVisionLabel,automatic,autoFill:LOCAL_IOS_VISION_AUTO_FILL});
+   if(!stillCurrent())return;
+@@ -95,7 +96,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+     if(result.automatic&&onApply(result.pick,true)){cancel();return;}
+     setPick(result.pick);setStatus("review");
+   }else if(result.state==="unavailable")setStatus("unavailable");
+-  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);setWeakMakerGuidance(result.weakMakerGuidance===true);setMarkedModelGuidance(result.markedModelGuidance===true);setAudioGuidance(result.audioGuidance);setCoffeeGuidance(result.coffeeGuidance);setDrinkwareGuidance(result.drinkwareGuidance);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
++  else {if(result.state==="empty"){if(result.printedChoices)setChoices(result.printedChoices);if(result.knownBrand)setKnownBrand(result.knownBrand);setUncertainName(result.uncertainPrintedName===true);setWeakMakerGuidance(result.weakMakerGuidance===true);setMarkedModelGuidance(result.markedModelGuidance===true);setAudioGuidance(result.audioGuidance);setCoffeeGuidance(result.coffeeGuidance);setDrinkwareGuidance(result.drinkwareGuidance);setActionCameraGuidance(result.actionCameraGuidance);if(result.knownBrandChoices)setCompetingReview(result.knownBrandChoices,result.foregroundPick??null);}setStatus("empty");}
+  };
+  const checkExact=async()=>{
+    const details=validatePrintedTextDetails(printedDraft);
+@@ -124,11 +125,12 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+    <Text style={themedText(styles.title)}>Read a printed product label</Text>
+    <Text style={themedText(styles.hint)}>{ready?"Reads supported printed labels on this iPhone. It does not read every logo or send your image anywhere.":"The native reader requires a custom PENCHANT development build. You can still enter product details."}</Text>
+    {waitingForBarcode&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Checking the barcode first. You can review the printed label afterward if needed.</Text>}
+-   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance)}
++   <RecognitionFeedbackAction details={labelRecognitionDiagnostic("iphone-label",status,exactStatus,competingBrands.length>1,ready,!!knownBrand,uncertainName,false,false,audioGuidance,coffeeGuidance,drinkwareGuidance,actionCameraGuidance)}
+       disabled={disabled||status==="reading"||exactStatus==="checking"} isCurrent={()=>scopeCurrent()&&active.current&&!request.current&&AppState.currentState==="active"} />
+    {status==="empty"&&audioGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{audioGuidance==="native-audio-generation-confirmation-needed"?"This audio family may have more than one generation. Check the full model name or focus on the label before choosing a product.":"The printed audio label was not clear enough to confirm. Focus closer or type the details."}</Text>}
+    {status==="empty"&&coffeeGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed coffee equipment label was not clear enough to confirm. Focus closer on the complete name or enter the details.</Text>}
+    {status==="empty"&&drinkwareGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed drinkware label was not clear enough to confirm. Focus closer on the complete capacity and cap name or enter the details.</Text>}
++   {status==="empty"&&actionCameraGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The printed action camera name was not clear enough to confirm. Focus closer on the complete maker and camera name or enter the details.</Text>}
+    {status==="empty"&&markedModelGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{unconfirmedMarkedModelHelp}</Text>}
+    {status==="empty"&&weakMakerGuidance&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{weakReviewedMakerHelp}</Text>}
+    {status==="empty"&&uncertainName&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Printed names were uncertain or competing. Enter product details yourself.</Text>}
+@@ -172,7 +174,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </View>}
+      {status==="reading"&&<><Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Reading the local label…</Text>
+        <Pressable accessibilityRole="button" onPress={cancel} style={styles.button}><Text style={themedText(styles.buttonText)}>Cancel label read</Text></Pressable></>}
+-     {status==="empty"&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!weakMakerGuidance&&!markedModelGuidance&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
++     {status==="empty"&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!actionCameraGuidance&&!weakMakerGuidance&&!markedModelGuidance&&!(onUseKnownBrand&&(knownBrand||competingBrands.length>1))&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>No reviewed product label matched. Enter details yourself or skip them.</Text>}
+      {status==="empty"&&competingBrands.length>1&&onUseKnownBrand&&<>
+        <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>{foregroundPick?"Several printed labels were read. Review the larger foreground product or choose a brand; nothing has been filled.":"Several supported printed brand names were read. Choose the brand of your post; no product was inferred."}</Text>
+        <Text accessibilityRole="header" style={themedText(styles.title)}>Choose the printed brand for this photo</Text>
+diff --git a/lib/nativeVisionLabelPolicy.ts b/lib/nativeVisionLabelPolicy.ts
+index caa77cf6..980c7eda 100644
+--- a/lib/nativeVisionLabelPolicy.ts
++++ b/lib/nativeVisionLabelPolicy.ts
+@@ -1,9 +1,10 @@
+ import {LOCAL_MARKED_MODEL_GUIDANCE,hasUnconfirmedMarkedModelField} from "./localMarkedModelGuidance.ts";
+ import {LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,hasWeakKlipschPrintedParent,needsKlipschGenerationConfirmation} from "./reviewedKlipschPrintedParent.ts";
+ import {LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,hasWeakBangOlufsenPrintedParent,needsBangOlufsenGenerationConfirmation} from "./reviewedBangOlufsenPrintedParent.ts";
+-import type {NativeAudioGuidance,NativeCoffeeGuidance,NativeDrinkwareGuidance} from "./recognitionDiagnosticLedger.ts";
++import type {NativeAudioGuidance,NativeCoffeeGuidance,NativeDrinkwareGuidance,NativeActionCameraGuidance} from "./recognitionDiagnosticLedger.ts";
+ import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW,hasWeakCoffeePrintedParent} from "./reviewedCoffeePrintedParent.ts";
+ import {LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW,hasWeakHydroFlaskPrintedParent} from "./reviewedHydroFlaskPrintedParent.ts";
++import {LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW,hasWeakActionCameraPrintedParent} from "./reviewedActionCameraPrintedParent.ts";
+ import {LOCAL_NALGENE_PRINTED_PARENT_REVIEW,hasWeakNalgenePrintedParent} from "./reviewedNalgenePrintedParent.ts";
+ import {foregroundPrintedProductReview} from "./foregroundPrintedProductReview.ts";
+ import {validNativeLabelRegion,type NativeLabelRegion} from "./nativeLabelRegion.ts";
+@@ -17,7 +18,7 @@ import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
+ import type {PickedListingPhoto} from "./storeListingPhoto";
+ 
+ export type NativePrintedChoices={brands:readonly string[];products:readonly string[]};
+-type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;weakMakerGuidance?:true;markedModelGuidance?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick;audioGuidance?:NativeAudioGuidance;coffeeGuidance?:NativeCoffeeGuidance;drinkwareGuidance?:NativeDrinkwareGuidance}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
++type Result={state:"unavailable"|"stale"}|{state:"empty";printedChoices?:NativePrintedChoices;knownBrand?:LocalKnownPrintedBrand;uncertainPrintedName?:true;weakMakerGuidance?:true;markedModelGuidance?:true;knownBrandChoices?:readonly LocalKnownPrintedBrand[];foregroundPick?:LocalWebLabelPick;audioGuidance?:NativeAudioGuidance;coffeeGuidance?:NativeCoffeeGuidance;drinkwareGuidance?:NativeDrinkwareGuidance;actionCameraGuidance?:NativeActionCameraGuidance}|{state:"ready";pick:LocalWebLabelPick;automatic:boolean};
+ const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+ 
+ export function canInspectNativeVisionPhoto(photo:PickedListingPhoto):boolean{
+@@ -62,9 +63,9 @@ function nativeAudioGuidanceFromLines(lines:readonly WebLabelLine[],category?:st
+ /** The injected native operation only reads a bounded picked device file.
+  * No OCR lines are sent to a service or retained by this adapter. A native
+  * decode may outlive the local deadline; its late answer cannot apply. */
+-export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,automatic=false,autoFill=false,allowPrintedReview=false,allowKnownBrandReview=false,allowForegroundProductReview=false,allowAudioGuidance=false,allowCoffeeGuidance=false,allowDrinkwareGuidance=false,selectedCategory,deadlineMs=8_000}:{
++export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,automatic=false,autoFill=false,allowPrintedReview=false,allowKnownBrandReview=false,allowForegroundProductReview=false,allowAudioGuidance=false,allowCoffeeGuidance=false,allowDrinkwareGuidance=false,allowActionCameraGuidance=false,selectedCategory,deadlineMs=8_000}:{
+  photo:PickedListingPhoto;stillCurrent:()=>boolean;signal:AbortSignal;read:(uri:string)=>Promise<unknown>;
+- automatic?:boolean;autoFill?:boolean;allowPrintedReview?:boolean;allowKnownBrandReview?:boolean;allowForegroundProductReview?:boolean;allowAudioGuidance?:boolean;allowCoffeeGuidance?:boolean;allowDrinkwareGuidance?:boolean;selectedCategory?:string;deadlineMs?:number;
++ automatic?:boolean;autoFill?:boolean;allowPrintedReview?:boolean;allowKnownBrandReview?:boolean;allowForegroundProductReview?:boolean;allowAudioGuidance?:boolean;allowCoffeeGuidance?:boolean;allowDrinkwareGuidance?:boolean;allowActionCameraGuidance?:boolean;selectedCategory?:string;deadlineMs?:number;
+ }):Promise<Result>{
+  if(signal.aborted||!stillCurrent())return {state:"stale"};
+  if(!canInspectNativeVisionPhoto(photo)||!Number.isFinite(deadlineMs)||deadlineMs<1||deadlineMs>15_000)return {state:"unavailable"};
+@@ -95,10 +96,11 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    const audioGuidance=allowAudioGuidance===true&&!pick&&!knownBrand?nativeAudioGuidanceFromLines(lines,selectedCategory):undefined;
+    const coffeeGuidance:NativeCoffeeGuidance|undefined=allowCoffeeGuidance===true&&LOCAL_COFFEE_PRINTED_PARENT_REVIEW&&!pick&&!knownBrand&&!audioGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasWeakCoffeePrintedParent(lines,selectedCategory)?"native-coffee-weak-label":undefined;
+    const drinkwareGuidance:NativeDrinkwareGuidance|undefined=allowDrinkwareGuidance===true&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&(LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory))?"native-drinkware-weak-label":undefined;
+-   const markedModelGuidance=LOCAL_MARKED_MODEL_GUIDANCE&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasUnconfirmedMarkedModelField(lines,selectedCategory)&&(!selectedCategory||!localWebLabelSuggestion(lines));
+-   const weakMakerGuidance=!markedModelGuidance&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&hasWeakReviewedPrintedMaker(lines)&&(!selectedCategory||!localWebLabelSuggestion(lines));
++   const actionCameraGuidance:NativeActionCameraGuidance|undefined=allowActionCameraGuidance===true&&LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasWeakActionCameraPrintedParent(lines,selectedCategory)?"native-action-camera-weak-label":undefined;
++   const markedModelGuidance=LOCAL_MARKED_MODEL_GUIDANCE&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!actionCameraGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasUnconfirmedMarkedModelField(lines,selectedCategory)&&(!selectedCategory||!localWebLabelSuggestion(lines));
++   const weakMakerGuidance=!markedModelGuidance&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!drinkwareGuidance&&!actionCameraGuidance&&hasWeakReviewedPrintedMaker(lines)&&(!selectedCategory||!localWebLabelSuggestion(lines));
+    return pick?{state:"ready",pick,automatic:false}:{
+-     state:"empty",...(audioGuidance?{audioGuidance}:{}),...(coffeeGuidance?{coffeeGuidance}:{}),...(drinkwareGuidance?{drinkwareGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(weakMakerGuidance?{weakMakerGuidance:true as const}:{}),...(markedModelGuidance?{markedModelGuidance:true as const}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
++     state:"empty",...(audioGuidance?{audioGuidance}:{}),...(coffeeGuidance?{coffeeGuidance}:{}),...(drinkwareGuidance?{drinkwareGuidance}:{}),...(actionCameraGuidance?{actionCameraGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(weakMakerGuidance?{weakMakerGuidance:true as const}:{}),...(markedModelGuidance?{markedModelGuidance:true as const}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
+  }catch(error){
+    if(signal.aborted||!stillCurrent())return {state:"stale"};
+    return {state:"unavailable"};
+diff --git a/lib/nativeVisionMode.ts b/lib/nativeVisionMode.ts
+index d93614a9..e2c8ad34 100644
+--- a/lib/nativeVisionMode.ts
++++ b/lib/nativeVisionMode.ts
+@@ -13,3 +13,6 @@ export const LOCAL_IOS_COFFEE_LABEL_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LO
+ 
+ // Optional fixed guidance when exact drinkware wording is too weak to confirm.
+ export const LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_DRINKWARE_LABEL_GUIDANCE==="1";
++
++// Fixed help for a weak, complete source-reviewed action-camera name; manual only.
++export const LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE==="1";
+diff --git a/lib/recognitionDiagnosticLedger.ts b/lib/recognitionDiagnosticLedger.ts
+index a4f595a7..3cf22486 100644
+--- a/lib/recognitionDiagnosticLedger.ts
++++ b/lib/recognitionDiagnosticLedger.ts
+@@ -5,7 +5,8 @@ export type RecognitionReader="browser-label"|"iphone-label"|"printed-catalog"|"
+ export type NativeAudioGuidance="native-audio-generation-confirmation-needed"|"native-audio-weak-label";
+ export type NativeCoffeeGuidance="native-coffee-weak-label";
+ export type NativeDrinkwareGuidance="native-drinkware-weak-label";
+-export type RecognitionOutcome=NativeAudioGuidance|NativeCoffeeGuidance|NativeDrinkwareGuidance|"generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
++export type NativeActionCameraGuidance="native-action-camera-weak-label";
++export type RecognitionOutcome=NativeAudioGuidance|NativeCoffeeGuidance|NativeDrinkwareGuidance|NativeActionCameraGuidance|"generation-confirmation-needed"|"weak-reviewed-label"|"no-reviewed-label"|"unavailable"|"unsupported"|"ambiguous"|"no-unique-catalog-match"|"category-conflict"|"no-readable-barcode"|"catalog-incomplete"|"independent-evidence-missing"|"independent-evidence-conflict"|"marker-confirmation-needed"|"brand-confirmation-needed"|"printed-brand-confirmation-needed"|"printed-name-uncertain"|"no-catalog-suggestion";
+ export type RecognitionDiagnosticInvitation={kind:"recognition";viewerId:string;details:{reader:RecognitionReader;outcome:RecognitionOutcome}};
+ const readers:Readonly<Record<RecognitionReader,string>>=Object.freeze({"browser-label":"Browser label reader","iphone-label":"iPhone label reader","printed-catalog":"Selected-word catalog check","browser-barcode":"Browser barcode reader","iphone-barcode":"iPhone barcode reader","typed-barcode":"Entered barcode lookup","browser-classical":"Browser visual reference review","browser-care-label":"Browser inside-label reader","browser-curved-label":"Browser curved-label reader","typed-brand-catalog":"Typed brand suggestions","typed-product-catalog":"Typed product suggestions"});
+ const outcomes:Readonly<Record<RecognitionOutcome,string>>=Object.freeze({
+@@ -15,6 +16,7 @@ const outcomes:Readonly<Record<RecognitionOutcome,string>>=Object.freeze({
+  "native-audio-weak-label":"Reviewed audio label not clear enough to confirm",
+  "native-coffee-weak-label":"Reviewed coffee equipment label not clear enough to confirm",
+  "native-drinkware-weak-label":"Reviewed drinkware label not clear enough to confirm",
++ "native-action-camera-weak-label":"Reviewed action camera label not clear enough to confirm",
+  "generation-confirmation-needed":"Exact product generation requires confirmation",
+  "weak-reviewed-label":"Complete reviewed label not clear enough to confirm","unavailable":"Reader or check could not finish","unsupported":"Unsupported local photo preparation",
+  "independent-evidence-missing":"Independent printed evidence did not confirm the visual candidate",
+@@ -38,7 +40,7 @@ export function formatRecognitionDiagnostic(value:unknown):string|null{
+   reader==="typed-barcode"?["ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-barcode"||reader==="iphone-barcode"?["no-readable-barcode","unsupported","ambiguous","unavailable","no-unique-catalog-match","catalog-incomplete"]:
+   reader==="browser-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","weak-reviewed-label","generation-confirmation-needed"]:
+-  reader==="iphone-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","native-audio-generation-confirmation-needed","native-audio-weak-label","native-coffee-weak-label","native-drinkware-weak-label"]:[];
++  reader==="iphone-label"?["no-reviewed-label","unavailable","unsupported","ambiguous","printed-brand-confirmation-needed","printed-name-uncertain","native-audio-generation-confirmation-needed","native-audio-weak-label","native-coffee-weak-label","native-drinkware-weak-label","native-action-camera-weak-label"]:[];
+  if(!allowed.includes(outcome))return null;
+  return `Product recognition · ${readers[reader]} · ${outcomes[outcome]}`;
+ }
+@@ -50,7 +52,7 @@ export function ledgerRecognitionDiagnosticPreview(value:unknown,{viewerId,surfa
+  return formatRecognitionDiagnostic(value.details);
+ }
+ // Map observed terminal UI states rather than asserting a root cause.
+-export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false,nativeAudioGuidance?:NativeAudioGuidance,nativeCoffeeGuidance?:NativeCoffeeGuidance,nativeDrinkwareGuidance?:NativeDrinkwareGuidance):RecognitionDiagnosticInvitation["details"]|null{
++export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label",status:string,exactStatus:string,competing=false,ready=true,knownBrand=false,uncertainName=false,weakReviewedName=false,needsGenerationConfirmation=false,nativeAudioGuidance?:NativeAudioGuidance,nativeCoffeeGuidance?:NativeCoffeeGuidance,nativeDrinkwareGuidance?:NativeDrinkwareGuidance,nativeActionCameraGuidance?:NativeActionCameraGuidance):RecognitionDiagnosticInvitation["details"]|null{
+  if(status==="reading"||exactStatus==="checking"||status==="review"||exactStatus==="review"||exactStatus==="ready")return null;
+  if(exactStatus==="ambiguous")return {reader:"printed-catalog",outcome:"ambiguous"};
+  if(exactStatus==="category-conflict"||exactStatus==="conflict")return {reader:"printed-catalog",outcome:"category-conflict"};
+@@ -58,7 +60,7 @@ export function labelRecognitionDiagnostic(reader:"browser-label"|"iphone-label"
+  if(exactStatus==="unavailable")return {reader:"printed-catalog",outcome:"unavailable"};
+  if(!ready||status==="unavailable")return {reader,outcome:"unavailable"};
+  if(status==="unsupported")return {reader,outcome:"unsupported"};
+- if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="iphone-label"&&(nativeAudioGuidance==="native-audio-generation-confirmation-needed"||nativeAudioGuidance==="native-audio-weak-label")?nativeAudioGuidance:reader==="iphone-label"&&nativeCoffeeGuidance==="native-coffee-weak-label"?nativeCoffeeGuidance:reader==="iphone-label"&&nativeDrinkwareGuidance==="native-drinkware-weak-label"?nativeDrinkwareGuidance:reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
++ if(status==="empty")return {reader,outcome:uncertainName?"printed-name-uncertain":competing?"ambiguous":knownBrand?"printed-brand-confirmation-needed":reader==="iphone-label"&&(nativeAudioGuidance==="native-audio-generation-confirmation-needed"||nativeAudioGuidance==="native-audio-weak-label")?nativeAudioGuidance:reader==="iphone-label"&&nativeCoffeeGuidance==="native-coffee-weak-label"?nativeCoffeeGuidance:reader==="iphone-label"&&nativeDrinkwareGuidance==="native-drinkware-weak-label"?nativeDrinkwareGuidance:reader==="iphone-label"&&nativeActionCameraGuidance==="native-action-camera-weak-label"?nativeActionCameraGuidance:reader==="browser-label"&&needsGenerationConfirmation?"generation-confirmation-needed":reader==="browser-label"&&weakReviewedName?"weak-reviewed-label":"no-reviewed-label"};
+  return null;
+ }
+ 
+diff --git a/scripts/test-recognition-diagnostic-ledger.mjs b/scripts/test-recognition-diagnostic-ledger.mjs
+index c553cb21..cd158b31 100644
+--- a/scripts/test-recognition-diagnostic-ledger.mjs
++++ b/scripts/test-recognition-diagnostic-ledger.mjs
+@@ -196,3 +196,22 @@ test("native weak drinkware guidance is fixed, iPhone-only and user opt-in",()=>
+  assert.deepEqual(recognitionDiagnosticMentions(line+"\n"+line+"\nHYDRO FLASK .91","post"),[d]);
+  assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
+ });
++
++test("weak camera name guidance permits only fixed explicit iPhone feedback; no camera identity, raw OCR or score",()=>{
++ const outcome="native-action-camera-weak-label";
++ const diag=(reader="iphone-label",status="empty",exact="idle",competing=false,known=false,uncertain=false)=>labelRecognitionDiagnostic(reader,status,exact,competing,true,known,uncertain,false,false,undefined,undefined,undefined,outcome);
++ const d=diag(),line="Product recognition · iPhone label reader · Reviewed action camera label not clear enough to confirm";
++ assert.deepEqual(d,{reader:"iphone-label",outcome});assert.equal(formatRecognitionDiagnostic(d),line);
++ assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"fixture",details:d},context),line);
++ assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"wrong",details:d},context),null);
++ assert.equal(ledgerRecognitionDiagnosticPreview({kind:"recognition",viewerId:"fixture",details:d},{...context,confirmedStaging:false}),null);
++ assert.equal(formatRecognitionDiagnostic({...d,reader:"browser-label"}),null);
++ assert.equal(formatRecognitionDiagnostic({...d,product:"MAX2",confidence:.91}),null);
++ for(const status of ["idle","reading","review"])assert.equal(diag("iphone-label",status),null);
++ assert.deepEqual(diag("iphone-label","empty","idle",true),{reader:"iphone-label",outcome:"ambiguous"});
++ assert.deepEqual(diag("iphone-label","empty","idle",false,true),{reader:"iphone-label",outcome:"printed-brand-confirmation-needed"});
++ assert.deepEqual(diag("iphone-label","empty","idle",false,false,true),{reader:"iphone-label",outcome:"printed-name-uncertain"});
++ assert.deepEqual(diag("browser-label"),{reader:"browser-label",outcome:"no-reviewed-label"});
++ assert.deepEqual(recognitionDiagnosticMentions(line+"\n"+line+"\nGOPRO MAX2 .91","post"),[d]);
++ assert.deepEqual(recognitionDiagnosticMentions(line,"feed"),[]);
++});
+diff --git a/scripts/test-reviewed-action-camera-printed-parent.mjs b/scripts/test-reviewed-action-camera-printed-parent.mjs
+index bfdceb12..b552c1cd 100644
+--- a/scripts/test-reviewed-action-camera-printed-parent.mjs
++++ b/scripts/test-reviewed-action-camera-printed-parent.mjs
+@@ -42,3 +42,49 @@ test("actual creator fixtures independently select flag on/off and exact end-to-
+   assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode:mode}),mode);
+  }
+ });
++
++test("native camera weak-label guidance is fixed and retry remains strict across all six exact reviewed parents",()=>{
++ const code=`import assert from "node:assert/strict";
++ import {reviewNativeVisionPhoto,reviewNativeVisionRegion} from "./lib/nativeVisionLabelPolicy.ts";
++ import {LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE} from "./lib/nativeVisionMode.ts";
++ import {localAutomaticLabelPick} from "./lib/localWebLabelSuggestion.ts";
++ const enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW==="1";
++ const guidance=LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE;
++ const rows=${JSON.stringify(reviewed)};
++ const photo={uri:"file:///cache/synthetic-camera.jpg",width:1200,height:900,fileSize:1024};
++ const region={left:.18,top:.18,width:.64,height:.64};
++ const base={photo,stillCurrent:()=>true,signal:new AbortController().signal,automatic:true,autoFill:true,allowActionCameraGuidance:guidance};
++ const labels=(text,confidence)=>[{text,confidence}];
++ const read=(l,opts={})=>reviewNativeVisionPhoto({...base,read:async uri=>{assert.equal(uri,photo.uri);return {labels:l};},...opts});
++ const empty={state:"empty"};
++ const weakOutcome=enabled&&guidance?{state:"empty",actionCameraGuidance:"native-action-camera-weak-label"}:empty;
++ for(const [maker,parent,key] of rows){
++  const full=maker+" "+parent;
++  assert.deepEqual(await read(labels(full,.91)),weakOutcome);
++  assert.deepEqual(await read(labels(full,.85)),weakOutcome);
++  assert.deepEqual(await read(labels(full,.849)),empty);
++  assert.deepEqual(await read(labels(full,.939)),weakOutcome);
++  assert.deepEqual(await read(labels(full,.91),{selectedCategory:"home"}),empty);
++  assert.deepEqual(await read(labels(full,.91),{allowActionCameraGuidance:false}),empty);
++  assert.equal(localAutomaticLabelPick(labels(full,.99)),null);
++  const strong=await read(labels(full,.94));
++  if(enabled){assert.equal(strong.state,"ready");assert.equal(strong.automatic,false);assert.equal(strong.pick.product.key,key);assert.equal(strong.pick.product.id,null);assert.equal(strong.pick.product.model,null);assert.equal(strong.pick.product.barcodeVariant,undefined);assert.equal(strong.actionCameraGuidance,undefined);assert.equal(strong.pick.product.url,undefined);}
++  else assert.deepEqual(strong,empty);
++  const conflict=await read([...labels(full,.91),{text:maker==="GoPro"?"INSTA360":"GOPRO",confidence:.99}]);assert.equal(conflict.state,"empty");assert.equal(conflict.actionCameraGuidance,undefined);
++  const bad=await read([...labels(full,.91),{text:"COMPETING",confidence:"malformed"}]);assert.deepEqual(bad,empty);
++  const result=await reviewNativeVisionRegion({...base,region,read:async (uri,received)=>{assert.equal(uri,photo.uri);assert.deepEqual(received,region);assert.ok(Object.isFrozen(received));return {labels:labels(full,.99)};}});
++  if(enabled){assert.equal(result.state,"ready");assert.equal(result.pick.product.key,key);assert.equal(result.automatic,false);}else assert.deepEqual(result,empty);
++ }
++ for(const x of ["GOPRO MAX","GOPRO MAX2 KIT","INSTA360 X","INSTA360 ACE PRO","INSTA360 X5 KIT","INSTA360 X5 SERIAL 1234"])assert.equal((await read(labels(x,.91))).actionCameraGuidance,undefined);
++ let resolve,started;const begun=new Promise(r=>started=r);let current=true;
++ const pending=reviewNativeVisionPhoto({...base,stillCurrent:()=>current,read:()=>{started();return new Promise(r=>resolve=r);}});
++ await begun;current=false;resolve({labels:labels("GOPRO MAX2",.91)});assert.deepEqual(await pending,{state:"stale"});
++ const controller=new AbortController();controller.abort();assert.deepEqual(await read(labels("GOPRO MAX2",.91),{signal:controller.signal}),{state:"stale"});
++ assert.doesNotMatch(JSON.stringify(weakOutcome),/GOPRO|MAX2|\.91|synthetic-camera/);
++ console.log(JSON.stringify({enabled,guidance,parents:rows.length,physicalDeviceTested:false}));
++ `;
++ for(const feature of ["0","1"])for(const help of ["0","1"]){
++  const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",code],{encoding:"utf8",env:{PATH:process.env.PATH??"",EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW:feature,EXPO_PUBLIC_PENCHANT_LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE:help}});
++  assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),{enabled:feature==="1",guidance:help==="1",parents:6,physicalDeviceTested:false});
++ }
++});

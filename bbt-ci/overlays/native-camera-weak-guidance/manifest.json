@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "e3b5c58fb68019873b3ac4b6cf43d43ed213499d",
+  "baseSource": "7a201961887eceef3292e5c2207a12e9bce5c2d8",
+  "baseOverlaySha256": "055c0351fb81dc7cbc5a25f2e29b79a71105971408ab07683ac94cb08cc88baf",
+  "patchSha256": "631c017e13de5551d628322fa7a05b953d7bd77231cc029bdbb55aefeeb513ed",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "74c6fbafa51c13dfa7e59a009274e14df406b62f38362fa91a0f4d1cb4815431",
+      "afterSha256": "bd51617c5e29d7ec762e05801acf4b86584df7d53b2dd33888351734cba20082"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "02a0fccb9cf29b9141eef2ed74b297adcedf79581eb79bfa875cdb59becdffa4",
+      "afterSha256": "bffa424a03a0bf4ae67bdef145c6ec0c2dd840cc670cf184120ded17a1728011"
+    },
+    {
+      "path": "lib/nativeVisionMode.ts",
+      "beforeSha256": "89696a1ce23a210fd88a449631e4cebdd54aaf64fa9bbf8c7e54c5afe9810313",
+      "afterSha256": "70b241ba5533adb604d991825ea5e9eed0bfeefecbfd17e0d536f6237005bc4a"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "a9ffd45c89ad19efa6c4937b7ba9adb3fd7789875206778862136460e9bc4acd",
+      "afterSha256": "1299d7308071110dd865827844c702d18774c7fe94f6cdb465512523206be884"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "01388f52fca23e8d37bc49a4d5c4e05fd82f07930d8d2c789ab4395229856136",
+      "afterSha256": "a503749c28804cbff9fdfdffa9b5e6baea0e2c47711d658c9807697c84558c24"
+    },
+    {
+      "path": "scripts/test-reviewed-action-camera-printed-parent.mjs",
+      "beforeSha256": "5a48fe31a92134609691a60b4dccdd8f8107bc2becd68263d3d439723287e970",
+      "afterSha256": "d33f0f70485bbc92b973ac3629e5d160831af2a8890d06bd6e2d3c57900e067b"
+    }
+  ]
+}

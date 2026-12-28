@@ -22,22 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete label GoPro creator on and off Chromium
-            engine: chromium
-            mode: app
-            suites: "goProLitHeroPrintedCreatorOn goProLitHeroPrintedCreatorOff"
-          - group: Complete label Insta360 creator on and off WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitInsta360AcePro2PrintedCreatorOn webkitInsta360AcePro2PrintedCreatorOff"
-          - group: Action camera named parent and local policy checks
+          - group: Native camera guidance with all six exact parents and Ledger privacy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native action camera printed adapter boundary
+          - group: Native camera explicit weak guidance and Android isolation
             engine: none
             mode: native
             suites: ""
+          - group: Existing browser camera creator label and private diagnostic gates
+            engine: chromium
+            mode: app
+            suites: "goProLitHeroPrintedCreatorOn goProLitHeroPrintedCreatorOff weakReviewedLabelLedgerOn"
+          - group: WebKit camera creator and diagnostic retirement
+            engine: webkit
+            mode: app
+            suites: "webkitInsta360AcePro2PrintedCreatorOn webkitInsta360AcePro2PrintedCreatorOff webkitWeakReviewedLabelRetirement"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 276 exact pinned synthetic source verifications
+      - name: Replay 277 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a30cd51a7f99c4fe1fbdc23ddca5f4262c0250c810eb8dcffb79480ddf564281 --count 276
+          python3 bbt-ci/replay/replay.py --sha256 5c00fcde37a0a2e05b41d50ce31476e29d142f08d78a95626877e55a3b6bd440 --count 277
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,7 +70,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-action-camera-printed-parent.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-action-camera-parents.mjs scripts/test-native-vision-label-policy.mjs
+          node --test scripts/test-reviewed-action-camera-printed-parent.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-native-vision-label-policy.mjs scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-reviewed-nalgene-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual printed action camera creator paths
         if: matrix.mode == 'app'
@@ -115,9 +115,10 @@ jobs:
           EXPO_PUBLIC_PENCHANT_COLLECTION_NAME_FILTER: "1"
           EXPO_PUBLIC_PENCHANT_LOCAL_IOS_VISION_LABEL: "1"
           EXPO_PUBLIC_PENCHANT_LOCAL_ACTION_CAMERA_PRINTED_PARENT_REVIEW: "1"
+          EXPO_PUBLIC_PENCHANT_LOCAL_IOS_ACTION_CAMERA_LABEL_GUIDANCE: "1"
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; const base=["app/(tabs)/upload.tsx"]; const iosOnly=["lib/reviewedActionCameraPrintedParent.ts","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.ios.tsx"]; await verify(process.argv[1],base,process.cwd(),{onlyPlatforms:["ios","android"]}); await verify(process.argv[1],iosOnly,process.cwd(),{onlyPlatforms:["ios"]}); await verify(process.argv[1],["components/LocalNativeLabelReview.tsx"],process.cwd(),{onlyPlatforms:["android"],absent:iosOnly}); console.log("One exact paired upload, four iOS adapter sources, and Android reader absence verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; const base=["app/(tabs)/upload.tsx","lib/nativeVisionMode.ts","lib/recognitionDiagnosticLedger.ts"]; const iosOnly=["lib/reviewedActionCameraPrintedParent.ts","lib/localWebLabelSuggestion.ts","lib/nativeVisionLabelPolicy.ts","components/LocalNativeLabelReview.ios.tsx"]; await verify(process.argv[1],base,process.cwd(),{onlyPlatforms:["ios","android"]}); await verify(process.argv[1],iosOnly,process.cwd(),{onlyPlatforms:["ios"]}); await verify(process.argv[1],["components/LocalNativeLabelReview.tsx"],process.cwd(),{onlyPlatforms:["android"],absent:iosOnly}); console.log("Three exact paired shared sources, four iOS adapter sources, and Android reader absence verified.");' "$RUNNER_TEMP/penchant-native"
