@@ -22,17 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Held Ledger acceptance after credential renewal Chromium
+          - group: Ledger held acceptance, mint and sign-out Chromium
             engine: chromium
             mode: app
-            suites: "ledgerHeldAcceptCredentialRotation"
-          - group: Held Ledger acceptance after credential renewal WebKit
+            suites: "ledgerHeldAcceptCredentialRotation ledgerCredentialRotation ledgerSessionBoundary"
+          - group: Ledger held acceptance, mint and sign-out WebKit
             engine: webkit
             mode: app
-            suites: "webkitLedgerHeldAcceptCredentialRotation"
-          - group: Ledger current draft and idempotent policy
+            suites: "webkitLedgerHeldAcceptCredentialRotation webkitLedgerCredentialRotation webkitLedgerSessionBoundary"
+          - group: Ledger deadline and edited retry Chromium
+            engine: chromium
+            mode: app
+            suites: "ledgerNetworkDeadline ledgerEditedRetryIdentity ledgerBrowseTriage"
+          - group: Ledger deadline and edited retry WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitLedgerNetworkDeadline webkitLedgerEditedRetryIdentity webkitLedgerBrowseTriage"
+          - group: Ledger refreshed receipt and owner review policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Ledger private feedback native source paths
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -41,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 313 exact pinned synthetic source verifications
+      - name: Replay 314 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 210a15a933ea0b8094eeebcef80373a4a02bfeec1fcfbb6bbeeab7db570d0711 --count 313
+          python3 bbt-ci/replay/replay.py --sha256 bcd715bdbd4fbb2166f10fab9614141827b40d0abe457ac0ea1a289ed14d21c9 --count 314
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,9 +79,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-ledger-network-deadline.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-ledger-network-deadline.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Reproduce retired Ledger acceptance receipt
+      - name: Verify private Ledger receipt recovery and ordinary submissions
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -117,4 +129,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --tagged-composer-fixture lib/creatorTaggedFitnessBrowse.ts lib/localKnownPrintedBrand.ts lib/uploadProductSuggestionRank.ts "app/(tabs)/upload.tsx"
+          EXPO_PUBLIC_ENABLE_LEDGER=1 node scripts/check-native-pilot.mjs components/FeedbackLedger.tsx lib/feedbackLedger.ts hooks/LedgerEntryContext.tsx

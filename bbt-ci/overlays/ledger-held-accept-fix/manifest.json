@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "2fed86c0b1665311592809dcfde44cf66b798a59",
+  "baseSource": "8c7730091b4a13945e8092f38d93617c5dde9a0e",
+  "baseOverlaySha256": "69440268177d4c729fe83d3ba3aa240bd959a1f7f8609a0f2e31e3b7a4e9e3a1",
+  "patchSha256": "7dbc7d2ca152b0ea90b474f78fc2cbd5f645bcb31769df863d23326a02a04935",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "5ac165bd030e1f7a7347f4f7e8a343bcf6dccae263a6b8890f5ecf90e8d8c17d",
+      "afterSha256": "1fc218c58864c69e1762c3d1b14b633b206d2071f6d9994a3cc60b193f5795e9"
+    },
+    {
+      "path": "docs/feedback-ledger-pilot.md",
+      "beforeSha256": "7dc60e717a2f97a226ec138facd152199f288409fb3cbd51b956ad52ffd82143",
+      "afterSha256": "ea61bdfc8e3ac07e1e7442264a0ab5cf83eaf399b213a1c4b4769a9a9c3106fb"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "5db820e6c9d67b9993d7ee284309864f8b96355aa730cd82e8bc5c6014e3bb74",
+      "afterSha256": "4a250c452309d51c22e9f1c006b30804224d7ac8a4fa3c9f8c7bf550671103e4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f85d9ca3b4ebb8a554ccc399594e27a70cb80d4628844c4975146a376ec4fe0a",
+      "afterSha256": "ac00f2e310fb433414f7d801fbe4bf8087e77a1a9cedc4c4f94dac963add74a4"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "96657e9af71fd2009809772d71303fecedbcb8ab9f6a7e2e7bb8959fee3b6901",
+      "afterSha256": "ac15572e95753afd2f729d53b78265ad54c25fd30a014ba34388ca2319eca0d3"
+    }
+  ]
+}
