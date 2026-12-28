@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "21161ef833a984a21995da8f2bda1cbe6d301152",
+  "baseSource": "7ed37843cf3bed683339acde58069b0fda7647ec",
+  "baseOverlaySha256": "b418b303bda68b204f97b6b8f5ca9f96e70806cb019067e13d8e9ed532c78949",
+  "patchSha256": "b6d75d60183b82dc1981c85dbd2899fd25b5cdb512cd8e0a8e134078da20445f",
+  "files": [
+    {
+      "path": "catalog-data/home/newair.json",
+      "beforeSha256": null,
+      "afterSha256": "d1f8cbc674f1854121f23e87d3ddf6eccd238acac7950fe3958b62a33ab97ea8"
+    },
+    {
+      "path": "catalog-data/home/whynter.json",
+      "beforeSha256": null,
+      "afterSha256": "256f516f4c1ecb05b3e749618fd5b337180f676fbf40009b25ed278a89944d7a"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "a5d064bc14d5ca0796cc7c213f58419b92f6048f3edeb431fb590f618c856afe",
+      "afterSha256": "f2569839e994b33f96c29451565711658da132b8a571c21d03de0746f8de3100"
+    },
+    {
+      "path": "docs/reviewed-beverage-refrigerator-models.md",
+      "beforeSha256": null,
+      "afterSha256": "f3d22ee6b96dead11334e0ea83e4cd457c2be109045127c735e28fb4bfd04331"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a804465bc311c83be8fd2808781913e3ae5aae1ba1b04a0b3a5977fcb24418cb",
+      "afterSha256": "a27baebb288dff804deee595a2ba09744b0e7b8c9926a3e627037f484bd07f86"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "28a55a97d45ec88e6e7d118880a7dce5379994837dc9e8e6c82ae9942a40bf3d",
+      "afterSha256": "41ec73566c982441f43bf5a6fb660e0601fa9b251d00f7b3a68e1600fc1bc5aa"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2b22cc2437fa97d5d9c513c28ee9d64af72ede04338f0dcbdee36d8b10a47e7c",
+      "afterSha256": "b81715acc220443565b7870898506953d3b0668afaf178506dae32503f9dd4c4"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "7e3368a31811bae6ef19bc937c01249bcaa32b58b1d5a44168c212f92fd407c3",
+      "afterSha256": "acb113ad081c49a174990432feaaaf9c0752705276a1a53a2bd488686b43fab7"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "71654f3e2db3e427f278ae39b8b2350941f380be4adb1699557950507edee8c4",
+      "afterSha256": "9377dbceed7676deee8be347f570851b6da7b7f701ec5b1f803f82fe1294a560"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "51aeb4fca1c46fb4c0c26e4e5895ea32cd12614e69ecec593de24df13d6225b3",
+      "afterSha256": "3dbbd487b30b9ed6849b7d41317b0c746426c133239e9b5c32a0663b2473367b"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "8b50585f83157f55149bbd9d5ffb820376325c59d9ff40c0edbd4648e016e8a3",
+      "afterSha256": "2e19324a064190c15caf09714aa5ec3ab9ea329ca8abe3f066e5acc217a70ecc"
+    },
+    {
+      "path": "scripts/staging/read-beverage-refrigerator-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ff070482652a7c5bae814e5cd39962e3dba998a819a46befeef9d7eb484684ae"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "437c27d4732717885a42f68c7c0ffefbc6cf67497f4e9ea5153f3d9f8f938841",
+      "afterSha256": "ee65ac1c748184e21b739761f25d2ab079afef82d6813fbea67e0763fb28f025"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "33f8d097a9913c2cddf9ccafd6530845eff53a3f4806eafb9e82f46e8a4a82f2",
+      "afterSha256": "968a0e0e8e89cd1d9ce188dbfbd4c83978b7bce0ed2c460928d40f9c7609b50e"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "af98e43f6244640c60f2af95783c6d399f0ea797bccf48214163675bd41ed0a3",
+      "afterSha256": "daa3ac9e6d5a6e0ff7df0785d38e87e220409cbc689a163504aa9d868c524abb"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a2fa0400ec9b98e76a1045bdc00388b3939861e51c4d2fd66c4450db441adeb9",
+      "afterSha256": "18d05a4855d6e17c5cef16a57e25237c0b71d7e2cc9d1d2890362f8cc7c437f3"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "b76042078f21a4f81fb16de5e4b0fe7e83e7303859e89e61ed4e7246acee7886",
+      "afterSha256": "f7b22135eea08b1637bdc7ae0a21e32f845832674d26066060f72f2fe68f506e"
+    },
+    {
+      "path": "scripts/test-reviewed-beverage-refrigerator-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c807ca086c0d95402dd2f2e563e4faa5282e8203e9462dc4379a9ce1c0c4790a"
+    },
+    {
+      "path": "scripts/test-staging-beverage-refrigerator-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c8cd22673b58d92011bf177bb8883f6ee9e516fb90518dd841312d96078e0461"
+    }
+  ]
+}

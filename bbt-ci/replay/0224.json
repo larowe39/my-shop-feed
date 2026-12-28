@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 387,
+    "name": "Exact beverage refrigerator typed metadata and creator-viewer",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/beverage-refrigerator-typed-models\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"c3071b7a7502d2b6f969f555cdcc82dfb4b8e6d4b5024d8d5dff7e2d039ed16b\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"21161ef833a984a21995da8f2bda1cbe6d301152\" and m[\"baseSource\"]==\"7ed37843cf3bed683339acde58069b0fda7647ec\"\nassert m[\"baseOverlaySha256\"]==\"b418b303bda68b204f97b6b8f5ca9f96e70806cb019067e13d8e9ed532c78949\"\nassert len(m[\"files\"])==19 and sha(patch)==m[\"patchSha256\"]==\"b6d75d60183b82dc1981c85dbd2899fd25b5cdb512cd8e0a8e134078da20445f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact beverage refrigerator typed metadata and creator-viewer.\")\nPYOVERLAY\n",
+    "scriptSha256": "e1e6bb48073977dad33628d6565eb832372b04e93e49cdfd1550d68b3e30706d"
+  }
+]
