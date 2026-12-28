@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 310,
+    "name": "Verify Read-only named capacity readiness and exact maker family boundaries",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/anchor-hocking-readiness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"390f52be6e0cdf1aac3879aa5de656ab7dd4a425\" and m[\"baseSource\"]==\"1a6ab39f25a709b1e3b1fdcfa8f6c9eb9da51956\"\nassert m[\"baseOverlaySha256\"]==\"8d7d3dbe38abdf804a7613d4516cd63087c6d0fe71210e2ea02781c8c915b869\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"8c64b986c2e5a53d318b1fa8eb996083774a03b2c560b3ef755566c22e0b96b1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Read-only named capacity readiness and exact maker family boundaries overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "4cc388af6b241af4ece716172645a82b41b90247fbadbb8ed5966f4c1abba09f"
+  }
+]

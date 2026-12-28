@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "390f52be6e0cdf1aac3879aa5de656ab7dd4a425",
+  "baseSource": "1a6ab39f25a709b1e3b1fdcfa8f6c9eb9da51956",
+  "baseOverlaySha256": "8d7d3dbe38abdf804a7613d4516cd63087c6d0fe71210e2ea02781c8c915b869",
+  "patchSha256": "8c64b986c2e5a53d318b1fa8eb996083774a03b2c560b3ef755566c22e0b96b1",
+  "files": [
+    {
+      "path": "scripts/staging/read-anchor-hocking-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "01902e465c1150e955302b98d4e6fffb336a9ce30e9765d4d858209fb4ccebdb"
+    },
+    {
+      "path": "scripts/test-staging-anchor-hocking-drinkware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "06ab3dd9ac9f03bdfd0b1081dd0aa8eb97ec56e6d32612cf4896c923494caae5"
+    }
+  ]
+}

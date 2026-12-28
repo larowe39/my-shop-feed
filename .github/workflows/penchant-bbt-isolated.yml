@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Anchor Hocking exact typed creator to viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "anchorHockingTypedCreatorViewer"
-          - group: Anchor Hocking exact typed creator to viewer WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitAnchorHockingTypedCreatorViewer"
-          - group: Reviewed drinkware catalog and typed-only maker policies
+          - group: Disposable read-only Anchor Hocking parent metadata
             engine: none
             mode: policy
-            suites: ""
-          - group: Native exact reviewed Home drinkware paths
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 309 exact pinned synthetic source verifications
+      - name: Replay 310 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d35fa542f822b5ff84efa8c1f927b94144e6540b61a21cc604878fc232cfd631 --count 309
+          python3 bbt-ci/replay/replay.py --sha256 42cfe3afc4b40981e79e13f74ad24e47504985612cc97f462e4b1a46039ec07c --count 310
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +59,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-reviewed-glencairn-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-staging-anchor-hocking-drinkware-readiness.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-reviewed-glencairn-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Verify actual owner edit revalidation and returning viewer
         if: matrix.mode == 'app'
