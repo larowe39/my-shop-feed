@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 380,
+    "name": "Exact typed heater parents and Home discovery",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/mr-heater-typed-home\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=gzip.decompress((overlay/\"candidate.patch.gz\").read_bytes())\nassert m[\"sourceCommit\"]==\"b97959b8437510d30a3e64b9e0b231230f01ef89\" and m[\"baseSource\"]==\"d1a97b018927a82b83e99b8cbf7ceca9a88395c2\"\nassert m[\"baseOverlaySha256\"]==\"9cf177a832e2ed96d2126c8ebd015071090d9633fa1d5359d41160839c6916a3\"\nassert len(m[\"files\"])==22 and sha(patch)==m[\"patchSha256\"]==\"011ba1c377d10252e939fc20527b52470c0e853b55e5ad4a3122c5fbfcc24230\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Exact typed heater parents and Home discovery overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "25739fc7f569b3db15e6506d2b0040de2efa6bc92c415cd6ebbbe4597a0ba093"
+  }
+]

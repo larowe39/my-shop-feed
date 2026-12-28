@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "b97959b8437510d30a3e64b9e0b231230f01ef89",
+  "baseSource": "d1a97b018927a82b83e99b8cbf7ceca9a88395c2",
+  "baseOverlaySha256": "9cf177a832e2ed96d2126c8ebd015071090d9633fa1d5359d41160839c6916a3",
+  "patchSha256": "011ba1c377d10252e939fc20527b52470c0e853b55e5ad4a3122c5fbfcc24230",
+  "files": [
+    {
+      "path": "catalog-data/home/mr-heater.json",
+      "beforeSha256": null,
+      "afterSha256": "98eeb7e2c309ad31e5f959c08d3dfbf146fd42ad5c58b0624c1850b21774ffb5"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "8f3667671d0c4c01036e5a112fb153c9b297cfcfb10e68fe1b5ae28e389b54b9",
+      "afterSha256": "a5d064bc14d5ca0796cc7c213f58419b92f6048f3edeb431fb590f618c856afe"
+    },
+    {
+      "path": "docs/reviewed-mr-heater-typed-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "12ec94a6557f7bdcf027edaaa9180d3b3be464609d4488a64c6eef53d7653360"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "99ce348e6a2263f7d4b2594c0ce853d8a0eb55213338bae63b7677d9747a4edc",
+      "afterSha256": "e713a9b41e16373afc8ab84b5d83af8b3fac16cbc471ff2221c041a340e427fe"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "511b8a8d919bcc8d01e6d9646fec88017ea68a358f8e8d7e1461a1903258691a",
+      "afterSha256": "4588f20e26c67eab801a5c59f5bba756bfafd7edaf63b96f103a8b8c69decd8f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "9e1096ae33e2ad05b9e7d80a86681ff184b4c08b06bb9967d8bc6aae400631b3",
+      "afterSha256": "c0feba638e27c04e5fa9df4d0cc47b6e2d1b7661c3dfd2f36f73c6b2eec634a0"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "9b1a4a374d497e12d73709caf93c423402e91be2598959855b8a16d508a877b7",
+      "afterSha256": "e88778196579bc704c1bc225ed61824f1fd1af56b866b7703c966371a45ca11d"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "070bd188770fd0db872bdea2cdd8916d84e77ccb9ed3ce808270c8c9151e6a68",
+      "afterSha256": "b49aee262b32f441f2479704f76e43a0f57f95b3c2e281c25e264f3e766fb4a5"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "0ce54dd676dbade6ddd6c40bbc6a18b7198beb689fe5f820278352a5aa9a37f9",
+      "afterSha256": "437cf46b8fa499e516a85e5cb1456a7d9fb0c861c73d7f3cdd968d70b3b1ba0a"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "330939f48f6323b29ac36ad321fb42cc2bf98005ce4fcad582072662151cc526",
+      "afterSha256": "abaa5b08edf35ae0aa33eb3a37de3e42871ffba95dc3b1a91cebae8d7f4b9664"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "505865397d6919a2c10361118ee49f1fd67d6e3f838f171b2ad7fbae70a25789",
+      "afterSha256": "3e0205e7859919f6d2abcc950c35eb0a2060aabcb4b117b80cbbd225d06d1723"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "2ca50e77de4df89e9e994e1f93aadf10d7b6169034c96e33ff8595e1af57ec52",
+      "afterSha256": "aa698629bab70f91b0920a47177eec3b13ee7b6b4beb105c0822787efe2826e2"
+    },
+    {
+      "path": "scripts/staging/read-mr-heater-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ad3e7f5766212ba7a4f451c356c9283a961da54f52b134f96bd3dfb9eaaf1075"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "28c10f2181a9e6773c9c431e6916e1707dbf636ec67b46956dd92e8e0d2a8495",
+      "afterSha256": "cbfac1842c8ade38bc687af899e919f1c79aa9068f83de066c30b25d02a38d32"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "7f57948d22fc281dda95fe5464de5f294734a62fc01102d4da368b6012e44137",
+      "afterSha256": "64ccfb9eee6af9c55f34f8e854f18ee2e7a89625f0edb106e814685d9c2ce393"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f62086cf80ee4592da0471ca653efd7e7e25326a1f68d005127fdf3c513af84b",
+      "afterSha256": "65162a0ee06e75f86444064e6fdd4bcf3c742e9685c87721a46b8f0d16de9b32"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "b386a5f357ea7287dc63d62c870976c2b86ebf11f0bacce4a769d24986428ca6",
+      "afterSha256": "87b43337683f1c23a0e38f7bdf437483b50551a282ade98ff9e072abe067db25"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "218119c354a92b0cc4c6e67eb6281b6bdfe17f664c0d423a14c31443980e879e",
+      "afterSha256": "4687e3dffe7c2c3bb930d0733c731e3750f9688f200945621a2b5175a59e672f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d1a5b4354af60ff22ab31ad218ad488485657a9e4031cadac6bd1fa6e36b99a0",
+      "afterSha256": "8f14a80215e497c79dd02680ebf1f5ac1b707501e3ed1baa5897518383dc978d"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "163e19e76989ec21fab4a05bcf2702d2ca547bef2cf4eeec50825fb9b3244faf",
+      "afterSha256": "ccc455899bfa8f92dfa55c1f6a182ffe66716d862de1ec4d1a8447b2e32ba799"
+    },
+    {
+      "path": "scripts/test-reviewed-mr-heater-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6742c77e22ebdbdb7a47d49598ca454433d62909a008d028cf29c7a04303feab"
+    },
+    {
+      "path": "scripts/test-staging-mr-heater-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "eb780f7fcc5fff3e3ddfcfa87806636a3192b204905272e9140efec70066980b"
+    }
+  ]
+}
