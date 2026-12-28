@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 278,
+    "name": "Verify exact camera creator private review profile",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/action-camera-private-review-profile\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"d3c859401fd086cb3f3e895acf8730e8111aa0de\" and m[\"baseSource\"]==\"e3b5c58fb68019873b3ac4b6cf43d43ed213499d\"\nassert m[\"baseOverlaySha256\"]==\"631c017e13de5551d628322fa7a05b953d7bd77231cc029bdbb55aefeeb513ed\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"e26cc1d9ef2a8920e3dca16bc6cfff579b92177a01981f5202688dcbd4a4e48e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact exact camera creator private review profile overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "121d86b5c749880d26c8bfb8a550543ca9343e7950318777295c73b4c0372543"
+  }
+]
