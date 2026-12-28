@@ -22,29 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired caption and fresh source Chromium
+          - group: Linked maker contact Chromium
             engine: chromium
             mode: app
-            suites: "optionalCaptionChoiceRetiredContact studioJoinedBrandCaptionSuggestion"
-          - group: Retired caption and fresh source WebKit
+            suites: "linkedBrandChoiceRetiredContact"
+          - group: Linked maker contact WebKit
             engine: webkit
             mode: app
-            suites: "webkitOptionalCaptionChoiceRetiredContact webkitParityStudioJoinedBrandCaptionSuggestion"
-          - group: Retired manual name and publish Chromium
+            suites: "webkitLinkedBrandChoiceRetiredContact"
+          - group: Linked product contact Chromium
             engine: chromium
             mode: app
-            suites: "optionalProductNameChoiceRetiredContact manualProductNameHandoff"
-          - group: Retired manual name and publish WebKit
+            suites: "linkedProductChoiceRetiredContact"
+          - group: Linked product contact WebKit
             engine: webkit
             mode: app
-            suites: "webkitOptionalProductNameChoiceRetiredContact webkitParityManualProductNameHandoff"
-          - group: Optional receipt scope policies
+            suites: "webkitLinkedProductChoiceRetiredContact"
+          - group: Linked choice fixture routing
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native optional choice source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 291 exact pinned synthetic source verifications
+      - name: Replay 292 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 c9d4e15d5763a90fec4ec938ae9d993dff6a0d60b4ee375971a216ac556190b3 --count 291
+          python3 bbt-ci/replay/replay.py --sha256 bc60f7e497800075181d5e5002e36a23b1ea8298d634f93e22908d9e48eb9d5d --count 292
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,13 +70,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify optional choice retirement policies
+      - name: Verify linked catalog choice baseline routing
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-photo-product-label.mjs scripts/test-upload-catalog-department.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual retired and fresh optional choices
+      - name: Verify actual linked catalog choice baseline
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:

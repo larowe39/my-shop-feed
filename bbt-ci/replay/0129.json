@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 292,
+    "name": "Verify reproduce stale linked maker and product contact after credential refresh",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/linked-choice-contact-reproduction\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"dd4f6cda8232effa6c0c18d31b4e22319ec3f8eb\" and m[\"baseSource\"]==\"deff825127e5049a225840dee8715b24855d0674\"\nassert m[\"baseOverlaySha256\"]==\"f301b5b8d8eefa6815361fdaa99a762b5c1bad8f74d580b611e30582a0dba837\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"32611762af7f3ebfc50868a3173bbfc041a66ac8bfcd06741916f73288dbed5a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact reproduce stale linked maker and product contact after credential refresh overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "bb3279610996405c5ef48f89c1400109f373be4583e3e85dc1b388d1c303ed03"
+  }
+]

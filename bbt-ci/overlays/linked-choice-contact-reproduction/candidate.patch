@@ -1,0 +1,113 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 9e9efc7d..98cde90d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -199,6 +199,10 @@ const baseSuites = Object.freeze({
+   integratedReviewedStarterPrivateSearch:{PENCHANT_SMOKE_REVIEWED_STARTER_LABEL:"1",PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE:"1",PENCHANT_SMOKE_REVIEWED_STARTER_SEARCH:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MANUAL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   integratedReviewedStarterPrivateBuyer:{PENCHANT_SMOKE_REVIEWED_STARTER_LABEL:"1",PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MANUAL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   integratedReviewedStarterOldSchema:{PENCHANT_SMOKE_REVIEWED_STARTER_LABEL:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MANUAL:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MISSING_SCHEMA:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  linkedBrandChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"brand"},
++  webkitLinkedBrandChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"brand",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  linkedProductChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"linked-product"},
++  webkitLinkedProductChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"linked-product",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   optionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption"},
+   webkitOptionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   optionalProductNameChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"product"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 52558dae..356a75c9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17450,17 +17450,22 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT){
+         const mode=process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,button=name=>page.getByRole("button",{name,exact:true});
+-        assert.ok(["caption","product"].includes(mode));
++        assert.ok(["caption","product","brand","linked-product"].includes(mode));
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true}),label=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").click()]);
+         await chooser.setFiles({name:"synthetic-optional-choice.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         const fixtureMaker={id:"7c650000-0000-4000-8000-000000000001",slug:"fixture-optional-maker",name:"Fixture Optional Maker"};
++        const fixtureProduct={id:"7c650000-0000-4000-8000-000000000002",brand_id:fixtureMaker.id,name:"Fixture Receiver",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}};
+         const generations=[];
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
+           const u=new URL(r.request().url()),q=u.searchParams,token=r.request().headers().authorization??"";
+-          if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Fixture Optional Maker%")return r.fulfill({json:[fixtureMaker]});
++          if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Fixture Optional Maker%"){
++            if(mode==="brand")generations.push(Number(token.match(/-reauth-(\d+)$/)?.[1]??1));
++            return r.fulfill({json:[fixtureMaker]});
++          }
+           if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+fixtureMaker.id){
+-            generations.push(Number(token.match(/-reauth-(\d+)$/)?.[1]??1));
++            if(q.has("name"))generations.push(Number(token.match(/-reauth-(\d+)$/)?.[1]??1));
++            if(mode==="linked-product"&&q.get("name")==="ilike.%Fixture Receiver%")return r.fulfill({json:[fixtureProduct]});
+           }
+           return r.fulfill({json:[]});
+         });
+@@ -17479,24 +17484,30 @@ test(discoveryPhotoRecovery
+         const text=mode==="caption"?"Red Bull Energy Drink on my workbench.":"Synthetic unlinked workshop object";
+         await caption.fill(text);
+         let choice,search;
+-        if(mode==="caption"){choice=button("Use caption suggestion: Red Bull, Red Bull Energy Drink");}
+-        else{
++        if(mode==="caption")choice=button("Use caption suggestion: Red Bull, Red Bull Energy Drink");
++        else if(mode==="brand"){
++          await brand.fill(fixtureMaker.name);choice=button("Brand suggestion: "+fixtureMaker.name);
++        }else{
+           await brand.fill(fixtureMaker.name);await button("Brand suggestion: "+fixtureMaker.name).press("Enter");
+-          search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill("Ceramic Workshop Mug");
+-          choice=button("Use typed product name without catalog link");
++          search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(mode==="product"?"Ceramic Workshop Mug":"Fixture Receiver");
++          choice=button(mode==="product"?"Use typed product name without catalog link":"Product suggestion: Fixture Receiver");
+         }
+-        await choice.waitFor();await choice.scrollIntoViewIfNeeded();
++        const ready=()=>choice.and(page.locator(':not([aria-disabled="true"])')).waitFor();
++        await ready();await choice.scrollIntoViewIfNeeded();
+         const bounds=await choice.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
+-        await rotate();await choice.waitFor();
+-        if(mode==="product"){
+-          assert.ok(generations.includes(2),"new credential actually completed the maker-scoped read");
++        await rotate();await ready();
++        if(mode!=="caption"){
++          assert.ok(generations.includes(2),"new credential actually completed the scoped catalog read");
+         }
+         await page.mouse.up();
+         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+         const verifyBlank=async()=>{
+           assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);
+           if(mode==="caption"){assert.equal(await brand.inputValue(),"","retired caption contact must not accept the suggestion");}
+-          else{assert.equal(await label.inputValue(),"","retired name handoff must not copy typed search");assert.equal(await search.inputValue(),"Ceramic Workshop Mug");}
++          else if(mode==="product"){assert.equal(await label.inputValue(),"","retired name handoff must not copy typed search");assert.equal(await search.inputValue(),"Ceramic Workshop Mug");}
++          else if(mode==="brand"){assert.equal(await brand.inputValue(),fixtureMaker.name);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0,"retired maker contact must not assign catalog brand");}
++          else{assert.equal(await search.inputValue(),"Fixture Receiver");assert.equal(await button("Change selected product").count(),0,"retired product contact must not assign catalog product");}
+         };
+         await verifyBlank();
+         // A previously held physical contact can emit a delayed compatibility click on the still-visible option.
+@@ -17504,7 +17515,9 @@ test(discoveryPhotoRecovery
+         await verifyBlank();assert.equal(cancelled,true,"retired compatibility click must be canceled");
+         await choice.press("Enter");
+         if(mode==="caption"){assert.equal(await brand.inputValue(),"Red Bull");await visibleText("Food & Drink · Filled from the product").waitFor();}
+-        else{assert.equal(await label.inputValue(),"Ceramic Workshop Mug");assert.equal(await button("Change selected product").count(),0);}
++        else if(mode==="product"){assert.equal(await label.inputValue(),"Ceramic Workshop Mug");assert.equal(await button("Change selected product").count(),0);}
++        else if(mode==="brand"){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).waitFor();}
++        else{await visibleText("Electronics · Filled from the product").waitFor();await button("Change selected product").waitFor();}
+         // Re-enter the same text with a fresh deliberate physical contact.
+         // An already-entered optional name must not be replaced by a caption hint.
+         if(mode==="caption"){
+@@ -17513,9 +17526,15 @@ test(discoveryPhotoRecovery
+           assert.equal(await label.inputValue(),"My deliberate manual name");
+           await label.fill("");await choice.waitFor();await choice.click();
+           assert.equal(await brand.inputValue(),"Red Bull");
+-        }else{
++        }else if(mode==="product"){
+           await label.fill("");await choice.waitFor();await choice.click();
+           assert.equal(await label.inputValue(),"Ceramic Workshop Mug");
++        }else if(mode==="brand"){
++          await brand.fill("");await brand.fill(fixtureMaker.name);await ready();await choice.click();
++          await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).waitFor();
++        }else{
++          await button("Change selected product").click();await search.fill("Fixture Receiver");await ready();await choice.click();
++          await visibleText("Electronics · Filled from the product").waitFor();
+         }
+         assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);
+         console.log("Optional choice: retired physical and compatibility contact rejected; fresh keyboard and physical acceptance preserved",mode);
