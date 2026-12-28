@@ -1,0 +1,76 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 98cde90d..565107c5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -203,6 +203,12 @@ const baseSuites = Object.freeze({
+   webkitLinkedBrandChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"brand",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   linkedProductChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"linked-product"},
+   webkitLinkedProductChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"linked-product",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  officialSourceAddRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"add"},
++  webkitOfficialSourceAddRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"add",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  officialSourceReplaceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"replace"},
++  webkitOfficialSourceReplaceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"replace",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  manualSourceRemoveRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"remove"},
++  webkitManualSourceRemoveRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT:"remove",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   optionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption"},
+   webkitOptionalCaptionChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"caption",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   optionalProductNameChoiceRetiredContact:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT:"product"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f734aef3..f6924ef9 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17448,6 +17448,54 @@ test(discoveryPhotoRecovery
+         await visibleText("Home · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+         assert.equal(await caption.inputValue(),"Fictional typo fallback caption");assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.ok(reads>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT){
++        const mode=process.env.PENCHANT_SMOKE_SOURCE_CHOICE_CONTACT,button=name=>page.getByRole("button",{name,exact:true});
++        assert.ok(["add","replace","remove"].includes(mode));
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true}),source=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").click()]);
++        await chooser.setFiles({name:"synthetic-source-choice.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        const text="Red Bull Energy Drink on the workbench.",redBull="https://www.redbull.com/us-en/energydrink/products/red-bull-energy-drink",zero="https://www.redbull.com/us-en/energydrink/products/red-bull-zero",manual="https://fixture.invalid/my-manual-source";
++        await caption.fill(text);await button("Use caption suggestion: Red Bull, Red Bull Energy Drink").press("Enter");
++        await visibleText("Food & Drink · Filled from the product").waitFor();
++        assert.equal(await source.inputValue(),"");
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),remove=button("Remove source link");
++        let choice=add,retained="",accepted=redBull;
++        if(mode==="replace"){
++          await add.press("Enter");assert.equal(await source.inputValue(),redBull);
++          await button("Change selected product").press("Enter");await button("Product suggestion: Red Bull Zero").press("Enter");
++          await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();choice=replace;retained=redBull;accepted=zero;
++        }
++        if(mode==="remove"){await source.fill(manual);choice=remove;retained=manual;accepted="";}
++        assert.equal(await source.inputValue(),retained);
++        await choice.waitFor();await choice.scrollIntoViewIfNeeded();
++        const bounds=await choice.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();
++        await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++          const old=JSON.parse(localStorage.getItem(key));
++          const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!response.ok)throw Error("Synthetic credential refresh failed");const issued=await response.json();
++          if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer synthetic credential");
++          const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++          await new Promise(r=>setTimeout(r,150));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));channel.close();
++        },{origin,email:testerEmail,password:testerPassword});
++        await choice.waitFor();await page.mouse.up();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
++        const unchanged=async()=>{assert.equal(await source.inputValue(),retained,"retired source "+mode+" contact must not change the source");assert.equal(await caption.inputValue(),text);assert.equal(await brand.inputValue(),"Red Bull");assert.equal(publishWrites,0);};
++        await unchanged();
++        const cancelled=await choice.evaluate(node=>!node.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1})));
++        await unchanged();assert.equal(cancelled,true,"retired source compatibility click must be canceled");
++        await choice.press("Enter");assert.equal(await source.inputValue(),accepted);
++        // Fresh physical acceptance is still available. For removal this
++        // also protects a manually entered source from inherited intent.
++        if(mode==="add"){await remove.press("Enter");await add.click();assert.equal(await source.inputValue(),redBull);}
++        else if(mode==="remove"){await source.fill(manual);await remove.click();assert.equal(await source.inputValue(),"");}
++        else{
++          await button("Change selected product").press("Enter");await button("Product suggestion: Red Bull Energy Drink").press("Enter");
++          await replace.click();assert.equal(await source.inputValue(),redBull);
++        }
++        assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++        assert.deepEqual(failures,[]);console.log("Source choice: retired contact rejected; fresh deliberate "+mode+" permitted");return;
++      }
+       if(process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT){
+         const mode=process.env.PENCHANT_SMOKE_OPTIONAL_CHOICE_CONTACT,button=name=>page.getByRole("button",{name,exact:true});
+         assert.ok(["caption","product","brand","linked-product"].includes(mode));

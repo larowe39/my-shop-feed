@@ -22,29 +22,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Linked maker contact and spelling Chromium
+          - group: Source add Chromium
             engine: chromium
             mode: app
-            suites: "linkedBrandChoiceRetiredContact localBrandSpellingReviewOn optionalCaptionChoiceRetiredContact"
-          - group: Linked maker and session refresh WebKit
+            suites: "officialSourceAddRetiredContact"
+          - group: Source add WebKit
             engine: webkit
             mode: app
-            suites: "webkitLinkedBrandChoiceRetiredContact webkitUploadCatalogSessionRotation webkitLocalBrandSpellingReviewOn"
-          - group: Linked product and progressive keyboard Chromium
+            suites: "webkitOfficialSourceAddRetiredContact"
+          - group: Source replace Chromium
             engine: chromium
             mode: app
-            suites: "linkedProductChoiceRetiredContact localProductSpellingReviewOn studioProgressiveKeyboardKeepsHighlightedProduct"
-          - group: Linked product and manual publish WebKit
+            suites: "officialSourceReplaceRetiredContact"
+          - group: Source replace WebKit
             engine: webkit
             mode: app
-            suites: "webkitLinkedProductChoiceRetiredContact webkitOptionalProductNameChoiceRetiredContact webkitParityManualProductNameHandoff"
-          - group: Exact row contact and catalog policies
+            suites: "webkitOfficialSourceReplaceRetiredContact"
+          - group: Manual source remove Chromium
+            engine: chromium
+            mode: app
+            suites: "manualSourceRemoveRetiredContact"
+          - group: Manual source remove WebKit
+            engine: webkit
+            mode: app
+            suites: "webkitManualSourceRemoveRetiredContact"
+          - group: Source contact baseline routing
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native catalog row source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -53,11 +57,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 293 exact pinned synthetic source verifications
+      - name: Replay 294 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b859418cddbb18d0eb43cfd37eca866d67221fec2e131bdb8f86d058b3f97501 --count 293
+          python3 bbt-ci/replay/replay.py --sha256 604dd7059856d50d174747e5f2306153dcd799979933ed1c419bd8b29f5677a2 --count 294
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -74,13 +78,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact catalog row contact policies
+      - name: Verify source contact baseline routing
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-photo-product-label.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-upload-catalog-department.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual linked catalog contact and fresh acceptance
+      - name: Verify actual source contact baseline
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
