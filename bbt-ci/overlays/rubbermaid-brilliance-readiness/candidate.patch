@@ -1,0 +1,112 @@
+diff --git a/scripts/staging/read-rubbermaid-brilliance-readiness.sql b/scripts/staging/read-rubbermaid-brilliance-readiness.sql
+new file mode 100644
+index 00000000..3dea1781
+--- /dev/null
++++ b/scripts/staging/read-rubbermaid-brilliance-readiness.sql
+@@ -0,0 +1,73 @@
++-- Ten named Brilliance material/capacity component parents; set pages are provenance only.
++-- Designated Staging only after separate approval. No photo, account or actual source URL offer.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values
++ ('rubbermaid-brilliance-glass-1-3-cup-food-storage-container','Brilliance Glass 1.3 Cup Food Storage Container','rubbermaid-brilliance-glass','Brilliance Glass'),
++ ('rubbermaid-brilliance-glass-2-cup-food-storage-container','Brilliance Glass 2 Cup Food Storage Container','rubbermaid-brilliance-glass','Brilliance Glass'),
++ ('rubbermaid-brilliance-glass-3-2-cup-food-storage-container','Brilliance Glass 3.2 Cup Food Storage Container','rubbermaid-brilliance-glass','Brilliance Glass'),
++ ('rubbermaid-brilliance-glass-4-7-cup-food-storage-container','Brilliance Glass 4.7 Cup Food Storage Container','rubbermaid-brilliance-glass','Brilliance Glass'),
++ ('rubbermaid-brilliance-glass-8-cup-food-storage-container','Brilliance Glass 8 Cup Food Storage Container','rubbermaid-brilliance-glass','Brilliance Glass'),
++ ('rubbermaid-brilliance-plastic-0-5-cup-food-storage-container','Brilliance Plastic 0.5 Cup Food Storage Container','rubbermaid-brilliance-plastic','Brilliance Plastic'),
++ ('rubbermaid-brilliance-plastic-1-3-cup-food-storage-container','Brilliance Plastic 1.3 Cup Food Storage Container','rubbermaid-brilliance-plastic','Brilliance Plastic'),
++ ('rubbermaid-brilliance-plastic-3-2-cup-food-storage-container','Brilliance Plastic 3.2 Cup Food Storage Container','rubbermaid-brilliance-plastic','Brilliance Plastic'),
++ ('rubbermaid-brilliance-plastic-4-7-cup-food-storage-container','Brilliance Plastic 4.7 Cup Food Storage Container','rubbermaid-brilliance-plastic','Brilliance Plastic'),
++ ('rubbermaid-brilliance-plastic-9-6-cup-food-storage-container','Brilliance Plastic 9.6 Cup Food Storage Container','rubbermaid-brilliance-plastic','Brilliance Plastic')
++), lane as (
++ select count(*) as lane_count from public.catalog_subcategories s
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='food-storage' and s.name='Food Storage'
++), family as (
++ select f.slug,f.name,count(*) as family_count from public.catalog_product_families f
++ join public.catalog_brands b on b.id=f.brand_id
++ join public.catalog_subcategories s on s.id=f.subcategory_id
++ join public.catalog_subcategories r on r.id=s.parent_subcategory_id
++ join public.catalog_categories c on c.id=s.category_id
++ where b.slug='rubbermaid' and b.name='Rubbermaid'
++ and c.slug='home' and c.name='Home' and r.slug='kitchen' and r.name='Kitchen'
++ and r.category_id=s.category_id and r.parent_subcategory_id is null
++ and s.slug='food-storage' and s.name='Food Storage'
++ and (f.slug,f.name) in (('rubbermaid-brilliance-glass','Brilliance Glass'),('rubbermaid-brilliance-plastic','Brilliance Plastic'))
++ group by f.slug,f.name
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='rubbermaid' and b.name='Rubbermaid') as maker_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='rubbermaid' and lower(regexp_replace(trim(p.name),'[[:space:]]+',' ','g'))=lower(e.product_name)) as normalized_name_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='rubbermaid' and b.name='Rubbermaid' and p.name=e.product_name) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home' and c.name='Home'
++    and s.slug='food-storage' and s.name='Food Storage' and root.slug='kitchen' and root.name='Kitchen'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.model_number is null and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 or normalized_name_count>1 then 'ambiguous-identity'
++      when exact_identity<>1 or normalized_name_count<>1 then 'identity-mismatch'
++      when (select lane_count from lane)<>1 or coalesce((select family_count from family where slug=family_slug and name=family_name),0)<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-parent' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public named material and capacity component parent metadata only, no retail offer or photo identity',
++ 'food_storage_lane_count',(select lane_count from lane),'glass_family_count',coalesce((select family_count from family where slug='rubbermaid-brilliance-glass'),0),
++ 'plastic_family_count',coalesce((select family_count from family where slug='rubbermaid-brilliance-plastic'),0),
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
++ 'rubbermaid_brilliance_parents_present',count(*)=10 and bool_and(outcome='exact-reviewed-parent'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as rubbermaid_brilliance_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-rubbermaid-brilliance-readiness.mjs b/scripts/test-staging-rubbermaid-brilliance-readiness.mjs
+new file mode 100644
+index 00000000..7a8fe375
+--- /dev/null
++++ b/scripts/test-staging-rubbermaid-brilliance-readiness.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/rubbermaid.json" with {type:"json"};
++test("Rubbermaid component readiness separates material families, capacity and set model from individual parent",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-rubbermaid-brilliance-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'drinkware','Drinkware');insert into catalog_brands values(1,'rubbermaid','Rubbermaid'),(2,'anchor-hocking','Anchor Hocking');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].rubbermaid_brilliance_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.food_storage_lane_count,r.glass_family_count,r.plastic_family_count],[10,0,0,0,0]);
++ await db.exec("insert into catalog_subcategories values(3,1,1,'food-storage','Food Storage');insert into catalog_product_families values(1,1,3,'rubbermaid-brilliance-glass','Brilliance Glass'),(2,1,3,'rubbermaid-brilliance-plastic','Brilliance Plastic');");
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,3,$4,'active')",[i+1,p.slug,p.name,p.family.endsWith("glass")?1:2]);
++ r=await read();assert.deepEqual([r.expected_count,r.exact_count,r.food_storage_lane_count,r.glass_family_count,r.plastic_family_count],[10,10,1,1,1]);assert.equal(r.rubbermaid_brilliance_parents_present,true);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="outcome,product_slug"));
++ // A duplicate family must fail only its own material, not all parents.
++ await db.exec("insert into catalog_product_families values(3,1,3,'rubbermaid-brilliance-glass','Brilliance Glass')");
++ r=await read();assert.equal(r.glass_family_count,2);assert.equal(r.plastic_family_count,1);assert.equal(r.exact_count,5);
++ await db.exec("delete from catalog_product_families where id=3;insert into catalog_subcategories values(4,1,1,'food-storage','Food Storage')");
++ r=await read();assert.equal(r.food_storage_lane_count,2);assert.equal(r.exact_count,0);
++ await db.exec("delete from catalog_subcategories where id=4;update catalog_products set family_id=2 where id=1;update catalog_products set brand_id=2 where id=2;update catalog_products set model_number='2118308' where id=3;delete from catalog_products where id=4;insert into catalog_product_variants values(1,5,'fixture-set');update catalog_products set status='inactive' where id=6;");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values(99,'fixture-other-name',$1,1,3,2,'active')",[doc.products[6].name.toUpperCase().replaceAll(" ","  ")]);
++ r=await read();assert.equal(r.rubbermaid_brilliance_parents_present,false);assert.equal(r.exact_count,3);
++ const outcome=i=>r.rows.find(row=>row.product_slug===doc.products[i].slug)?.outcome;
++ assert.deepEqual([0,1,2,3,4,5,6,7,8,9].map(outcome),["path-family-mismatch","identity-mismatch","unexpected-package-or-status","missing-parent","unexpected-package-or-status","unexpected-package-or-status","ambiguous-identity","exact-reviewed-parent","exact-reviewed-parent","exact-reviewed-parent"]);
++});

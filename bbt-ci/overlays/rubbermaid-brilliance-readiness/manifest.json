@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "1d630b3ae0cca5cb48744c41b612c82afebb8764",
+  "baseSource": "92d2ff6485147152128ddecd88ae3680d99caebf",
+  "baseOverlaySha256": "b964f63659f63de30239ee1e9466bd77e6bb07c6a2805c0af4b23f5eb44c0df8",
+  "patchSha256": "0c14d50233160f9707fb685e1d77c3b9900ac6321774a2336c407b0b12a98148",
+  "files": [
+    {
+      "path": "scripts/staging/read-rubbermaid-brilliance-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "811a10020e0cc991aab96984abb47bcfe5e6b56dbae845a4816043900f235102"
+    },
+    {
+      "path": "scripts/test-staging-rubbermaid-brilliance-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c00418f044ea7425eb4180ea2a927752cc9308649e682548d3d635b183c80699"
+    }
+  ]
+}

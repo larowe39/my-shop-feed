@@ -22,23 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Food Storage maker confirmation and typed off Anchor Hocking Chromium
-            engine: chromium
-            mode: app
-            suites: "anchorHockingTrueLockPrintedCreatorViewer anchorHockingTrueLockTypedCreatorViewer"
-          - group: Food Storage maker confirmation and typed off Anchor Hocking WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitAnchorHockingTrueLockPrintedCreatorViewer webkitAnchorHockingTrueLockTypedCreatorViewer"
-          - group: Food Storage maker confirmation and typed off Rubbermaid Chromium
-            engine: chromium
-            mode: app
-            suites: "rubbermaidBrilliancePrintedCreatorViewer rubbermaidBrillianceTypedCreatorViewer"
-          - group: Food Storage maker confirmation and typed off Rubbermaid WebKit
-            engine: webkit
-            mode: app
-            suites: "webkitRubbermaidBrilliancePrintedCreatorViewer webkitRubbermaidBrillianceTypedCreatorViewer"
-          - group: Exact Safari review and maker-only policy gates
+          - group: Disposable Rubbermaid individual material and capacity readiness
             engine: none
             mode: policy
             suites: ""
@@ -49,11 +33,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 318 exact pinned synthetic source verifications
+      - name: Replay 319 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 fa776edb7a823e3e8446f686df136f8871e372d358cb2aa28fd07e507027a98b --count 318
+          python3 bbt-ci/replay/replay.py --sha256 1ac599923a586e7bb62a8e21364f8fdb2eb6cb2bde0e952ea357c6251e67dfc1 --count 319
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,12 +54,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Food Storage material, maker and capacity policies
+      - name: Verify exact Food Storage read-only material and capacity readiness
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:test
-          node --test scripts/test-food-storage-printed-maker-policy.mjs scripts/test-reviewed-rubbermaid-catalog.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
+          node --test scripts/test-staging-rubbermaid-brilliance-readiness.mjs scripts/test-staging-anchor-hocking-truelock-readiness.mjs scripts/test-food-storage-printed-maker-policy.mjs scripts/test-reviewed-rubbermaid-catalog.mjs scripts/test-reviewed-anchor-hocking-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs
           npx --no-install tsc --noEmit
       - name: Verify Food Storage explicit local maker selection and returning viewer
         if: matrix.mode == 'app'
