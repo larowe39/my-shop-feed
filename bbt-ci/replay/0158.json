@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 321,
+    "name": "Verify Use reviewed loopback transport for held private collection proof",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cloud-collection-held-renewal-loopback\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"2e1766ddf1dddb7e10eaee37f05ab377739285c0\" and m[\"baseSource\"]==\"0c4d5307a20c84225a973056c94c55021864bd23\"\nassert m[\"baseOverlaySha256\"]==\"84e0f5f16e08e98a9a55706b9ea96a73bf0c6dd8b54e279b23637eb00ca8db12\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"20b2cb2eef6c53157abc86b51be512db2d6153df9d55e5e649bf96afcc733ca9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Use reviewed loopback transport for held private collection proof overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "cc39b8346c052079653b55b5d585cc947449b07647eca3e56036296c83fca1dd"
+  }
+]

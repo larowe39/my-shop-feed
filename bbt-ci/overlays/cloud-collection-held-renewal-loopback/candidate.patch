@@ -1,0 +1,13 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4c2b5397..fd8b303b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14754,7 +14754,7 @@ test(discoveryPhotoRecovery
+             firstBody=req.postDataJSON();firstHeader=req.headers().authorization;
+             assert.equal(firstBody.p_expected_revision,"0");
+             assert.deepEqual(firstBody.p_document,{nextId:2,lists:[{id:1,name,photoIds:[]}]});
+-            const body=applied?await readCommittedCollectionFixtureResponse(await route.fetch(),"1"):JSON.stringify({message:"Synthetic held unapplied write"});
++            const body=applied?await readCommittedCollectionFixtureResponse(await fetchRoute(route),"1"):JSON.stringify({message:"Synthetic held unapplied write"});
+             heldStart();await held;
+             return route.fulfill({status:applied?200:503,contentType:"application/json",body}).catch(()=>{});
+           }

@@ -49,11 +49,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 320 exact pinned synthetic source verifications
+      - name: Replay 321 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 1a6479311ac220a0ee3a0b6c35e437763511652e4372a36298480b2115901d6d --count 320
+          python3 bbt-ci/replay/replay.py --sha256 a011c7dcb4a504a749e432b048cef80ff61cb1498794cc423955f5b1907833f9 --count 321
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
