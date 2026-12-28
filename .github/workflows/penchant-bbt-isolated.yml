@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Legacy typed barcode exact receipt Chromium
+          - group: Tamron lens exact creator viewer source Chromium
             engine: chromium
             mode: app
-            suites: "taggedComposerBarcodeLookup"
-          - group: Legacy photo barcode exact receipt Chromium
-            engine: chromium
+            suites: "tamronLensCreatorViewerSourceOn"
+          - group: Sigma lens exact creator viewer source off WebKit
+            engine: webkit
             mode: app
-            suites: "pickedPhotoBarcodeSuggestion"
-          - group: Ranked selected-maker barcode coherence Chromium
-            engine: chromium
-            mode: app
-            suites: "makerBarcodeReplyFence"
-          - group: Exact selected-maker barcode response policies
+            suites: "webkitSigmaLensCreatorViewerSourceOff"
+          - group: Reviewed lens parent and source policies
             engine: none
             mode: policy
             suites: ""
-          - group: Exact paired native catalog barcode source map
+          - group: Paired native lens parent source maps
             engine: none
             mode: native
             suites: ""
@@ -49,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 254 exact pinned synthetic source verifications
+      - name: Replay 255 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6ffc8ebf2eb2ec4ec4f005898e2b73108afea883ea2c9beca8fa569b07e2d263 --count 254
+          python3 bbt-ci/replay/replay.py --sha256 316216b6cb3714a8fa00b0d8bd70865bd34cbb4b3d19ffb6bb6b7104c877b027 --count 255
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,24 +66,27 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact selected-maker barcode response policies
+      - name: Verify reviewed lens and parent source policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-upload-product-response-coherence.mjs scripts/test-indexed-variant-barcode.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
+          node scripts/sync-upload-catalog-starter.mjs --check && node scripts/reviewed-catalog-baseline.mjs --check
+          node --test scripts/test-reviewed-lens-parents.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-mirrorless-parents.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual typed and photo barcode identity
+      - name: Verify actual lens creator to viewer
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --suite "$SUITES"
-      - name: Verify exact paired native catalog barcode source map
+      - name: Verify exact paired native lens parent sources
         if: matrix.mode == 'native'
         timeout-minutes: 12
         env:
@@ -97,8 +96,9 @@ jobs:
           EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1"
           EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1"
           EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK: "1"
-          EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "0"
+          EXPO_PUBLIC_PENCHANT_PRODUCT_SUGGESTION_RANK: "1"
+          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["lib/uploadCatalog.ts","lib/uploadProductResponseCoherence.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Two exact paired native catalog barcode sources verified.");' "$RUNNER_TEMP/penchant-native"
+          node --input-type=module -e 'import {verifyNativeExportSources as verify} from "./scripts/verify-native-export-sources.mjs"; await verify(process.argv[1],["app/(tabs)/upload.tsx","lib/officialProductSource.ts","lib/creatorTaggedFitnessBrowse.ts"],process.cwd(),{onlyPlatforms:["ios","android"]});console.log("Three exact paired native lens sources verified.");' "$RUNNER_TEMP/penchant-native"

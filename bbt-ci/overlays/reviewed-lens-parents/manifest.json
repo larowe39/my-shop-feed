@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "60c8780149ecaaf49e3b39c3359ddfd3b29ca778",
+  "baseSource": "db398fc22af73bb913009e15407a3c4174453275",
+  "baseOverlaySha256": "dd03853657f67c74ca27c4c4b30207478932acc70a9283b6bfc80d4eb96222e1",
+  "patchSha256": "c2698d41ec546489454ef4576491ebf0426963f864cbed9d4320a3c2488ec2cb",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "925f4be198dc05eb6a8a9ee9130b2055895c9ce435761f2551a7af5dc3e6cae9",
+      "afterSha256": "6007ce75d6ace2917d17aabb54e6d656119a07042691d02cf4c6bccda9a621cf"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/sigma.json",
+      "beforeSha256": "deda214bfac82c431852f4f67cf9001f322eb712e7c809dc322e86fb6670b8c2",
+      "afterSha256": "e09d09c90d2049ea7831589e0485b645818ea5257064cd81ab6ac104ec828db3"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/tamron.json",
+      "beforeSha256": "b733d8ef451e786ec70658df683e2286f6bcd5a966232b2a9a90c0996983192e",
+      "afterSha256": "43f99b2b3da796349014f61d72b6fa21ca37fc4a0359ebda01fd6fbfe8a74352"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "cc88334d909e59d6ecf9fe66fdc03a62daf2410f078054085c242a291401a503",
+      "afterSha256": "e5b4909597215fda2c3633c2709d2f92f0ad5ff1f4d3714e2fa132a87f401a8e"
+    },
+    {
+      "path": "docs/reviewed-lens-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "287a2c30dfee9afff76d87cb2c88231fe488874a748fba79737fd05b7013c018"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "45e9aed1c853ed4772e24984487db7a4fc9f628bebf11d29c3dc087e7de91e94",
+      "afterSha256": "0c4b37c29615ddcaaf8204969af483e99e49afe2b3e9bd5e4dabcd493b3d34c1"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "1f2f256e67c113966311d334b9a9accac40403eab7b25fc4f7f5856ec342e2b0",
+      "afterSha256": "46faf85b11251972e61ff4a144bf2801cedd5fdf28eec3e9c508d66f06956058"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "95c81158e8d801a6c5ef8379c77f8c628122df2846f8fc47fad1b81a27c5beda",
+      "afterSha256": "477435f9301d742ad81e86c46b77f003d284932d4ced6dd00e1faa73aedfe9b6"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "899f9d70806bcac63fdd326a7d2e5bace2f0f46c3eb0cce118365bd6b797b0f0",
+      "afterSha256": "4eb3af28b5fb73df45e251ece3797d34dc7e31369ac65bd755cc7ad6f85825e7"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "142de4bb05a7a58a601e0833d80459876481c2415054bef6e9c5d5f7a152bf87",
+      "afterSha256": "525c976458709a46ef8d9d613b1c5b92b77795ef06172539630e912587cbaa7d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "4e4d5bbe5cd7ea7da353358532125e3af9f97fbfb6787ae4e82f1e6eb32ebe0e",
+      "afterSha256": "fa949179391f606a1997c59dc9ee8c0d7fe536a57a0563de68dce7750ab51b7a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9435a7eb044278ffd65c8e0b72033cd2d47a0181cb337849482d57b73d828aa1",
+      "afterSha256": "cebd0bcf64c6a308584d94b26b03fff022d730010ea231c89ba16ef9aba9d7c2"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c426292ccd55ed226add9b94e132dc0a566fb098d1585750ee517647275bd048",
+      "afterSha256": "7fa12b05907ab7df22eb4dfebec136651ee895eafeb69382e1f4604b4dc525e5"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "71e32c706266e734f6aa88451cde307665aab4d74daba17b920cb8a550c832a2",
+      "afterSha256": "6b792731ad1cbec450427ac7522e463882e9a3f1563a56da6d61a2e8250d3a9c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "bf5440ce7acf823ce2f2b6126e273c22d4796c0f726a7163df92cd4d79444621",
+      "afterSha256": "91f47edc6238466d947c0732649fa8ab11d7c551a3d9ff080a428d249f00e639"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "aabdcb87364f2cdaf63a4b26aaf3f2ef619181a9b680e1b0055932c51a3ae576",
+      "afterSha256": "dfa72706be4d4b6afb0a2d58b0741be030cb0321efed2b6a9e35727cec2bb18a"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8a4e50eb3b8851f7c353976fddec0d8b1dc2b4e4a4814f95bfe66b0fc91ed452",
+      "afterSha256": "10074ab6bb42c18000b08d1af0ba308f1ce260d03529590e5d8c819ab81e17ea"
+    },
+    {
+      "path": "scripts/test-reviewed-lens-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6b445878bfe9ae27407be14c14e6300df6b82bfdb1e45522703ac1967822d80e"
+    }
+  ]
+}

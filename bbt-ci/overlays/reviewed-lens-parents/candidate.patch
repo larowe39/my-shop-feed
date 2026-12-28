@@ -1,0 +1,546 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 4ae359b..6cbfffc 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -2021,6 +2021,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official bicycle parent page only. Your photo does not establish frame size, color, configuration, model year or authenticity.</Text>}
+                 {officialSource&&reviewedTentParentSource(officialSource)&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official tent parent page only. Confirm the exact capacity and generation yourself; your photo does not establish color, accessories, configuration or authenticity.</Text>}
++                {officialSource&&["sigma","tamron"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official lens parent page only. Confirm the exact generation and mount yourself; a photo does not establish compatibility, mount or bundle.</Text>}
+                 {officialSource&&taggedProduct?.category==="watches"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official watch reference page only. Confirm your exact model yourself; a photo does not establish authenticity, condition or value.</Text>}
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/zz-batch-2/sigma.json b/catalog-data/electronics/zz-batch-2/sigma.json
+index b571a2b..c37ae8a 100644
+--- a/catalog-data/electronics/zz-batch-2/sigma.json
++++ b/catalog-data/electronics/zz-batch-2/sigma.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"sigma","name":"Sigma","websiteUrl":"https://www.sigma-global.com","description":"Sigma cameras and lenses"},"families":[{"slug":"art","name":"Art Lenses","subcategoryPath":["cameras"]},{"slug":"contemporary","name":"Contemporary Lenses","subcategoryPath":["cameras"]},{"slug":"sports","name":"Sports Lenses","subcategoryPath":["cameras"]},{"slug":"fp","name":"fp Cameras","subcategoryPath":["cameras","mirrorless"]}],"products":[{"slug":"sigma-18-35-f1-8-dc-hsm-art","name":"18-35mm F1.8 DC HSM Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-24-70-f2-8-dg-dn-art","name":"24-70mm F2.8 DG DN Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-28-70-f2-8-dg-dn-contemporary","name":"28-70mm F2.8 DG DN Contemporary","family":"contemporary","subcategoryPath":["cameras"]},{"slug":"sigma-35-f1-4-dg-dn-art","name":"35mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-50-f1-4-dg-dn-art","name":"50mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-85-f1-4-dg-dn-art","name":"85mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-105-f2-8-dg-dn-macro-art","name":"105mm F2.8 DG DN Macro Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-14-24-f2-8-dg-dn-art","name":"14-24mm F2.8 DG DN Art","family":"art","subcategoryPath":["cameras"]},{"slug":"sigma-16-28-f2-8-dg-dn-contemporary","name":"16-28mm F2.8 DG DN Contemporary","family":"contemporary","subcategoryPath":["cameras"]},{"slug":"sigma-150-600-f5-6-3-dg-dn-sports","name":"150-600mm F5-6.3 DG DN Sports","family":"sports","subcategoryPath":["cameras"]},{"slug":"sigma-60-600-f4-5-6-3-dg-dn-sports","name":"60-600mm F4.5-6.3 DG DN Sports","family":"sports","subcategoryPath":["cameras"]},{"slug":"sigma-23-f1-4-dc-dn-contemporary","name":"23mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras"]},{"slug":"sigma-30-f1-4-dc-dn-contemporary","name":"30mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras"]},{"slug":"sigma-56-f1-4-dc-dn-contemporary","name":"56mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras"]},{"slug":"sigma-fp-l","name":"fp L","family":"fp","subcategoryPath":["cameras","mirrorless"]},{"slug":"sigma-fp","name":"fp","family":"fp","subcategoryPath":["cameras","mirrorless"]}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"sigma","name":"Sigma","websiteUrl":"https://www.sigma-global.com","description":"Sigma cameras and lenses"},"families":[{"slug":"art","name":"Art Lenses","subcategoryPath":["cameras","lenses"]},{"slug":"contemporary","name":"Contemporary Lenses","subcategoryPath":["cameras","lenses"]},{"slug":"sports","name":"Sports Lenses","subcategoryPath":["cameras","lenses"]},{"slug":"fp","name":"fp Cameras","subcategoryPath":["cameras","mirrorless"]}],"products":[{"slug":"sigma-18-35-f1-8-dc-hsm-art","name":"18-35mm F1.8 DC HSM Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-24-70-f2-8-dg-dn-art","name":"24-70mm F2.8 DG DN Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-28-70-f2-8-dg-dn-contemporary","name":"28-70mm F2.8 DG DN Contemporary","family":"contemporary","subcategoryPath":["cameras","lenses"],"status":"active","source":{"type":"manufacturer","url":"https://www.sigmaphoto.com/28-70mm-f2-8-dg-dn-c","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"sigma-35-f1-4-dg-dn-art","name":"35mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-50-f1-4-dg-dn-art","name":"50mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-85-f1-4-dg-dn-art","name":"85mm F1.4 DG DN Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-105-f2-8-dg-dn-macro-art","name":"105mm F2.8 DG DN Macro Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-14-24-f2-8-dg-dn-art","name":"14-24mm F2.8 DG DN Art","family":"art","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-16-28-f2-8-dg-dn-contemporary","name":"16-28mm F2.8 DG DN Contemporary","family":"contemporary","subcategoryPath":["cameras","lenses"],"status":"active","source":{"type":"manufacturer","url":"https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"sigma-150-600-f5-6-3-dg-dn-sports","name":"150-600mm F5-6.3 DG DN Sports","family":"sports","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-60-600-f4-5-6-3-dg-dn-sports","name":"60-600mm F4.5-6.3 DG DN Sports","family":"sports","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-23-f1-4-dc-dn-contemporary","name":"23mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-30-f1-4-dc-dn-contemporary","name":"30mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-56-f1-4-dc-dn-contemporary","name":"56mm F1.4 DC DN Contemporary","family":"contemporary","subcategoryPath":["cameras","lenses"]},{"slug":"sigma-fp-l","name":"fp L","family":"fp","subcategoryPath":["cameras","mirrorless"]},{"slug":"sigma-fp","name":"fp","family":"fp","subcategoryPath":["cameras","mirrorless"]},{"slug":"sigma-24-70-f2-8-dg-dn-ii-art","name":"24-70mm F2.8 DG DN II Art","family":"art","subcategoryPath":["cameras","lenses"],"status":"active","source":{"type":"manufacturer","url":"https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]}]}
+diff --git a/catalog-data/electronics/zz-batch-2/tamron.json b/catalog-data/electronics/zz-batch-2/tamron.json
+index b7f1d87..03c6d15 100644
+--- a/catalog-data/electronics/zz-batch-2/tamron.json
++++ b/catalog-data/electronics/zz-batch-2/tamron.json
+@@ -1 +1 @@
+-{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"tamron","name":"Tamron","websiteUrl":"https://www.tamron.com","description":"Tamron camera lenses"},"families":[{"slug":"mirrorless-zooms","name":"Mirrorless Zooms","subcategoryPath":["cameras"]},{"slug":"primes","name":"Prime Lenses","subcategoryPath":["cameras"]}],"products":[{"slug":"tamron-17-28-f2-8-di-iii-rxd","name":"17-28mm F2.8 Di III RXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-20-40-f2-8-di-iii-vxd","name":"20-40mm F2.8 Di III VXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-28-75-f2-8-di-iii-vxd-g2","name":"28-75mm F2.8 Di III VXD G2","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-28-200-f2-8-5-6-di-iii-rxd","name":"28-200mm F2.8-5.6 Di III RXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-35-150-f2-2-8-di-iii-vxd","name":"35-150mm F2-2.8 Di III VXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-50-400-f4-5-6-3-di-iii-vc-vxd","name":"50-400mm F4.5-6.3 Di III VC VXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-70-180-f2-8-di-iii-vxd-g2","name":"70-180mm F2.8 Di III VXD G2","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-150-500-f5-6-7-di-iii-vc-vxd","name":"150-500mm F5-6.7 Di III VC VXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-11-20-f2-8-di-iii-a-rxd","name":"11-20mm F2.8 Di III-A RXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-17-70-f2-8-di-iii-a-vc-rxd","name":"17-70mm F2.8 Di III-A VC RXD","family":"mirrorless-zooms","subcategoryPath":["cameras"]},{"slug":"tamron-20-f2-8-di-iii-osd-m1-2","name":"20mm F2.8 Di III OSD M1:2","family":"primes","subcategoryPath":["cameras"]},{"slug":"tamron-24-f2-8-di-iii-osd-m1-2","name":"24mm F2.8 Di III OSD M1:2","family":"primes","subcategoryPath":["cameras"]}]}
++{"kind":"catalog","version":1,"category":"electronics","brand":{"slug":"tamron","name":"Tamron","websiteUrl":"https://www.tamron.com","description":"Tamron camera lenses"},"families":[{"slug":"mirrorless-zooms","name":"Mirrorless Zooms","subcategoryPath":["cameras","lenses"]},{"slug":"primes","name":"Prime Lenses","subcategoryPath":["cameras","lenses"]}],"products":[{"slug":"tamron-17-28-f2-8-di-iii-rxd","name":"17-28mm F2.8 Di III RXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-20-40-f2-8-di-iii-vxd","name":"20-40mm F2.8 Di III VXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-28-75-f2-8-di-iii-vxd-g2","name":"28-75mm F2.8 Di III VXD G2","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"A063","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-28-200-f2-8-5-6-di-iii-rxd","name":"28-200mm F2.8-5.6 Di III RXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-35-150-f2-2-8-di-iii-vxd","name":"35-150mm F2-2.8 Di III VXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"A058","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-50-400-f4-5-6-3-di-iii-vc-vxd","name":"50-400mm F4.5-6.3 Di III VC VXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"A067","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/50-400mm-f-4-5-6-3-di-iii-vc-vxd/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-70-180-f2-8-di-iii-vxd-g2","name":"70-180mm F2.8 Di III VC VXD G2","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"aliases":["70-180mm F2.8 Di III VXD G2"],"modelNumber":"A065","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/tamron-70-180mm-f-2-8-di-iii-vc-vxd-g2/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-150-500-f5-6-7-di-iii-vc-vxd","name":"150-500mm F5-6.7 Di III VC VXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-11-20-f2-8-di-iii-a-rxd","name":"11-20mm F2.8 Di III-A RXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"B060","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/11-20mm-f-2-8-di-iii-a-rxd/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-17-70-f2-8-di-iii-a-vc-rxd","name":"17-70mm F2.8 Di III-A VC RXD","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"B070","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/17-70mm-f-2-8-di-iii-a-vc-rxd/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]},{"slug":"tamron-20-f2-8-di-iii-osd-m1-2","name":"20mm F2.8 Di III OSD M1:2","family":"primes","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-24-f2-8-di-iii-osd-m1-2","name":"24mm F2.8 Di III OSD M1:2","family":"primes","subcategoryPath":["cameras","lenses"]},{"slug":"tamron-16-30-f2-8-di-iii-vxd-g2","name":"16-30mm F2.8 Di III VXD G2","family":"mirrorless-zooms","subcategoryPath":["cameras","lenses"],"modelNumber":"A064","status":"active","source":{"type":"manufacturer","url":"https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/","lastVerifiedAt":"2026-12-28","market":"US","scope":"manufacturer-family-page"},"variants":[]}]}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 0dde792..3376edd 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -75,7 +75,8 @@
+           "subcategories": [
+             { "slug": "mirrorless", "name": "Mirrorless", "sortOrder": 41 },
+             { "slug": "dslr", "name": "DSLR", "sortOrder": 42 },
+-            { "slug": "action-cameras", "name": "Action Cameras", "sortOrder": 43 }
++            { "slug": "action-cameras", "name": "Action Cameras", "sortOrder": 43 },
++            { "slug": "lenses", "name": "Lenses", "sortOrder": 44 }
+           ]
+         },
+         {
+diff --git a/docs/reviewed-lens-parents.md b/docs/reviewed-lens-parents.md
+new file mode 100644
+index 0000000..f79fbb2
+--- /dev/null
++++ b/docs/reviewed-lens-parents.md
+@@ -0,0 +1,17 @@
++# Reviewed camera lens families
++Ten individual US manufacturer parent pages were reviewed on 2026-12-28.
++Tamron A058, A063, A064, A065, A067, B060 and B070 use the explicitly
++published parent model code, not a mount-specific SKU. Three Sigma parent
++names (16-28 Contemporary, 28-70 Contemporary and 24-70 DG DN II Art) are
++independently reviewed named choices; their regional retail package codes
++were not imported. Source URLs are pinned per parent in the manifest.
++See https://tamron-americas.com/lens-finder/ and the exact manufacturer pages
++listed in the source JSON; no image, inventory, price, compatibility,
++mount, serial or accessory claims were copied. The existing first-generation
++Sigma 24-70 remains unreviewed rather than inheriting the II page. The
++70-180 Tamron parent name adds the manufacturer's VC designation, keeping
++the prior slug and former typed spelling as an alias. Existing lens families
++are classified separately from fp camera bodies; creator-tagged funnel
++offers only exact manufacturer-reviewed parents, not unreviewed variants.
++Product source is an optional separately confirmed reference and never
++automatically added by recognition or selection.
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 65eefe3..3df5207 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -25,6 +25,8 @@ import sony from "../catalog-data/electronics/sony.json" with {type:"json"};
+ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import fujifilm from "../catalog-data/electronics/fujifilm.json" with {type:"json"};
++import sigma from "../catalog-data/electronics/zz-batch-2/sigma.json" with {type:"json"};
++import tamron from "../catalog-data/electronics/zz-batch-2/tamron.json" with {type:"json"};
+ import otterbox from "../catalog-data/electronics/otterbox.json" with {type:"json"};
+ import hisense from "../catalog-data/electronics/zz-batch-2/hisense.json" with {type:"json"};
+ import tcl from "../catalog-data/electronics/zz-batch-2/tcl.json" with {type:"json"};
+@@ -368,8 +370,24 @@ const reviewedMirrorlessParents:Readonly<Record<string,readonly [string,string]>
+  "fujifilm-x-s20":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
+  "fujifilm-x-h2":["fujifilm","https://www.fujifilm-x.com/en-us/products/cameras/x-h2/"],
+ };
+-const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
++const reviewedLensParents:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
++  "tamron-35-150-f2-2-8-di-iii-vxd":["tamron","https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"],
++  "tamron-50-400-f4-5-6-3-di-iii-vc-vxd":["tamron","https://tamron-americas.com/product/50-400mm-f-4-5-6-3-di-iii-vc-vxd/"],
++  "tamron-70-180-f2-8-di-iii-vxd-g2":["tamron","https://tamron-americas.com/product/tamron-70-180mm-f-2-8-di-iii-vc-vxd-g2/"],
++  "tamron-11-20-f2-8-di-iii-a-rxd":["tamron","https://tamron-americas.com/product/11-20mm-f-2-8-di-iii-a-rxd/"],
++  "tamron-17-70-f2-8-di-iii-a-vc-rxd":["tamron","https://tamron-americas.com/product/17-70mm-f-2-8-di-iii-a-vc-rxd/"],
++  "tamron-16-30-f2-8-di-iii-vxd-g2":["tamron","https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/"],
++  "sigma-28-70-f2-8-dg-dn-contemporary":["sigma","https://www.sigmaphoto.com/28-70mm-f2-8-dg-dn-c"],
++  "sigma-16-28-f2-8-dg-dn-contemporary":["sigma","https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"],
++  "sigma-24-70-f2-8-dg-dn-ii-art":["sigma","https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"],
++});
++const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon,fujifilm,sigma,tamron,otterbox,bowers,klipsch,bangOlufsen,pioneerDj,hisense,tcl,samsung,lg,...reviewedGamingMakers,dell,benq,viewsonic,...reviewedPrinterMakers,...reviewedPianoMakers,...reviewedGuitarMakers];
+ for(const maker of reviewedElectronicsMakers)for(const p of maker.products){
++ if(maker===sigma||maker===tamron){
++  const exact=reviewedLensParents[p.slug],attested=(maker===sigma?sigma:tamron).products.find(item=>item.slug===p.slug);
++  if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!=="cameras/lenses")continue;
++ }
+  if(maker===fujifilm||maker===nikon&&p.subcategoryPath.join("/")==="cameras/mirrorless"){
+   const exact=reviewedMirrorlessParents[p.slug], attested=(maker===fujifilm?fujifilm:nikon).products.find(item=>item.slug===p.slug);
+   if(!exact||maker.brand.slug!==exact[0]||!attested||attested.source?.url!==exact[1]||attested.source.scope!=="manufacturer-family-page"||attested.variants?.length!==0||p.subcategoryPath.join("/")!=="cameras/mirrorless")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a2efbc5..8cd64ff 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -212,6 +212,18 @@ export function reviewedGuitarParentSource(url:string):boolean{
+ }
+ // Reviewed US Fujifilm camera parent pages. Nikon product-specific routes
+ // retain catalog provenance only until exact body-only destination is confirmed.
++const reviewedLensParentPages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
++  "tamron-28-75-f2-8-di-iii-vxd-g2":["tamron","A063","https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"],
++  "tamron-35-150-f2-2-8-di-iii-vxd":["tamron","A058","https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"],
++  "tamron-50-400-f4-5-6-3-di-iii-vc-vxd":["tamron","A067","https://tamron-americas.com/product/50-400mm-f-4-5-6-3-di-iii-vc-vxd/"],
++  "tamron-70-180-f2-8-di-iii-vxd-g2":["tamron","A065","https://tamron-americas.com/product/tamron-70-180mm-f-2-8-di-iii-vc-vxd-g2/"],
++  "tamron-11-20-f2-8-di-iii-a-rxd":["tamron","B060","https://tamron-americas.com/product/11-20mm-f-2-8-di-iii-a-rxd/"],
++  "tamron-17-70-f2-8-di-iii-a-vc-rxd":["tamron","B070","https://tamron-americas.com/product/17-70mm-f-2-8-di-iii-a-vc-rxd/"],
++  "tamron-16-30-f2-8-di-iii-vxd-g2":["tamron","A064","https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/"],
++  "sigma-28-70-f2-8-dg-dn-contemporary":["sigma",null,"https://www.sigmaphoto.com/28-70mm-f2-8-dg-dn-c"],
++  "sigma-16-28-f2-8-dg-dn-contemporary":["sigma",null,"https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"],
++  "sigma-24-70-f2-8-dg-dn-ii-art":["sigma",null,"https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"],
++});
+ const reviewedMirrorlessSourcePages:Readonly<Record<string,readonly [string,string|null,string]>>=Object.freeze({
+  "fujifilm-x-t5":["fujifilm",null,"https://www.fujifilm-x.com/en-us/products/cameras/x-t5/"],
+  "fujifilm-x-s20":["fujifilm","X-S20","https://www.fujifilm-x.com/en-us/products/cameras/x-s20/"],
+@@ -725,6 +737,9 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["all-clad","lodge-cast-iron","keurig","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene"].includes(row.brand)||row.model===null)?row.url:null;
+  }
++ if(row.category==="electronics"&&["sigma","tamron"].includes(row.brand)){
++  const exact=reviewedLensParentPages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
++ }
+  if(row.category==="electronics"&&row.brand==="fujifilm"){
+   const exact=reviewedMirrorlessSourcePages[row.key];return exact&&exact[0]===row.brand&&exact[1]===row.model&&exact[2]===url.href?row.url:null;
+  }
+@@ -767,7 +782,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(brand.slug==="fujifilm"&&product.id!==null)return null;
++ if(["fujifilm","sigma","tamron"].includes(brand.slug)&&product.id!==null)return null;
+  if(["red-wing","vans","timbuk2","peak-design","nomatic","tom-bihn","waterfield-designs","owala","steelcase","all-clad","lodge-cast-iron","baratza","cuisinart","hario","bialetti","hydro-flask","nalgene","keurig","shark","bissell","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","tekton","gearwrench","wera","fluke","klein-tools","rep-fitness","rogue-fitness","powerblock","ironmaster","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","minn-kota","lowrance","citizen","tissot","the-ordinary","jo-malone","le-labo","ll-bean","rei-co-op","nintendo","microsoft","valve","creality","anycubic","elegoo","original-prusa","roland","korg","fender","ibanez","canyon","trek","coleman","msr"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index f84d770..54af9c5 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -4066,5 +4066,95 @@
+     "model": "MM460S",
+     "category": "automotive",
+     "url": "https://www.kleintools.com/catalog/multimeters/smart-digital-multimeter-600v-acdc-auto-ranging"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-28-75-f2-8-di-iii-vxd-g2",
++    "name": "28-75mm F2.8 Di III VXD G2",
++    "model": "A063",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-35-150-f2-2-8-di-iii-vxd",
++    "name": "35-150mm F2-2.8 Di III VXD",
++    "model": "A058",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/35-150mm-f-2-2-8-di-iii-vxd/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-50-400-f4-5-6-3-di-iii-vc-vxd",
++    "name": "50-400mm F4.5-6.3 Di III VC VXD",
++    "model": "A067",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/50-400mm-f-4-5-6-3-di-iii-vc-vxd/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-70-180-f2-8-di-iii-vxd-g2",
++    "name": "70-180mm F2.8 Di III VC VXD G2",
++    "model": "A065",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/tamron-70-180mm-f-2-8-di-iii-vc-vxd-g2/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-11-20-f2-8-di-iii-a-rxd",
++    "name": "11-20mm F2.8 Di III-A RXD",
++    "model": "B060",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/11-20mm-f-2-8-di-iii-a-rxd/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-17-70-f2-8-di-iii-a-vc-rxd",
++    "name": "17-70mm F2.8 Di III-A VC RXD",
++    "model": "B070",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/17-70mm-f-2-8-di-iii-a-vc-rxd/"
++  },
++  {
++    "brand": "tamron",
++    "brandName": "Tamron",
++    "key": "tamron-16-30-f2-8-di-iii-vxd-g2",
++    "name": "16-30mm F2.8 Di III VXD G2",
++    "model": "A064",
++    "category": "electronics",
++    "url": "https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/"
++  },
++  {
++    "brand": "sigma",
++    "brandName": "Sigma",
++    "key": "sigma-28-70-f2-8-dg-dn-contemporary",
++    "name": "28-70mm F2.8 DG DN Contemporary",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.sigmaphoto.com/28-70mm-f2-8-dg-dn-c"
++  },
++  {
++    "brand": "sigma",
++    "brandName": "Sigma",
++    "key": "sigma-16-28-f2-8-dg-dn-contemporary",
++    "name": "16-28mm F2.8 DG DN Contemporary",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.sigmaphoto.com/16-28mm-f2-8-dg-dn-c"
++  },
++  {
++    "brand": "sigma",
++    "brandName": "Sigma",
++    "key": "sigma-24-70-f2-8-dg-dn-ii-art",
++    "name": "24-70mm F2.8 DG DN II Art",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.sigmaphoto.com/24-70mm-f2-8-dg-dn-ii-a"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 6a2c7ca..d12f991 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1372,6 +1372,7 @@
+   {"brand":"sigma","slug":"sigma-18-35-f1-8-dc-hsm-art","name":"18-35mm F1.8 DC HSM Art","model":null,"category":"electronics"},
+   {"brand":"sigma","slug":"sigma-23-f1-4-dc-dn-contemporary","name":"23mm F1.4 DC DN Contemporary","model":null,"category":"electronics"},
+   {"brand":"sigma","slug":"sigma-24-70-f2-8-dg-dn-art","name":"24-70mm F2.8 DG DN Art","model":null,"category":"electronics"},
++  {"brand":"sigma","slug":"sigma-24-70-f2-8-dg-dn-ii-art","name":"24-70mm F2.8 DG DN II Art","model":null,"category":"electronics"},
+   {"brand":"sigma","slug":"sigma-28-70-f2-8-dg-dn-contemporary","name":"28-70mm F2.8 DG DN Contemporary","model":null,"category":"electronics"},
+   {"brand":"sigma","slug":"sigma-30-f1-4-dc-dn-contemporary","name":"30mm F1.4 DC DN Contemporary","model":null,"category":"electronics"},
+   {"brand":"sigma","slug":"sigma-35-f1-4-dg-dn-art","name":"35mm F1.4 DG DN Art","model":null,"category":"electronics"},
+@@ -1462,18 +1463,19 @@
+   {"brand":"stussy","slug":"stussy-world-tour-tee","name":"World Tour Tee","model":null,"category":"fashion"},
+   {"brand":"tag-heuer","slug":"tag-heuer-aquaracer-300m","name":"Aquaracer Professional 300M","model":"WBP201B","category":"watches"},
+   {"brand":"tag-heuer","slug":"tag-heuer-carrera-date","name":"Carrera Date","model":"WAR201R","category":"watches"},
+-  {"brand":"tamron","slug":"tamron-11-20-f2-8-di-iii-a-rxd","name":"11-20mm F2.8 Di III-A RXD","model":null,"category":"electronics"},
++  {"brand":"tamron","slug":"tamron-11-20-f2-8-di-iii-a-rxd","name":"11-20mm F2.8 Di III-A RXD","model":"B060","category":"electronics"},
+   {"brand":"tamron","slug":"tamron-150-500-f5-6-7-di-iii-vc-vxd","name":"150-500mm F5-6.7 Di III VC VXD","model":null,"category":"electronics"},
++  {"brand":"tamron","slug":"tamron-16-30-f2-8-di-iii-vxd-g2","name":"16-30mm F2.8 Di III VXD G2","model":"A064","category":"electronics"},
+   {"brand":"tamron","slug":"tamron-17-28-f2-8-di-iii-rxd","name":"17-28mm F2.8 Di III RXD","model":null,"category":"electronics"},
+-  {"brand":"tamron","slug":"tamron-17-70-f2-8-di-iii-a-vc-rxd","name":"17-70mm F2.8 Di III-A VC RXD","model":null,"category":"electronics"},
++  {"brand":"tamron","slug":"tamron-17-70-f2-8-di-iii-a-vc-rxd","name":"17-70mm F2.8 Di III-A VC RXD","model":"B070","category":"electronics"},
+   {"brand":"tamron","slug":"tamron-20-40-f2-8-di-iii-vxd","name":"20-40mm F2.8 Di III VXD","model":null,"category":"electronics"},
+   {"brand":"tamron","slug":"tamron-20-f2-8-di-iii-osd-m1-2","name":"20mm F2.8 Di III OSD M1:2","model":null,"category":"electronics"},
+   {"brand":"tamron","slug":"tamron-24-f2-8-di-iii-osd-m1-2","name":"24mm F2.8 Di III OSD M1:2","model":null,"category":"electronics"},
+   {"brand":"tamron","slug":"tamron-28-200-f2-8-5-6-di-iii-rxd","name":"28-200mm F2.8-5.6 Di III RXD","model":null,"category":"electronics"},
+-  {"brand":"tamron","slug":"tamron-28-75-f2-8-di-iii-vxd-g2","name":"28-75mm F2.8 Di III VXD G2","model":null,"category":"electronics"},
+-  {"brand":"tamron","slug":"tamron-35-150-f2-2-8-di-iii-vxd","name":"35-150mm F2-2.8 Di III VXD","model":null,"category":"electronics"},
+-  {"brand":"tamron","slug":"tamron-50-400-f4-5-6-3-di-iii-vc-vxd","name":"50-400mm F4.5-6.3 Di III VC VXD","model":null,"category":"electronics"},
+-  {"brand":"tamron","slug":"tamron-70-180-f2-8-di-iii-vxd-g2","name":"70-180mm F2.8 Di III VXD G2","model":null,"category":"electronics"},
++  {"brand":"tamron","slug":"tamron-28-75-f2-8-di-iii-vxd-g2","name":"28-75mm F2.8 Di III VXD G2","model":"A063","category":"electronics"},
++  {"brand":"tamron","slug":"tamron-35-150-f2-2-8-di-iii-vxd","name":"35-150mm F2-2.8 Di III VXD","model":"A058","category":"electronics"},
++  {"brand":"tamron","slug":"tamron-50-400-f4-5-6-3-di-iii-vc-vxd","name":"50-400mm F4.5-6.3 Di III VC VXD","model":"A067","category":"electronics"},
++  {"brand":"tamron","slug":"tamron-70-180-f2-8-di-iii-vxd-g2","name":"70-180mm F2.8 Di III VC VXD G2","model":"A065","category":"electronics"},
+   {"brand":"tcl","slug":"tcl-5-series-s555","name":"5-Series S555","model":"S555","category":"electronics"},
+   {"brand":"tcl","slug":"tcl-6-series-r655","name":"6-Series R655","model":"R655","category":"electronics"},
+   {"brand":"tcl","slug":"tcl-65qm7k","name":"QM7K TV 65QM7K","model":"65QM7K","category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 7c46bda..848041e 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(knownBrandMode==="arai-helmet-manual"&&["on","off"].includes(weakMakerGuidanceMode))return (weakMakerLedgerMode?"weak-maker-ledger-":"weak-maker-guidance-")+weakMakerGuidanceMode;
+- if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
++ if(["maker-veto-on","maker-veto-off","shoei-helmet-manual","arai-helmet-manual","arai-helmet-manual-off","insulation-matador-manual","insulation-foamular-manual","insulation-matador-discovery","insulation-foamular-discovery","printed-sensitive-review","retained-source-after-cleared-tag","garage-opener-chamberlain","garage-opener-genie","television-hisense","television-tcl","television-samsung","television-lg","television-sony","gaming-nintendo","gaming-microsoft","gaming-valve","gaming-nintendo-printed","gaming-valve-printed","gaming-nintendo-source","gaming-microsoft-source","gaming-valve-source","monitor-dell","monitor-benq","monitor-benq-gaming","monitor-viewsonic","monitor-viewsonic-office","tent-printed-on","tent-printed-off","tent-coleman","tent-msr","tent-coleman-source","tent-msr-source","lens-tamron-source","lens-sigma-off","cycling-trek","cycling-canyon","cycling-canyon-source","guitar-fender","guitar-ibanez","guitar-fender-source","guitar-ibanez-source","piano-roland","piano-korg","piano-roland-source","piano-korg-source","piano-roland-30x-marked-on","piano-roland-30x-marked-off","piano-roland-90x-marked-on","piano-roland-90x-marked-off","printer-creality","printer-anycubic","printer-elegoo","printer-prusa","printer-creality-source","printer-anycubic-source","printer-elegoo-source","printer-prusa-source","printer-creality-marked-on","printer-creality-marked-off","printer-anycubic-marked-on","printer-anycubic-marked-off","garage-seal-md-manual","garage-seal-frost-manual","garage-seal-md-discovery","garage-seal-frost-discovery","garage-seal-md-printed","garage-seal-frost-printed","garage-seal-frost-split-veto","redbull-split-veto-on","redbull-split-veto-off","redbull-cycling-word-on","redbull-cycling-word-off","redbull-split-crop-recovery"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index bed6a1b..fa5c36a 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "f1b125cafdf03dc8fa7021e0cbb8a08b1dea0764c23798e8bcfab8c389ca9195",
+-  "starterSha256": "930ce1ec78b320d40669bec0702dd87e9e881ac3fb8f42a7c6be9b84387e81d8",
++  "manifestSha256": "587c6190e916858a9ea5cc9dcaa010b0e4840bae4c42096efd8326ed20e5ade0",
++  "starterSha256": "75aae4c9c74e9b157c5a4b5eba7846d30a7b189be1fbc21c15ec6266006df667",
+   "manifest": {
+     "files": 280,
+     "brands": 274,
+-    "products": 1711,
+-    "sourceBackedProducts": 699,
++    "products": 1713,
++    "sourceBackedProducts": 709,
+     "directCodeProducts": 30,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 274,
+-    "products": 1711,
++    "products": 1713,
+     "directCodeProducts": 30,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1582,
++    "noSupportedCodes": 1584,
+     "globallySuggestible": 30,
+     "globallySuggestibleWithVariantIndexes": 129,
+     "suggestibleWithinBrand": 129,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 632,
++        "products": 634,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 620,
++        "noSupportedCodes": 622,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0fe68e0..d74645d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -393,6 +393,8 @@ const baseSuites = Object.freeze({
+   webkitTentColemanSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CAMPING_TENT_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"tent-coleman-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"tent-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   cyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source"},
+   webkitCyclingCanyonSourceCreatorViewer:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_CYCLING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"cycling-canyon-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"cycling-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  tamronLensCreatorViewerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-tamron-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"lens-source"},
++  webkitSigmaLensCreatorViewerSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"lens-sigma-off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   mirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source"},
+   mirrorlessFujiCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji"},
+   webkitMirrorlessFujiCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"mirrorless-fuji-source",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"mirrorless-source",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/staging/read-all-reviewed-parent-metadata.sql b/scripts/staging/read-all-reviewed-parent-metadata.sql
+index f3241f4..37d68bb 100644
+--- a/scripts/staging/read-all-reviewed-parent-metadata.sql
++++ b/scripts/staging/read-all-reviewed-parent-metadata.sql
+@@ -1,5 +1,5 @@
+ -- Generated from exact checked-in manufacturer-backed parent metadata.
+--- Reviewed parent projection SHA-256: d6fa801f4cd67a11913856456c611e781e74df3aa3df6e4f95bcc33b630dd993
++-- Reviewed parent projection SHA-256: c108decc4f823f618a798976b4d7c6d4413c15b73692f1a82b2ee9fa51decd1c
+ -- Designated Staging SQL editor only after separate explicit approval.
+ -- One bounded, read-only receipt across all reviewed parents, not a rollout.
+ -- No photo, account, feedback, variant, barcode, source URL or retailer traffic checks.
+@@ -594,6 +594,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('shoei-rf-sr2'::text,'RF-SR2'::text,'shoei'::text,'SHOEI'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
+  ('shoei-vfx-evo'::text,'VFX-EVO'::text,'shoei'::text,'SHOEI'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
+  ('shoei-x-fifteen'::text,'X-Fifteen'::text,'shoei'::text,'SHOEI'::text,'automotive'::text,'Automotive'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],'motorcycle-helmets'::text,'Motorcycle helmets'::text,array['riding-gear'::text,'motorcycle-helmets'::text]::text[],array['Riding Gear'::text,'Motorcycle helmets'::text]::text[],null::text,'active'::text),
++ ('sigma-16-28-f2-8-dg-dn-contemporary'::text,'16-28mm F2.8 DG DN Contemporary'::text,'sigma'::text,'Sigma'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'contemporary'::text,'Contemporary Lenses'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],null::text,'active'::text),
++ ('sigma-24-70-f2-8-dg-dn-ii-art'::text,'24-70mm F2.8 DG DN II Art'::text,'sigma'::text,'Sigma'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'art'::text,'Art Lenses'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],null::text,'active'::text),
++ ('sigma-28-70-f2-8-dg-dn-contemporary'::text,'28-70mm F2.8 DG DN Contemporary'::text,'sigma'::text,'Sigma'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'contemporary'::text,'Contemporary Lenses'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],null::text,'active'::text),
+  ('ski-doo-2027-backcountry'::text,'2027 Backcountry'::text,'ski-doo'::text,'Ski-Doo'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],'crossover'::text,'Crossover'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],null::text,'active'::text),
+  ('ski-doo-2027-mxz'::text,'2027 MXZ'::text,'ski-doo'::text,'Ski-Doo'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],'trail'::text,'Trail'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],null::text,'active'::text),
+  ('ski-doo-2027-renegade'::text,'2027 Renegade'::text,'ski-doo'::text,'Ski-Doo'::text,'automotive'::text,'Automotive'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],'trail'::text,'Trail'::text,array['vehicles'::text,'snowmobiles'::text]::text[],array['Vehicles'::text,'Snowmobiles'::text]::text[],null::text,'active'::text),
+@@ -640,6 +643,13 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  ('stussy-bulldog-tee-white'::text,'Bulldog Tee, White (Unisex)'::text,'stussy'::text,'Stussy'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],'t-shirts'::text,'T-Shirts'::text,array['apparel'::text,'shirts'::text]::text[],array['Apparel'::text,'Shirts'::text]::text[],null::text,'active'::text),
+  ('stussy-fleece-pant-red'::text,'Fleece Pant, Red (Unisex)'::text,'stussy'::text,'Stussy'::text,'fashion'::text,'Fashion'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],'pants'::text,'Pants'::text,array['apparel'::text,'pants'::text]::text[],array['Apparel'::text,'Pants'::text]::text[],null::text,'active'::text),
+  ('stussy-micro-ripstop-down-jacket-jet-black'::text,'Micro Ripstop Down Jacket, Jet Black (Unisex)'::text,'stussy'::text,'Stussy'::text,'fashion'::text,'Fashion'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],'outerwear'::text,'Outerwear'::text,array['outerwear'::text]::text[],array['Outerwear'::text]::text[],null::text,'active'::text),
++ ('tamron-11-20-f2-8-di-iii-a-rxd'::text,'11-20mm F2.8 Di III-A RXD'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'B060'::text,'active'::text),
++ ('tamron-16-30-f2-8-di-iii-vxd-g2'::text,'16-30mm F2.8 Di III VXD G2'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'A064'::text,'active'::text),
++ ('tamron-17-70-f2-8-di-iii-a-vc-rxd'::text,'17-70mm F2.8 Di III-A VC RXD'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'B070'::text,'active'::text),
++ ('tamron-28-75-f2-8-di-iii-vxd-g2'::text,'28-75mm F2.8 Di III VXD G2'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'A063'::text,'active'::text),
++ ('tamron-35-150-f2-2-8-di-iii-vxd'::text,'35-150mm F2-2.8 Di III VXD'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'A058'::text,'active'::text),
++ ('tamron-50-400-f4-5-6-3-di-iii-vc-vxd'::text,'50-400mm F4.5-6.3 Di III VC VXD'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'A067'::text,'active'::text),
++ ('tamron-70-180-f2-8-di-iii-vxd-g2'::text,'70-180mm F2.8 Di III VC VXD G2'::text,'tamron'::text,'Tamron'::text,'electronics'::text,'Electronics'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'mirrorless-zooms'::text,'Mirrorless Zooms'::text,array['cameras'::text,'lenses'::text]::text[],array['Cameras'::text,'Lenses'::text]::text[],'A065'::text,'active'::text),
+  ('tcl-65qm7k'::text,'QM7K TV 65QM7K'::text,'tcl'::text,'TCL'::text,'electronics'::text,'Electronics'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'television-models'::text,'Television Models'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'65QM7K'::text,'active'::text),
+  ('tcl-65qm8k'::text,'QM8K TV 65QM8K'::text,'tcl'::text,'TCL'::text,'electronics'::text,'Electronics'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'television-models'::text,'Television Models'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'65QM8K'::text,'active'::text),
+  ('tcl-98qm6k'::text,'QM6K TV 98QM6K'::text,'tcl'::text,'TCL'::text,'electronics'::text,'Electronics'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'television-models'::text,'Television Models'::text,array['televisions'::text,'television-models'::text]::text[],array['Televisions'::text,'Television Models'::text]::text[],'98QM6K'::text,'active'::text),
+@@ -744,9 +754,9 @@ with recursive expected(product_slug,product_name,brand_slug,brand_name,category
+  select outcome,count(*) as count from outcomes group by outcome
+ )
+ select jsonb_build_object('scope','manufacturer-reviewed parent metadata only; source, code, variant, photo and device proof separate',
+- 'expected_parent_projection_sha256','d6fa801f4cd67a11913856456c611e781e74df3aa3df6e4f95bcc33b630dd993',
++ 'expected_parent_projection_sha256','c108decc4f823f618a798976b4d7c6d4413c15b73692f1a82b2ee9fa51decd1c',
+  'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-parent'),
+- 'all_expected_parent_metadata_present',count(*)=699 and bool_and(outcome='exact-reviewed-parent'),
++ 'all_expected_parent_metadata_present',count(*)=709 and bool_and(outcome='exact-reviewed-parent'),
+  'outcome_counts',(select jsonb_object_agg(outcome,count) from tally),
+  'apply_approved',false,'physical_device_tested',false,'source_url_checked',false,'variant_or_code_checked',false,
+  'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as all_reviewed_parent_metadata
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index fc960c2..fdac101 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -122,3 +122,5 @@ test("Ironmaster creator source on/off must reach its exact fitness endpoint",()
+ test("The Ordinary creator source on/off must reach its exact skincare endpoint",()=>{
+  for(const officialPageMode of ["ordinary-source","ordinary-source-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{officialPageMode}),officialPageMode);
+ });
++
++test("maker lens scenarios require exact creator-to-viewer endpoints",()=>{for(const knownBrandMode of ["lens-tamron-source","lens-sigma-off"])assert.equal(requiredCreatorJourneyEndpoint(null,{knownBrandMode}),knownBrandMode);});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 972e228..bb30d04 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -909,7 +909,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","bissell-vacuum","ordinary-source","ironmaster-source","libbey-source","ikea-source","riedel-source","oxo-source","glencairn-no-source","owala-source","bag-source","shoe-source","watch-reference-source","steelcase-source","insulation-no-source","garage-seal-no-source","gaming-source","printer-source","piano-source","guitar-source","mirrorless-source","lens-source","cycling-source","tent-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...((stageOptionalDiagnosticLedger||storageUnknownLedger)?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...(storageUnknownLedger?{EXPO_PUBLIC_ENABLE_LEDGER:"1"}:{}),
+@@ -19337,6 +19337,33 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"outdoors",creatorDepartment:"Cycling",creatorLeaf:"Road Bikes",cyclingPeers:{sameMaker:alternate,otherMaker:wrongMaker,otherProduct:wrongModel},...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(knownBrandMode);return;
+         }
++        if(["lens-tamron-source","lens-sigma-off"].includes(knownBrandMode)){
++          const sourceOn=knownBrandMode.endsWith("-source"),maker=sourceOn?"Tamron":"Sigma",model=sourceOn?"16-30mm F2.8 Di III VXD G2":"24-70mm F2.8 DG DN II Art",alternate=sourceOn?"28-75mm F2.8 Di III VXD G2":"28-70mm F2.8 DG DN Contemporary",wrongModel=sourceOn?"D850":"A064";
++          const expectedSource="https://tamron-americas.com/product/16-30mm-f-2-8-di-iii-vxd-g2/",alternateSource="https://tamron-americas.com/product/28-75mm-f-2-8-di-iii-vxd-g2/";
++          const button=name=>page.getByRole("button",{name,exact:true}),denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          const original=await labelBytes(["WEEKEND","PHOTO WALK"]);await pickPhoto(original,"fixture-typed-lens.png");await denied.waitFor();
++          assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);
++          await brand.fill(maker);await button("Brand suggestion: "+maker).press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill(wrongModel);await visibleText("No matching products for "+maker+". You can still post.").waitFor();
++          const choose=async name=>{const code=sourceOn?(name===model?"A064":"A063"):null;await search.fill(code??name);await button("Product suggestion: "+name+(code?", "+code:"")).press("Enter");await visibleText("Electronics · Filled from the product").waitFor();};
++          await choose(alternate);await button("Change selected product").press("Enter");await choose(model);
++          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page");
++          assert.equal(await link.inputValue(),"");
++          if(sourceOn){
++            await visibleText("Official lens parent page only. Confirm the exact generation and mount yourself; a photo does not establish compatibility, mount or bundle.").waitFor();
++            const select=async name=>{await button("Change selected product").press("Enter");await choose(name);};
++            await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++            await select(alternate);assert.equal(await link.inputValue(),expectedSource);
++            await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();await replace.press("Enter");assert.equal(await link.inputValue(),alternateSource);
++            await link.fill("https://example.invalid/creator-lens-source");await select(model);assert.equal(await link.inputValue(),"https://example.invalid/creator-lens-source");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++            await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
++          }else assert.equal(await add.count(),0);
++          assert.equal(await caption.inputValue(),postTitle);assert.equal(await brand.inputValue(),maker);assert.equal(publishWrites,0);
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,maker,model,{id:null,category:"electronics",creatorDepartment:"Cameras",creatorLeaf:"Lenses",...(sourceOn?{url:expectedSource,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["mirrorless-fuji","mirrorless-fuji-source"].includes(knownBrandMode)){
+           const sourceOn=knownBrandMode.endsWith("-source"),maker="Fujifilm",model="X-S20",alternate="X-H2",wrongModel="Z8";
+           const expectedSource="https://www.fujifilm-x.com/en-us/products/cameras/x-s20/",alternateSource="https://www.fujifilm-x.com/en-us/products/cameras/x-h2/";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 9dd05d2..8ea4be9 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,10 +7,10 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,452);
+- assert.equal(new Set(rows.map(r=>r.url)).size,452);
++ assert.equal(rows.length,462);
++ assert.equal(new Set(rows.map(r=>r.url)).size,462);
+  for(const r of rows){
+-   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
++   const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="accessories"||r.category==="shoes"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"||r.brand==="valve"||r.brand==="steelcase"||r.brand==="coleman"||r.brand==="msr"||r.brand==="sigma"||r.brand==="tamron"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+    assert.equal(found.length,1);
+    assert.equal(found[0].source.type,"manufacturer");
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index dccfce0..9bd7465 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1607,3 +1607,11 @@ test("same-name identity fixture exercises distinct legacy and ranked actual pic
+   assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,webkit);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("maker lens creator-viewer routes isolate source flags and browser",()=>{
++ for(const [name,mode,source,w] of [["tamronLensCreatorViewerSourceOn","lens-tamron-source","lens-source",undefined],["webkitSigmaLensCreatorViewerSourceOff","lens-sigma-off",undefined,"1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES,source);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++  assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++ }
++});
+diff --git a/scripts/test-reviewed-lens-parents.mjs b/scripts/test-reviewed-lens-parents.mjs
+new file mode 100644
+index 0000000..c790541
+--- /dev/null
++++ b/scripts/test-reviewed-lens-parents.mjs
+@@ -0,0 +1,46 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import sigma from "../catalog-data/electronics/zz-batch-2/sigma.json" with {type:"json"};
++import tamron from "../catalog-data/electronics/zz-batch-2/tamron.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {rankUploadProductSuggestions,indexUploadStarterProducts} from "../lib/uploadProductSuggestionRank.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const docs=[tamron,sigma],reviewed=docs.flatMap(doc=>doc.products.filter(p=>p.source?.type==="manufacturer").map(p=>({doc,p})));
++const starter=indexUploadStarterProducts(products),fromStarter=p=>({id:null,key:p.slug,name:p.name,model:p.model,category:p.category});
++const brand=doc=>({id:null,slug:doc.brand.slug,name:doc.brand.name});
++test("ten maker-reviewed lens parents are independent of camera body, mount, barcode or bundle",()=>{
++ assert.deepEqual(reviewed.filter(x=>x.doc===tamron).map(x=>x.p.modelNumber).sort(),["A058","A063","A064","A065","A067","B060","B070"]);
++ assert.equal(reviewed.filter(x=>x.doc===sigma).length,3);assert.equal(reviewed.length,10);
++ for(const {doc,p} of reviewed){
++  assert.deepEqual(p.subcategoryPath,["cameras","lenses"]);assert.equal(p.source.scope,"manufacturer-family-page");assert.equal(p.source.market,"US");assert.deepEqual(p.variants,[]);
++  for(const field of ["upc","gtin","mpn","mount","compatibility","price","imageUrl"])assert.equal(p[field],undefined);
++  const exact=fromStarter(products.find(x=>x.slug===p.slug));assert.equal(officialProductSource(brand(doc),exact),p.source.url);
++  for(const bad of [{...exact,name:p.name+" Sony E"},{...exact,name:p.name+" kit"},{...exact,model:"unreviewed"},{...exact,id:"fixture-canonical"},{...exact,barcodeVariant:{id:"fixture",name:"mount"}}])assert.equal(officialProductSource(brand(doc),bad),null);
++  assert.equal(officialProductSource(brand(doc===sigma?tamron:sigma),exact),null);
++  const typed=p.modelNumber??p.name;assert.equal(rankUploadProductSuggestions({brand:doc.brand.slug,term:typed,live:[],starter,fromStarter})[0].key,p.slug);
++  assert.equal(localAutomaticLabelPick([{text:doc.brand.name.toUpperCase(),confidence:.99},{text:typed,confidence:.99}]),null);
++ }
++ const base=products.find(x=>x.slug==="sigma-24-70-f2-8-dg-dn-art"),second=products.find(x=>x.slug==="sigma-24-70-f2-8-dg-dn-ii-art");
++ assert.equal(officialProductSource(brand(sigma),fromStarter(base)),null);assert.ok(officialProductSource(brand(sigma),fromStarter(second)));
++ assert.equal(sigma.products.find(p=>p.slug==="sigma-24-70-f2-8-dg-dn-art").source,undefined);
++ assert.deepEqual(sigma.products.filter(p=>p.family==="fp").map(p=>p.subcategoryPath),[["cameras","mirrorless"],["cameras","mirrorless"]]);
++ const a=tamron.products.find(p=>p.modelNumber==="A064"),b=tamron.products.find(p=>p.modelNumber==="A063");
++ assert.equal(reviewedSourceForDifferentProduct(a.source.url,b.source.url),true);
++});
++const id=n=>"93710000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,brand,product_label,extra={})=>({id:id(n),title:"Synthetic photo caption",brand,product_label,category:"electronics",user_id:id(900),price:null,url:null,image_url:"https://fixture.invalid/photo-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-28T00:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++test("creator lens funnel separates reviewed lenses from camera bodies, similarly named generation and mounts",()=>{
++ const actual=reviewed.map(({doc,p},i)=>photo(i+1,doc.brand.name,p.name)),body=photo(20,"Nikon","Z8");
++ const bad=[photo(21,"Sigma","24-70mm F2.8 DG DN Art"),photo(22,"Tamron",reviewed[0].p.name+" Sony E"),photo(23,"Sigma",reviewed[0].p.name),photo(24,"Tamron",reviewed[0].p.name,{catalog_product_id:id(99)}),photo(25,"Tamron",reviewed[0].p.name,{moderation:{product_id:id(25),status:"hidden",is_hidden:true}})];
++ const all=[...actual,body,...bad],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"electronics");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...actual,body].map(p=>p.id));
++ let step=chooseCreatorTaggedFitnessStep(rows,{},"cameras");step=chooseCreatorTaggedFitnessStep(rows,step,"lenses");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),actual);
++ step=chooseCreatorTaggedFitnessStep(rows,step,"tamron");assert.equal(creatorTaggedFitnessPhotos(rows,step).length,7);
++ step=chooseCreatorTaggedFitnessStep(rows,step,reviewed[0].p.slug);assert.deepEqual(creatorTaggedFitnessPhotos(rows,step),[actual[0]]);
++ const same=photo(30,"Tamron",reviewed[0].p.name);
++ assert.deepEqual(creatorLabelRelatedPhotos(actual[0],[same,body,...bad],new Set(),()=>true,null,true,false,true),[same]);
++});
