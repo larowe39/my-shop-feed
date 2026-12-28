@@ -1,0 +1,91 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f00e935..3428973 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -213,6 +213,7 @@ const baseSuites = Object.freeze({
+   localBrandSpellingReviewOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"off"},
+   webkitLocalBrandSpellingReviewOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1"},
+   uploadCatalogSessionRotation:{PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLegacyUploadCatalogSessionRotation:{PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"legacy",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitUploadCatalogSessionRotation:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   productReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   legacyProductReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"legacy",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8468278..34b362f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -17350,14 +17350,17 @@ test(discoveryPhotoRecovery
+         assert.equal(await caption.inputValue(),"Fictional typo fallback caption");assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.ok(reads>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
+       if(process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION){
++        const legacy=process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION==="legacy";
+         const id=n=>"7c410000-0000-4000-8000-"+String(n).padStart(12,"0"),oldMaker={id:id(1),slug:"fixture-rotation-retired",name:"Rotation Fixture Maker Retired"},newMaker={id:id(2),slug:"fixture-rotation-current",name:"Rotation Fixture Maker Current"};
+-        const oldProduct={id:id(3),brand_id:newMaker.id,name:"Receiver Retired",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}},newProduct={...oldProduct,id:id(4),name:"Receiver Current"};
++        const oldProduct={id:id(3),brand_id:newMaker.id,name:"Receiver Retired",model_number:legacy?"Receiver-Retired":null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}},newProduct={...oldProduct,id:id(4),name:"Receiver Current",model_number:null};
+         const btn=name=>page.getByRole("button",{name,exact:true});
+         const starterBrand={id:id(5),slug:"gatorade",name:"GATORADE"},starterName="Gatorade Thirst Quencher Lemon-Lime";
+         const starterMatch={id:id(6),brand_id:starterBrand.id,name:starterName,model_number:null,catalog_subcategories:{catalog_categories:{slug:"food-drink",name:"Food & Drink"}}};
+         const starterReadGenerations=[];
+         let generation=1,oldBrandReads=0,newBrandReads=0,oldProductReads=0,newProductReads=0,retiredProductReleased=false,begin,release;
+-        const held=new Promise(resolve=>release=resolve),entered=new Promise(resolve=>begin=resolve);testContext.after(()=>release());
++        const held=new Promise(resolve=>release=resolve),entered=new Promise(resolve=>begin=resolve);
++        let releaseOldBrand,oldBrandPending;const oldBrandHeld=new Promise(r=>releaseOldBrand=r),oldBrandEntered=new Promise(r=>oldBrandPending=r);
++        testContext.after(()=>{release();releaseOldBrand();});
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),async r=>{
+           const u=new URL(r.request().url()),q=u.searchParams,token=r.request().headers().authorization??"";
+@@ -17367,6 +17370,8 @@ test(discoveryPhotoRecovery
+             if(current===1){oldBrandReads++;return r.fulfill({json:[oldMaker]});}
+             newBrandReads++;return r.fulfill({json:[newMaker]});
+           }
++          if(legacy&&u.pathname==="/rest/v1/catalog_brands"&&q.get("slug")==="like.rotation-fixture-maker%"&&current===1){oldBrandPending();await oldBrandHeld;return r.fulfill({json:[]}).catch(()=>{});}
++          if(legacy&&u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+newMaker.id&&q.get("model_number")==="ilike.%Receiver%"&&current===2)return r.fulfill({json:[oldProduct]});
+           if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+newMaker.id&&q.get("name")==="ilike.%Receiver%"){
+             if(current===2){oldProductReads++;begin();await held;retiredProductReleased=true;return r.fulfill({json:[oldProduct]}).catch(()=>{});}
+             if(current===3){newProductReads++;return r.fulfill({json:[newProduct]});}
+@@ -17389,16 +17394,25 @@ test(discoveryPhotoRecovery
+           },{origin,email:testerEmail,password:testerPassword});generation++;
+         };
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true});await caption.fill("Synthetic retained draft");
+-        await brand.fill("Rotation Fixture Maker");await btn("Brand suggestion: "+oldMaker.name).waitFor();assert.equal(oldBrandReads,1);
+-        await rotate();
+-        await btn("Brand suggestion: "+newMaker.name).waitFor({timeout:8000});assert.equal(await btn("Brand suggestion: "+oldMaker.name).count(),0);assert.ok(newBrandReads>=1);
++        await brand.fill("Rotation Fixture Maker");const oldBrand=btn("Brand suggestion: "+oldMaker.name);await oldBrand.waitFor();assert.equal(oldBrandReads,1);
++        if(legacy){
++          await oldBrandEntered;assert.equal(await oldBrand.isEnabled(),false);
++          await brand.press("ArrowDown");await brand.press("Enter");
++          assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);
++        }
++        await rotate();releaseOldBrand();
++        await btn("Brand suggestion: "+newMaker.name).and(page.locator(':not([aria-disabled="true"])')).waitFor({timeout:8000});assert.equal(await oldBrand.count(),0);assert.ok(newBrandReads>=1);
+         assert.equal(await brand.inputValue(),"Rotation Fixture Maker");assert.equal(await caption.inputValue(),"Synthetic retained draft");
+         await btn("Brand suggestion: "+newMaker.name).press("Enter");
+         const productSearch=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await productSearch.fill("Receiver");
+         await Promise.race([entered,new Promise((_,reject)=>setTimeout(()=>reject(Error("Old credential product read did not start")),8000))]);assert.equal(oldProductReads,1);
+-        await rotate();await btn("Product suggestion: Receiver Current").waitFor({timeout:8000});assert.ok(newProductReads>=1);release();
++        if(legacy){
++          const old=btn("Product suggestion: Receiver Retired, Receiver-Retired");await old.waitFor();assert.equal(await old.isEnabled(),false);
++          await productSearch.press("ArrowDown");await productSearch.press("Enter");assert.equal(await btn("Change selected product").count(),0);
++        }
++        await rotate();await btn("Product suggestion: Receiver Current").and(page.locator(':not([aria-disabled="true"])')).waitFor({timeout:8000});assert.ok(newProductReads>=1);release();
+         for(let n=0;n<30&&!retiredProductReleased;n++)await new Promise(r=>setTimeout(r,30));
+-        assert.equal(retiredProductReleased,true);assert.equal(await btn("Product suggestion: Receiver Retired").count(),0);
++        assert.equal(retiredProductReleased,true);assert.equal(await btn(legacy?"Product suggestion: Receiver Retired, Receiver-Retired":"Product suggestion: Receiver Retired").count(),0);
+         await btn("Product suggestion: Receiver Current").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
+         assert.equal(await brand.inputValue(),newMaker.name);assert.equal(await caption.inputValue(),"Synthetic retained draft");
+         // The explicit starter review is not a standing authorization to
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index a98fd39..2dee1d6 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1632,3 +1632,10 @@ test("peripheral creator-viewer routes isolate source flags and browser",()=>{
+   assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_ELECTRONICS_CREATOR_JOURNEY,"1");assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
+  }
+ });
++
++test("legacy WebKit credential-rotation case uses its own unranked provisional receipt",()=>{
++ const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},"webkitLegacyUploadCatalogSessionRotation");
++ assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ assert.equal(env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION,"legacy");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,"1");
++ assert.equal(env.PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK,undefined);assert.equal(env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");
++});

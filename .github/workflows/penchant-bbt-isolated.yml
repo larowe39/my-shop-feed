@@ -22,21 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Keychron exact peripheral creator viewer Chromium
+          - group: Ranked same viewer credential retirement Chromium
             engine: chromium
             mode: app
-            suites: "keychronPeripheralCreatorViewerSourceOn"
-          - group: Razer exact peripheral creator viewer WebKit
+            suites: "uploadCatalogSessionRotation"
+          - group: Legacy same viewer credential provisional retirement WebKit
             engine: webkit
             mode: app
-            suites: "webkitRazerPeripheralCreatorViewerSourceOff"
-          - group: Reviewed peripheral parent policies
+            suites: "webkitLegacyUploadCatalogSessionRotation"
+          - group: Slow catalog and capped starter recovery Chromium
+            engine: chromium
+            mode: app
+            suites: "taggedComposerSlowCatalog studioStarterReviewDoesNotGuessFromCappedResults studioReviewsBeforeLinkingStarterCatalogProduct"
+          - group: Private typed gap and edit viewer Chromium
+            engine: chromium
+            mode: app
+            suites: "studioTypedCatalogGapDiagnosticOn studioEditCatalogGapViewerOn"
+          - group: Publish recovery creator viewer Chromium
+            engine: chromium
+            mode: app
+            suites: "taggedComposerRecoveredProductDiscovery studioPublishEditViewerReceipts"
+          - group: Credential and receipt policy checks
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native peripheral sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -45,11 +53,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 258 exact pinned synthetic source verifications
+      - name: Replay 259 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 d99673a14de92de125f29a962c48bc58867c9e8e45e40c7a810599aae19aad17 --count 258
+          python3 bbt-ci/replay/replay.py --sha256 3aca5746a8dab7e4b3f3df46701292969eef06e5adaf8d052bf343e834c00a54 --count 259
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -66,22 +74,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify peripheral parent and source policies
+      - name: Verify credential and receipt policies
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/sync-upload-catalog-starter.mjs --check && node scripts/reviewed-catalog-baseline.mjs --check
-          node --test scripts/test-reviewed-peripheral-parents.mjs scripts/test-reviewed-lens-parents.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-upload-product-response-coherence.mjs scripts/test-upload-brand-suggestion-rank.mjs
           npx --no-install tsc --noEmit
-      - name: Verify actual peripheral creator viewer paths
+      - name: Verify actual creator receipt and credential paths
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
