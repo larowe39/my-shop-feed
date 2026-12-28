@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "be7d0eb0f15c10d2d145dac68a23a2ee1ccc190e",
+  "baseSource": "5e7ebf5323d607d350d253e027363f97a6f24567",
+  "baseOverlaySha256": "0d30444cdd33e0103cb4ae3e79045080181856c49149c4d79099b743c410406a",
+  "patchSha256": "d83d0dffa55f70fd22d60be21fb78f5b2a47290e2af9629ee13b51d229d4e801",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "07ff95f13a87e576bf31ec50753c1d3590884ffa04a5dab608950018f8796a29",
+      "afterSha256": "994b3736afa55b7a3415d18c8c19caebcf5020bc4b7abbbb6f741c3c4851dff2"
+    },
+    {
+      "path": "docs/reviewed-penn-okuma-spinning-reel-parents.md",
+      "beforeSha256": "32e3923738b04fee4af40419ae2a6dfe2068e8e66cf0a11c4fc9164671aa668c",
+      "afterSha256": "ced63061f41dc9fa367a7a53d0d7b5310e5afdcbe80f1ec53760208795e2a688"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "234f4ebb362623b2bea9d92dedd00075297301799b54617cbd6423cb199b7528",
+      "afterSha256": "3b203dcd779a08ab43d0a345daace4bb9a0ceeb541562dda854adf1afb9af935"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "cfb144356fd711fc9f0ae150a23519704b38d2b0586a918dd70612fedcc7fa3a",
+      "afterSha256": "97388e26eb036aafd67e83f807b54359827e352e454666e5c85497340bf47275"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8ccf927e0ae0f5f41808fb44a9155ba8e9cdccc109345c2baf70251041dfb902",
+      "afterSha256": "d9ad48624a216465d94cf580d5f39cddf38e50b752e23186e66938ffbf0e71c9"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a60d82b41398813b171dc6bc2245dc97a7d1b903f0addcfd01b0984866fd2a41",
+      "afterSha256": "6e5b7725fc8d789ac879a6f4e87e2513a607173d381357d357a4f32d7d20dd9f"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "5afe4218ce8339b73aa0cf6a5e771137fab2092fa748db30ebffa5ef989a84f8",
+      "afterSha256": "337b5b25c517d80df14c157bd688251ad0a41ecf508871edf8774ea0312d9be5"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "6dcd75f3fb17fcce19d04d12008a418165f94363c731cc1d94516a37c8b88d15",
+      "afterSha256": "cff1fbed53aeb8e0f520e7cff01f2f772d3f643cf5d6b44a28852263006971f8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3d9f16c2669fe99a98d79e71c663aab1c3cef5dcf7ec33826081d40f8bce18be",
+      "afterSha256": "1c17ef29b620244b00d8692314216b09af26eb998d8e89e17888dcac791dc8e4"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "4710eeb8c4769d30fa74c596686619026a304a54ae26fa056ff0410f10fc66bc",
+      "afterSha256": "fe13311a814a89870007c9b503d6e7bccfb53d5872d9ab0875665488e2c1aad0"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "5c3250defc2a3b83a320f5ead0c04d809c399c53016786ea85a3aff8d7b9fb59",
+      "afterSha256": "af98e43f6244640c60f2af95783c6d399f0ea797bccf48214163675bd41ed0a3"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "ec21d2b767dac6fe1ce5725b871cbbd1246f5e0d38d2bcc58a2bea3ef6ebe493",
+      "afterSha256": "afbf068e01156340e0e2cdbaeaa145beb0577aee7db37af755344021cb60af66"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "9fb79536a8e64dcb7689bf99e40121dc4566f1d85f04a59422f46dbcebf63f60",
+      "afterSha256": "b76042078f21a4f81fb16de5e4b0fe7e83e7303859e89e61ed4e7246acee7886"
+    },
+    {
+      "path": "scripts/test-reviewed-penn-okuma-spinning-reel-catalog.mjs",
+      "beforeSha256": "15c616ff38f230cb0cca14cf0cb618931fae08fb8a54ffeb67cfff3d3bd0cd2a",
+      "afterSha256": "24933d6740e1df035bb6ea323f60c8433fda62e0a4cb6246b7fcc67efc1325c8"
+    }
+  ]
+}

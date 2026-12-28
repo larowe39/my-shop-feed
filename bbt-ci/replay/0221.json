@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 384,
+    "name": "Exact gated spinning reel optional family references",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/spinning-reel-optional-reference\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"fa04246190eec5a807f851787ce0c48b7e8600784653e572951cdf57cec23766\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"be7d0eb0f15c10d2d145dac68a23a2ee1ccc190e\" and m[\"baseSource\"]==\"5e7ebf5323d607d350d253e027363f97a6f24567\"\nassert m[\"baseOverlaySha256\"]==\"0d30444cdd33e0103cb4ae3e79045080181856c49149c4d79099b743c410406a\"\nassert len(m[\"files\"])==14 and sha(patch)==m[\"patchSha256\"]==\"d83d0dffa55f70fd22d60be21fb78f5b2a47290e2af9629ee13b51d229d4e801\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact spinning reel optional reference overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "c81a33d5e45932de444e70927a8e656ff06cae13bde3cbcc033f1000ae02e6d1"
+  }
+]
