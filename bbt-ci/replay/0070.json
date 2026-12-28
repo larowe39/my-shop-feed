@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 233,
+    "name": "Verify exact bounded discovery continuation and metadata overlay",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bounded-discovery-continuation\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"aaf22fa86d747e00e24309371be45896caf15862\" and m[\"baseSource\"]==\"25d306765667439ad2aad4d01706b650452ff20e\"\nassert m[\"baseOverlaySha256\"]==\"f9dc02f474799859198befdd5cfd855aebb66ae53bfb7d377ad520224bc6d997\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"fefefe40271bcf6fdfa43e03a658f0355fda9d19c4292a6b831b93b80d9d860f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Bounded discovery continuation and metadata overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "a5fefe5918b32d9a1d88f1fd32218decc178589287eb26d36e79232c25c2a464"
+  }
+]

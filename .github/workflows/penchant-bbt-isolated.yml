@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Authenticated collection and publish recovery Chromium
+          - group: Oversized discovery continuation and prior withheld lookahead Chromium
             engine: chromium
             mode: app
-            suites: --suite strictPrivateCollectionTerms --suite studioPublishEditViewerReceipts
-          - group: Authenticated collection and backed-up caption WebKit
+            suites: --suite pagedDiscoverOversizedContinuation --suite pagedDiscoverWithheldLookahead
+          - group: Invalid UTF-8 discovery continuation and prior duplicate WebKit
             engine: webkit
             mode: app
-            suites: --suite webkitStrictPrivateCollectionMalformedTerms --suite webkitStudioKeepsBackupWithMismatchedReceiptCaption
-          - group: Exact authenticated photo destination policies
+            suites: --suite webkitPagedDiscoverInvalidUtf8Continuation --suite webkitPagedDiscoverWithheldDuplicate
+          - group: Bounded discovery continuation and linked search policies
             engine: none
             mode: policy
             suites: ""
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 232 exact pinned synthetic source verifications
+      - name: Replay 233 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 080ad37bc358ddd5251fd07aa952ba3c74fcb5a5925f415b5e440b5a7b5acecd --count 232
+          python3 bbt-ci/replay/replay.py --sha256 d51b97cb758c92df479291b66d58cb915f5a34351f69857a865ddc9e6d7b5b2d --count 233
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -70,11 +70,11 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           node scripts/validate-catalog-data.js
           node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-      - name: Verify actual authenticated collection and publish recovery
+      - name: Verify actual discovery wall continuation and cursor retry
         if: matrix.mode == 'app'
         timeout-minutes: 12
         env:
@@ -98,4 +98,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install expo export --platform ios --platform android --dump-sourcemap --output-dir "$RUNNER_TEMP/penchant-native"
-          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/ownerBoundPhotoRead.ts lib/ownerBoundPhotoReceipt.ts lib/boundedPhotoJsonResponse.ts
+          node scripts/verify-native-export-sources.mjs "$RUNNER_TEMP/penchant-native" lib/discoveryCatalogPageAdapter.ts lib/ownerBoundSearchTerms.ts lib/boundedPhotoJsonResponse.ts

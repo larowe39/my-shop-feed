@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "aaf22fa86d747e00e24309371be45896caf15862",
+  "baseSource": "25d306765667439ad2aad4d01706b650452ff20e",
+  "baseOverlaySha256": "f9dc02f474799859198befdd5cfd855aebb66ae53bfb7d377ad520224bc6d997",
+  "patchSha256": "fefefe40271bcf6fdfa43e03a658f0355fda9d19c4292a6b831b93b80d9d860f",
+  "files": [
+    {
+      "path": "lib/discoveryCatalogPageAdapter.ts",
+      "beforeSha256": "6744e898751b219b9caf55bd3ce64a45d3f5ccaca832e40360c0c591d84bdb04",
+      "afterSha256": "973ac04c9b5de426898751cc1304a0425b20b892810d4864aa1aa92c72479217"
+    },
+    {
+      "path": "lib/ownerBoundSearchTerms.ts",
+      "beforeSha256": "2f3fa6b810a39731806777ed15613e0a5954dd741a9d9213896db054ee9c1a9f",
+      "afterSha256": "1367ebceff1d95e202ce3114fd3669e47bd17601fdddd084773f8548276e0c52"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3f6538fae06d5906ddba6d7678c2d8ad9a48930b49bb906fde794c5159d361df",
+      "afterSha256": "4eaadfdba2315ccfdedc2bccd94d30a4af5bfb97676d0e852ed96951df8bb3c8"
+    },
+    {
+      "path": "scripts/test-discovery-catalog-page-adapter.mjs",
+      "beforeSha256": "b07d90281abb81970b673dfa1d8de552813502b98f9f3568790464310eaa33c8",
+      "afterSha256": "66536e6b482d312ca83100d182d9b3f1da221fb66e1a9654c9fa242108d38728"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "699cdb1361ed33a87f7024a9aeb2df987ea96145d31ad21300e042bb8b076325",
+      "afterSha256": "cb8bbe60b70378a86869d02d5085ee2103f93819d718d0be5d64299f09cc7fd2"
+    },
+    {
+      "path": "scripts/test-owner-bound-search-terms.mjs",
+      "beforeSha256": "626bdeac0a73ef52e2305d644d61c401abff5636312be9129e810e6dd9f80d54",
+      "afterSha256": "6427cae2deece9bfbd4116685c2fd544f888c8b11278c28e724f4e2aa7391282"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b81162827f0581061b5ad9ee5d514212e5a00b945458c09b4000ed342243527b",
+      "afterSha256": "bba2c26ebadaad88192f9c7a259d86d3497986c4fe4467c391c20c7c6a97a39c"
+    }
+  ]
+}

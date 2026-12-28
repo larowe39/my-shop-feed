@@ -1,0 +1,194 @@
+diff --git a/lib/discoveryCatalogPageAdapter.ts b/lib/discoveryCatalogPageAdapter.ts
+index ff2ad81..507d831 100644
+--- a/lib/discoveryCatalogPageAdapter.ts
++++ b/lib/discoveryCatalogPageAdapter.ts
+@@ -1,4 +1,5 @@
+ import { discoveryCatalogPageQuery, splitDiscoveryCatalogWindow, normalizeFollowingCreatorScope, normalizeBrandServerScope, normalizeTypedPhotoServerScope, typedPhotoScopeMatches } from "./discoveryCatalogPageQuery.ts";
++import { boundedPhotoJsonResponse, DISCOVERY_METADATA_MAX_BYTES, PHOTO_RECEIPT_MAX_BYTES } from "./boundedPhotoJsonResponse.ts";
+ import { catalogReadWithDeadline } from "./catalogReadDeadline.ts";
+ import type { CatalogMarker, CatalogReference } from "./discoveryCatalogCursor.ts";
+ 
+@@ -32,26 +33,27 @@ export function makeDiscoveryPageReader<Row extends CatalogReference>(
+       throw new Error("Sign in to load more photos.");
+     }
+     const url = new URL("/rest/v1/products",base);
+-    const load = (caption:boolean) => {
++    const load = async (caption:boolean) => {
+       const target = new URL(url);
+       target.search = discoveryCatalogPageQuery(size,after,caption,Boolean(options.includeCatalogProduct),creators,brand,typed).toString();
+-      return request(target, {
++      const response=await request(target, {
+         method:"GET", credentials:"omit", redirect:"error", signal,
+         headers:{ apikey:publicKey, authorization:"Bearer "+session.token, accept:"application/json" },
+       });
++      return {response,expectedUrl:target.href};
+     };
+-    let response = await load(Boolean(options.includeCaption));
++    let {response,expectedUrl} = await load(Boolean(options.includeCaption));
+     if (options.includeCaption && !signal.aborted && response.status===400) {
+-      const error = await response.json().catch(()=>null);
++      const error = await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,signal,expectedUrl).catch(()=>null) as {code?:unknown;message?:unknown}|null;
+       if (error?.code==="42703" && typeof error.message==="string" &&
+           /(?:column (?:products\.)?caption does not exist)/i.test(error.message)) {
+         const fresh = await auth.readSession();
+         if (fresh?.viewerId!==viewer || fresh.token!==session.token || signal.aborted) throw new Error("This photo request expired.");
+-        response = await load(false);
++        ({response,expectedUrl} = await load(false));
+       }
+     }
+-    if (!response.ok || signal.aborted) throw new Error("Couldn’t load more photos. Try again.");
+-    const data: unknown = await response.json();
++    if (!response.ok || signal.aborted) {void response.body?.cancel?.().catch(()=>{});throw new Error("Couldn’t load more photos. Try again.");}
++    const data: unknown = await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal,expectedUrl);
+     if (!Array.isArray(data) || signal.aborted) throw new Error("Couldn’t read more photos.");
+     // A buggy or stale server must not move the cursor past another
+     // creator's rows. Validate the lookahead row too; no partial merge.
+diff --git a/lib/ownerBoundSearchTerms.ts b/lib/ownerBoundSearchTerms.ts
+index 3b54d63..fa3f911 100644
+--- a/lib/ownerBoundSearchTerms.ts
++++ b/lib/ownerBoundSearchTerms.ts
+@@ -49,7 +49,7 @@ export async function readOwnerBoundSearchTerms<K extends Kind>(kind:K,ids:reado
+       const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+        headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+       if(!response.ok)void response.body?.cancel?.().catch(()=>{});
+-      const raw:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal):null;
++      const raw:unknown=response.ok?await boundedPhotoJsonResponse(response,DISCOVERY_METADATA_MAX_BYTES,signal,url.href):null;
+       await check(signal);
+       if(!Array.isArray(raw)||raw.length>limit){complete=false;continue;}
+       if(kind==="aliases"&&raw.length===limit)complete=false;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f3c5ebd..a5dd236 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1301,6 +1301,8 @@ const baseSuites = Object.freeze({
+   webkitDiscoverTrustedDoubleTap:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_TOUCH_TAP:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitFeedTrustedDoubleTap:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_TOUCH_TAP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  pagedDiscoverOversizedContinuation: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_BOUNDED:"oversized",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitPagedDiscoverInvalidUtf8Continuation: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_BOUNDED:"invalid-utf8",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   pagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitPagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   pagedDiscoverWithheldDuplicate: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-discovery-catalog-page-adapter.mjs b/scripts/test-discovery-catalog-page-adapter.mjs
+index 595a7f9..bd31ef0 100644
+--- a/scripts/test-discovery-catalog-page-adapter.mjs
++++ b/scripts/test-discovery-catalog-page-adapter.mjs
+@@ -165,3 +165,32 @@ test("a maximum-size window validates all 201 raw rows, without returning its lo
+  const result=await read({size:200,signal:new AbortController().signal});
+  assert.deepEqual(result.rows,all.slice(0,200));assert.equal(result.hasMore,true);assert.equal(result.lookahead.id,row(1).id);
+ });
++
++test("oversized continuation is not accepted or advanced, and exact retry can return the legitimate next page",async()=>{
++ const after={id:row(7).id,createdAt:row(7).created_at};
++ let n=0;const queries=[];
++ const read=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async(u)=>{
++  queries.push(u.href);return Response.json(n++===0?[{...row(5),extra:"x".repeat(600*1024)}]:[row(5)]);
++ });
++ const request={size:2,after,signal:new AbortController().signal};
++ await assert.rejects(read(request),/Photo response|read more photos/);
++ assert.deepEqual(await read(request),{rows:[row(5)],hasMore:false});
++ assert.deepEqual(queries,[queries[0],queries[0]]);
++});
++test("wrong page destination and oversized optional-column error cannot establish a page or loosen its projection",async()=>{
++ let calls=0,mode="url";
++ const read=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async(u)=>{
++  calls++;
++  if(mode==="error")return Response.json({code:"42703",message:"column products.caption does not exist",extra:"x".repeat(40*1024)},{status:400});
++  const response=Response.json([row(5)]);Object.defineProperty(response,"url",{value:u.href+"&unexpected=1"});return response;
++ },{includeCaption:true});
++ await assert.rejects(read({size:2,signal:new AbortController().signal}),/Photo response|read more photos/);assert.equal(calls,1);
++ mode="error";await assert.rejects(read({size:2,signal:new AbortController().signal}),/Photo response|read more photos|load more photos/);assert.equal(calls,2);
++});
++
++test("invalid UTF-8 discovery page cannot be decoded as a replacement-character string",async()=>{
++ const prefix=JSON.stringify([{...row(5),title:"BAD_BYTES"}]).split("BAD_BYTES");
++ const bytes=new Uint8Array(Buffer.concat([Buffer.from(prefix[0]),Buffer.from([0xc3,0x28]),Buffer.from(prefix[1])]));
++ const read=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async()=>new Response(bytes));
++ await assert.rejects(read({size:2,signal:new AbortController().signal}),/Photo response/);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a7514bb..8b86b18 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24528,6 +24528,8 @@ test(discoveryPhotoRecovery
+       const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";
+       const contradictoryOlderPage=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE==="1";
+       const contradictoryLookahead=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD==="1";
++      const boundedContinuation=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_BOUNDED||"";
++      const rejectedContinuation=contradictoryOlderPage||contradictoryLookahead||!!boundedContinuation;
+       let detailReads=0;
+       if (verifyDetail) await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+         u.searchParams.get("id")==="eq."+entries[120].id, (route)=>{
+@@ -24549,6 +24551,15 @@ test(discoveryPhotoRecovery
+         if(attempts===1) return route.fulfill({status:503,json:{message:"synthetic outage"}});
+         if(attempts===2) return route.fulfill({json:entries});
+         nextPaths.push(u.searchParams.get("or"));
++        if(boundedContinuation&&attempts===3){
++          if(boundedContinuation==="oversized")return route.fulfill({json:[{...entries[120],extra:"x".repeat(600*1024)}]});
++          if(boundedContinuation==="invalid-utf8"){
++            const raw=JSON.stringify([{...entries[120],extra:"INVALID_UTF8"}]);
++            const bytes=Buffer.concat([Buffer.from(raw.split("INVALID_UTF8")[0]),Buffer.from([0xc3,0x28]),Buffer.from(raw.split("INVALID_UTF8")[1])]);
++            return route.fulfill({contentType:"application/json",body:bytes});
++          }
++          throw Error("Invalid bounded continuation fixture");
++        }
+         if(contradictoryOlderPage&&attempts===3)return route.fulfill({json:[
+           entries[120],{...entries[2],title:"Withheld duplicate fixture",created_at:"2026-12-21T08:00:00.011111Z",product_moderation:null},
+         ]});
+@@ -24607,7 +24618,7 @@ test(discoveryPhotoRecovery
+           p.scrollTop=p.scrollHeight;
+         });
+         const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
+-        if(contradictoryOlderPage||contradictoryLookahead){
++        if(rejectedContinuation){
+           const retry=page.getByRole("button",{name:"Retry more photos",exact:true});
+           await retry.waitFor();
+           assert.equal(await older.count(),0,"no partial page from contradictory continuation");
+@@ -24698,11 +24709,11 @@ test(discoveryPhotoRecovery
+         await response.finished();
+         await more.waitFor({state:"hidden"});
+       }
+-      assert.equal(nextPaths.length, (contradictoryOlderPage||contradictoryLookahead)?2:1, "retry must retain the exact original continuation boundary");
+-      if(contradictoryOlderPage||contradictoryLookahead)assert.equal(nextPaths[1],nextPaths[0]);
++      assert.equal(nextPaths.length, rejectedContinuation?2:1, "retry must retain the exact original continuation boundary");
++      if(rejectedContinuation)assert.equal(nextPaths[1],nextPaths[0]);
+       assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
+       assert.ok(nextPaths[0].includes("id.lt." + entries[119].id), "same-timestamp rows retain a stable UUID tie-break");
+-      assert.equal(attempts,(contradictoryOlderPage||contradictoryLookahead)?4:3);
++      assert.equal(attempts,rejectedContinuation?4:3);
+       assert.equal(state.saveWrites,0);
+       assert.deepEqual(failures,[]);
+       return;
+diff --git a/scripts/test-owner-bound-search-terms.mjs b/scripts/test-owner-bound-search-terms.mjs
+index 6b3d78c..4167aa7 100644
+--- a/scripts/test-owner-bound-search-terms.mjs
++++ b/scripts/test-owner-bound-search-terms.mjs
+@@ -78,3 +78,13 @@ test("oversized linked metadata batch is incomplete, retains exact good batches,
+  assert.ok(result.data.every(row=>!ids.slice(100,200).includes(row.id)));
+  assert.equal(canceled,true);assert.ok(chunks<20);
+ });
++
++test("a wrong response destination cannot inject a catalog name or alias into search",async()=>{
++ for(const kind of ["products","aliases"]){
++  const result=await readOwnerBoundSearchTerms(kind,[ids[0]],{...scope,request:async(u)=>{
++   const response=Response.json(kind==="products"?[{id:ids[0],name:"Wrong fixture",model_number:null}]:[{entity_id:ids[0],alias:"Wrong fixture"}]);
++   Object.defineProperty(response,"url",{value:u.href+"&unexpected=1"});return response;
++  }});
++  assert.deepEqual(result,{data:[],complete:false});
++ }
++});
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 17cb3c1..864ca15 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1490,3 +1490,10 @@ test("older share photo receipt regression isolates browser tests and fixture mo
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
+  }
+ });
++
++test("oversized and invalid UTF-8 discovery continuation scenarios cannot use a live environment",()=>{
++ for(const [name,mode,w] of [["pagedDiscoverOversizedContinuation","oversized",undefined],["webkitPagedDiscoverInvalidUtf8Continuation","invalid-utf8","1"]]){
++  const env=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-forbidden",EXPO_PUBLIC_SUPABASE_URL:"not-for-tests"},name);
++  assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL,"1");assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_BOUNDED,mode);assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,w);
++ }
++});
