@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 316,
+    "name": "Verify Rubbermaid exact typed Brilliance individual material and capacity choices",
+    "shell": "default",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/rubbermaid-brilliance-food-storage\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\npatch=(overlay/\"candidate.patch\").read_bytes()\nassert m[\"sourceCommit\"]==\"60ce09e2a836a85740258ac3a917f84013a467d9\" and m[\"baseSource\"]==\"1e851587ae3414be4f990253c45dc43bd6476e81\"\nassert m[\"baseOverlaySha256\"]==\"ac1d3b80b582ac6050363c97788320705f2d40c96dd24e8f5c7f8531292de0fa\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"b203ffa9ea2dda7fdeaa760e3857e8ad227cb66588370d36dd1613f45f94a830\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=patch,check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=patch,check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact Rubbermaid exact typed Brilliance individual material and capacity choices overlay and source digests.\")\nPYOVERLAY\n",
+    "scriptSha256": "8c1e5414c4deecdf3a0dfe3d2f297a9b0feed029769b6d4a20cf7baaf9c2e74b"
+  }
+]

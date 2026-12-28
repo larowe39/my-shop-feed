@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "60ce09e2a836a85740258ac3a917f84013a467d9",
+  "baseSource": "1e851587ae3414be4f990253c45dc43bd6476e81",
+  "baseOverlaySha256": "ac1d3b80b582ac6050363c97788320705f2d40c96dd24e8f5c7f8531292de0fa",
+  "patchSha256": "b203ffa9ea2dda7fdeaa760e3857e8ad227cb66588370d36dd1613f45f94a830",
+  "files": [
+    {
+      "path": "catalog-data/home/rubbermaid.json",
+      "beforeSha256": null,
+      "afterSha256": "ec6b93a679a0c243bc282825729c09a40026128fd30e81a4b65946cc4e55571a"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "7d0d01b23d32919ac86b97625fe2a709b4a4708fb4e9af3090eae9f62336b2d5",
+      "afterSha256": "8120b5ac0d756ca7a5e22600c2b9bb9e62248763a889d4175c401e1b3f6701a6"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "49c71aad3f040d5727a381fb184ec52fabe207a460e60b80eb774c514dedb026",
+      "afterSha256": "da3185b41476c82d0c1ed078fcbd5c8c701037eb2a52d45a65bee453243cea70"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b3ceba7675935d61413175d4693321aea515a574320b0cd06222a22f4f808e8b",
+      "afterSha256": "38abf87986c96ed533324535fa5ce2bc055f0c8990f95ad17bfe46494f877032"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "cf8e742c1a6dc1df51f1056b73c173bb7dcfa2f4131baa36a5a330d625d34c18",
+      "afterSha256": "f7793536990f6fb33345fddb471c2d7b7e58bc2a9636537fb9f18bf1727f0cd4"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "210e3c1657fe25886eba989963607ad20421efb1448e09c42080c386d1d3fae3",
+      "afterSha256": "f8e8b05417aeb5773a95db2fa7ea0bc78459b7f5f6f300fe196324b26cd9f9e2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5957c5ce762a63e7343157241f485699442cccb37b24874f70bdecc2f4cb197a",
+      "afterSha256": "7b7b7be3c66ce3cba71da750e81eadd270a081589df3b67d4417b9f4f4e86499"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ac00f2e310fb433414f7d801fbe4bf8087e77a1a9cedc4c4f94dac963add74a4",
+      "afterSha256": "d9d7d053493ed42ce515c8335bf793366652e7692206128592a7fc5b2a024f4c"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "51a947750a367754ebf80e778f6f680287cf95ebfedd0f616fef56178299962a",
+      "afterSha256": "c74f9bdcf4d11778fdf42f84f1533c317e95daaab108d14052ca011575cc42b3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "62547f0d727dafdac234ead9906f795d05e4a4ebfe86f3a7f947acc2d46c3c48",
+      "afterSha256": "eafcff7a543c533e824c01e6a322ce278a606b4a0fdb5cfaff91e1fa602e1e32"
+    },
+    {
+      "path": "scripts/test-reviewed-rubbermaid-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "57620d83f0d5d02915921bdc6ddceb6fcbdf1ac2675bf9cbd53884d69da2a68c"
+    }
+  ]
+}
