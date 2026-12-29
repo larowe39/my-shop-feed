@@ -22,27 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium related and tagged gallery head retry
-            engine: chromium
-            mode: app
-            suites: "reviewedRelatedPhotoWallReturn reviewedTaggedGalleryOn"
-          - group: WebKit related and tagged gallery head retry
-            engine: webkit-container
-            mode: app
-            suites: "webkitReviewedRelatedPhotoWallReturn webkitReviewedTaggedGalleryOn"
-          - group: Chromium private collection and repeated pending retry
-            engine: chromium
-            mode: app
-            suites: "reviewedCurrentCollectionHeadRetry reviewedViewerBatchStall"
-          - group: WebKit repeated failed head retry
-            engine: webkit-container
-            mode: app
-            suites: "webkitReviewedViewerBatchStall"
-          - group: Paired native source for gallery and collection head retry
+          - group: Native core private head recovery source gate
             engine: none
             mode: native
             suites: ""
-          - group: Collection and related photo recovery policy
+          - group: Exact private head recovery evidence gate
             engine: none
             mode: policy
             suites: ""
@@ -1064,6 +1048,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact related, tagged and collection retry source and fixture files.")
           PYOVERLAY
+      - name: Verify exact private head recovery evidence decision
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-head-recovery-review-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2948c1af7b28e2980a763adc815c44fb1aa7c55aa9118cba92ac4e29f10ce067'
+          assert m["sourceCommit"]=='9ee7b8afd781773ff743227462c0d54164841bf1' and m["baseSource"]=='5cb28926f58e2610e3937cd21bf7f68e8002ea88'
+          assert m["baseOverlaySha256"]=='21f3528566db76d53e45a990e53f82eb1e4bcebcae008474c0035e2a33dcc1b8'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='d573aa0a974a28c65c267ab9a671622d11aee05a1187c7f2b9d0270a18a92a0d'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact private head recovery evidence gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1089,7 +1095,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-collection-member-identity.mjs scripts/test-collection-photo-search.mjs scripts/test-related-photo-wall.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1203,4 +1209,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --photo-first-related-wall-fixture --reviewed-gallery-gestures-fixture --cloud-private-collections-fixture "app/tagged/[tagId].tsx" "components/ProfileCollections.tsx" "components/RelatedPhotoWall.tsx"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-directory-fixture --creator-wall-fixture --brand-wall-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/category/[category].tsx" "app/(tabs)/categories.tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "components/CategoryDirectoryPhotoWall.tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/useReviewedViewerPhotoWallEligibility.ts" "lib/stagingReviewedViewerWallPlan.ts" "lib/stagingReviewedViewerPhotoBatch.ts"
