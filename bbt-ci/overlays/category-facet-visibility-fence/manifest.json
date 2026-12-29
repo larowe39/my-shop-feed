@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "246c0d2f191d98502e90adbfe7b0ae1e05eeb46a",
+  "baseSource": "e596f0d05f3cca91f6c3f397bbe748a73d132f36",
+  "baseOverlaySha256": "d601faa5b10ea27de44b333cf66bc4b7c54725682a750b73727318818d6ac8a0",
+  "patchSha256": "4a93cc57d74c3e5a9e356d9ea792be5b4374bb1a6f6b2c379ee8a94b5ae5c4a4",
+  "files": [
+    {
+      "path": "hooks/useProgressiveCanonicalCategoryFacets.ts",
+      "beforeSha256": "296c698fcdf5123d0183869b8969df19c3593a8b5eeeed444e4cfbf625a1db3a",
+      "afterSha256": "f93d2778492ad297e222f37d0f8907a3df1c5cc89abf72ed92e5f7f36eebde6a"
+    },
+    {
+      "path": "lib/progressiveCategoryFacetVisibility.ts",
+      "beforeSha256": null,
+      "afterSha256": "9ffe5982d04d0780d28a5fc65c311ba6cf829acac799f6e5f9de1ae563913a1c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ceeced0bdac847e5a984364db7f2261902a238a719193978579273e3930370fc",
+      "afterSha256": "52d133f5c4c3a6d3165b69d7439828cd8d02bf36186807ca9da007c0070a6478"
+    },
+    {
+      "path": "scripts/test-browser-progressive-category-facet-visibility.mjs",
+      "beforeSha256": "02964c7552f7ef915203902b51768d95d5faa8bdba5f2a4908d5108c4c7da8fe",
+      "afterSha256": "4fcbb008b957b2ef9badddf578ed28334dc2c7b5c1e35d2588037d30fc1bd20f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f234cb81b039b5ec67d11768e2e73cdd030127b040326eafccfc8c0c8ed01eb6",
+      "afterSha256": "da688ed0b9f9c05e39637a30fe5644e6be2150a61aa4eb0d37ca87bf2b8d421f"
+    },
+    {
+      "path": "scripts/test-progressive-category-facet-visibility.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b13fdf48ae4f66081fea70d7e4a2ddad6a5a1b4e6d48a42b2107be99747faad5"
+    }
+  ]
+}
