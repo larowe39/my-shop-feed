@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 402,
+    "name": "Exact contextual Blackstone maker and catalog-promotion isolation",
+    "shell": "default",
+    "scriptSha256": "b3f4669cbf71efde89cd1bb89ac251c48c146ef1cfb3bb792b710644db919963",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/blackstone-contextual-printed-maker\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"5f22dd49c2aea2187dc2a9b2ecceaa24b024187097c05f4b40c41fa060c9f359\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"7af2ee0211acf60b4908014d90a1457b47905355\" and m[\"baseSource\"]==\"0ecb0fcb40346a73af8abaafecad57313786d026\"\nassert m[\"baseOverlaySha256\"]==\"c449c00931614924ee4ee5f33b2b63b371287fffae8e813fe0e66c8cd84543e5\"\nassert len(m[\"files\"])==14 and sha(patch)==m[\"patchSha256\"]==\"17d018ab3a73f40ec27e5e3a34346af32a4032aad8b6c33846a46bc6ac11edc0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact contextual Blackstone maker and catalog-promotion isolation.\")\nPYOVERLAY\n"
+  }
+]
