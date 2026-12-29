@@ -22,31 +22,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Monster package source scope returning viewer Chromium
+          - group: Genie exact model creator and viewer source-on Chromium
             engine: chromium
             mode: app
-            suites: "monsterOriginalPackageSourceViewer dietOriginalPackageSourceOn"
-          - group: Exact Diet Cherry package source scope returning viewer and off WebKit
+            suites: "genieOpenerSourceOn"
+          - group: Genie exact model creator and viewer source-off Chromium
+            engine: chromium
+            mode: app
+            suites: "genieOpenerSourceOff"
+          - group: Genie exact model creator and viewer source-on WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitDietCherryPackageSourceViewer webkitDietOriginalPackageSourceOff"
-          - group: Exact Libbey set source scope and disabled creator viewer
-            engine: chromium
-            mode: app
-            suites: "libbeyPackageSourceCreatorViewerOn libbeyPackageSourceCreatorViewerOff"
-          - group: Red Bull explicit source contact and scope Chromium
-            engine: chromium
-            mode: app
-            suites: "officialSourceAddRetiredContact officialSourceReplaceRetiredContact"
-          - group: Red Bull explicit source scope and manual source disabled WebKit
+            suites: "webkitGenieOpenerSourceOn"
+          - group: Genie exact model creator and viewer source-off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitOfficialSourceAddRetiredContact webkitManualSourceRemoveRetiredContactOff"
-          - group: Source scope notes only on exact approved destinations
+            suites: "webkitGenieOpenerSourceOff"
+          - group: Chamberlain family source correctly withheld
+            engine: chromium
+            mode: app
+            suites: "chamberlainFamilySourceHold"
+          - group: Exact Genie and Chamberlain source scope policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native creator and viewer reviewed parent source scope
+          - group: Paired native exact model source consumers
             engine: none
             mode: native
             suites: ""
@@ -58,11 +58,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 415 exact pinned synthetic source verifications
+      - name: Replay 416 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b130aa12810e6d77fd79f8e0e0534afb1a7f6fe3e9c661a1eec1f46bae705549 --count 415
+          python3 bbt-ci/replay/replay.py --sha256 f4489212866b96b5720f31b9349c47c590e7c685784ff2fab620058174073015 --count 416
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,13 +79,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify reviewed parent reference scope without source or identity inference
+      - name: Verify Genie model scope and Chamberlain family reference hold
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs
-          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
+          EXPO_PUBLIC_PENCHANT_GENIE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -224,4 +224,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" "app/[id].tsx" lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts

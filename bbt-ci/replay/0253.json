@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 416,
+    "name": "Three exact Genie model sources and the Chamberlain family hold",
+    "shell": "bash",
+    "scriptSha256": "160be9d9aab11894647a912a7c61a06d4b37ac0765cace8723b23917b31ddf79",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/genie-model-source\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"1d51ff514f775e2c365766e47abaa60db63abb954f3200bd2e43516afb031a07\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"687d9f41cfc4925fe196d6b1b683296b7f13ce9c\" and m[\"baseSource\"]==\"8faa7d6926ca2e16e18406953d4acf182b9bc2c2\"\nassert m[\"baseOverlaySha256\"]==\"cf918362c6ff52a9062642111cd9c31b1262fc53e51da5f5f8e8049d4fab33f0\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"47ca01c716383f637ba38d6daec79837788e6f69a6c4f92784fa6f32f411bdf0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Three exact Genie model sources and the Chamberlain family hold.\")\nPYOVERLAY\n\n"
+  }
+]
