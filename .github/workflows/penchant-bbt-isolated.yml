@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium private photo head retry without reload
+          - group: Chromium Feed and directory private head retry
             engine: chromium
             mode: app
-            suites: "reviewedViewerBatchOversize reviewedViewerBatchStall reviewedViewerCategoryBatchStall"
-          - group: WebKit private photo head retry without reload
+            suites: "reviewedForYouHeadScopedRetry reviewedDirectoryHeadScopedRetry reviewedFollowingPrivatePhotoRecovery reviewedBrandPhotoWallReturn reviewedCreatorPhotoWallReturn"
+          - group: WebKit Feed and directory private head retry
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedViewerBatchOversize webkitReviewedViewerBatchStall webkitReviewedViewerCategoryBatchStall"
-          - group: Paired native source for private photo head recovery
+            suites: "webkitReviewedForYouHeadScopedRetry webkitReviewedDirectoryHeadScopedRetry webkitReviewedFollowingPrivatePhotoRecovery webkitReviewedBrandPhotoWallReturn webkitReviewedCreatorPhotoWallReturn"
+          - group: Paired native source for core browse head retry
             engine: none
             mode: native
             suites: ""
-          - group: Private photo receipt retry and navigation policy
+          - group: Core browse retry and navigation policy
             engine: none
             mode: policy
             suites: ""
@@ -968,6 +968,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact private photo head retry declarations and synthetic browser test.")
           PYOVERLAY
+      - name: Verify exact core browse private head retry candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/reviewed-head-retry-continuity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='659bee5dfaac800c084f9e110e12ac83282b66b46955e72707dc9dc3d3481609'
+          assert m["sourceCommit"]=='2a0f148a8c364f49ee9a4acfe35c8094b968b3e0' and m["baseSource"]=='cdbc72c5a49dfaf31d3b453477a82e56817cda5b'
+          assert m["baseOverlaySha256"]=='2ae9e207b66b72da3b61d3486d6aca4a3208d11ee1026becbb3fefd6d4bc79f4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='d37417bb2d275779a71a535cfc97465ab126c2e70831842443ca320d8b282415'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'app/(tabs)/search.tsx', 'app/brand/[brand].tsx', 'app/seller/[userId].tsx', 'components/CategoryDirectoryPhotoWall.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact core browse head retry source and synthetic browser fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -993,7 +1015,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-feed-page-presentation.mjs scripts/test-feed-page-continuation.mjs scripts/test-brand-photo-wall.mjs scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs scripts/test-search-diagnostic-ledger.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1107,4 +1129,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/useReviewedViewerPhotoWallEligibility.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --root-category-directory-fixture --creator-wall-fixture --brand-wall-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "components/CategoryDirectoryPhotoWall.tsx"
