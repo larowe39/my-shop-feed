@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retained original-photo product tag and metadata policy
+          - group: Retained photo review contact policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Photo replacement keep and remove exact product tag Chromium
+          - group: Retire same-owner held tag name and link review Chromium
             engine: chromium
             mode: app
-            suites: "creatorDraftCatalogTagKeep creatorDraftCatalogTagRemove"
-          - group: Explicit remove then repick and flag off Chromium
-            engine: chromium
-            mode: app
-            suites: "creatorDraftContextRemovePhoto creatorDraftCatalogTagOff"
-          - group: Photo replacement keep and remove exact product tag WebKit
+            suites: "creatorDraftCatalogTagRetiredContact creatorDraftNameSourceRetiredContact"
+          - group: Retire same-owner held tag name and link review WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCreatorDraftCatalogTagKeep webkitCreatorDraftCatalogTagRemove"
-          - group: Explicit remove then repick and flag off WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitCreatorDraftContextRemovePhoto webkitCreatorDraftCatalogTagOff"
-          - group: Native retained details exact-source export
+            suites: "webkitCreatorDraftCatalogTagRetiredContact webkitCreatorDraftNameSourceRetiredContact"
+          - group: Native retained exact review contact sources
             engine: none
             mode: native
             suites: ""
@@ -54,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 525 exact pinned synthetic source verifications
+      - name: Replay 526 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0e2362fa855c0a85605759ebd79c2a89a35124173d0de78df377be1094c31da6 --count 525
+          python3 bbt-ci/replay/replay.py --sha256 5d62a3d6b664c10d1482d1fccf8b12c1902868aa1b2552b81bbb83aad57bdb58 --count 526
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -84,7 +76,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-creator-draft-context-review.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-listing-draft.mjs scripts/test-photo-product-label-search.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-creator-draft-context-review.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-listing-draft.mjs scripts/test-photo-product-label-search.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -225,4 +217,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-post-context-edit-fixture "app/(tabs)/upload.tsx" lib/creatorDraftContextReview.ts
+          node scripts/check-native-pilot.mjs --creator-post-context-edit-fixture "app/(tabs)/upload.tsx" lib/creatorDraftContextReview.ts hooks/useDraftContactActions.ts
