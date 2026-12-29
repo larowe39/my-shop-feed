@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 412,
+    "name": "Six exact Fjallraven named garment styles with independent optional source gate",
+    "shell": "bash",
+    "scriptSha256": "5739d4347452edadf9b9efc4ff131d8fc1b7c147a3214bf60b8edbdf1672f545",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/fjallraven-style-source\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ef107025f363790c2d409ce7b325608530e18b8527ab36ade8b81be5f5df0dc9\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"259cd05f1761ffa1f1050ed06aefebd0269843db\" and m[\"baseSource\"]==\"b967024ad71b6c4cbe69f5c24e0fd7b8d43d594a\"\nassert m[\"baseOverlaySha256\"]==\"c3932e250bb4fed66fc0dddabbea939bb7b534da47532ef704c6c89ae1e0534c\"\nassert len(m[\"files\"])==19 and sha(patch)==m[\"patchSha256\"]==\"79fa3c009f95955021fe6ce1261855b891b196e329def386137e6f7cd48604f5\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/fashion/zz-batch-2/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Six exact Fjallraven named garment styles with independent optional source gate.\")\nPYOVERLAY\n\n"
+  }
+]
