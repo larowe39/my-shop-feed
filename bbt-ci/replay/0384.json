@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 547,
+    "name": "Verify deliberate typed exact garment choice and returning viewer",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/garment-typed-followup')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='1f42c41a4e87986fa990df071304b52c68fbee164a95591054a924addb7cf939'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='febe6f6b2bba22aae78e716fa04acc2606980956' and m[\"baseSource\"]=='9825d72ed7ad63d3d46851b9b37e8a07bf92e7ae'\nassert m[\"baseOverlaySha256\"]=='26425ef755931a2e4e2ddb0d958cc616c63552106f61e35d5d79196be391c585'\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]=='a4e896efba029d0fb16925752612f15c5f3f37c4570471e3ff4cc23932bce2aa'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify deliberate typed exact garment choice and returning viewer.')\nPYOVERLAY\n",
+    "scriptSha256": "10e643bf9c390a33884af0b60ec7d9d36773a578bb19c7390579a9eac95247a0"
+  }
+]
