@@ -1,7 +1,7 @@
 {
   "schema": "penchant-exact-overlay-replay-v1",
-  "totalSteps": 404,
-  "orderedFingerprint": "18dcbdb31abc8e52d338ca716764372c5fbcbbff6c52f492f25bfbdeaf7e9744",
+  "totalSteps": 405,
+  "orderedFingerprint": "4ace4b31918a5a0b27b3dcee8316968ddc8c470ccbf5a802c95f01c0bd63f4e8",
   "chunks": [
     {
       "file": "bbt-ci/replay/0001.json",
@@ -1206,6 +1206,11 @@
     {
       "file": "bbt-ci/replay/0241.json",
       "sha256": "75fc4b05b4d4e712d4b86dc7046fd6aacddc2e8b416abe513836c853fd2c37ee",
+      "count": 1
+    },
+    {
+      "file": "bbt-ci/replay/0242.json",
+      "sha256": "4f6469d67f63c18df3951579196f749b4ad98d78b4a02f595e01ef3aa23ad1ec",
       "count": 1
     }
   ]

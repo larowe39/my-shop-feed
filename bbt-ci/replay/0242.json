@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 405,
+    "name": "Dickies explicit style caveat, publish and returning viewer source recovery",
+    "shell": "bash",
+    "scriptSha256": "95a63f8f3694fc853aac5c43d955860dd3979364045367cfbc6ab6f48ac782e0",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/dickies-style-publish-viewer\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"2a7a35e6d46c371f5a14774d49029b034825fefa392c7bb394a0e03ac8dbc6b8\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ea640ee57d000e17483bd1890ca01a6dd44f5c5d\" and m[\"baseSource\"]==\"3a90de3f447c20c7fc2c44c133887d28460658f9\"\nassert m[\"baseOverlaySha256\"]==\"69ff46e9a7040856326db33c8c1f9ba4deebcfaa7e9e5402edad5a3a5b8c78a7\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"c92b37d0310ccbce45c07f8d3252c9c433ef8f919b49471ca618ceaf2e0dcfaa\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"scripts/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Dickies explicit style caveat, publish and returning viewer source recovery.\")\nPYOVERLAY\n\n"
+  }
+]

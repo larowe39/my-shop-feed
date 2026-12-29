@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Dickies explicit source add and replacement Chromium
+          - group: Dickies source publish and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "reviewedDickiesStyleSourceOn reviewedDickiesStyleSourceOff reviewedDickiesStyleGlobalOff"
-          - group: Dickies explicit source add and replacement WebKit
+            suites: "reviewedDickiesStylePublishViewerOn reviewedDickiesStylePublishViewerOff"
+          - group: Dickies source publish and returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitDickiesStyleSourceOn webkitDickiesStyleSourceOff"
-          - group: Exact Dickies parent policy gates, catalog and TypeScript
+            suites: "webkitDickiesStylePublishViewerOn webkitDickiesStylePublishViewerOff"
+          - group: Exact source policy, creator endpoint and TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native scoped optional source consumers
+          - group: Paired native style caveat source consumers
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 404 exact pinned synthetic source verifications
+      - name: Replay 405 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 111adaa184cf601565fd579e553df6beef0314b9fe01849f578ac132ddd80f70 --count 404
+          python3 bbt-ci/replay/replay.py --sha256 e1a70228fd673d831741adee671a6f2e85da6a1ec1fde7fba5ba2c4cde543725 --count 405
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,14 +67,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact named workwear source policy and independent flag gates
+      - name: Verify exact source and creator terminal endpoint assertions
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/reviewed-catalog-baseline.mjs --check
-          for flag in 0 1; do
-            EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW="$flag" node --test scripts/test-dickies-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
-          done
+          EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-dickies-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-assess-pilot-flag-plan.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
