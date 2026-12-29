@@ -22,22 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Expanded selected garment style exact policy
+          - group: Explicit selected manufacturer models draft and unchanged automatic recognition policies
             engine: none
             mode: policy
             suites: ""
-          - group: Expanded selected garment style iPhone source maps and Android absence
-            engine: none
-            mode: native
-            suites: ""
-          - group: Hanes and Independent Trading selected words Chromium
-            engine: chromium
-            mode: app
-            suites: "garmentSelectedHanes garmentSelectedIndependent"
-          - group: Hanes and Independent Trading selected words WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitGarmentSelectedHanes webkitGarmentSelectedIndependent"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -46,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 550 exact pinned synthetic source verifications
+      - name: Replay 551 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 54be3355ffe661a1c41b5c860d3a6f96f15617f708bcb719d892cefda46f1db6 --count 550
+          python3 bbt-ci/replay/replay.py --sha256 0dfb7a69ddaa150b663a50d6ed80ee619f2b81dc59221057ac1d2662092bbc49 --count 551
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -76,7 +64,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-native-vision-label-policy.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-local-printed-product-review.mjs scripts/test-native-vision-label-policy.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

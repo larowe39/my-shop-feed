@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 551,
+    "name": "Verify separate explicit selected manufacturer model policy draft",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/selected-manufacturer-draft')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='eaf69327f01e0e5f45d687f8a0fcdada0470b20f2fe01167a1b76dfddee7b9c3'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='8effd438137b937b1cb93d8c17818e8adc1c4b12' and m[\"baseSource\"]=='0d8d22669ce15fc13e0e0c3f9abbf7ec77844b49'\nassert m[\"baseOverlaySha256\"]=='b72024cc9b8bc7084db1cd2a68bc64176070543ddd1d955af4d068d0ef203137'\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]=='0f407655edd1bf61bfdc38a5fa670ad5213a9b1502097d60df70029a59349f93'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('lib/reviewedManufacturerModelText.ts', 'scripts/test-reviewed-manufacturer-model-text.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify separate explicit selected manufacturer model policy draft.')\nPYOVERLAY\n",
+    "scriptSha256": "d8c9d07d43b5f9ed12fd6103fcce2e8c227f4ddced9063627ed0d847fd996f5e"
+  }
+]
