@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 508,
+    "name": "Preserve exact visible photo anchor after windowed category reorder",
+    "shell": "bash",
+    "scriptSha256": "e8b208cc44e161d5f9457b697fc66f82716c23fcf60510eaa7166425c4debd7e",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/windowed-photo-return-anchor-fix')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='a40c7117872e9f4c0441d81720f8d23a6e8d7c2c15abeb7a3cf7737bf27858e2'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='c4ad219262917fb6a2d081c05137ed067fb76596' and m[\"baseSource\"]=='923477ff2977e63d8d5d69e0d24f2c1ef85160f3'\nassert m[\"baseOverlaySha256\"]=='431cd14091696505cf70f326fc32add0bf826e9dba6e38d58cf45972e8a27173'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='a6fd0d9599eda7a9256022b7c47be0a4bf8c9360a48760d5489cf669fe5450c2'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('hooks/use-windowed-photo-return.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-browser-windowed-photo-return-anchor.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Preserve exact visible photo anchor after windowed category reorder.')\nPYOVERLAY\n"
+  }
+]

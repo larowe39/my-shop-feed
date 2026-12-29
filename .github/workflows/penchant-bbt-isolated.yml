@@ -22,13 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reproduce shifted windowed category anchor after detail return Chromium
+          - group: Preserve exact visible photo anchor after windowed category reorder Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Reproduce shifted windowed category anchor after detail return WebKit
+          - group: Preserve exact visible photo anchor after windowed category reorder WebKit
             engine: webkit-container
             mode: worker
+            suites: ""
+          - group: Actual windowed category and root directory return Chromium
+            engine: chromium
+            mode: app
+            suites: "windowedCategoryLarge rootCategoryDirectoryPaged"
+          - group: Actual windowed category and root directory return WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitWindowedCategoryLarge webkitParityRootCategoryDirectoryPaged"
+          - group: Windowed category return adjacent policies and TypeScript
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native category return and directory source inclusion
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -38,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 507 exact pinned synthetic source verifications
+      - name: Replay 508 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b39a276d657e0edb808c895e06d582ac41612e1ec229eb2f6240a241bee5ec03 --count 507
+          python3 bbt-ci/replay/replay.py --sha256 3f972d47185f80c0b9fe0174f0211ad88928e94fc8a784f606194f03a08cb85d --count 508
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,9 +83,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-parent-readiness.mjs --check
-          node scripts/build-reviewed-workholding-readiness.mjs --check
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-root-category-photo-wall.mjs scripts/test-root-category-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-root-grid-contact.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -204,4 +218,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --creator-tagged-workshop-fixture "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadProductSuggestionRank.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" components/CategoryDirectoryPhotoWall.tsx hooks/use-windowed-photo-return.ts
