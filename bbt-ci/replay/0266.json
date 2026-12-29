@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 429,
+    "name": "Distinguish private snowmobile model-line source feedback from package identity",
+    "shell": "bash",
+    "scriptSha256": "dbc5fd2fa137611c4b029c26b6e0cc784a084157d55f9b29984f79355dcbe0a2",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/model-line-ledger-scope\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"18f3a9d4c9899d3378ee3633e74cc3a8cab6284af263e292b6f57e591e782438\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"76b805c33ada679f33d95844335edb6cb7d04056\" and m[\"baseSource\"]==\"9536ac7336d70ae6f09b85e20cf8d1648d8730d4\"\nassert m[\"baseOverlaySha256\"]==\"b9f3bf8a8858520dc9d7dc1bf09636f0ab549163c72e87b5d123dba477b9362e\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"ea2394c4a5d90c4848f13c287f5e1aa6b2ffdd3bb7f792013721a03a101f02c1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"lib/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Distinguish private snowmobile model-line source feedback from package identity.\")\nPYOVERLAY\n\n"
+  }
+]
