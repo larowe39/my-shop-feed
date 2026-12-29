@@ -22,11 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Paired native source for exact manual glassware choices
-            engine: none
-            mode: native
-            suites: ""
-          - group: Exact glassware source and package policy
+          - group: Corrected exact glassware readiness and locked policies
             engine: none
             mode: policy
             suites: ""
@@ -1136,6 +1132,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sixteen exact glassware catalog, source and synthetic policy files.")
           PYOVERLAY
+      - name: Verify exact regenerated glassware metadata worksheet
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/zwiesel-luigi-parent-readiness')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='67fee85bd8e5e597dc7db41b8b98d88d183e7a00bd04465fba7f7c858eeb01fc'
+          assert m["sourceCommit"]=='02f967fd6e9f38cedebac1415c68c3c3fc7278ab' and m["baseSource"]=='4f3e1f26690b90c83327a5c09d0d9c31a7e4b95d'
+          assert m["baseOverlaySha256"]=='26997897655a5c4eda09165a4bf5643fd84269c0256c61eddc2e39035d2b079f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='098dd7501608d5b137d447d5be722b2073e151812e5f5a3fa4c6e85cdb3cce80'
+          assert [f["path"] for f in m["files"]]==['scripts/staging/read-all-reviewed-parent-metadata.sql']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact regenerated reviewed parent worksheet; identical runtime sources.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1161,7 +1179,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check

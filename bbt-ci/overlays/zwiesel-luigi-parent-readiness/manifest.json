@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "02f967fd6e9f38cedebac1415c68c3c3fc7278ab",
+  "baseSource": "4f3e1f26690b90c83327a5c09d0d9c31a7e4b95d",
+  "baseOverlaySha256": "26997897655a5c4eda09165a4bf5643fd84269c0256c61eddc2e39035d2b079f",
+  "patchSha256": "098dd7501608d5b137d447d5be722b2073e151812e5f5a3fa4c6e85cdb3cce80",
+  "files": [
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "9ae210aaadf45893a19978db180cba9b2ebc275b7dada4c9603c55852deed5f8",
+      "afterSha256": "2320ab28040436ea8319f2142684e64a9975f8e72867aa70d845d71942c397a9"
+    }
+  ]
+}
