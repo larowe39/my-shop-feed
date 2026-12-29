@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 410,
+    "name": "CeraVe printed and exact package independent optional reference boundaries",
+    "shell": "bash",
+    "scriptSha256": "73dcdb4e1a9901d20d4ca13607b3c7659d44dab82f7988733228c00b55e243ef",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cerave-scan-source-boundary\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"173124e7e48706b1e4b339c7be897de4d9525c8c6d1cfd8cd0d108cc4624024d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"5c8b1dd5e01c9d393d5d97367054b5d3c3732294\" and m[\"baseSource\"]==\"4b757bbfc88fc0ed24e71674875f445e6b415f46\"\nassert m[\"baseOverlaySha256\"]==\"449209122d1169900f3a672ccf9da06803568bfb2fe33cc2db99909e4ee85a13\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"51af75bcd4f69710d4d404e4f4f314ec043784dfe2fde8c6776beec4ff56f40b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/beauty/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: CeraVe printed and exact package independent optional reference boundaries.\")\nPYOVERLAY\n\n"
+  }
+]

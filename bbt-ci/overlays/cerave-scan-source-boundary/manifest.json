@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "5c8b1dd5e01c9d393d5d97367054b5d3c3732294",
+  "baseSource": "4b757bbfc88fc0ed24e71674875f445e6b415f46",
+  "baseOverlaySha256": "449209122d1169900f3a672ccf9da06803568bfb2fe33cc2db99909e4ee85a13",
+  "patchSha256": "51af75bcd4f69710d4d404e4f4f314ec043784dfe2fde8c6776beec4ff56f40b",
+  "files": [
+    {
+      "path": "scripts/fixtures/web-local-reviewed-personal-care-barcode.mjs",
+      "beforeSha256": "af67cf720fa2c83117a5f5c113af559da2098a6bc85997a08d58abd96cc9b7e9",
+      "afterSha256": "d4c68c395a3cc9d7be2c8d7a25e01ab63de4e6be8cd526a6ce4cf8ebe9311dcc"
+    },
+    {
+      "path": "scripts/fixtures/web-reviewed-personal-care-labels.mjs",
+      "beforeSha256": "4f4ad7cfc11a7c116a9f428ac76fcb65145788371a894223ceedfee8849ec54c",
+      "afterSha256": "13d4fcf5fbfc8baa2ed7e2cb96221e0eb975bd715ae79bb71ed94b633416306d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "beb0e5002b381d7a323aab0aa6e2a6e6efe080a853b24d4e8ef2edd5abb71ea0",
+      "afterSha256": "d95092b3c66ca2c5e9c9e930e16a24e653f9b0e603f4ad210b7d053c0f3d8a59"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2a4aa3e8399ad1cc2a221afe4c4bdd5fbb497495446f64499aa2437688f3d23b",
+      "afterSha256": "392a00713ad621d773ab4e273012ebd9b0d88111a6b184565b8b807f46e45e39"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "4d53bbde6d5060e8373c6b2de8330c339a7496aa2f897e441a75192b81667d2c",
+      "afterSha256": "e1a5e7c6c22e7e8c920251e9edd86b055968b5184f1e2807c58235da69068489"
+    }
+  ]
+}

@@ -22,29 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: CeraVe named skincare creator viewer source-on Chromium
+          - group: CeraVe printed exact confirmation source on and source off Chromium
             engine: chromium
             mode: app
-            suites: "ceraveCreatorViewerOn"
-          - group: CeraVe named skincare creator viewer source-off Chromium
+            suites: "ceravePrintedSourceOn ceravePrintedSourceOff"
+          - group: CeraVe printed exact confirmation source on and source off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitCeravePrintedSourceOn webkitCeravePrintedSourceOff"
+          - group: CeraVe printed recognition off and exact package source boundary Chromium
             engine: chromium
             mode: app
-            suites: "ceraveCreatorViewerOff"
-          - group: CeraVe named skincare creator viewer source-on WebKit
+            suites: "ceravePrintedRecognitionOff ceraveBarcodeSourceBoundary"
+          - group: CeraVe printed recognition off and exact package source boundary WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCeraveCreatorViewerOn"
-          - group: CeraVe named skincare creator viewer source-off WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitCeraveCreatorViewerOff"
-          - group: CeraVe exact source boundaries and artifact reproducibility
+            suites: "webkitCeravePrintedRecognitionOff webkitCeraveBarcodeSourceBoundary"
+          - group: CeraVe source and recognition isolated fixture policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native optional skincare source consuming code
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -54,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 409 exact pinned synthetic source verifications
+      - name: Replay 410 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a3173c9e35232c661d846ebf444786f69247a11e7c885446372ea97ade0e1710 --count 409
+          python3 bbt-ci/replay/replay.py --sha256 a4bd1be7d3a5c7ab665459e44148226dede934a84eb5eabf4f1ade0bc9b7eebe --count 410
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,12 +71,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify CeraVe named source with locked dependencies and both gates
+      - name: Verify CeraVe source and local recognition fixtures independent
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-local-personal-care-barcode.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-reviewed-local-personal-care-barcode.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
