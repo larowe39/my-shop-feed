@@ -22,17 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired recognition navigation and fresh manual Chromium
-            engine: chromium
-            mode: app
-            suites: "crowdedLocalLabelNavigationContact crowdedLocalLabelManualPublishViewer"
-          - group: Retired recognition navigation WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitCrowdedLocalLabelNavigationContact"
-          - group: Recognition navigation scope and native route source
+          - group: Crowded recognition private evidence and flag plan
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -42,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 446 exact pinned synthetic source verifications
+      - name: Replay 447 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e71673c0dfe096631a10d4b79d2c43652b8f7b6c2db03c96e029fd8c3b86f5f5 --count 446
+          python3 bbt-ci/replay/replay.py --sha256 20dc4568a1e459cb9b82a161307d855edb61ea30ae49bd6d3f1ef9578f0cc815 --count 447
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -68,10 +60,10 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
       - name: Verify crowded retry recognition safety
-        if: matrix.mode == 'native'
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-recognition-choice-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-native-vision-label-policy.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

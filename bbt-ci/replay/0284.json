@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 447,
+    "name": "Verify crowded recognition private review profile",
+    "shell": "bash",
+    "scriptSha256": "93e44a69b66683821d0fbbea658c2232c6866d0d1f471537f3adc2dec5f9fb2b",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-recognition-review-profile\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f03585c400b80a830779e39c9a3acd9f31f461475f266baab3bdf1d9a738d3f2\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"3c1dc311ca9bc74a18a6ff6d4bceb5aaba9fede0\" and m[\"baseSource\"]==\"f2d84993be2fe12b7f2742d8f8458c4d6d512b62\"\nassert m[\"baseOverlaySha256\"]==\"9f5789f7a58b0246e333ced4a835b86e859173022f80b27451ad1b9ee239d35c\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"315c75daa21b8950cae050a33d6c7f91bb39bee1e886292e7d77e1293096d57b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify crowded recognition private review profile.\")\nPYOVERLAY\n\n"
+  }
+]
