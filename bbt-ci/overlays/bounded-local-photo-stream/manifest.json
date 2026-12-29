@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "2241bae6b09758fc5bc55e135a6aa3264abbd340",
+  "baseSource": "ac3a7933ed0a88e8b305380b55d5dd68a2a2f290",
+  "baseOverlaySha256": "5653527786de9f9337439ec15cadd74f9bfdfdd8dd630b812ba27b40964ca06f",
+  "patchSha256": "639b3a87e30ee170da43900fcdef3ce153235d2f865a6ce602ebdb8eff2e241a",
+  "files": [
+    {
+      "path": "lib/boundedLocalPhotoResponse.ts",
+      "beforeSha256": null,
+      "afterSha256": "3292864146035456b3e2b216cd7f768fd94cfbec12b3a8436fb92b325c320738"
+    },
+    {
+      "path": "lib/browserRetailBarcodeReader.web.ts",
+      "beforeSha256": "8322420dc70ded9bf2d844b45a88d62f7bd71528e182a484f84f7c2ea256cf84",
+      "afterSha256": "9ed9d5fe2d485125b47ec00a6a3f3af7be00178e84dcfbe6bd11fdd7c67d104c"
+    },
+    {
+      "path": "lib/storeListingPhoto.ts",
+      "beforeSha256": "1fcd8cda075443f50b1bf3ee43e169f39cd6657165246a702a47ccff611e673f",
+      "afterSha256": "a5b15ddf583571040ee51bd2b0c744666cf0fdd286fdb165537133b8792ce553"
+    },
+    {
+      "path": "lib/webPickedPhotoRead.ts",
+      "beforeSha256": "d45b26070d41d5d77e4ace2197152055e7441dd040da68bea6bcd8b471009900",
+      "afterSha256": "4cfde4f63a631abb7366d20aadb819b26e0774747af715ee84f4a9b0ac44d61d"
+    },
+    {
+      "path": "scripts/test-browser-classical-corroboration.mjs",
+      "beforeSha256": "8de8b9a2db0a134f34c3d58391363b01291d5ad577a467cb1aff5665ddc2acb1",
+      "afterSha256": "eed00a384f09f7c9f649887c359e458a412359ca2615973419202f683cc663d5"
+    },
+    {
+      "path": "scripts/test-browser-picked-photo-transport.mjs",
+      "beforeSha256": "30f3dab3ccf5df673e6389318b35c5a31fb6f206cf632689329bfd78e466f9a6",
+      "afterSha256": "ee306adda4321c33f9b039c6b27c3c22cd7f5b6a4ecc34d6ca8838b786ce1f99"
+    },
+    {
+      "path": "scripts/test-web-picked-photo-read.mjs",
+      "beforeSha256": "b3775bc7865af8e4550a576f67a82e0c0e552faffe5e29b021f4b25420f69e1e",
+      "afterSha256": "c7db4fd3f345434e262036109817afccc5f9d993e31a8522af669918d3853631"
+    }
+  ]
+}
