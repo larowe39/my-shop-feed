@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 401,
+    "name": "Exact named Blackstone related photos and independent off gates",
+    "shell": "default",
+    "scriptSha256": "ae766ea80d29236e32503267bc76d9bd64e16146ebdaeeeef065dc8f39f42a60",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/blackstone-related-photo-wall\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"dce244cdf3768aed1c835241b6dd6d66031ed8ac859485a0649fc9ca297d5135\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"0ecb0fcb40346a73af8abaafecad57313786d026\" and m[\"baseSource\"]==\"d36099f3eece33990d73c8e4cdfcd9a7a9076606\"\nassert m[\"baseOverlaySha256\"]==\"666af4f9bab9e314bbe4b3bad4785faf5ef407528cca6499b203a9f3065f96a1\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"c449c00931614924ee4ee5f33b2b63b371287fffae8e813fe0e66c8cd84543e5\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\",\"hooks/\",\"components/\",\"catalog-data/\")) or f[\"path\"]==\"supabase/candidates/private_photo_collection_snapshot_v1.sql\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact named Blackstone related photos and independent off gates.\")\nPYOVERLAY\n"
+  }
+]
