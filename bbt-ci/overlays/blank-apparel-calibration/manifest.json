@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "bc7d426eb37cb0d00ebcfb4b7fd3b64e0a11e430",
+  "baseSource": "e89829d4ba669be405c9eaa7e3360f73e7584471",
+  "baseOverlaySha256": "50731d759a509a7fe8cd4e38b437ac3ac9558648aa351ab136deb2aff24cf660",
+  "patchSha256": "9e72ef63386a2173d47c66ec08f220708c1fa3a8d7f6c943c5a1e732025abb68",
+  "files": [
+    {
+      "path": "lib/reviewedBlankApparelMarkedStyle.ts",
+      "beforeSha256": "9655a24444de4ebf7c7bcaffb58b2445da0560ef77633f4c1679b3e8e083d66c",
+      "afterSha256": "9b5fb919900399eb40e4ba4e21bd1ac67cc28958c4492d1d39a14ff228da741d"
+    },
+    {
+      "path": "scripts/test-browser-blank-apparel-marked-style.mjs",
+      "beforeSha256": "a2fecec159283d064164a44097edeac0da172697a17ab0e9df3f644095791d4c",
+      "afterSha256": "5c5ad3d4cfffe307e6596e717c6471d487a38eacd46aa856174dcd1c582fde18"
+    },
+    {
+      "path": "scripts/test-reviewed-blank-apparel-marked-style.mjs",
+      "beforeSha256": "f8c563f823e5381c211995c2b2aefb5f9ef5f0f17fdd7e6652e17825be1af02a",
+      "afterSha256": "1db62043e9f1dd10eaf71b11f532a9075c74df3e0c285c05de3073d5f325ba1f"
+    }
+  ]
+}

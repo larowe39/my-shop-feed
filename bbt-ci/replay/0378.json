@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 541,
+    "name": "Verify measured manual style floors and held-out geometry without app promotion",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/blank-apparel-calibration')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='799fb64f2eedf87f9e228705f418c8976a4231aff27325ecc2bbe35f3a1311d1'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='bc7d426eb37cb0d00ebcfb4b7fd3b64e0a11e430' and m[\"baseSource\"]=='e89829d4ba669be405c9eaa7e3360f73e7584471'\nassert m[\"baseOverlaySha256\"]=='50731d759a509a7fe8cd4e38b437ac3ac9558648aa351ab136deb2aff24cf660'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='9e72ef63386a2173d47c66ec08f220708c1fa3a8d7f6c943c5a1e732025abb68'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('lib/reviewedBlankApparelMarkedStyle.ts', 'scripts/test-browser-blank-apparel-marked-style.mjs', 'scripts/test-reviewed-blank-apparel-marked-style.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify measured manual style floors and held-out geometry without app promotion.')\nPYOVERLAY\n",
+    "scriptSha256": "a6a96b2fe80cc8ebeeac706156a7c6d9019da255268f5fef2d65c3731a8ef370"
+  }
+]

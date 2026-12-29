@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact blank apparel synthetic marked style policy and locked TypeScript
+          - group: Exact four measured garment style policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Measure actual blank garment OCR raster Chromium
+          - group: Measured and held-out garment OCR raster Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Measure actual blank garment OCR raster WebKit
+          - group: Measured and held-out garment OCR raster WebKit
             engine: webkit-container
             mode: worker
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 540 exact pinned synthetic source verifications
+      - name: Replay 541 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a08c211a24bd9e0c0b34ec02cca6c4055c13b903d595c71141c8369411e1a322 --count 540
+          python3 bbt-ci/replay/replay.py --sha256 171f1f55547e48b79fa32bf9d8df671a566b6d5fffa6c39654d96218eff830e9 --count 541
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
