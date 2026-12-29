@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private setup Ledger policy and disposable database
+          - group: Setup recovery Ledger idempotency policy and database
             engine: none
             mode: policy
             suites: ""
-          - group: Signed-in setup recovery Ledger and feature-off Chromium
+          - group: Setup recovery Ledger lost accepted reply Chromium
             engine: chromium
             mode: app
-            suites: "setupRecoveryPrivateLedger setupOversizedResponseRecovery"
-          - group: Signed-in setup recovery Ledger WebKit
+            suites: "setupRecoveryLedgerLostReply"
+          - group: Setup recovery Ledger lost accepted reply WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSetupRecoveryPrivateLedger"
-          - group: Ledger session isolation after gate modification
-            engine: chromium
-            mode: app
-            suites: "ledgerSessionBoundary"
-          - group: Paired account gate and private feedback native source maps
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitSetupRecoveryLedgerLostReply"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -215,6 +207,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact signed-in setup recovery private Ledger overlay and source digests.')
+          PYOVERLAY
+      - name: Verify setup recovery Ledger lost-receipt exact fixture overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/setup-ledger-lost-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='11b2d0645dbf693ccfee78a922cf6cddf441e6d6bf6d841a9e50bfd36068b62a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='55dd995da25b8d2172e87ef521b46a1f54b680b5' and m["baseSource"]=='84aeff0b071e47b0716982bd8a0be124cb017c20'
+          assert m["baseOverlaySha256"]=='4d9bcc05dcd82d1eb3c044001761c7fb04600723e9ce704d1e978246477d8662'
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='2163ed265620b074c7004eb29c71f22179cf32de1b6cdf739cb264fef9eb26ed'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact setup recovery Ledger lost-receipt fixture overlay and source digests.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
