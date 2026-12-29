@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 419,
+    "name": "Private Ledger exact package and parent page scope aggregate triage",
+    "shell": "bash",
+    "scriptSha256": "06b2eed69d7e91e6ffff0afb3d9843d278970eceac8970e948f331aabb26aa8d",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-parent-source-scope\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ff08512e12339adfa5fe94531fdac9817bb1611778499bfed94ab896319f0b3d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"859f3c061e74864f3270f14b9c29fd5a3e2a68b9\" and m[\"baseSource\"]==\"16ce0536aea3afdd388dca942172b94f46c849f4\"\nassert m[\"baseOverlaySha256\"]==\"ecf6b33eb9f0f32c3314e0b547f90c1538b6bd80d732727c0dadd2ff05c25269\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"b1c4740f4fcaf8f3a5ee324d2a64726576b254a746b86de88e9f075081f71d01\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Private Ledger exact package and parent page scope aggregate triage.\")\nPYOVERLAY\n\n"
+  }
+]

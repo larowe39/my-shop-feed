@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "859f3c061e74864f3270f14b9c29fd5a3e2a68b9",
+  "baseSource": "16ce0536aea3afdd388dca942172b94f46c849f4",
+  "baseOverlaySha256": "ecf6b33eb9f0f32c3314e0b547f90c1538b6bd80d732727c0dadd2ff05c25269",
+  "patchSha256": "b1c4740f4fcaf8f3a5ee324d2a64726576b254a746b86de88e9f075081f71d01",
+  "files": [
+    {
+      "path": "lib/feedbackTopics.mjs",
+      "beforeSha256": "94a27146a64b44f5bc9e28c05131c93316c7a876551a0201e6463140d5b8fffa",
+      "afterSha256": "b4e61466e3945f782208716262c4b3e486d48077a21faffa088afdbb4965b9ef"
+    },
+    {
+      "path": "scripts/summarize-feedback-ledger.mjs",
+      "beforeSha256": "30ed7e5ec126d063f043219cf202fc0b275d25f5bf651af16bb8fae939f8681a",
+      "afterSha256": "5b1a4097e5cc70f3637f95e1946281c9b1652a8dbd9dc198b942af09f03b4ac1"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "a2d3d6c87cf28e07dc3345599e2df9975c07f46a7bdbe97def742ac7419b0cc2",
+      "afterSha256": "860d2d4a29a032c7a355edbb871daf2d4bd47ca2ccfc10bea8ed4cd5da727e33"
+    }
+  ]
+}
