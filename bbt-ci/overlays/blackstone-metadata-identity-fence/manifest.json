@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "1dd64e0cd309d5fb992760ddb9cdc67fd1c45646",
+  "baseSource": "7af2ee0211acf60b4908014d90a1457b47905355",
+  "baseOverlaySha256": "17d018ab3a73f40ec27e5e3a34346af32a4032aad8b6c33846a46bc6ac11edc0",
+  "patchSha256": "692f27b37fc290bc47b5aac27324484830eeb4462a3dcb20700b3dbe77612325",
+  "files": [
+    {
+      "path": "docs/reviewed-blackstone-griddle-parents.md",
+      "beforeSha256": "477eca96ce09cbeda90a98f11ef58208b107bbc88fbb9d798d1375ee0692de10",
+      "afterSha256": "9c7d243acf6bba6bbb6a862a7ed08ca0c733f261ad870bdc6e750ea668fa8fd7"
+    },
+    {
+      "path": "scripts/staging-blackstone-griddle-readiness.sql",
+      "beforeSha256": "588af18009293176bb7f3c3fd10aa7fa19c60d6f9c56fd4c6dc1c0f841866efe",
+      "afterSha256": "669c96fdaf35a2e98566e33a80b2d5ef001b0fd926b9c4cf2e4676f1981de192"
+    },
+    {
+      "path": "scripts/test-staging-blackstone-griddle-readiness.mjs",
+      "beforeSha256": "6452574447a33e25732037089c8cc889034703b0e8905cf75167f1213b40c90e",
+      "afterSha256": "367a5e28db99ba7fa3622a562aed05a014493643826a92d345e21b47b14b26d5"
+    }
+  ]
+}

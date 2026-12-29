@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 403,
+    "name": "Read-only Blackstone metadata exact identity, variant and duplicate fences",
+    "shell": "bash",
+    "scriptSha256": "e38aecec80fa1a0c2e3792a6420e3b82ab2f66cb4654d6b74ec0ec2d26d1e4bd",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/blackstone-metadata-identity-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"04d34004ee1a18ddc84890d9390c0c1f655fd299e9d04de79bfaf7de9e925b0a\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"1dd64e0cd309d5fb992760ddb9cdc67fd1c45646\" and m[\"baseSource\"]==\"7af2ee0211acf60b4908014d90a1457b47905355\"\nassert m[\"baseOverlaySha256\"]==\"17d018ab3a73f40ec27e5e3a34346af32a4032aad8b6c33846a46bc6ac11edc0\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"692f27b37fc290bc47b5aac27324484830eeb4462a3dcb20700b3dbe77612325\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"docs/\",\"scripts/\"))\n  assert sha(path.read_bytes())==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Read-only Blackstone metadata exact identity, variant and duplicate fences.\")\nPYOVERLAY\n\n"
+  }
+]
