@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed workshop selected model ancestry and evidence policies
+          - group: Conflicting selected workshop words and replacement policy
             engine: none
             mode: policy
             suites: ""
-          - group: Workshop selected manufacturer model iPhone source maps and Android absence
-            engine: none
-            mode: native
-            suites: ""
-          - group: Klein Kurt and Glacern selected local model Chromium
+          - group: Conflicting Kurt selected model and replacement Chromium
             engine: chromium
             mode: app
-            suites: "localSelectedModelKlein localSelectedModelKurt localSelectedModelGlacern"
-          - group: Klein Kurt and Glacern selected local model WebKit
+            suites: "localSelectedModelKurtCompeting"
+          - group: Conflicting Kurt selected model and replacement WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitLocalSelectedModelKlein webkitLocalSelectedModelKurt webkitLocalSelectedModelGlacern"
+            suites: "webkitLocalSelectedModelKurtCompeting"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -46,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 555 exact pinned synthetic source verifications
+      - name: Replay 556 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 b563c062c4372ab7f3e68b029a9aa370a22ee52652fd903c14b1c5a03b6912ce --count 555
+          python3 bbt-ci/replay/replay.py --sha256 12d1ffce5cd89cc89b638c676bfc18089666b1fc5e99233a3e4db81a7a84f763 --count 556
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -76,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-native-vision-label-policy.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
