@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 459,
+    "name": "Verify exact Red Bull Pink Sugarfree real worker witness",
+    "shell": "bash",
+    "scriptSha256": "53a3c9bb6d69a1877146b823c4b64e662f5269778f3f8d45a5057a2a066903c3",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/redbull-edition-ocr-witness\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"e0c4c4ade1a3294f6472cea8c6d0a4e22d913bc92a40112ca6ef813f6f3089b7\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"f54b7eaa33d5e659933439a4f7990bcd4011069b\" and m[\"baseSource\"]==\"7548eea23cef4d16c4876a15124e78a1d8103713\"\nassert m[\"baseOverlaySha256\"]==\"10aace2b3bcc48fafcd96d75e3f0493682ad566cc6e055810652d032448f5234\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"32263a768bab38676f488a1d47a3b02b5717c9fd99056f2074990b65c6e3d933\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact Red Bull Pink Sugarfree real worker witness.\")\nPYOVERLAY\n\n"
+  }
+]
