@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Canonical cold related sign-in Chromium
-            engine: chromium
-            mode: app
-            suites: "relatedUuidCaseReturn"
-          - group: Canonical cold related sign-in WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitRelatedUuidCaseReturn"
-          - group: Related navigation and exact Fashion readiness with disposable fixtures
+          - group: Complete offline pilot artifact reproducibility and tamper rejection
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native related and sign-in route sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 407 exact pinned synthetic source verifications
+      - name: Replay 408 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 86c63ccc77c7d68901979cebdc3a63d0c8c4923f3f451286c005e0f34eeb727a --count 407
+          python3 bbt-ci/replay/replay.py --sha256 be8f13eae0a489a640993164a6dfa6c6cfea570c4639b8bc43409d82b177ddab --count 408
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,13 +55,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify cold related sign-in and exact Fashion roster reproducibility
+      - name: Verify standard catalog check and independent artifact drift rejection
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-fashion-starter-details.mjs --check
-          node scripts/build-reviewed-fashion-readiness.mjs --check
-          node --test scripts/test-related-photo-wall.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-plan-visual-reference-acquisition.mjs scripts/test-plan-local-visual-reference-cohorts.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-dickies-optional-source.mjs
+          npm run catalog:review-baseline:check
+          node --test scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-fashion-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

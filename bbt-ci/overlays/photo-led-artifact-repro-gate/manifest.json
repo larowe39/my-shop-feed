@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "f64eda6f258efdb2034f604d0c4602b821398af0",
+  "baseSource": "eb01d98fc245af961d9df8b4debb1bbd3a13f140",
+  "baseOverlaySha256": "07da92074fd047b3643ef58a89f002bc28c32a774b258c2024ef772c7c90e4dd",
+  "patchSha256": "a1e485ab4570c893e1600c841082f8d0844636ad0894d7481fd3b035be4456ea",
+  "files": [
+    {
+      "path": "docs/quiet-build-readonly-reproducibility.md",
+      "beforeSha256": null,
+      "afterSha256": "1c9a4cda5100d58cbbfa9669132d4a30866a73cc7a8fa23ef96e17e072de682a"
+    },
+    {
+      "path": "package.json",
+      "beforeSha256": "eb39223a4af8d0ae4d1fdeef9ce32728a70dc1cb1475a69aa5e326fccb339b09",
+      "afterSha256": "c8f41434e7d2530d307bf554a9bf4ccb6f27b8ee29db6e1e71827cebb65f4962"
+    },
+    {
+      "path": "scripts/check-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f41761571714151b91b1cd4bf9bafee78115006e8b9b7528e3f19d226ad1e4c9"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9f428420c424e74349a4c07bbc993842e22d174a2c6d80c4061ea38f59574d9e"
+    }
+  ]
+}

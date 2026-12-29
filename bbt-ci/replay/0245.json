@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 408,
+    "name": "One-command offline exact pilot artifact reproducibility gate",
+    "shell": "bash",
+    "scriptSha256": "14e0d98c18eb0588328e8afaa791a00e6a38a57167fe50e33dc47b0545c0f79f",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/photo-led-artifact-repro-gate\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"29dc0cbbff3e096ffa12df6d5ad8ce1a977342fa1dae2a898e4fce57b6deafee\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"f64eda6f258efdb2034f604d0c4602b821398af0\" and m[\"baseSource\"]==\"eb01d98fc245af961d9df8b4debb1bbd3a13f140\"\nassert m[\"baseOverlaySha256\"]==\"07da92074fd047b3643ef58a89f002bc28c32a774b258c2024ef772c7c90e4dd\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"a1e485ab4570c893e1600c841082f8d0844636ad0894d7481fd3b035be4456ea\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"docs/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: One-command offline exact pilot artifact reproducibility gate.\")\nPYOVERLAY\n\n"
+  }
+]
