@@ -206,4 +206,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --reviewed-coffee-parent-label-fixture --creator-tagged-home-fixture "app/(tabs)/upload.tsx" lib/reviewedDelonghiMarkedModel.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --reviewed-coffee-parent-label-fixture --creator-tagged-home-fixture "app/(tabs)/upload.tsx" lib/reviewedDelonghiMarkedModel.ts
