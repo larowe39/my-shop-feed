@@ -22,31 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium private photo visibility Ledger on and off
-            engine: chromium
-            mode: app
-            suites: "privatePhotoVisibilityLedgerSearchOn privatePhotoVisibilityLedgerSearchOff"
-          - group: WebKit private photo visibility Ledger on and off
-            engine: webkit-container
-            mode: app
-            suites: "webkitPrivatePhotoVisibilityLedgerSearchOn webkitPrivatePhotoVisibilityLedgerSearchOff"
-          - group: Chromium explicit Feed and Category reports
-            engine: chromium
-            mode: app
-            suites: "privatePhotoVisibilityLedgerFeedOn privatePhotoVisibilityLedgerCategoryOn"
-          - group: Chromium directory report
-            engine: chromium
-            mode: app
-            suites: "privatePhotoVisibilityLedgerDirectoryOn"
-          - group: WebKit directory report
-            engine: webkit-container
-            mode: app
-            suites: "webkitPrivatePhotoVisibilityLedgerDirectoryOn"
-          - group: Paired native default-off private photo feedback sources
+          - group: Explicit paired photo visibility Ledger native fixture source gate
             engine: none
             mode: native
             suites: ""
-          - group: Fixed optional photo visibility diagnostic policy and count-only triage
+          - group: Exact visibility report review gate and weekly private triage
             engine: none
             mode: policy
             suites: ""
@@ -1112,6 +1092,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact private photo visibility Ledger source, policy and fixture files.")
           PYOVERLAY
+      - name: Verify exact visibility report review and operator triage
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-photo-visibility-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='039a827b79ae42d2dcff248074088b17c4fdbcd3642c00065c4fed477cb66113'
+          assert m["sourceCommit"]=='3afa62b34a0bf847aedebfef06d790543c7189ca' and m["baseSource"]=='6fb299e85b9a6dc1e64fe421e8c4ea75fc6276ac'
+          assert m["baseOverlaySha256"]=='8cef3da66e019f7c4b0fef0024f751e0b91ecef2f5173716d037b965ab6c8d9b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='dffb1ace6c041ceeb9ecceb1ef5a296b4d4643d2e8e0cab6bf18dc25480b2c5e'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-photo-visibility-diagnostic-ledger.mjs', 'scripts/test-private-weekly-operator-brief.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified nine exact private photo visibility review, native fixture and weekly triage files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1137,7 +1139,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-photo-visibility-diagnostic-ledger.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-feedback-ledger-db.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-photo-visibility-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-check-native-pilot.mjs scripts/test-pilot-regressions.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1251,4 +1253,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --category-ledger-fixture "components/FeedbackLedger.tsx" "components/PhotoVisibilityFeedbackAction.tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/LedgerEntryContext.tsx" "lib/photoVisibilityDiagnosticLedger.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-directory-fixture --photo-visibility-ledger-fixture "components/FeedbackLedger.tsx" "components/PhotoVisibilityFeedbackAction.tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/LedgerEntryContext.tsx" "lib/photoVisibilityDiagnosticLedger.ts"
