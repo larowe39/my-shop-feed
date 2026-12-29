@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected Chromium exact private detail retry and off
+          - group: Chromium same viewer held private detail retry
             engine: chromium
             mode: app
-            suites: "reviewedDetailMediaRetry reviewedDetailMediaRetryOff"
-          - group: Corrected WebKit exact private detail retry and off
+            suites: "reviewedDetailCredentialRetry"
+          - group: WebKit same viewer held private detail retry
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedDetailMediaRetry webkitReviewedDetailMediaRetryOff"
-          - group: Exact private identity byte receipt and corrected detail policies
+            suites: "webkitReviewedDetailCredentialRetry"
+          - group: Same viewer held detail retry and exact privacy policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired photo byte receipt source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1319,6 +1315,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact photo identity byte receipt and corrected detail fixture files.")
+          PYOVERLAY
+      - name: Verify exact same-viewer private detail retry test
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-detail-credential-retry')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='72afa47500b240f464c23f577ed645bdb85127d62a04b4e30ba10c7cd8d40d67'
+          assert m["sourceCommit"]=='396b532757f1973e8d24281af5b86475b6924b05' and m["baseSource"]=='875d416735caaaae76b3f45f047136b626716d3f'
+          assert m["baseOverlaySha256"]=='363d798b16a335a24002d0512fea1a3719408c99d51779975f7cf7f68d8b3a9b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='d0ca834d393c5475d3d60898540a31610b2e14f4404dca3345d96a2ba344fd99'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact same-viewer private detail credential retry fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
