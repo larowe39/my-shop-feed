@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "4d5634983f177ab5ea388305437a20e4e99e1379",
+  "baseSource": "a74902f34e5fa9ae6fdcfa032e7504497044526b",
+  "baseOverlaySha256": "ce2872a5ab016cc3943bdc32814de29e5b52160e1c7c0cc16538628d61ec296c",
+  "patchSha256": "7e9670c1f34bd5dc3afa7bb7cee12a5b3d1f60a8ec142958fb82e27f5626bb06",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "a848721f5faace54b716044bf6b2c9ac62868dc74da53d62c13cd020ff6f8c55",
+      "afterSha256": "cf704475543ad40c0d4011cbb0d10c000e25141d65af5d47d659aea1c763b18f"
+    },
+    {
+      "path": "components/LedgerModal.tsx",
+      "beforeSha256": null,
+      "afterSha256": "37cd2eed34584b80d3ccdd5089448175528f83a8e2f66d127e63ce579795f83f"
+    },
+    {
+      "path": "components/LedgerModal.web.tsx",
+      "beforeSha256": null,
+      "afterSha256": "5ec5c58655f37d2ddfdc26b51be1f830708f57cca693931ca42548009b269234"
+    }
+  ]
+}

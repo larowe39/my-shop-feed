@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 519,
+    "name": "Keep Ledger native sheet and browser synchronous modal dismissal",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/ledger-browser-dialog-dismissal')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='786dd81e7f0438f6b4b26c1e5fb514ad873113e65aa38d5007d3a1f51829d2d7'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='4d5634983f177ab5ea388305437a20e4e99e1379' and m[\"baseSource\"]=='a74902f34e5fa9ae6fdcfa032e7504497044526b'\nassert m[\"baseOverlaySha256\"]=='ce2872a5ab016cc3943bdc32814de29e5b52160e1c7c0cc16538628d61ec296c'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='7e9670c1f34bd5dc3afa7bb7cee12a5b3d1f60a8ec142958fb82e27f5626bb06'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('components/FeedbackLedger.tsx', 'components/LedgerModal.tsx', 'components/LedgerModal.web.tsx')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Keep Ledger native sheet and browser synchronous modal dismissal.')\nPYOVERLAY\n",
+    "scriptSha256": "71d5bd993d3178f1122157ddf0b9500be69a5280b206db619e589f504ed6d9d0"
+  }
+]
