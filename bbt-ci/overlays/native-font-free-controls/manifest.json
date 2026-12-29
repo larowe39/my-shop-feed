@@ -1,0 +1,370 @@
+{
+  "sourceCommit": "0f428f75e35345ac574b04b923faffeddc3d9bc7",
+  "baseSource": "35b201777426b845d1dba496edca188b87c10385",
+  "baseOverlaySha256": "4123c14eeb6fd0e0d55fc914f0ed03fe8f5c78f5a557513af1d0f10c7a47e085",
+  "patchSha256": "e6f79681475c3c58e8980fe3ad2448faf353a68eedc2306267fc413dc2914b36",
+  "parts": [
+    {
+      "file": "candidate.part00.gz",
+      "bytes": 45000,
+      "sha256": "e100e5f162376d12270e14d568c734be6fdaa5e6dc59a14f2b95374eca70183a"
+    },
+    {
+      "file": "candidate.part01.gz",
+      "bytes": 45000,
+      "sha256": "9d51238331bcf0c1c776f3c8152a215d9d64b969cf6c642343159a95b1be4b2d"
+    },
+    {
+      "file": "candidate.part02.gz",
+      "bytes": 45000,
+      "sha256": "08d780a708ea4d65ddb22cf4d09f1cebf82c2b0aac7e9278b54d9df5196d8f48"
+    },
+    {
+      "file": "candidate.part03.gz",
+      "bytes": 45000,
+      "sha256": "24e29d8f5eec8accd29501998f447ca06013d032521f94968687eb99de21bd89"
+    },
+    {
+      "file": "candidate.part04.gz",
+      "bytes": 6030,
+      "sha256": "215fd471c5281c0ecfdd7c8456bac766ae70f453ebd72f1736b69ea4f893b120"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "f67a45bc7f726e8e2eef3e69576a9821ef09218cd4ade37c5b51fd4beb942dc8",
+      "afterSha256": "3ad6a27457c374386c96f5ad9c3b5516d7104c1d2bdc278db802b0d77d5fb6d6"
+    },
+    {
+      "path": "assets/native-nav-icons/add-circle-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "8b8ac3e132d1a8206bdb320359a93d146c30826df09df17649b971f67fe0ce80"
+    },
+    {
+      "path": "assets/native-nav-icons/add-circle.png",
+      "beforeSha256": null,
+      "afterSha256": "7470cb67f94c62f4b23e01c5235d5e1d5de3c9d0d6b7bafe722eb7f9024718cb"
+    },
+    {
+      "path": "assets/native-nav-icons/alert-circle-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "752ff80ffce7a1e026187a90db706834687453a0fed937e04a29eb187d5a87af"
+    },
+    {
+      "path": "assets/native-nav-icons/arrow-forward.png",
+      "beforeSha256": null,
+      "afterSha256": "04b27da57d78d1b3e424a87b3e256b3c0e480c1894e9c9a99dd2ccba1d3dcab8"
+    },
+    {
+      "path": "assets/native-nav-icons/bookmark-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "7c8e20e1857fec74866471e815724cbb0fcd02c836c49db42f03b5cac41e3367"
+    },
+    {
+      "path": "assets/native-nav-icons/bookmark.png",
+      "beforeSha256": null,
+      "afterSha256": "7759f7ca41b16c7e493864dfd8d020d628113608190ca83d8bdea6b4b59fcc1c"
+    },
+    {
+      "path": "assets/native-nav-icons/cafe-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "20f9a6894c6f84d4d24c120e04d6c3881ce73f891e532cbdb1602416803bffd2"
+    },
+    {
+      "path": "assets/native-nav-icons/camera-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "095c416d2048b1632998f36f97efaea6d2452de9b6a14ffee359588de561f493"
+    },
+    {
+      "path": "assets/native-nav-icons/car-sport-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "9b718416bca3a3caccce5cd2929994ea929cf2518adca77aff3506fc75e618fa"
+    },
+    {
+      "path": "assets/native-nav-icons/checkbox-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "6e61d5a664f607f147e737d4e1b6635570e28157c042582350ff92be4822dbb6"
+    },
+    {
+      "path": "assets/native-nav-icons/checkmark-circle.png",
+      "beforeSha256": null,
+      "afterSha256": "8aa6f00da5af77c3fccddc1eea9157e1382ca181a5c60243ab58400c2f56e37e"
+    },
+    {
+      "path": "assets/native-nav-icons/checkmark-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "d18f68f25faf18d717239ce4e235e289b833758ffb95c8410e0f2fb3648d8d98"
+    },
+    {
+      "path": "assets/native-nav-icons/checkmark.png",
+      "beforeSha256": null,
+      "afterSha256": "f306c7dfeb645d7347a5243cfa2421711a5714d4f55812511d5c2cfe020d1050"
+    },
+    {
+      "path": "assets/native-nav-icons/chevron-back.png",
+      "beforeSha256": null,
+      "afterSha256": "60a3064b044d41f13035ffb91b1649b7f54c636589f89e79f8a15ccc85939b86"
+    },
+    {
+      "path": "assets/native-nav-icons/chevron-down.png",
+      "beforeSha256": null,
+      "afterSha256": "eebfe08f919550c0ac149eecd490eac8a5fcd64b3e4184536d48ce27c11dfef6"
+    },
+    {
+      "path": "assets/native-nav-icons/chevron-forward.png",
+      "beforeSha256": null,
+      "afterSha256": "56f45fef993f0fdc6234a8d150a7b558074f7404c985a2ee049daab8e569ebc8"
+    },
+    {
+      "path": "assets/native-nav-icons/chevron-up.png",
+      "beforeSha256": null,
+      "afterSha256": "575dd58cdc3359691e118e079bf41e635ba64dcfa422cd7a209282851af67ce3"
+    },
+    {
+      "path": "assets/native-nav-icons/close-circle.png",
+      "beforeSha256": null,
+      "afterSha256": "9a03358226eb37c4f3009608008a0fa0962e509801bfc811841a9cd3ec62e520"
+    },
+    {
+      "path": "assets/native-nav-icons/close.png",
+      "beforeSha256": null,
+      "afterSha256": "5c329d8de2bb31c606a61e447c9d25a528728c7deccf651e6ee5b8855b140a49"
+    },
+    {
+      "path": "assets/native-nav-icons/cloud-upload-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "4cbee09f8229e61671363ba8641fd4b4470e058ea42fd78c7f4438e9bdff2918"
+    },
+    {
+      "path": "assets/native-nav-icons/ellipsis-horizontal.png",
+      "beforeSha256": null,
+      "afterSha256": "27af0f6d80ad015baa4745ba985a8a035ed04d7b68ace38aadd525dfd3371e6f"
+    },
+    {
+      "path": "assets/native-nav-icons/fitness-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "c4575c14a0292fa5910ca40404b64977793c4739183b1686106597ab69c267a2"
+    },
+    {
+      "path": "assets/native-nav-icons/footsteps-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "572b07f14b129903a6df481bc07b3caccba1240d5b4e12c36eb2e30390e5c836"
+    },
+    {
+      "path": "assets/native-nav-icons/grid-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "1fa238f1dbf38a1bb519a54356d6e96c1441d567cd7f3fa6d1fab3da62170c48"
+    },
+    {
+      "path": "assets/native-nav-icons/grid.png",
+      "beforeSha256": null,
+      "afterSha256": "4dda62ebbce7e469ad3d38979f0609ce41002f6293f2d18fb631be2f74931645"
+    },
+    {
+      "path": "assets/native-nav-icons/hardware-chip-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "440e3cff6f5210c960f7bc8bb3572a6bbc47c2f7d45bf8afbba30da80c2bb648"
+    },
+    {
+      "path": "assets/native-nav-icons/heart-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "6dc173b772be94bd0d27e999ac5f5593dba1f5c5d22953817ff98f881c500575"
+    },
+    {
+      "path": "assets/native-nav-icons/heart.png",
+      "beforeSha256": null,
+      "afterSha256": "442181ac3f9d1551d2c99784ba6b11c78ea21044423e0cee0ca92a6df8793a73"
+    },
+    {
+      "path": "assets/native-nav-icons/home-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "6b7e301d4a8f0a23e58baa61dae1ec649b8913ca9298b24a9989917d63991d39"
+    },
+    {
+      "path": "assets/native-nav-icons/image-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "14ba8a265fec8e230682112b3ce78f8b9926b26abd8dc8b836467c0e86c30146"
+    },
+    {
+      "path": "assets/native-nav-icons/images-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "b10a83e22de372d9090d8118f3a9068a564b666603609641290a79cb1141c985"
+    },
+    {
+      "path": "assets/native-nav-icons/images.png",
+      "beforeSha256": null,
+      "afterSha256": "81d14f06a37e3a4885f6c851b8d28ac9e99075e564a0ce0419a54dd4ee1aeac4"
+    },
+    {
+      "path": "assets/native-nav-icons/leaf-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "72eb550edf39310ba84109d9e2a0887fbdd124bc78c1f8ee76467a72cce41b00"
+    },
+    {
+      "path": "assets/native-nav-icons/link-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "5972488c2a6394cc11b4bcac56fd2c1b998f67b3c3101341e6933e1537e74c57"
+    },
+    {
+      "path": "assets/native-nav-icons/log-in-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "c5db6613e33bbc12fc471f5a7bbd0d5793e9b636456868fde816e03c8749461b"
+    },
+    {
+      "path": "assets/native-nav-icons/log-out-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "ed681eea2aecbb5a5bdcbfa63aa324ab15171a2fa8fe13d512f3b9900fb83033"
+    },
+    {
+      "path": "assets/native-nav-icons/manifest.json",
+      "beforeSha256": null,
+      "afterSha256": "28f56cd1abee49fffd228f0d3ce118d88d724a490f3e52370c264d98f9fd316a"
+    },
+    {
+      "path": "assets/native-nav-icons/open-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "6f0406fe2845289c978981e4a72fb17de37ff8eb646b9b682e05a2f191f5d2c0"
+    },
+    {
+      "path": "assets/native-nav-icons/pencil-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "7d6ecee20f0da610257302d5630c61537673b459efe152c916ba47a59c2bc3be"
+    },
+    {
+      "path": "assets/native-nav-icons/people-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "b8363e1787853f39d234c43d4e32f22bf03b13d520fc6dbd34c1e4a5c889a97a"
+    },
+    {
+      "path": "assets/native-nav-icons/person-add-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "d5e04f9e5d9cfea2ecc123ace021b6c258b530f7aec126835107d67b9bdcf8de"
+    },
+    {
+      "path": "assets/native-nav-icons/person-circle-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "2a3577d8d639ef915d7bf1e048b0a0765f82859f70afc9cac176df1012553042"
+    },
+    {
+      "path": "assets/native-nav-icons/person-circle.png",
+      "beforeSha256": null,
+      "afterSha256": "7285a9176f45daf613006108af6c09fa338c70e8dded2aa659606a0f08896ef1"
+    },
+    {
+      "path": "assets/native-nav-icons/person.png",
+      "beforeSha256": null,
+      "afterSha256": "7f0be979028ccccfcf680a8c8c0e485c0b1ae350826133e89d2886bb84ee9213"
+    },
+    {
+      "path": "assets/native-nav-icons/pricetag-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "afc91fa7bfd7276146c2c0d7e94a5c9459c507fdab4f9c7c71c2da857e419bae"
+    },
+    {
+      "path": "assets/native-nav-icons/refresh-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "9612e84a7bdc4dfbb0a894cd35e925f52630c6d8b5587e9ff8bf003bdc82b413"
+    },
+    {
+      "path": "assets/native-nav-icons/search-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "d2edc2693f7f24dc8f63476d41c1b47f5893fb941a9248f37321e2007e65e782"
+    },
+    {
+      "path": "assets/native-nav-icons/search.png",
+      "beforeSha256": null,
+      "afterSha256": "8d2bca9c65f8514ef17b5ac474426eb8f715a6b8373c6594838312a544c2bdf4"
+    },
+    {
+      "path": "assets/native-nav-icons/shirt-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "8a56c2dd88002e1f927f405baf0b38002f5181de6bb29603fcbbf554dc305486"
+    },
+    {
+      "path": "assets/native-nav-icons/sparkles-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "aa951c01a900f3d14ffbd97b9a72e28f58dcfcfadf8a31f8545f91fd0dd86d38"
+    },
+    {
+      "path": "assets/native-nav-icons/square-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "c8048252646f609791a749f3fbea45ba9c529ff995836e096e243863c4316089"
+    },
+    {
+      "path": "assets/native-nav-icons/time-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "9e262cb640d0af739581f968f65caf790dc5d41ef460615acfd7a4950c4b9cb3"
+    },
+    {
+      "path": "assets/native-nav-icons/trash-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "4d177c9bfbe2874cf6d99bb6dbefe062d7d6b4486f0cf870c5d07a6c748752be"
+    },
+    {
+      "path": "assets/native-nav-icons/watch-outline.png",
+      "beforeSha256": null,
+      "afterSha256": "b6f06095228deefbca1df016fb272dd5d1b42ab90eaf837989253e76f05809ea"
+    },
+    {
+      "path": "components/PenchantNativeNavIconAssets.ts",
+      "beforeSha256": null,
+      "afterSha256": "dc4d2b2650c24b73348febabdcdcf934c426521c20a915180700dfc4b9640f08"
+    },
+    {
+      "path": "components/PenchantNavIcon.tsx",
+      "beforeSha256": "83d6a1352a3bc542b2bebc3e9bbe7fad2b78d2d5f231c79b0a19ce491b9c542c",
+      "afterSha256": "f57c8c672f012bdec014bdce501e7a7b5e5ed42abf3ec00e31c8f755f15c0dd4"
+    },
+    {
+      "path": "docs/font-free-core-chrome.md",
+      "beforeSha256": "51f044bc60fdd739ae60a08a2900787df656632f0337bbd3ee16a09abbf50b6f",
+      "afterSha256": "37b6c06d74e649f4bbd6568182797d128733d3d2a6610b9ed0b0f85ff9d5feed"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "7b0c3315c3b84c34c59d761c8c40fccdef14fb2c0af875eda2c5b9f436b053a7",
+      "afterSha256": "634099aa23f05c2e62b77a7955fb71307081c7a926675a4767c85916fd6509d5"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "c69c5e8ef646b91891e25663a03526d6189ea3f512dbc418d4de2d5588deb4a7",
+      "afterSha256": "f277c2d80d0251955a4805a3b1c15ab993015da66da73c483851b012c730e2e2"
+    },
+    {
+      "path": "scripts/generate-native-nav-icons.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9e84bb38743ca5e8870135e42111b135b6cc043f33f34b7f98ecb17d7dc6b7d3"
+    },
+    {
+      "path": "scripts/native-nav-icon-geometry.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b2e11703c8a3a58f3202cce9c40ba7c291d58e51975a4b5fdb164f5703692fa2"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "0f871b41ab9cb2e8f781f7ac889aaf3ade061a58ca0f68c5e5fffbe6e5745031",
+      "afterSha256": "2e0202878ec9e2ce1c7a1cedb8aeadad87aa39f91c3fe3beea6a78d4ae74e685"
+    },
+    {
+      "path": "scripts/test-browser-native-nav-icon-parity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9b4a34385735e21a9c4d61524e4fadc5186d32a700568345e5e3ab2b0ecbb4b2"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "cc0ce4f1554c210209e238182084850b0ecf625cb41a77c86936662b2e40b757",
+      "afterSha256": "6da51bb6074d6d94f81420521826c44d066c9ec0766d51ba59bdff17c1da8a73"
+    },
+    {
+      "path": "scripts/test-native-nav-icon-assets.mjs",
+      "beforeSha256": null,
+      "afterSha256": "919bb5dc2f36ef0c205289d2c6f35106bdc910810fbc3fb91550664880bb4db8"
+    },
+    {
+      "path": "scripts/verify-native-nav-icon-assets.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bac6a908c01a9b4f789d216610425a780471655d4b7a77c3c47bbe7081031691"
+    }
+  ]
+}
