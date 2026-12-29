@@ -25,11 +25,19 @@ jobs:
           - group: Chromium Feed and directory private head retry
             engine: chromium
             mode: app
-            suites: "reviewedForYouHeadScopedRetry reviewedDirectoryHeadScopedRetry reviewedFollowingPrivatePhotoRecovery reviewedBrandPhotoWallReturn reviewedCreatorPhotoWallReturn"
+            suites: "reviewedForYouHeadScopedRetry reviewedDirectoryHeadScopedRetry"
           - group: WebKit Feed and directory private head retry
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedForYouHeadScopedRetry webkitReviewedDirectoryHeadScopedRetry webkitReviewedFollowingPrivatePhotoRecovery webkitReviewedBrandPhotoWallReturn webkitReviewedCreatorPhotoWallReturn"
+            suites: "webkitReviewedForYouHeadScopedRetry webkitReviewedDirectoryHeadScopedRetry"
+          - group: Chromium Following and creator brand head retry
+            engine: chromium
+            mode: app
+            suites: "reviewedFollowingPrivatePhotoRecovery reviewedBrandPhotoWallReturn reviewedCreatorPhotoWallReturn"
+          - group: WebKit Following and creator brand head retry
+            engine: webkit-container
+            mode: app
+            suites: "webkitReviewedFollowingPrivatePhotoRecovery webkitReviewedBrandPhotoWallReturn webkitReviewedCreatorPhotoWallReturn"
           - group: Paired native source for core browse head retry
             engine: none
             mode: native
@@ -990,6 +998,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact core browse head retry source and synthetic browser fixture files.")
           PYOVERLAY
+      - name: Verify exact Feed native type and synthetic owner baseline corrections
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/core-browse-head-retry-correction')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='344b5af64ac691c2d086cbe4a200e1f1af5c1f6d19fdf29ffe41a6c60bdd8f51'
+          assert m["sourceCommit"]=='b409b3e43b490c8792fc9918498861fb6120ae40' and m["baseSource"]=='2a0f148a8c364f49ee9a4acfe35c8094b968b3e0'
+          assert m["baseOverlaySha256"]=='d37417bb2d275779a71a535cfc97465ab126c2e70831842443ca320d8b282415'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='ee8b0a7fedf02bb6fec1a3026e1977458c852678025c801d2b8a448072726308'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact FlatList empty component and reviewed Feed fixture owner baseline.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1129,4 +1159,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --root-category-directory-fixture --creator-wall-fixture --brand-wall-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "components/CategoryDirectoryPhotoWall.tsx"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-directory-fixture --creator-wall-fixture --brand-wall-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "components/CategoryDirectoryPhotoWall.tsx"
