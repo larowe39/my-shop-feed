@@ -1,0 +1,153 @@
+{
+  "sourceCommit": "4dc3c358f1f07fbed0dcf452a4df0d3457370fe1",
+  "baseSource": "65aa42250f835e0faf2d454484ca91d05f06a595",
+  "baseOverlaySha256": "aeaf9a1835460dd98a5b16f50fec36d8731bfe58ff22d918060a6bf27877dc13",
+  "patchSha256": "e66d7d412e962b6b9941846b6fa14b65891f9a56278c2af746b232faae81fb65",
+  "files": [
+    {
+      "path": "catalog-data/fashion/independent-trading-co.json",
+      "beforeSha256": null,
+      "afterSha256": "ebf23b9ffe8fab4f57971bc2f13854643c9be99d89bed97b145939c2f333291c"
+    },
+    {
+      "path": "docs/independent-trading-co-parent-sources-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "b62035117660f0a752683c406b0f840ae5869dabf21648110c03de712ff01679"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "496355b05187b3463407e0ec0e5058a33c25673888d857a5e6dbe27cbc0b89f3",
+      "afterSha256": "03fc0abf19208b0bb7fb6c5f171bad44fb366e5bcc7d627fa07167d5bd2afb9c"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "e5f6908fa262de75a24ba584f1cca8e5d1c34eff251c70ef00f8f36696389883",
+      "afterSha256": "cea190443657cb1d594361361094787f0ef398576a1c1f6f161a7cd0aaba3be4"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "4513b7cb5d212b14fdf90b47ad1bcf3865e062e8c56cec1ab87a01b5c8d9ac54",
+      "afterSha256": "678e508d9d85debb152f7bfb4ed4bf4325f81b14d24baf978bd4bdedc766aa0d"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "1a34cb503bab6f08e5abf90138066bef2f785a53a72c52d8f88e627ac38700a1",
+      "afterSha256": "b63d24d06ce34cfa9f07e3bd7e1839a92e2e350b1ca2cfb38c04e31c60f298f9"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "c7198f6c4f2bc9ee6cee6da02722479d0e716481bc94a5ea90814bc02d64867a",
+      "afterSha256": "b5a0cfff663191d9499c7c42166f5ca2c58bb3dba6644c27acd60edb203d3bf2"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "192ce45a475e57c331ae20d089b3f2111259d43faa4f844baf0ef7e1a3fdf5a4",
+      "afterSha256": "e2fe41282c166c4b90c248fa7e2282b92fda1a61b1615b91afbe935c5b31fc33"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "c67965be757889358f6af517451b8f0b534d1c86c0ec3a3fefa555e5c01786f2",
+      "afterSha256": "c70777d663c42bee787c7cb20cc8d010e7ada8ea7d05ef2dadd2843ba4aff6c2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "34a772566e5c51aecf537dde9908a5e39e577ebe2b2b84285a734ee9ac59ecf5",
+      "afterSha256": "8cc7c07289540a7d2b67f7c93c50edd52014f81a27380a2fb9436a915fb933da"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "139f934631f1214ddd667a6e3c10aaa81a5e055acc48b2ded7818dbd42d4a772",
+      "afterSha256": "767cdae9541e939a21b556e0f7a4bd64a217c14fd6dc45ba763b0d7aa26490ce"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6efc480eae62d3b39de3391fc11568f00cc3567eef3e829affee9cabf9cc331a",
+      "afterSha256": "23efddd227a9cbf6d6cb66dde01e05dc6086e9ff14c9a706b6e020ea6c453446"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "04872276448797220325aeb00c41ca4a9b6feca90a51eb775616dff49501b5cb",
+      "afterSha256": "f2b190700b03d488f701ff10291fa4730c5c66af75183b889ad9e6e5c7a37600"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "6fbd5262f6901207fb75b0044262756600e9912a7e2ed300ed4e510efcb69a87",
+      "afterSha256": "57f1d7f8886564a190c553c3d6d22576361899a1c37ffd29f250677b6f960337"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "f422d692b1090e7a3143c97d47c13cf2a0b352670386e5102c31c4727bc544eb",
+      "afterSha256": "2ecf0bdb1addea7beb1db571bed2edddcb324172a90316bbf10f67247e60a5c7"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "db2643f82fb2dc56182d9c462ce2a541e6f0cc0358b45f8ef5992d8df75c97a7",
+      "afterSha256": "b4a5b21343a394cac80344798444a05187806f260abc0cca47ce33ceeab0436b"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "90609f18b950e8318086447844a624838412e2a9845d5cb4cb0502e42ca8ea78",
+      "afterSha256": "fb3ed8ad608c259fb5c66e95b7021d266790174038ccd1a7518b0af6a2171b62"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "9b1c8ca9b3dc1aa45eb9df25008621c7760f7ae2ee35343595ed0969b28a54fe",
+      "afterSha256": "292925ea4f402669537bccd2e6c8fb798e9a932fa644fbc0ccca660b2a802504"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a8cc29e6f4e15d5ca7498dc97d2ed74380be728f2e03ecb749696d8ef71f6424",
+      "afterSha256": "6a43268b367476228073d2b5abdb43ed46b62da32db837e18246048c284714ac"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "76a40da35daeb173153916b42ad417205d7e92985963a4bec3d9d10baa7e7a85",
+      "afterSha256": "2e397fc4b2ee7d185a36ab4f17a1e17619d5e4c6c8084305f4b35a16d48798a2"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "0bc8e239dcbc7ac34d5649ac07285bc84c270c80ed795d8045dc19ca76b11235",
+      "afterSha256": "578bc4bbce1732b1edc556ae4efa8e03100025211f71303b60cb90204e00dcd9"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "c11fd5237423fd00c4109a180f2bfebcc7dd250cda51d7b0f2d895441ffa8ac4",
+      "afterSha256": "4d40c5d7125b54df032582bd45f46f58ba5d91ca4360ae16161ae35f7215cf30"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "c131a614de9ed90822fb9b1e9408e3ba627798c686effad46437536096faf368",
+      "afterSha256": "22684e99f1a729ffadc6d44570a5ab3b1ca9217959005c2932637dc438401022"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "8a16d960465fdb42a8878d2ce3ceda2904ada57764cda9f76ce1de54fa301d6c",
+      "afterSha256": "13c4d59f440f9dd97936d8d4225cea0d0bf23cb5d166eb7679150df5e9af78ab"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "daa6e761f23e225c2aaf58721797f8d2c2170be86c6bbf410465411d497fe3a6",
+      "afterSha256": "c78b87557d965455b1a6ebb27b3d609cc656813c9035ac849d61a96fe9a763d0"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "ac4576918dc634bc730e0b70b106bd30b61390d193b7b032c559791d25ad30ab",
+      "afterSha256": "db50edbf730dba8047e17fc9ea2a531a90fb998d9bc0f48c67871d566039a2dc"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "f599d2f7c06f4e02189f7d0264f7d2b946f8d1b9a9e86e671aeef955c054c9f4",
+      "afterSha256": "a31a027c2370966f0df80f984ad46833a59f017cc92b8eeeb44e261ae92eb3f8"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "8cc962ec00f1634706e59f222712174a7fa6aabfb1f78194bff4d208bdbe5e9c",
+      "afterSha256": "ef1c0ec83d531d48333a529fee00143b720b8986ac72749132568277e8574667"
+    },
+    {
+      "path": "scripts/test-reviewed-independent-trading-styles.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a24607ec38a27db62797a60519a65e598aa14a0f35544b2237d1f02d74d656fb"
+    }
+  ]
+}
