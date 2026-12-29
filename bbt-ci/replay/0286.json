@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 449,
+    "name": "Verify exact accessible international glassware article choices",
+    "shell": "bash",
+    "scriptSha256": "4f28df4c865b74eb0042a0b94b2b7cd36bb07ead6be0db21832f4fcba3c39c4d",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/international-glassware-accessible-label\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"0db4a57196bacda530fd0992c0e4f0af530e92acaafdf8006ec35cb5cc7ee7e0\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"eb5da25a87188a09ec22b2a6e6dfe8ec8441b812\" and m[\"baseSource\"]==\"0c2253f78e3cce624dc3e2275840e6652a7e5793\"\nassert m[\"baseOverlaySha256\"]==\"b316dd8b2a5fd7ebc9e0ea15cd5e5ab41c8b26e11be783c42304903942765819\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"cd42fda409ff1064db1976eaa08441ba813cfcd7ffe463623fa8e939b3bcb64a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact accessible international glassware article choices.\")\nPYOVERLAY\n\n"
+  }
+]
