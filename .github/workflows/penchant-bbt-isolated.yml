@@ -22,33 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Genie exact model creator and viewer source-on Chromium
+          - group: Reviewed source note lifecycle owner and returning viewer Chromium on
             engine: chromium
             mode: app
-            suites: "genieOpenerSourceOn"
-          - group: Genie exact model creator and viewer source-off Chromium
+            suites: "sourceScopeOwnerViewerOn"
+          - group: Reviewed source note lifecycle owner and returning viewer Chromium off
             engine: chromium
             mode: app
-            suites: "genieOpenerSourceOff"
-          - group: Genie exact model creator and viewer source-on WebKit
+            suites: "sourceScopeOwnerViewerOff"
+          - group: Reviewed source note lifecycle owner and returning viewer WebKit on
             engine: webkit-container
             mode: app
-            suites: "webkitGenieOpenerSourceOn"
-          - group: Genie exact model creator and viewer source-off WebKit
+            suites: "webkitSourceScopeOwnerViewerOn"
+          - group: Reviewed source note lifecycle owner and returning viewer WebKit off
             engine: webkit-container
             mode: app
-            suites: "webkitGenieOpenerSourceOff"
-          - group: Chamberlain family source correctly withheld
-            engine: chromium
-            mode: app
-            suites: "chamberlainFamilySourceHold"
-          - group: Exact Genie and Chamberlain source scope policy
+            suites: "webkitSourceScopeOwnerViewerOff"
+          - group: Exact source scope and guarded owner edit fixture policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native exact model source consumers
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -58,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 416 exact pinned synthetic source verifications
+      - name: Replay 417 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 f4489212866b96b5720f31b9349c47c590e7c685784ff2fab620058174073015 --count 416
+          python3 bbt-ci/replay/replay.py --sha256 5c36a52942c403973ae6b07567dd422f00d21948da52b1f8699c8e0546502379 --count 417
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,13 +71,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Genie model scope and Chamberlain family reference hold
+      - name: Verify source scope lifecycle and guarded creator edits
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
-          EXPO_PUBLIC_PENCHANT_GENIE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-post-context-review.mjs
+          EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

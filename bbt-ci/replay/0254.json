@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 417,
+    "name": "Owner source edit and returning viewer note lifecycle",
+    "shell": "bash",
+    "scriptSha256": "35d04264674f47a551488afc7ea23ee4589df18e53bd7cf2c146eefa6056d9c9",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/source-scope-owner-viewer-lifecycle\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"bf4ef8ee8124715dfa31078870f11d098d8032bae0fa96f7af314ac3e1ef9d10\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"5348583342a0d723064d2b13390642c9d88e156d\" and m[\"baseSource\"]==\"687d9f41cfc4925fe196d6b1b683296b7f13ce9c\"\nassert m[\"baseOverlaySha256\"]==\"47ca01c716383f637ba38d6daec79837788e6f69a6c4f92784fa6f32f411bdf0\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"c7cd54907a03e4d969cf8f6bfad060673c34e1f4fd54ef5ca6b8425413ad84e7\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Owner source edit and returning viewer note lifecycle.\")\nPYOVERLAY\n\n"
+  }
+]
