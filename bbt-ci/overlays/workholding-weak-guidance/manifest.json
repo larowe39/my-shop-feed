@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "9571c52dd53689029e1a555e835314238232a08a",
+  "baseSource": "89522a65b28b5203fd2213736c2fd7cca23c59f6",
+  "baseOverlaySha256": "6d0ec1b3586d41874ac33c4665944da76ccfa84d5a1067ddc1ca0f10f09f67a8",
+  "patchSha256": "89e911b222a79ebed85187d0f070f362aa11f23e4eb71ca50ede1e28a9dbb7f7",
+  "files": [
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "875517b14c5ef115698af7642d01f20f5d77a724234552da0c0e36ef88b2cb64",
+      "afterSha256": "1c2a0c0ab5d042080eef0dcd988efee5bb40edd0b0d6b749723de8100a1c631e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5f1eb70c5383c2f287ea4571d55a64d96286c25f6014b491c9aa9fd7571e0147",
+      "afterSha256": "3375605492f13158c0f5be251ab24fd2608ab2e84a91b9ff02f7c5f8f97aa1d4"
+    },
+    {
+      "path": "scripts/test-browser-workholding-weak-maker-raster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "32ea05d0915969d1948d2dd2a2d644942da0a83ec279acf995a4671d7186d7ec"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "194b924bfe78f2f72fd3a55a255c6c2e01370a11aaeb168166540951453989d3",
+      "afterSha256": "c6bc22f946d7bb683df6208e57c22e700a4af64da80041f122d44a158e3c2aeb"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "84ed8efee0cced5aa23a316c6cc11a599c18ededf46833a072d35ba2d1191e3c",
+      "afterSha256": "8af54b0a4378cb2e5d0cd8e9e4b4561a8bb98b2d5f96db16ff7773aacd5ada70"
+    }
+  ]
+}
