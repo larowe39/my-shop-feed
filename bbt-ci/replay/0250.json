@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 413,
+    "name": "Preserve exact reviewed color package identity across electronics and drinkware",
+    "shell": "bash",
+    "scriptSha256": "83751ef91aec0554cb10f16ec7560fd7e599b79d22dad5df147535c838509d4c",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/color-package-identity-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"15262a0e25a6d8e83ca3e76a538c98ec2d4073dd156344d6a803578811599979\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"30165d791b8a6f5087560636fdb9c5638db5e3c3\" and m[\"baseSource\"]==\"259cd05f1761ffa1f1050ed06aefebd0269843db\"\nassert m[\"baseOverlaySha256\"]==\"79fa3c009f95955021fe6ce1261855b891b196e329def386137e6f7cd48604f5\"\nassert len(m[\"files\"])==11 and sha(patch)==m[\"patchSha256\"]==\"cd8a891cc8461f683556ea099e6c4634e5e46b906f63971d52b29386f73b40e1\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/fashion/zz-batch-2/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Preserve exact reviewed color package identity across electronics and drinkware.\")\nPYOVERLAY\n\n"
+  }
+]

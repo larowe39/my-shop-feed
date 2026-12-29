@@ -22,27 +22,35 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fjallraven named style creator viewer source-on Chromium
+          - group: JBL exact color package and parent re-selection Chromium
             engine: chromium
             mode: app
-            suites: "reviewedFjallravenStylePublishViewerOn"
-          - group: Fjallraven named style creator viewer source-off Chromium
+            suites: "jblColorPackageSourceBoundary"
+          - group: JBL exact color package and parent re-selection WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitJblColorPackageSourceBoundary"
+          - group: YETI exact color package and creator viewer Chromium
             engine: chromium
             mode: app
-            suites: "reviewedFjallravenStylePublishViewerOff"
-          - group: Fjallraven named style creator viewer source-on WebKit
+            suites: "yetiColorPackageSourceBoundary"
+          - group: YETI exact color package and creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitFjallravenStylePublishViewerOn"
-          - group: Fjallraven named style creator viewer source-off WebKit
-            engine: webkit-container
+            suites: "webkitYetiColorPackageSourceBoundary"
+          - group: Sony photo and typed color package identity legacy routes
+            engine: chromium
             mode: app
-            suites: "webkitFjallravenStylePublishViewerOff"
-          - group: Fjallraven parent style and Fashion facets with independent scope
+            suites: "realWebReviewedSonyPackages realWebTypedBarcodeOn"
+          - group: Existing barcode recognition flag-off paths
+            engine: chromium
+            mode: app
+            suites: "realWebLocalReviewedElectronicsBarcodeOff realWebLocalReviewedOutdoorDrinkwareBarcodeOff"
+          - group: All exact color packages and missing source or canonical proposal guards
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native named garment source consuming code
+          - group: Paired native color package source consumers
             engine: none
             mode: native
             suites: ""
@@ -54,11 +62,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 412 exact pinned synthetic source verifications
+      - name: Replay 413 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6e7fded20112cfc358cea99ec841bfef48d2bc24fc016d30fc2127fdfff46d28 --count 412
+          python3 bbt-ci/replay/replay.py --sha256 808a638e338cefbe046527192f9e5397ee34f568a8a7daafb8b1dd6c629822ca --count 413
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,13 +83,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify Fjallraven exact named styles and independent Fashion facet reproducibility
+      - name: Verify exact reviewed color package identity and source boundaries
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-plan-local-visual-reference-cohorts.mjs scripts/test-plan-visual-reference-acquisition.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
-          EXPO_PUBLIC_PENCHANT_FJALLRAVEN_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-starter-catalog-review.mjs scripts/test-starter-product-identity-concern.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-sony-packages.mjs scripts/test-reviewed-local-outdoor-drinkware-barcode.mjs
+          EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -220,4 +228,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/reviewedFashionStarterDetails.ts
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/reviewedLocalElectronicsBarcode.ts lib/reviewedLocalOutdoorDrinkwareBarcode.ts components/TaggedUploadFields.tsx

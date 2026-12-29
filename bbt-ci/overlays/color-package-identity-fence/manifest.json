@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "30165d791b8a6f5087560636fdb9c5638db5e3c3",
+  "baseSource": "259cd05f1761ffa1f1050ed06aefebd0269843db",
+  "baseOverlaySha256": "79fa3c009f95955021fe6ce1261855b891b196e329def386137e6f7cd48604f5",
+  "patchSha256": "cd8a891cc8461f683556ea099e6c4634e5e46b906f63971d52b29386f73b40e1",
+  "files": [
+    {
+      "path": "lib/reviewedLocalElectronicsBarcode.ts",
+      "beforeSha256": "4d7186c7f19a1a46cd5f3305b205226df79e1bc9368540eb0351017afeacc44c",
+      "afterSha256": "5f08685117b88847bba769d51a8b9bfb100c63847953523a27295535cba64908"
+    },
+    {
+      "path": "lib/reviewedLocalOutdoorDrinkwareBarcode.ts",
+      "beforeSha256": "f39c94d542da21f9ce6cf864cbd21f60d47b71a0ea0dd2167f6d37ff7d7feeb9",
+      "afterSha256": "85e102068f9d2680c741b5736469edd7f45945515e26b2f2b1b2eecd3e08f8bf"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-electronics-barcode.mjs",
+      "beforeSha256": "b9f42d2fc60969153df3ed837696c136a55d4f06f2a20ab06fd60c9b27b9e3ea",
+      "afterSha256": "af1218cdaa7cd7d56bb726b16f14853d596315a87de2e139845b77575912cb93"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs",
+      "beforeSha256": "e3c153177ae4d3421f8b4255eb747fd70c0f98a94c9a76005e537cf6e9c1a124",
+      "afterSha256": "68b8daa90b62a78ab8d3803a608a2a5ed91e82f7c0d07286775ca08c150d2e0f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b164f85a507cc2125bcbae4248c21dcdf1ed9bd226a09f268af5383d8146917a",
+      "afterSha256": "0505543697b456a825ad33d7487a80a4f768e2789c619052536a27e4406a3702"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "12e4c130250dd1ece2bdaf470ba38441d7b6efcb8d7b2820d2e0d99f54e0a784",
+      "afterSha256": "9fe858e5541cbded7d6030af7741df881f2e6daf4b47a6f3cb3e179963e6ed12"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "13aa0767f8fdb3b308843decd39d529b9a73e72deed0a4187b47a4f9e0c40431",
+      "afterSha256": "098ed96acf46793ae36557fb50ffaafb2ad9bb4aa1707218c51805ef674c4850"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7762bc363ef4c544ce3a458ebb390621ebed3997cd87f7d4e84aa810f668f2f0",
+      "afterSha256": "ba8ec33f5c1c91b215da977878eee6302e1c32c693cdedbed35e1a19834ef2de"
+    },
+    {
+      "path": "scripts/test-reviewed-local-electronics-barcode.mjs",
+      "beforeSha256": "cfabc1019eb9630dea12b71412798c1715f5fa1a24527fd4ec7cde8e50ce8930",
+      "afterSha256": "0c8890eccff88f95e3442d7b679c7698827e9d7ef04572c2e721d43133c65736"
+    },
+    {
+      "path": "scripts/test-reviewed-local-outdoor-drinkware-barcode.mjs",
+      "beforeSha256": "910e8f86403c83ed4eadd3f4daf5fc41f08d68fd4c2bc041d0c44b58362e4931",
+      "afterSha256": "b755dfab3504da3601c8289fc9a9a48944b7540daf91aed1d944a2de9cf6bcdd"
+    },
+    {
+      "path": "scripts/test-reviewed-sony-packages.mjs",
+      "beforeSha256": "f27eb3805e1309427652d6c938f6892cdae56834d956f634680632c341599d0e",
+      "afterSha256": "7e153e99cf3a72e7498e481acd76d5fda11fb906597f4df899d461d97559e8cc"
+    }
+  ]
+}
