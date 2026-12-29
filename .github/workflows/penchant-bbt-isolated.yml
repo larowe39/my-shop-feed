@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact blocked air quality and credential retry review gates
+          - group: Private Ledger air quality and unresolved detail retry policy
             engine: none
             mode: policy
             suites: ""
@@ -1374,6 +1374,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact air quality and retired retry review gate files.")
           PYOVERLAY
+      - name: Verify exact private Ledger air quality and unresolved photo retry topics
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-ledger-air-and-retry-topics')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='861d43685bb78f31e1142e74f0aaef71d77ef5e572f8790e0de9fa625dc6cac0'
+          assert m["sourceCommit"]=='05fdc29219838ecef566bcdef7a695fa32a752a7' and m["baseSource"]=='683e7a0a6deac5b8d4eaf6e83fec83a5d52c8459'
+          assert m["baseOverlaySha256"]=='d701d3686074303f7e40317cc02e709fc2ee58474288214c8c8a917069c1baec'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='8cd9d874e56f321f733c5ef0169d7c0bf1324b4d9413ba8a01adfea82115bd5b'
+          assert [f["path"] for f in m["files"]]==['lib/feedbackTopics.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-feedback-topic-mentions.mjs', 'scripts/test-summarize-feedback-ledger.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact private Ledger source and feedback fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1399,7 +1421,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-air-quality-catalog.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-ledger-window-snapshot.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-photo-visibility-diagnostic-ledger.mjs scripts/test-feedback-ledger.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
