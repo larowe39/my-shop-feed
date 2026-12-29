@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "ac3a7933ed0a88e8b305380b55d5dd68a2a2f290",
+  "baseSource": "2d87ea7f0e5de11d1eceba0374161bced4ed6828",
+  "baseOverlaySha256": "af6618338f8988f9c7f73fc43a319a2607e6bbc607cc2e4037f9c2b9800a7432",
+  "patchSha256": "5653527786de9f9337439ec15cadd74f9bfdfdd8dd630b812ba27b40964ca06f",
+  "files": [
+    {
+      "path": "lib/barcodeSweepYield.ts",
+      "beforeSha256": null,
+      "afterSha256": "aad93063c47eb2a7f01826ea54a055ad14ec2f75795ddaf8dd57ca238e06d4ea"
+    },
+    {
+      "path": "lib/localRetailBarcodeJpeg.ts",
+      "beforeSha256": "e9d14aba963f4b74ac1ba79fbddacedc3785c50372fe4db9199833c79e5ddb27",
+      "afterSha256": "f7b668b80b6a056c577f83897c61e983ae7d924da150c5efe66f3cbc61c1ad87"
+    },
+    {
+      "path": "scripts/fixtures/web-real-retail-barcode.mjs",
+      "beforeSha256": "49284605ea4a76c0c97d34c4ab3158b0385de8496881f2a358fcc5b79be37cd2",
+      "afterSha256": "1b590e1894b66a38b4afd2a3df6d1ce58956dc65f3970a49416d3b7f080ab035"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8fdd426531fc871e0f34c39d1cb2f7a2bf4bea2fe3dbccf4a2a4827c00244d75",
+      "afterSha256": "ceeced0bdac847e5a984364db7f2261902a238a719193978579273e3930370fc"
+    },
+    {
+      "path": "scripts/test-barcode-sweep-yield.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4528671fdd9a5316777f171b7ad5327a9f5b5699fb24d46e1891e555bd452148"
+    },
+    {
+      "path": "scripts/test-local-retail-barcode-jpeg.mjs",
+      "beforeSha256": "f654fed9e2a86388fe56dab4cf30e8ff72a95991635201112d924e59616cb349",
+      "afterSha256": "082d6769cf5e76328779ab58ca8dd4ac6aa61e76c2cf9f8b98e2a2cc78dcdc5d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7079607ad7e806d710004642897d1227d7ddfb18920570ffc4db8015b279102a",
+      "afterSha256": "f234cb81b039b5ec67d11768e2e73cdd030127b040326eafccfc8c0c8ed01eb6"
+    }
+  ]
+}

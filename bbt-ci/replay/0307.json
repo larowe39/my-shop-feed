@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 470,
+    "name": "Keep local barcode ambiguity scans responsive to draft retirement",
+    "shell": "bash",
+    "scriptSha256": "35f0bb8a56682c7d21540d7934d8a8349d96f9bf850882026373f10946ea996f",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/responsive-retail-barcode\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ad9f943f8e5a434e0203dc17f36734888fefdab89bab0028d9be3f3962c5f1ca\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ac3a7933ed0a88e8b305380b55d5dd68a2a2f290\" and m[\"baseSource\"]==\"2d87ea7f0e5de11d1eceba0374161bced4ed6828\"\nassert m[\"baseOverlaySha256\"]==\"af6618338f8988f9c7f73fc43a319a2607e6bbc607cc2e4037f9c2b9800a7432\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"5653527786de9f9337439ec15cadd74f9bfdfdd8dd630b812ba27b40964ca06f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Keep local barcode ambiguity scans responsive to draft retirement.\")\nPYOVERLAY\n\n"
+  }
+]

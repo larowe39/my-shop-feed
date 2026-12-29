@@ -22,11 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Correctly staged browser local label reader Chromium
+          - group: Responsive actual barcode draft recovery Chromium
             engine: chromium
-            mode: worker
-            suites: ""
-          - group: Adjacent drink exact manual label policy
+            mode: app
+            suites: "realWebResponsiveBarcodeDraftRetirement realWebShortAngledBarcodePhotoPublish"
+          - group: Responsive actual barcode draft recovery WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitResponsiveBarcodeDraftRetirement webkitShortAngledBarcodePhotoPublish"
+          - group: Responsive barcode ambiguity and cancellation policies
             engine: none
             mode: policy
             suites: ""
@@ -38,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 469 exact pinned synthetic source verifications
+      - name: Replay 470 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 04f84f392ab9d1b1aa9d88646f74c5a806c125e1607b25bab878c4eaf1e733c5 --count 469
+          python3 bbt-ci/replay/replay.py --sha256 8d261f5de0990bca893adeac83ade539895ef7f766079c2b547a06a93744952f --count 470
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,7 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-local-known-printed-brand.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-barcode-sweep-yield.mjs scripts/test-local-retail-barcode-jpeg.mjs scripts/test-bounded-barcode-attempt.mjs scripts/test-temporary-retail-barcode-sample.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-native-reviewed-nonfood-barcode-policy.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-reviewed-code-full-catalog-parity.mjs scripts/test-run-exact-policy-tests.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
