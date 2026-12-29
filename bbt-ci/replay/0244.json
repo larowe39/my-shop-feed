@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 407,
+    "name": "Canonical cold related sign-in and named style facet evidence reconciliation",
+    "shell": "bash",
+    "scriptSha256": "138849c8386f054b2d941adcef1ae521ad101ba731a4bcbaab338df1e0a3ba9e",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/fashion-facet-cold-related\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"635b0d9814fb8124cfc7e1286c1395275ba8d18adbae6826b553f3d0658e8080\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"eb01d98fc245af961d9df8b4debb1bbd3a13f140\" and m[\"baseSource\"]==\"9d4b0aa541afdee3ab479d743d8f7d7bf5c9fd25\"\nassert m[\"baseOverlaySha256\"]==\"d7d28d63314a5ea863271033d81fc741164050407bb6cdbdc1dc4b0b55ef8797\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"07da92074fd047b3643ef58a89f002bc28c32a774b258c2024ef772c7c90e4dd\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"docs/\",\"lib/\",\"scripts/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Canonical cold related sign-in and named style facet evidence reconciliation.\")\nPYOVERLAY\n\n"
+  }
+]

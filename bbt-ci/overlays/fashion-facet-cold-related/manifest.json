@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "eb01d98fc245af961d9df8b4debb1bbd3a13f140",
+  "baseSource": "9d4b0aa541afdee3ab479d743d8f7d7bf5c9fd25",
+  "baseOverlaySha256": "d7d28d63314a5ea863271033d81fc741164050407bb6cdbdc1dc4b0b55ef8797",
+  "patchSha256": "07da92074fd047b3643ef58a89f002bc28c32a774b258c2024ef772c7c90e4dd",
+  "files": [
+    {
+      "path": "app/sign-in.tsx",
+      "beforeSha256": "54b6ea8ff10feef4a2da30abe81cc83cae11d800ae37335dfb9846d050cb7970",
+      "afterSha256": "2de11526a2a4166e75d094598be7c2a43f1bf4cee2f9011d43cdfb5e4f5af544"
+    },
+    {
+      "path": "docs/reviewed-dickies-style-reference.md",
+      "beforeSha256": "dafd8e048ea7318d85dabf8b24d0cbed9574953891ed269026b05e1b69a624a6",
+      "afterSha256": "3ee516398991cf7a04bd3dc181af262cf0b34e8ee9a1060a4331602b80d8b3c1"
+    },
+    {
+      "path": "lib/authReturn.ts",
+      "beforeSha256": "50cc6797c3b6291e7b5e6765c54a11f19140cbd028625e27bc82e9e63ae7d1d0",
+      "afterSha256": "e7152746ea904cb254c2c05bb9593940678c1c5d2b726d6649e651d2d0c92bd1"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "de2babe22211d0f01ed0d082bcccda6c29bcee12ad359f09f89235495403ef69",
+      "afterSha256": "32f56817039e0c8c5866fd452036536fec2037faca4ca689ce13e704bf1f7995"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "5e9cc25a5787bdea35295d13012fcd5a94c8635c50d3e8965053ed56c17ed92f",
+      "afterSha256": "7604d2ccb7c7ba501d524e53991ffc72137cbe9c56df9a93c7d02f6fe6c12f26"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d68c3755a327639bfc65c03473766fab853cc0db5e7fb2bb799d1a89c9bec847",
+      "afterSha256": "c680a0ffba29e43d4afcb7abb35d1bb8a3bcae835c01077886a3814ea3742773"
+    },
+    {
+      "path": "scripts/test-plan-visual-reference-acquisition.mjs",
+      "beforeSha256": "56fe017e94246276b47bd3a0cc8d1433ae08f2b30c26b4692f04a17a3eac9871",
+      "afterSha256": "9914919a685a41506fc633940778ce806a052e9c30fe0368dfccbe3d0a0c6802"
+    },
+    {
+      "path": "scripts/test-related-photo-wall.mjs",
+      "beforeSha256": "effbf9220913de582980b6df46730c2b3de75ba82de75a51367a7732871803f1",
+      "afterSha256": "9e3f11e0e18e0ac63504e3c5de2f6fa2858e1f7e885f7228c659e1348f7b354b"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "53ae1522190f7288c636a0b3cebc341122105a59f7b911b79b08a9cb1eb69c7f",
+      "afterSha256": "519637fffc1afcce7a5a2b57b91b67435da54850969938952890869df1598cf2"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "6318908a0267b0843a79319ead1dd5929ce25bceb02cf72d51eb16b865480c01",
+      "afterSha256": "d92d1d410b2690b658a6b4e848b04d3276855df2ef91d02b6ad07ce3286f0858"
+    }
+  ]
+}
