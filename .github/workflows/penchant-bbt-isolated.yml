@@ -22,9 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Baseline actual Fashion visibility regression
+          - group: Actual Fashion returning classification hook Chromium
             engine: chromium
             mode: worker
+            suites: ""
+          - group: Actual Fashion returning classification hook WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Fashion older photo app plus off Chromium
+            engine: chromium
+            mode: app
+            suites: "fashionOlderPhotoWall fashionOlderPhotoWallOff"
+          - group: Fashion older photo app plus off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityFashionOlderPhotoWall webkitParityFashionOlderPhotoWallOff"
+          - group: Fashion visibility and classification policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native Fashion navigation sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 483 exact pinned synthetic source verifications
+      - name: Replay 484 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 372c085e1c77f31b2c6a989153411adcd4140adbfae2fde9f72a6eac0506a18b --count 483
+          python3 bbt-ci/replay/replay.py --sha256 83c7d0e197fc89282ce9915bd871ccbe98359e518d5b4ca60c3daf35895427c5 --count 484
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,7 +83,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-progressive-category-facet-visibility.mjs scripts/test-category-photo-curation.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-progressive-category-facet-visibility.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-later-fashion-facets.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -204,4 +224,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" hooks/useCategoryPopularity.ts lib/progressiveCategoryFacetVisibility.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" hooks/useProgressiveFashionFacets.ts lib/progressiveCategoryFacetVisibility.ts

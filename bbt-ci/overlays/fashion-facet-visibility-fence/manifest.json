@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "8604a2ea9418930c3b7c00e94733dfc88617a9f2",
+  "baseSource": "d87ff4b8ac00e54b61e7c8fe746d6d5cd0200e79",
+  "baseOverlaySha256": "fcfe8d8b5f44cd5ada3daf41d8bc85a6b26c1f16eb7a7b3041edb918e3535ee5",
+  "patchSha256": "d3af142c738568fd0f78daec381d9c15220d58563de7734ea81668863d8f8cba",
+  "files": [
+    {
+      "path": "hooks/useProgressiveFashionFacets.ts",
+      "beforeSha256": "5188bcfda37adaf1a89edda6987e8eb9cf5f59fdcc6058d87d2487c440fb84b8",
+      "afterSha256": "719428d98006bd3f986945bece47aabaf2ccf00067245e207bf3687529dbf3d1"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ce286b8d0a3a6477b8a97010f7bce94c37bd1164de2e14c693acd7201cb9ef2b",
+      "afterSha256": "532ad89cb3651c4e93453a3408d2f2c74df78a6607a9119ce74da38602e63191"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "161a23442fa02ca06d1a89c882a5fcc2449418064a8cfe9c8fafae0396585574",
+      "afterSha256": "33fc47feafa8e3234f08df011f568ea3f39e772e9b408513b57f161b03e7b629"
+    }
+  ]
+}
