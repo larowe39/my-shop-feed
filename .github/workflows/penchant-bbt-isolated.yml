@@ -22,18 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Credential organizer measured fixture policies
+          - group: Private setup Ledger policy and disposable database
             engine: none
             mode: policy
             suites: ""
-          - group: Actual WebKit credential rotation initial root sign-in
+          - group: Signed-in setup recovery Ledger and feature-off Chromium
+            engine: chromium
+            mode: app
+            suites: "setupRecoveryPrivateLedger setupOversizedResponseRecovery"
+          - group: Signed-in setup recovery Ledger WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCollectionCredentialRotation"
-          - group: Actual WebKit credential rotation direct sign-in
-            engine: webkit-container
+            suites: "webkitSetupRecoveryPrivateLedger"
+          - group: Ledger session isolation after gate modification
+            engine: chromium
             mode: app
-            suites: "webkitCollectionCredentialDirectSignin"
+            suites: "ledgerSessionBoundary"
+          - group: Paired account gate and private feedback native source maps
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -185,6 +193,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact WebKit credential organizer Profile-tab fixture overlay and source digests.')
           PYOVERLAY
+      - name: Verify signed-in setup recovery private Ledger exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/setup-recovery-private-ledger')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='08ab1f6a585b9289542259c6783229c53093ffa07739bffc64131515c7ae1d98'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='84aeff0b071e47b0716982bd8a0be124cb017c20' and m["baseSource"]=='c2950550ffc660d6db3a70a1478294a6b933f3da'
+          assert m["baseOverlaySha256"]=='94e3a7c9f449628c7bb299138cc1ca4eed6d2e6b584f2dcd380e0aea7e69b7d9'
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='4d9bcc05dcd82d1eb3c044001761c7fb04600723e9ce704d1e978246477d8662'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('app/_layout.tsx', 'components/FeedbackLedger.tsx', 'lib/feedbackTopics.mjs', 'scripts/pilot-regressions.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-summarize-feedback-ledger.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact signed-in setup recovery private Ledger overlay and source digests.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -210,7 +241,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -321,4 +352,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs app/_layout.tsx lib/ownerBoundTasteSetup.ts hooks/TasteOnboardingContext.tsx
+          node scripts/check-native-pilot.mjs app/_layout.tsx components/FeedbackLedger.tsx lib/feedbackLedger.ts
