@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 510,
+    "name": "Share exact visible photo anchor across Discover and typed wall",
+    "shell": "bash",
+    "scriptSha256": "653a76d8ab4e7c5153fd68d4151fc6f97fddae2aa13187bc3b3f64c34c323575",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/discover-shared-photo-return')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='3190419bcee9829da48c840c7497e7c782f2f71602674e09e08ab78993761528'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='f0958ee9ed8967c9abc08e3e2ffc6be21e42cb65' and m[\"baseSource\"]=='957f98911a671f170c954e9e2277297228f29739'\nassert m[\"baseOverlaySha256\"]=='1c70def4c6115745e7537899493fab131c975291e6f4e031c91e1498de9879c6'\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]=='8d80219da5c9259d879e2fca40ed5e57df961d76bde9db5ff102d11b76512636'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('app/(tabs)/search.tsx', 'hooks/use-windowed-photo-return.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-browser-windowed-photo-return-anchor.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Share exact visible photo anchor across Discover and typed wall.')\nPYOVERLAY\n"
+  }
+]

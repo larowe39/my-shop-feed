@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "f0958ee9ed8967c9abc08e3e2ffc6be21e42cb65",
+  "baseSource": "957f98911a671f170c954e9e2277297228f29739",
+  "baseOverlaySha256": "1c70def4c6115745e7537899493fab131c975291e6f4e031c91e1498de9879c6",
+  "patchSha256": "8d80219da5c9259d879e2fca40ed5e57df961d76bde9db5ff102d11b76512636",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "e702ad9d01c8ac40ae85d452ea3ba25ea202d5e0d1a5e4d8253f145fb5e5d6b3",
+      "afterSha256": "c09e760299278b178e1c70521918145beb684d2ca55bf09a088c15b6328326ff"
+    },
+    {
+      "path": "hooks/use-windowed-photo-return.ts",
+      "beforeSha256": "8cc9fbf872df94fad0d84617b264e8e79ff24c4eb394fc5b8eff469a36932b43",
+      "afterSha256": "84ed24cd37b01de7c5afa21c60ffd58cbf2e2349462c4d80364bf541e65ce630"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b28a6c56f6dea44826c198edc27d9de5a974d161c04031456b562b8dc13bd787",
+      "afterSha256": "5f1eb70c5383c2f287ea4571d55a64d96286c25f6014b491c9aa9fd7571e0147"
+    },
+    {
+      "path": "scripts/test-browser-windowed-photo-return-anchor.mjs",
+      "beforeSha256": "2444efe135d930bb17db40a89cf24bac90720772dafab5e8ed873041e7183e97",
+      "afterSha256": "7181a547294210a422c9943a196654514057bd15d540a025a7753c9861d3e412"
+    }
+  ]
+}
