@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "f03c7fc440fb7644871bbb72195f701e8e32c62a",
+  "baseSource": "a149a2d5e74929b755b673bfb0ba3cc3124654e0",
+  "baseOverlaySha256": "773695e18fd6cf27975f1e24d34f9fd6c7619069453e01a92848df47ffe898e9",
+  "patchSha256": "852465b7fcbd35e8f1b78f90898e584894de2f87cafb997ce412b6d1f017e955",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "5737ee58d7de230aa5644ba07111f36281d48e9630547aefe79da311026d87e2",
+      "afterSha256": "03599ef8d107b6315c6295f460d45ade0e734c0162d2f3b17e7d6e4be0af10e6"
+    },
+    {
+      "path": "lib/reviewedSelectedWorkshopModelRoster.json",
+      "beforeSha256": null,
+      "afterSha256": "0ef5cfc2673421558b03d3945aaa918057f9ae36fb9cce487fb2662664a91410"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "717c991428079d2559981d2d1a7f2757d3a96fab2af3b4ef8526d908a06d986c",
+      "afterSha256": "e2de6ecfcb5ed1c08e20ae003c0e157553458bfd59c293ff5697152dfe261b28"
+    },
+    {
+      "path": "scripts/build-selected-workshop-model-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bb4bef7582bcc8c2706c7db3b1d74a84c4da3ed31644297e7eb2d0d7cc7adff7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "82bb2d090629aca7a7de42f88ddca9aba661a46f31ab870597dc7220af300fad",
+      "afterSha256": "8dac169b02ac589e83d767fdec6d9b30a11e70bfc9dfd224d343720bf9f4dfc1"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "035307a870b4b911064f43bb23d2aaa420ebb65a2902fd880d039d20d3d659d5",
+      "afterSha256": "5da5824b2e3ea5c19fd1f3af305fa1ba8db4a96c5d6a2b3203d053e960708d5b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c901d455c39023203beebd5be065bdfae8767af960316b52fccc06cf2989e253",
+      "afterSha256": "0425dabca10442d2119295aa5f93af2a4282a514dc75e07394c7be1ffe6f39ef"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "8a284b0a23921df18a68c3d4d879c6d48c0c3032b858a6de3ee111def729ec14",
+      "afterSha256": "0f69d0b498ca354316e8940b4f9ef3e3643cad6cf22887a9680d53ec143e619b"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "9534bd111eccc41ee476c1ddec3f0c6a23d05630af07557e3faa2e10d0b543e3",
+      "afterSha256": "4f873ed70571eca26b9898008552e9046e699e036ce52c1be971a8d0c5868832"
+    }
+  ]
+}
