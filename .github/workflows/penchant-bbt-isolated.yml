@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact real local precision maker raster Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Exact real local precision maker raster WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Separate HAIMER manual-off actual creator journey Chromium
+          - group: Actual Fowler measured ambiguity creator Chromium
             engine: chromium
             mode: app
-            suites: "haimerManualMakerRecoveryOff"
-          - group: Separate HAIMER manual-off actual creator journey WebKit
+            suites: "fowlerManualMakerRecoveryOn"
+          - group: Actual Fowler measured ambiguity creator WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityHaimerManualMakerRecoveryOff"
+            suites: "webkitParityFowlerManualMakerRecoveryOn"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -46,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 498 exact pinned synthetic source verifications
+      - name: Replay 499 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 733a3d1f578d3ac285eca5b737260f7f8ae805c6ec10779f089bd2782b69cafd --count 498
+          python3 bbt-ci/replay/replay.py --sha256 e68a63a1ee6f3cf2998fdac0da8dcda6a18e87d9586398fba9ef0af12f8f7760 --count 499
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
