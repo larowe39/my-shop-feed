@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "9ede55a88dce77c8ae86b06d602eab864a5d3570",
+  "baseSource": "0085d9ae2d55e86e02077e8588b2dfbbd15109d3",
+  "baseOverlaySha256": "f282fdc358acc0f53eed5768ce2b1c5dc2d1a545c1452cc7b77ec940a9230b7c",
+  "patchSha256": "3ee1ed0357db359e3dc9a3106629901635e74440ca85e30b0e81ef3d44237858",
+  "files": [
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "440685ccab18eb3c26c5a0a18b3f03af2ebf2da43072827bdf7099ad95e270ab",
+      "afterSha256": "c20c7c7c55875a14f78979dd4e92917d8628a3d7833a377e648898d7792fccba"
+    },
+    {
+      "path": "scripts/test-browser-large-png-label.mjs",
+      "beforeSha256": "09417e930a13d689f70684021feb3882144441dec4f95f0f3e636aa52572cbc0",
+      "afterSha256": "cf8a273d7dd6a0566f3cc9a7e54ce4b01af2765a1ad66f3cb6843e951bd0be54"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "266067aeb43be6d1c7c563c42666d6f3daa489c20e15e425b0c182198484bd68",
+      "afterSha256": "3f3cdebd0209938e5b8e52c5411c0514d6bf652e302d32a52cd91e1b66c7344a"
+    }
+  ]
+}

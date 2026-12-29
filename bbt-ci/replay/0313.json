@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 476,
+    "name": "Verify strict native OCR geometry and actual noisy PNG crop recovery",
+    "shell": "bash",
+    "scriptSha256": "de8bae31ae47cf3b70e79c7a537376404b598ec4b5be8b5d83ffb233a0b63122",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/native-geometry-crop-recovery\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"0f84239b80162e334d4008a0188eea4c08c550722213a2f82b7410d6d793c955\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"9ede55a88dce77c8ae86b06d602eab864a5d3570\" and m[\"baseSource\"]==\"0085d9ae2d55e86e02077e8588b2dfbbd15109d3\"\nassert m[\"baseOverlaySha256\"]==\"f282fdc358acc0f53eed5768ce2b1c5dc2d1a545c1452cc7b77ec940a9230b7c\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"3ee1ed0357db359e3dc9a3106629901635e74440ca85e30b0e81ef3d44237858\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify strict native OCR geometry and actual noisy PNG crop recovery.\")\nPYOVERLAY\n\n"
+  }
+]

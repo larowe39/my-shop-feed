@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected isolated same-origin local large PNG WebKit
+          - group: Actual noisy large PNG deliberate crop Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Actual noisy large PNG deliberate crop WebKit
             engine: webkit-container
             mode: worker
+            suites: ""
+          - group: Native complete receipt geometry and local label policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native Vision adapter sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 475 exact pinned synthetic source verifications
+      - name: Replay 476 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3d17d27ccf64b66f263840e5c7a47318e5036855b4164fca67696c22b54391b5 --count 475
+          python3 bbt-ci/replay/replay.py --sha256 48555b0311fa339242c88549e17328312796cc50f684c8c5e94c1d59c27c14cd --count 476
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,7 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-local-web-label-input.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-red-bull-spaced-label.mjs scripts/test-recovered-label-autofill.mjs scripts/test-local-photo-recognition.mjs scripts/test-local-web-label-visibility.mjs scripts/test-local-selected-label-source.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-input.mjs scripts/test-red-bull-spaced-label.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-native-label-region.mjs scripts/test-local-photo-recognition.mjs scripts/test-recovered-label-autofill.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
