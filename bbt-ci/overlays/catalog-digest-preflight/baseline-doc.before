@@ -1,0 +1,36 @@
+# Reproducible local reviewed catalog inventory
+
+Catalog expansion repeatedly required fixing global count assertions in
+unrelated cohort tests. Preserve one deliberately reviewed aggregate instead
+of silently deriving expected counts from whatever the loader returns during
+each test.
+
+`npm run catalog:review-baseline:check` compares the checked-in
+`scripts/fixtures/reviewed-catalog-baseline.json` to the fixed repository
+catalog, starter product lists and reviewed barcode/model rosters. Its SHA-256
+uses parsed JSON to be stable across Windows CRLF and Linux LF, but changes
+when fields or records change. It checks exact package-to-parent provenance,
+requires one supported direct or variant code for each local roster entry,
+and refuses ambiguity across parents, duplicate local codes, duplicate
+same-parent package variants, missing reviewed models, or unsupported local
+code types. Source-manifest coverage and supported scanner coverage are
+reported separately rather than conflated. No names, codes, user records,
+secrets, source URLs or backend identifiers appear in the aggregate.
+
+Local catalog tests consume this pinned aggregate while their individual
+exact maker/variant expectations remain independently tested. The check is
+also part of `npm run catalog:test`; it is read-only.
+
+For a separately reviewed **source** expansion (never a hosted import):
+1. Review manufacturer's parent identity, exact package evidence and source
+   rights. Update only the intended source manifests and reviewed roster.
+2. Run existing catalog validation, starter generators, individual
+   code/printed-label checks and collision checks.
+3. Run `npm run catalog:review-baseline:write` deliberately; inspect the
+   snapshot diff. Re-run the check and tests. A change in the digest is an
+   audit signal even when counts are unchanged.
+
+This is not a data acquisition provider, a permission to scrape images,
+a public merchant feed, a claim of worldwide coverage, or evidence of a
+live Staging query. The write command only changes a tracked local audit
+file. No automatic catalog promotion or product purchase occurs.
