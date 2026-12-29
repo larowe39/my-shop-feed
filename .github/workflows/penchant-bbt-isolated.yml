@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium terminal-asserted private weekly snapshot receipt
+          - group: Chromium terminal-asserted weekly file with local-only input
             engine: chromium
             mode: app
             suites: "weeklyLedgerSnapshotTriage"
-          - group: WebKit terminal-asserted private weekly snapshot receipt
+          - group: WebKit terminal-asserted weekly file with local-only input
             engine: webkit-container
             mode: app
             suites: "webkitWeeklyLedgerSnapshotTriage"
-          - group: Exact Ledger terminal routing and closed-window weekly policies
+          - group: Bounded private input and exact weekly operator policies
             engine: none
             mode: policy
             suites: ""
@@ -568,6 +568,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact terminal-witness test-only correction for actual snapshot and weekly operator endpoints.')
+          PYOVERLAY
+      - name: Verify bounded local-only operator input exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-operator-local-input')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e71cece92073cac1a41a2eb0a52a11e6fbcc8f830f647911e66585eb4273f0a9'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='35b201777426b845d1dba496edca188b87c10385' and m["baseSource"]=='e0aba54fe6e34394a8378615a4306b779e07693b'
+          assert m["baseOverlaySha256"]=='807c348c772625104a009cd955122895e347303a55cf77e471c52fa9c143ee6d'
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='4123c14eeb6fd0e0d55fc914f0ed03fe8f5c78f5a557513af1d0f10c7a47e085'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/private-ledger-window-snapshot.mjs', 'scripts/test-private-ledger-window-snapshot.mjs', 'scripts/test-weekly-operator-file-brief.mjs', 'scripts/weekly-operator-file-brief.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact strict bounded UTF-8 and local-only private operator input changes.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
