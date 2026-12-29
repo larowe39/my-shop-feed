@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Viski and international glassware creator viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "viskiOptionalGlasswareSourceOn viskiOptionalGlasswareSourceOff nachtmannInternationalTypedCreatorViewer spiegelauInternationalTypedCreatorViewer"
-          - group: Viski and international glassware creator viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitViskiOptionalGlasswareSourceOn webkitViskiOptionalGlasswareSourceOff webkitNachtmannInternationalTypedCreatorViewer webkitSpiegelauInternationalTypedCreatorViewer"
-          - group: Viski and international glassware manifest and sources
+          - group: Exact parent and private photo evidence boundary
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 451 exact pinned synthetic source verifications
+      - name: Replay 452 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e9e709c7447cf0ac79063b9df7c7bfc9f601fe529ad9613cefedd87f15b4fe8e --count 451
+          python3 bbt-ci/replay/replay.py --sha256 ad78edaaaf4313fa0b7cf89a8236ad1159f2fe70cba269be396e47bd130cc8ec --count 452
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +63,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-run-exact-policy-tests.mjs scripts/test-reviewed-viski-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-official-product-source.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-pilot-regressions.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-parent-metadata-private-review-boundary.mjs scripts/test-summarize-reviewed-parent-readiness.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-run-exact-policy-tests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

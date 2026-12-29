@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 452,
+    "name": "Verify parent metadata cannot authorize private photo review",
+    "shell": "bash",
+    "scriptSha256": "9af87c6d9bf56b23cf12c751d5ba53b96f89a51b1edc4547fe8492d2e83fa4be",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/parent-review-boundary\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"b7da0372debabc4832432604a9f0a83b3c99e2ff04917fa668e8189d466e0893\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"cc18383308aaf8c461028dd5714f2fe44844811e\" and m[\"baseSource\"]==\"c67a9757dfe13187d778cd7fd8547427d3f75925\"\nassert m[\"baseOverlaySha256\"]==\"8d2f9edb741dfa22ff7ef460828d96c2876fb3e9b16ed9fe4928c514d2ae6fac\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"bd3030b8593ffdba42cbc6848c69de512b0171a0529962292fa22d72a63bdb28\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify parent metadata cannot authorize private photo review.\")\nPYOVERLAY\n\n"
+  }
+]
