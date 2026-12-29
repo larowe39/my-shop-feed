@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "f754c1525ddd013accb35b63eb8423c95031ebb5",
+  "baseSource": "53ac34a0d229d7a904ac7b1359da4dafd01f4489",
+  "baseOverlaySha256": "507414abce740da1a26b807a163d933f773932b2d7ac6749858c2a39c1eaacfc",
+  "patchSha256": "20bb3ccb71610506f76b6c2a2253bd7117b64cb149b7b62956df79e36a784dd5",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "868cab376cc8424eb933dca6c1f6780b2c71f2181520cf9e5b2d4a06cda35e80",
+      "afterSha256": "82347903319274ec2c08d68077b33253abeb39a53a12dfd685acba24e3ba3681"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "09cc36c9f0c7085a4219d68b3549a4cc7735a38b12ba6f26e81e5d5b78e19293",
+      "afterSha256": "61ad0082bed1504ca1cd8322a3d18f395492d70b54399a423396ba59abba1939"
+    },
+    {
+      "path": "scripts/build-reviewed-delonghi-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5a728c72e07fc088848a8f2f920f2623eb0d31d3ec27fe495b1618eec10ab149"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-delonghi-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "b8714b43e2c15ad4553fce9607a8a23a689e7b3c52d769e539ea2d8225f15d1f"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "f6dd09cf71bc093b489724802ad5d9943e856167c04d45e5a77edd41bd6aab58",
+      "afterSha256": "caed7e7fc4259b467cea5b33012b6d2b96e99f5efb4318333700cd0ff0c87037"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "41c512d4d54e0b31229bbd2528b21133009849cf552ba5dfd12c5a1a1c224e15",
+      "afterSha256": "a116380a66499fd94a68bdd1abe144565482d54e8c8cea57d3b8caa9ca8f3824"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "109b333db6e2ca0e48eb585de0f4e0ef0773d5c948f19513b2519be80791ef74",
+      "afterSha256": "948df9aa5a454ae6c12077e60f4a56df46d568844b5b05cff69a97992aaffdac"
+    }
+  ]
+}

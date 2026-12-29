@@ -22,9 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Native DeLonghi shared upload sources with scoped iPhone adapter
+          - group: DeLonghi private evidence plan and exact read-only metadata
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 523 exact pinned synthetic source verifications
+      - name: Replay 524 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 aeaffdc4d2805440a68a593f2985794640e9f38ec17b859134fe191b4de2f8e8 --count 523
+          python3 bbt-ci/replay/replay.py --sha256 82110907ec68ad0a2ce0fd312157be5b42239764cfea566c7efb9079cee7ab2f --count 524
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -64,8 +64,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-delonghi-marked-model.mjs scripts/test-reviewed-delonghi-coffee-models.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_DELONGHI_MARKED_MODEL_REVIEW=1 node --test scripts/test-reviewed-delonghi-marked-model.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-parent-readiness.mjs
+          node scripts/build-reviewed-delonghi-readiness.mjs --check
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
