@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Keyboard organizer exact test fixture policies
+          - group: Credential organizer measured fixture policies
             engine: none
             mode: policy
             suites: ""
-          - group: Actual keyboard collection and credential rotation WebKit
+          - group: Actual WebKit credential rotation initial root sign-in
             engine: webkit-container
             mode: app
-            suites: "webkitKeyboardCollections webkitCollectionCredentialRotation"
-          - group: Actual keyboard collection Chromium
-            engine: chromium
+            suites: "webkitCollectionCredentialRotation"
+          - group: Actual WebKit credential rotation direct sign-in
+            engine: webkit-container
             mode: app
-            suites: "keyboardPhotoOrganizerAcrossSurfaces"
+            suites: "webkitCollectionCredentialDirectSignin"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -161,6 +161,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact keyboard organizer fixture module-settle overlay and source digests.')
+          PYOVERLAY
+      - name: Verify WebKit credential Profile-tab exact fixture overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/webkit-credential-profile-tab')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='983536fb02c7e0b90ddbca91629a9ae5515cdb4e477487516cf4490104336a94'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='c2950550ffc660d6db3a70a1478294a6b933f3da' and m["baseSource"]=='c3e8619fb2366ea2866c816c5f959ed40e57ce23'
+          assert m["baseOverlaySha256"]=='76f7aad561810e8808784036556c65cf849e03cd4daf723f115a24881bab91d8'
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='94e3a7c9f449628c7bb299138cc1ca4eed6d2e6b584f2dcd380e0aea7e69b7d9'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/test-iphone-beta-web.mjs',)
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact WebKit credential organizer Profile-tab fixture overlay and source digests.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
