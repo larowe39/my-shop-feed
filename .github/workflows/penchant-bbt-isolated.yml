@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium initial and retry photo deadline plus restored grid
+          - group: Chromium exact photo wall recovery review suites
             engine: chromium
             mode: app
-            suites: "photoWallDeadline photoWallRetryStableTile savedPhotoRetry"
-          - group: WebKit initial and retry photo deadline with stale response recovery
+            suites: "photoWallRetryStableTile photoWallDeadline savedPhotoRetry replacedGridPhotoRace gridImpressions"
+          - group: WebKit exact photo wall recovery review suites
             engine: webkit-container
             mode: app
-            suites: "webkitPhotoWallDeadline"
-          - group: Paired native grid photo deadline and shared public attempt policy
+            suites: "webkitPhotoWallRetryStableTile webkitPhotoWallDeadline"
+          - group: Paired native 7 exact photo wall review source paths
             engine: none
             mode: native
             suites: ""
-          - group: Exact public attempt deadline and isolated route policies
+          - group: Exact photo wall review gate and locked policies
             engine: none
             mode: policy
             suites: ""
@@ -767,6 +767,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified five exact public grid deadline source and fixture files.")
           PYOVERLAY
+      - name: Verify exact photo wall recovery review and independent deadline photo fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/photo-wall-review-distinct-deadlines')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='906f0d1ca5c35ad78845fd373d309e4210883ab2b46857d3d79892f89d1cce88'
+          assert m["sourceCommit"]=='895903903549c07bb2be6af4d2c096836f4cd5a2' and m["baseSource"]=='58c4b456b6a03685c423bfbaac37d4d3dd29574d'
+          assert m["baseOverlaySha256"]=="20220bc68d59e59aa328db7920f02bc4395fccf3a64330f4e0ec43d4a38478be"
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='57a615f6ac904a8371df31a32370a5c07d23fdc0f4872c37b887d5b60d585f0b'
+          assert [x for x in m["files"] if x["path"]=="docs/private-pilot-evidence-review.md"]==[{'path': 'docs/private-pilot-evidence-review.md', 'beforeSha256': '9d7c1a6c7a78eb24ebfe10dd67d474203aa47d2cf14ecdace877760ec998575d', 'afterSha256': '99f5634413a26a71c6a471563a35c1374e4c1aa2313af701b2e7b709a7ba5e22'}]
+          files=[x for x in m["files"] if x["path"]!="docs/private-pilot-evidence-review.md"]
+          assert len(files)==3 and sorted(x["path"] for x in files)==['scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in files:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--exclude=docs/private-pilot-evidence-review.md","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","--exclude=docs/private-pilot-evidence-review.md","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified three exact photo-wall review and independent deadline fixture source files; documentation privately verified.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -898,9 +923,9 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify exact grid deadline and shared public attempt source inclusion
+      - name: Verify exact photo wall private review source list in both offline native exports
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "components/ProductGrid.tsx" "hooks/use-public-photo-deadline.ts" "lib/publicPhotoAttempt.ts" "components/PhotoRetryNotice.tsx" "app/(tabs)/search.tsx"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/search.tsx" "app/(tabs)/profile.tsx" "components/ProductGrid.tsx" "components/PhotoRetryNotice.tsx" "hooks/use-public-photo-deadline.ts" "lib/publicPhotoAttempt.ts" "lib/publicListingPhotoUri.ts"
