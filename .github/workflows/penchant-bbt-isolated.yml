@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Photo-first posting and original signed-in return Chromium
-            engine: chromium
-            mode: app
-            suites: "studioPublishEditViewerReceipts guestTagReturnSurvivesRequiredSetup touchDiscoverCollectionDrop"
-          - group: Photo-first posting browse and keyboard collections WebKit
+          - group: Keyboard organizer exact test fixture policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Actual keyboard collection and credential rotation WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityStudioPublishEditViewerReceipts webkitParityPagedDiscoverRetriesAndContinues webkitKeyboardCollections"
-          - group: Feed layout and private feedback after root gate change
+            suites: "webkitKeyboardCollections webkitCollectionCredentialRotation"
+          - group: Actual keyboard collection Chromium
             engine: chromium
             mode: app
-            suites: "signedInFeedPinnedWordmark ledgerSessionBoundary photoDiscoveryKeepsSourceNotPrice"
+            suites: "keyboardPhotoOrganizerAcrossSurfaces"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -139,6 +139,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact cross-device setup completion readback overlay and source digests.')
           PYOVERLAY
+      - name: Verify keyboard organizer module-settle exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/keyboard-organizer-module-settle')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='dbca87f3533d40c943240732f4509c81e55ca76b621331ec12473dd4c15c011a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='c3e8619fb2366ea2866c816c5f959ed40e57ce23' and m["baseSource"]=='db0b87f45bc7eb5ca29841fdb9f13a54e077e35f'
+          assert m["baseOverlaySha256"]=='f4e271b8f448adc346ab70a50713f1a7ac7366d193b6ccdbc9fbe08d46f19459'
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='76f7aad561810e8808784036556c65cf849e03cd4daf723f115a24881bab91d8'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/test-iphone-beta-web.mjs',)
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact keyboard organizer fixture module-settle overlay and source digests.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -164,8 +187,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-owner-bound-photo-read.mjs
-          node --test scripts/test-taste-onboarding.js
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
