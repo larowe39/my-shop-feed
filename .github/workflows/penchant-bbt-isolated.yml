@@ -22,11 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit paired photo visibility Ledger native fixture source gate
+          - group: Paired native source for exact manual glassware choices
             engine: none
             mode: native
             suites: ""
-          - group: Exact visibility report review gate and weekly private triage
+          - group: Exact glassware source and package policy
             engine: none
             mode: policy
             suites: ""
@@ -1114,6 +1114,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact private photo visibility review, native fixture and weekly triage files.")
           PYOVERLAY
+      - name: Verify exact glassware catalog overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/zwiesel-luigi-glassware-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='facb064f7418fbe41bb7d2bb561635b21d36b3d3502b0b903df0d233dc058106'
+          assert m["sourceCommit"]=='4f3e1f26690b90c83327a5c09d0d9c31a7e4b95d' and m["baseSource"]=='3afa62b34a0bf847aedebfef06d790543c7189ca'
+          assert m["baseOverlaySha256"]=='dffb1ace6c041ceeb9ecceb1ef5a296b4d4643d2e8e0cab6bf18dc25480b2c5e'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==16 and sha(patch)==m["patchSha256"]=='26997897655a5c4eda09165a4bf5643fd84269c0256c61eddc2e39035d2b079f'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/luigi-bormioli.json', 'catalog-data/home/zwiesel-glas.json', 'docs/zwiesel-luigi-glassware-source-review-20261229.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified sixteen exact glassware catalog, source and synthetic policy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1139,7 +1161,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-photo-visibility-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-check-native-pilot.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1253,4 +1275,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-directory-fixture --photo-visibility-ledger-fixture "components/FeedbackLedger.tsx" "components/PhotoVisibilityFeedbackAction.tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/LedgerEntryContext.tsx" "lib/photoVisibilityDiagnosticLedger.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-community-photo-fixture --root-category-directory-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/officialProductSource.ts" "lib/typedOnlyCatalogMakerEvidence.ts"

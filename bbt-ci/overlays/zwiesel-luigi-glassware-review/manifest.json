@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "4f3e1f26690b90c83327a5c09d0d9c31a7e4b95d",
+  "baseSource": "3afa62b34a0bf847aedebfef06d790543c7189ca",
+  "baseOverlaySha256": "dffb1ace6c041ceeb9ecceb1ef5a296b4d4643d2e8e0cab6bf18dc25480b2c5e",
+  "patchSha256": "26997897655a5c4eda09165a4bf5643fd84269c0256c61eddc2e39035d2b079f",
+  "files": [
+    {
+      "path": "catalog-data/home/luigi-bormioli.json",
+      "beforeSha256": null,
+      "afterSha256": "47b989c5e2d65f0e578c9dcac3766f55dcc5e79abb8d7935fe2a0dca14b1f1c3"
+    },
+    {
+      "path": "catalog-data/home/zwiesel-glas.json",
+      "beforeSha256": null,
+      "afterSha256": "6e1698766a6eca6b81845f57b722767615bf82968465b3d3524b691d9f15bcbe"
+    },
+    {
+      "path": "docs/zwiesel-luigi-glassware-source-review-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "3e4191fe4450e3bf273a56c46a5ef5b6250d8ee044b0c8ce13d42a7b2b5bdd58"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "8f67413e58480796c1e04bf4b94f167938f0d6db2a3b4eab45ae8122d941c7dd",
+      "afterSha256": "bf7147256fc6f817a6e4cd49575141dc417c138a3f7b8cb6c0c7d1ff83b924d4"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "03fc0abf19208b0bb7fb6c5f171bad44fb366e5bcc7d627fa07167d5bd2afb9c",
+      "afterSha256": "c690a820af5bd78dd62cddde00e1b38243fb086712d35fcbb375c5c1b9369477"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "678e508d9d85debb152f7bfb4ed4bf4325f81b14d24baf978bd4bdedc766aa0d",
+      "afterSha256": "a940bc6d81829e7bc7fc359d6d8098d820af57295f584fb0b41923e8adf80bfb"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "25821eefce9cb15d3468c53f1d6f0d8ef9d5a837bc46482a79fddbf016744868",
+      "afterSha256": "a7c33193aac6d9eefc23b7ab9c05ebc65416936a752e6bacd47d53f2312504e1"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "244ef9dfedfa65d349ba58677841a42e596ba144b2d32c00e3bb10a939ddb0c1",
+      "afterSha256": "1cec9a1bc66b1d6eb2b8f153aca5794a1f7b5dc3d563462ddcc082a03aa5e66c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "ef10806f46f5121cd6a7bbb166994118764325c93bddf65f0a4b62b8127f3759",
+      "afterSha256": "90edb9c5c9f20f30d8200af01044f95a373607accd67f7aab63e08c87edb0a9f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "5093efcc408a08cfeb23102bcedd3a8add715a3ddce32ed3f0a5ae4832201d7d",
+      "afterSha256": "4e577d93dd83bd310844db3c5bf5708bd31e235b2c4d3bbbb988b8775e6927c2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "7eeba019cef0d059f34b9f5427e960fa57eeb9c9c210048f6dd2327afbc6e223",
+      "afterSha256": "2195777bfaff019ca45407dfe1f052641236fd405913795d9174714391743022"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "2e397fc4b2ee7d185a36ab4f17a1e17619d5e4c6c8084305f4b35a16d48798a2",
+      "afterSha256": "7e198ead722ba7354a4457fee5be10e5ff67dfc01be59e4df456483098d82eff"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "578bc4bbce1732b1edc556ae4efa8e03100025211f71303b60cb90204e00dcd9",
+      "afterSha256": "f20db5c3c30206ce97f34952eee0178bd0936eb38021fe27266dab39f3c5a2a9"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "ea583d150acfc67b511cc1b1d1d24358dcf28ad2a3d38ec469dfcef9c4b5c73a",
+      "afterSha256": "65dab1a318412ca93fd4079d9e387b738cccbe1e6bc81baef87a34b869d26b93"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "66cf2516507eb2ca13785772ea82b6633ab4341a8ba4fd41b391e8625efdfdcd",
+      "afterSha256": "7a0b3912544148f4f2b37c4aba302ba96888b5debaf3733b6efaffc97a7db8db"
+    },
+    {
+      "path": "scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4279d55671fdc50f94dfe8db3447546381af03f856652f8b631a6d93e594b995"
+    }
+  ]
+}
