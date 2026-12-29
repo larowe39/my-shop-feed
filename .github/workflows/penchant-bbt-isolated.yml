@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Garment typed exact follow-up and strict local policies
+          - group: Garment explicit selected local style and strict policies
             engine: none
             mode: policy
             suites: ""
-          - group: Garment typed exact follow-up and viewer Chromium
+          - group: Garment explicit selected local style Chromium
             engine: chromium
             mode: app
-            suites: "garmentTranscribedManualExact"
-          - group: Garment typed exact follow-up and viewer WebKit
+            suites: "garmentSelectedLocalOn garmentSelectedLocalOff"
+          - group: Garment explicit selected local style WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitGarmentTranscribedManualExact"
+            suites: "webkitGarmentSelectedLocalOn webkitGarmentSelectedLocalOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 547 exact pinned synthetic source verifications
+      - name: Replay 548 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7151c3edc071fd3123821f9501415e7f570d3d20b1956a870759d82b0b8d31d3 --count 547
+          python3 bbt-ci/replay/replay.py --sha256 fd8e0a1edfe7b968d011fa0da877be2ec71477d449e23697f6ddabb7b10433aa --count 548
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-printed-text-review.mjs scripts/test-local-printed-sensitive-labels.mjs scripts/test-local-printed-product-review.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-printed-text-review.mjs scripts/test-local-printed-sensitive-labels.mjs scripts/test-local-printed-product-review.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-assess-pilot-flag-plan.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
