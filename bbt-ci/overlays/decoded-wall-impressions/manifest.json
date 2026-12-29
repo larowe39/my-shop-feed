@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "4b4915e949060d79dac4bf312f5bdee39b7046ed",
+  "baseSource": "edc145de6ec4fa7fdafdf9495594584b48395d1e",
+  "baseOverlaySha256": "6c104277ab047138211b21ac6304d27f6e85ff8882d6d256fb57398ca631dbca",
+  "patchSha256": "d36145218ae26b7ff5643efcd6dfdf420cce902025210137190ec88822a9d351",
+  "files": [
+    {
+      "path": "components/ProductGrid.tsx",
+      "beforeSha256": "cc33661cd0cc20c286c3ae21e9ef290e0c4ad825b31859090273a44b3914cebd",
+      "afterSha256": "919074d67bff41254a472bb9a30237fe1a0ce9478afa6dbd4f35e20c5dd401d6"
+    },
+    {
+      "path": "lib/gridImpressionPolicy.ts",
+      "beforeSha256": "1d0396286ef032e6d3cf17a84121472408e533476f1496e31a3d1ce31a938f7c",
+      "afterSha256": "2ab4da58c5c9c5793cfdc839eea42c681345eee569df83057a3c5173d2baaf5c"
+    },
+    {
+      "path": "scripts/test-grid-impression-policy.mjs",
+      "beforeSha256": "967df7dd239e56e1860d45aa055d9350e862ef77fbe180f8d63f4c9e2e82ef98",
+      "afterSha256": "8f3af9231b888e6dd73fd4f0b4f96b21d0fdfef4558e2f3e4fcd9053c7e8bf4c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2e029807a0fe8388e792ca111e905863c7cbbf6ecad4cc68d5d3b1482e180f67",
+      "afterSha256": "d7834c66f685ac00b85cfae20fbf8d3dc878abaeeab6f5300e94ce4a17798142"
+    }
+  ]
+}

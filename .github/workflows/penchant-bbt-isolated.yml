@@ -22,7 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Consolidated read-only price-free schema and disposable database metadata
+          - group: Chromium decoded public photo wall and legacy photo recovery
+            engine: chromium
+            mode: app
+            suites: "photoWallRetryStableTile photoWallDeadline savedPhotoRetry replacedGridPhotoRace gridImpressions"
+          - group: WebKit decoded public photo wall and deadline
+            engine: webkit-container
+            mode: app
+            suites: "webkitPhotoWallRetryStableTile webkitPhotoWallDeadline"
+          - group: Chromium private thumbnail scope and visibility regression
+            engine: chromium
+            mode: app
+            suites: "windowedReviewedThumbnailDiscoverOn windowedReviewedThumbnailDiscoverOff windowedReviewedThumbnailOverlap"
+          - group: Paired native photo wall and exact decoded impression source paths
+            engine: none
+            mode: native
+            suites: ""
+          - group: Exact locked visibility and photo recovery policies
             engine: none
             mode: policy
             suites: ""
@@ -824,6 +840,28 @@ jobs:
           assert sha(p.read_bytes())==f["afterSha256"]
           print("Verified exact one-file reviewed catalog count regression correction.")
           PYOVERLAY
+      - name: Verify exact decoded photo wall impression source and fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/decoded-wall-impressions')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b653b6a7e29bff64bf022fa1a1efd8b605561a25635dfad850e97c31a6c900ae'
+          assert m["sourceCommit"]=='4b4915e949060d79dac4bf312f5bdee39b7046ed' and m["baseSource"]=='edc145de6ec4fa7fdafdf9495594584b48395d1e'
+          assert m["baseOverlaySha256"]=='6c104277ab047138211b21ac6304d27f6e85ff8882d6d256fb57398ca631dbca'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='d36145218ae26b7ff5643efcd6dfdf420cce902025210137190ec88822a9d351'
+          assert [f["path"] for f in m["files"]]==['components/ProductGrid.tsx', 'lib/gridImpressionPolicy.ts', 'scripts/test-grid-impression-policy.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact decoded wall impression and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -844,10 +882,120 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact read-only worksheets, disposable schema/catalog and receipt parser
+      - name: Verify native masks, geometry, asset export and readiness policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-staging-price-free-post-schema-readiness.mjs
-          node scripts/check-photo-led-artifact-reproducibility.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/run-exact-policy-tests.mjs scripts/test-public-photo-attempt.mjs scripts/test-grid-impression-policy.mjs scripts/test-listing-media-policy.mjs scripts/test-local-review-receipt-file.mjs scripts/test-native-nav-icon-assets.mjs scripts/test-font-free-chrome.mjs scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
+      - name: Pull exact official Playwright browser image instead of repeated apt upgrades
+        if: matrix.engine == 'webkit-container'
+        timeout-minutes: 10
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          test "$(node -p 'require("playwright-core/package.json").version')" = "1.66.1"
+          docker pull mcr.microsoft.com/playwright:v1.66.1-noble
+          image="$(docker image inspect --format '{{index .RepoDigests 0}}' mcr.microsoft.com/playwright:v1.66.1-noble)"
+          if ! [[ "$image" =~ ^mcr\.microsoft\.com/playwright@sha256:[0-9a-f]{64}$ ]]; then exit 1; fi
+          printf '%s\n' "$image" > "$RUNNER_TEMP/penchant-webkit-image"
+          printf 'Exact version browser image: %s\n' "$image"
+      - name: Verify actual WebKit app fixtures in isolated no-network browser container
+        if: matrix.engine == 'webkit-container' && matrix.mode == 'app'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
+          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
+          test -x "$pinned_node/bin/node"
+          docker run --rm --init --network none --shm-size=512m \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
+            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
+            -w /work -e HOME=/tmp -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
+            -e PENCHANT_METRO_WORKERS=1 -e SUITES="$SUITES" "$image" bash -euc '
+            export PATH=/opt/pinned-node/bin:$PATH
+            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/penchant-webkit-runtime.XXXXXX)"
+            chmod 700 "$XDG_RUNTIME_DIR"
+            test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
+            test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
+            read -r -a suite_names <<< "$SUITES"
+            args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+          '
+      - name: Verify actual WebKit local picker stream in isolated no-network browser container
+        if: matrix.engine == 'webkit-container' && matrix.mode == 'worker'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
+          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
+          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
+          test -x "$pinned_node/bin/node"
+          docker run --rm --init --network none --shm-size=512m \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
+            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
+            -w /work -e HOME=/tmp -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
+            -e PENCHANT_METRO_WORKERS=1 -e SUITES="$SUITES" "$image" bash -euc '
+            export PATH=/opt/pinned-node/bin:$PATH
+            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/penchant-webkit-runtime.XXXXXX)"
+            chmod 700 "$XDG_RUNTIME_DIR"
+            test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
+            test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-blank-apparel-marked-style.mjs
+          '
+      - name: Verify printed and typed creator to viewer on actual app
+        if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
+        timeout-minutes: 12
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          if [ "${{ matrix.engine }}" = "webkit" ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          read -r -a suite_names <<< "$SUITES"
+          args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
+          timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+      - name: Actual pinned Chromium local picker stream
+        if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
+        timeout-minutes: 8
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
+          if [ "${{ matrix.engine }}" = "webkit" ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-blank-apparel-marked-style.mjs
+      - name: Verify actual pinned browser Unicode compatibility
+        if: matrix.mode == 'unicode'
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          if [ "${{ matrix.engine }}" = "webkit" ]; then
+            export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
+          fi
+          node --test scripts/test-browser-private-collection-unicode.mjs
+      - name: Verify exact photo wall private review source list in both offline native exports
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/search.tsx" "app/(tabs)/profile.tsx" "components/ProductGrid.tsx" "components/PhotoRetryNotice.tsx" "hooks/use-public-photo-deadline.ts" "lib/publicPhotoAttempt.ts" "lib/publicListingPhotoUri.ts" "lib/gridImpressionPolicy.ts"
