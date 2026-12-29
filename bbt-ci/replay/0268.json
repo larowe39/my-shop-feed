@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 431,
+    "name": "Twelve reviewed 2027 road model lines with typed-only recognition boundary",
+    "shell": "bash",
+    "scriptSha256": "16a30c7af5ebdba84ff230484463011b98de6007bd6277ecbf8a71bf819668ef",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/reviewed-road-2027-catalog\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"3eb46c84bfb7331b536dcad77c93d70d6a45ab41d051fa21e5a378f1a113965b\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"d5e6014c16bf1900ec209c76b088e4f5732b5d34\" and m[\"baseSource\"]==\"e51db4bb103ba4d961237e13f8be2b373a1d588f\"\nassert m[\"baseOverlaySha256\"]==\"f4ff90d6364807e97007cf09e59223446519c6d02d720ecea184d06a7b4a3ba6\"\nassert len(m[\"files\"])==23 and sha(patch)==m[\"patchSha256\"]==\"dbf610690e0f41f5220a5f1e7d2bac2942647213c3caebb2a3a091e29647233b\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"catalog-data/automotive/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Twelve reviewed 2027 road model lines with typed-only recognition boundary.\")\nPYOVERLAY\n\n"
+  }
+]

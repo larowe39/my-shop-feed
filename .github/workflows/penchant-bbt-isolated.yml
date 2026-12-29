@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private model-line source scope creator and returning viewer Chromium
+          - group: Road model-line catalog creator viewer and hint Chromium
             engine: chromium
             mode: app
-            suites: "privateModelLineScopeSourceFeedback"
-          - group: Private model-line source scope creator and returning viewer WebKit
+            suites: "creatorReviewedRoad2027Viewer reviewedBrandNameHintsOn"
+          - group: Road model-line catalog creator viewer and hint WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPrivateModelLineScopeSourceFeedback"
-          - group: Private model-line scope Ledger isolated policy
+            suites: "webkitReviewedRoad2027Viewer webkitMarineHomeBrandHintsOn"
+          - group: Road model-line catalog isolated policy
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 430 exact pinned synthetic source verifications
+      - name: Replay 431 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a93a8572cb65c39039bd3b1ae211e9d748d01d31aa6cbc542dd2e9e681977d4d --count 430
+          python3 bbt-ci/replay/replay.py --sha256 2ba1b7f3a5827be24b1801184cff852b79d86f89a02760ef373ae16c91f93a0c --count 431
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-private-ledger-owner-metadata.mjs scripts/test-reviewed-catalog-digests.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-2027-road-motorcycle-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-plan-local-visual-reference-cohorts.mjs scripts/test-local-brand-spelling-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-reviewed-personal-care-printed-label.mjs scripts/test-starter-catalog-review.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

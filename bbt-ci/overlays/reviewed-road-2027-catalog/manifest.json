@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "d5e6014c16bf1900ec209c76b088e4f5732b5d34",
+  "baseSource": "e51db4bb103ba4d961237e13f8be2b373a1d588f",
+  "baseOverlaySha256": "f4ff90d6364807e97007cf09e59223446519c6d02d720ecea184d06a7b4a3ba6",
+  "patchSha256": "dbf610690e0f41f5220a5f1e7d2bac2942647213c3caebb2a3a091e29647233b",
+  "files": [
+    {
+      "path": "catalog-data/automotive/can-am.json",
+      "beforeSha256": null,
+      "afterSha256": "bf0f1784a16f95a43a1240fc511438aae503224b5601d0f484a0b39e0408f88e"
+    },
+    {
+      "path": "catalog-data/automotive/ktm.json",
+      "beforeSha256": null,
+      "afterSha256": "35978e018d83ed71e346f7d60c6e5acf1d285f8630dbf6d410cc807a0e03e626"
+    },
+    {
+      "path": "catalog-data/automotive/yamaha.json",
+      "beforeSha256": null,
+      "afterSha256": "7dcabb9d4440bcd6c8e7bf72b0681c9affdc1c4356bd8720738d05f764035cfd"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "aa76e8fe3a3f480430a8dfd951b2d5f4baa066e9a6565a8aec5b779d65b965b5",
+      "afterSha256": "85fe23584acf176f4f48b85b1aa7739bc91ac2843a9bd9281935683ad360ceb3"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "cbc9bfbb0145ec697a0ea6b82f32112b53747de878d0861a88bf629d6fee7516",
+      "afterSha256": "be424217410b3edbdb6b84f7c0d77db2dc517aefb0c4353f8ef9675b49f573a2"
+    },
+    {
+      "path": "lib/localPossiblePrintedBrand.ts",
+      "beforeSha256": "328a5fea37ae3792b44cfac790ff57f4a75cf6e94f93e61d07741f77d2d15396",
+      "afterSha256": "dc0db5fd15e40a2db599b43c2abd7430b6cdec31c3ac89caee10551c4c7af4e2"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "80fd41d5c281fbb4cb1cbb18c782ec8d4aa1e09649ab5e46ad6dd10d249ef175",
+      "afterSha256": "6800be823a0bd56f49d30f99af0376d7cdd2bc4d7ccbc4e1d210aeffce99a55c"
+    },
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "efe99473fdcb0c46b050c2802bd4107dcce548092ec0d278c461b415ab1cc828",
+      "afterSha256": "15db23978c037538013799f4147cd5da9ed6bdb0851034941512ecbc8efb438b"
+    },
+    {
+      "path": "lib/reviewedPersonalCarePrintedLabel.ts",
+      "beforeSha256": "28624270fde5488ec54653c96c0ff83bfc28cc784793897e297d5572369b076b",
+      "afterSha256": "fa879f7d4303b1fc8f43393d89b95eb2400ac173aed30227095fc4b5e37855ab"
+    },
+    {
+      "path": "lib/typedRoadVehicleEvidence.ts",
+      "beforeSha256": null,
+      "afterSha256": "d7a097bfa5ea7dd65a86b94e77a21d0f6fa08fbed8daf2ca71f27ca4608ad751"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "eec8e2e14c7b3c0ea24eff4e6921e56731be4ed162d2c00fe7b7e0c2348f4400",
+      "afterSha256": "2cccc6479a01073968f04bb2669538f5689565a64c85482fa3edb75adcc97cea"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "78b09af3dd9933105906616ff324c086dc992f035e56470c1cdb820bfc62f217",
+      "afterSha256": "ea8338a9547399e40b907415c3a09a92063948698d0ece42c77edbabe40480c6"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "432e8fb515361f3f3b25f2aae93a548c5db0b9eaf7eed4847e6e755864d544b7",
+      "afterSha256": "c3fc6103abecc4dc9f30120e944c441bf395ca4221db85d667121935630a1fbe"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6f7f1df36bfbedbe8b5a51be9880c704c115eea303284b7658552d87fa41c305",
+      "afterSha256": "9f12f4ffae7afeeb2df16c7ed3b25a47d12c58f2eae5594166211699ad8d3264"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "ce4314cba87e218739880de0b69108043be47bc52ae8084c00318dc1d4fca400",
+      "afterSha256": "47e9593e535c132129a1c780066e165a55c8fd92ffe645dfd4be1139206ef43d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "baace26b8a9bccbba91c7467231a4f667074632f43335dd6616efa3dc4bbf239",
+      "afterSha256": "a6e66e332d222eb815887b7afe0803e741107d7835ec9b693914ebccbd069f46"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "586eff0771ddb5e288f8d07d24bd7b650490b8a0381f4b8be0df79361b7c0738",
+      "afterSha256": "87f70fad57dd7d76c1dd5c91301ebc429966332d2e3e79450e1fb9bf9b28ea21"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "e092ac222b2124ba1bafb59d61d2e1de7fa9d86429f887505c932e3b791de76d",
+      "afterSha256": "07076949b05a1da4e68f6f4586294ce8460bded300726de5118760bdc971178e"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "0b0524261d65af73081685a7f38064959d08c129129e06121012a0e919746bef",
+      "afterSha256": "f5d2c58023110d956518a379e33864925ab8710c7d6e61a907ce11fa076bebed"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "e778dca5a20b51c8b81adef5a44348b21c9823fe0fa41b1d7fe0dce1a01e3a6b",
+      "afterSha256": "c297f5ab4e6382d005bb3de1fbc81cde973794bddf0ff1db2ba5368a53ce8eb9"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "f2f2677984e9145de0b8e016ddfbc8f0c5dffce483f404cf0ad2a819b591f398",
+      "afterSha256": "db3d2896c33b94ba7caad86d26c2c91fb93b783f07b338b015909ce6718ebeb1"
+    },
+    {
+      "path": "scripts/test-reviewed-2027-road-motorcycle-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b33e513e21e9f9402fc9cbae712f4ae11b84940df9542420e03fb00040db6eed"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "052530dcd74bc791d619512785f646c7f604d129b79a0be666c9df2498c2a32c",
+      "afterSha256": "7670dc390c125e6a18ede6b4726cf2d1958b7c0a033d798ecacad67f8f856cf6"
+    }
+  ]
+}
