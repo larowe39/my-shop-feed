@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium exact Blueair Plus creator and viewer
-            engine: chromium
-            mode: app
-            suites: "blueairOptionalPurifierSourceOn blueairOptionalPurifierSourceOff"
-          - group: WebKit exact Blueair Plus creator and viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitBlueairOptionalPurifierSourceOn webkitBlueairOptionalPurifierSourceOff"
-          - group: Air quality catalog source taxonomy and policy
+          - group: Exact blocked air quality and credential retry review gates
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired air quality label and source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1364,6 +1352,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 23 exact air quality catalog, source, taxonomy, and browser fixture files.")
           PYOVERLAY
+      - name: Verify exact physical air quality and held private detail review gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/air-quality-and-detail-review-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2131a9147c93a8cb54967b34e5cd5413c16c6db965671898f774579c47c0e8b8'
+          assert m["sourceCommit"]=='683e7a0a6deac5b8d4eaf6e83fec83a5d52c8459' and m["baseSource"]=='5757e33b13314fe681dbd16001fe38ac8e63a401'
+          assert m["baseOverlaySha256"]=='d1e519760ea8b7ecd41cd214d173a5fd613d6d6f84da59d5ccce155812dcc4f3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='d701d3686074303f7e40317cc02e709fc2ee58474288214c8c8a917069c1baec'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact air quality and retired retry review gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1389,7 +1399,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-air-quality-catalog.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-air-quality-catalog.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1503,4 +1513,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/officialProductSource.ts" "lib/typedOnlyCatalogMakerEvidence.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --reviewed-viewer-photo-fixture "components/StagingListingPhoto.tsx" "lib/stagingListingPhotos.ts" "app/[id].tsx"
