@@ -22,17 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Luigi exact typed source on and off
+          - group: Chromium actual Red Bull typed-only contained maker replacement
             engine: chromium
             mode: app
-            suites: "luigiOptionalGlasswareSourceOn luigiOptionalGlasswareSourceOff"
-          - group: WebKit Luigi exact typed source on and off
+            suites: "redBullContainedMakerCreatorViewer"
+          - group: WebKit actual Red Bull typed-only contained maker replacement
             engine: webkit-container
             mode: app
-            suites: "webkitLuigiOptionalGlasswareSourceOn webkitLuigiOptionalGlasswareSourceOff"
-          - group: Exact typed glassware operator review and route policies
+            suites: "webkitRedBullContainedMakerCreatorViewer"
+          - group: Chromium actual synthetic complete maker OCR
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: WebKit actual synthetic complete maker OCR
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Typed-only and contained maker recognizer exact policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native source map without device recognition
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1250,6 +1262,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact Luigi source browser fixture and independent private evidence gate files; runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact complete typed-only maker source and fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/typed-only-contained-maker')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='bcf8e4c33216e66241f2c5fb571cd0aba54ffcc2bb67f0340123804a455a0263'
+          assert m["sourceCommit"]=='ec261f8001096fad96f259f129dd4a20728dd2ec' and m["baseSource"]=='83f1bbe59ba2e42047fd004afb62ea9e5e90f8bf'
+          assert m["baseOverlaySha256"]=='29432b33963531189ed35167b685a9d1eb20e12b08611f431c71794fd651f3c9'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=='d895238a861538751efd3d636ed5c00da0a7d145915e20d143ce13454d47c4e4'
+          assert [f["path"] for f in m["files"]]==['lib/localKnownPrintedBrand.ts', 'lib/localWebLabelSuggestion.ts', 'lib/reviewedDrinkPrintedLabel.ts', 'lib/reviewedPersonalCarePrintedLabel.ts', 'lib/typedOnlyCatalogMakerEvidence.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-browser-typed-only-contained-maker.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-typed-only-contained-maker.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact typed-only containing maker policy, UI and local synthetic raster files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1275,7 +1309,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-reviewed-personal-care-printed-label.mjs scripts/test-typed-only-contained-maker.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1346,7 +1380,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-blank-apparel-marked-style.mjs
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-typed-only-contained-maker.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -1374,7 +1408,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-blank-apparel-marked-style.mjs
+          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-typed-only-contained-maker.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
@@ -1389,4 +1423,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "components/TaggedUploadFields.tsx" "lib/reviewedLocalHomeDrinkwareBarcode.ts" "lib/reviewedLocalBarcodeFallback.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --ios-vision-catalog-fixture "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts" "lib/reviewedDrinkPrintedLabel.ts" "lib/reviewedPersonalCarePrintedLabel.ts" "lib/typedOnlyCatalogMakerEvidence.ts"
