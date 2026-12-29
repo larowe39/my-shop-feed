@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "e89829d4ba669be405c9eaa7e3360f73e7584471",
+  "baseSource": "fd90177969bb0e6e58acb5c0d0414b90f88335e7",
+  "baseOverlaySha256": "07f4f03b9761c9a4a687e948e0c70e40916fa9f5744a0b172f1654ba99bd290a",
+  "patchSha256": "50731d759a509a7fe8cd4e38b437ac3ac9558648aa351ab136deb2aff24cf660",
+  "files": [
+    {
+      "path": "lib/reviewedBlankApparelMarkedStyle.ts",
+      "beforeSha256": null,
+      "afterSha256": "9655a24444de4ebf7c7bcaffb58b2445da0560ef77633f4c1679b3e8e083d66c"
+    },
+    {
+      "path": "scripts/test-browser-blank-apparel-marked-style.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a2fecec159283d064164a44097edeac0da172697a17ab0e9df3f644095791d4c"
+    },
+    {
+      "path": "scripts/test-reviewed-blank-apparel-marked-style.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f8c563f823e5381c211995c2b2aefb5f9ef5f0f17fdd7e6652e17825be1af02a"
+    }
+  ]
+}

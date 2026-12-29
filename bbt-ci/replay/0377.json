@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 540,
+    "name": "Measure exact synthetic garment style OCR without app promotion",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/blank-apparel-printed-style')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='85b6a720834122c539c1cfc15198e98e4a4ed1ee937dd211ff3b6ecab94dadad'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='e89829d4ba669be405c9eaa7e3360f73e7584471' and m[\"baseSource\"]=='fd90177969bb0e6e58acb5c0d0414b90f88335e7'\nassert m[\"baseOverlaySha256\"]=='07f4f03b9761c9a4a687e948e0c70e40916fa9f5744a0b172f1654ba99bd290a'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='50731d759a509a7fe8cd4e38b437ac3ac9558648aa351ab136deb2aff24cf660'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('lib/reviewedBlankApparelMarkedStyle.ts', 'scripts/test-browser-blank-apparel-marked-style.mjs', 'scripts/test-reviewed-blank-apparel-marked-style.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Measure exact synthetic garment style OCR without app promotion.')\nPYOVERLAY\n",
+    "scriptSha256": "32e4ed8c47bd7dd543533b24a77d804c4c65804a04f1ec72a22903357968a9bb"
+  }
+]
