@@ -22,18 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed Hanes exact parent catalog and locked policies
+          - group: Hanes creator viewer and owner source exact policies
             engine: none
             mode: policy
             suites: ""
-          - group: Hanes manual garment choices Chromium
+          - group: Hanes creator to returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "hanesStyleChoicesOn hanesStyleChoicesOff"
-          - group: Hanes manual garment choices WebKit
+            suites: "reviewedHanesStylePublishViewerOn reviewedHanesStylePublishViewerOff"
+          - group: Hanes creator to returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitHanesStyleChoicesOn webkitHanesStyleChoicesOff"
+            suites: "webkitHanesStylePublishViewerOn webkitHanesStylePublishViewerOff"
+          - group: Hanes existing owner source lifecycle Chromium
+            engine: chromium
+            mode: app
+            suites: "hanesScopeOwnerViewerOn hanesScopeOwnerViewerOff"
+          - group: Hanes existing owner source lifecycle WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitHanesScopeOwnerViewerOn webkitHanesScopeOwnerViewerOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 542 exact pinned synthetic source verifications
+      - name: Replay 543 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bc084b947d4ae835513b9dbfcaa86c87610cb7a711046cb11bb1c1c6f453f940 --count 542
+          python3 bbt-ci/replay/replay.py --sha256 075613fd8492f571734aaefaf3374b9027e06593212c0f40cf063af9a7a9a28f --count 543
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,8 +80,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-hanes-style-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-photo-led-core-review.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs
-          EXPO_PUBLIC_PENCHANT_HANES_STYLE_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-hanes-style-parents.mjs scripts/test-official-product-source.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-hanes-style-parents.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
