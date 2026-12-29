@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "edc145de6ec4fa7fdafdf9495594584b48395d1e",
+  "baseSource": "9a942ff11d004809e40c2876952743a256b3c479",
+  "baseOverlaySha256": "d5bf6a367c6264f8a4223d7af4f6e53058ef9af85caac6a96afce692a7c4819b",
+  "patchSha256": "6c104277ab047138211b21ac6304d27f6e85ff8882d6d256fb57398ca631dbca",
+  "files": [
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "4d40c5d7125b54df032582bd45f46f58ba5d91ca4360ae16161ae35f7215cf30",
+      "afterSha256": "1c1a2f0f905e47adf2d1af18b532fb4f1c4aea2f6be4dfa1cfbd049c5b35bde5"
+    }
+  ]
+}
