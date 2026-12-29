@@ -22,17 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private crowded curved receipt Chromium
+          - group: Photo-only continue creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "quickCurvedSparseCrowdedLedgerOn"
-          - group: Crowded curved receipt disabled WebKit
+            suites: "crowdedLocalLabelSkipPublishViewer"
+          - group: Photo-only continue creator and returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitQuickCurvedSparseCrowdedLedgerOff"
-          - group: Crowded retry guidance and private diagnostic
+            suites: "webkitCrowdedLocalLabelSkipPublishViewer"
+          - group: Photo-only continuation policy and native route source
             engine: none
-            mode: policy
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 443 exact pinned synthetic source verifications
+      - name: Replay 444 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 2abb006ea0082d06a1e6cf966bf0bea0883351d7cf6708de729bbb26b50f3d1d --count 443
+          python3 bbt-ci/replay/replay.py --sha256 53b61364566dce654ddbe77b34b9daf2db8d73c171095e0aca7527cc67171fde --count 444
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -68,10 +68,10 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
       - name: Verify crowded retry recognition safety
-        if: matrix.mode == 'policy'
+        if: matrix.mode == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-explicit-color-contrast-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-local-web-label-input.mjs scripts/test-local-photo-recognition.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-photo-suggestion-review.mjs scripts/test-native-vision-label-policy.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "28de3d2592fef7af8e410b1f43d3d686fe35cca2",
+  "baseSource": "82352dae429ef7c03a8b22672622eba6da0276fc",
+  "baseOverlaySha256": "b2860ec337ffecba2f66c82e90c5bfbb4aa112ca61c98c67bfd76b12c96485c7",
+  "patchSha256": "b7d84c43047bd385165afadc5cecf078643e0e1cc3c779656b9c4419fa2c0e46",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "54c38fba378d2b03152df1269d3ac39c76e378e032ddce5e14af83b9ad0c549c",
+      "afterSha256": "c8189feede9661fb72dff194f5340dd3f7865763c017dfbf4e13bd6b744b2635"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "d072648af87a05e8b57d22536dbb11a06ece32d1c9ef2ef2997aafb5054070ef",
+      "afterSha256": "e2e6331aeb349cce7ba71e0228a08b404bd92de9aecf7c6f9a7431748f7000b7"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.tsx",
+      "beforeSha256": "54cf8af377f17d7b34c5fbe6369290396f396b32aa489df98b1410be86a5646c",
+      "afterSha256": "5feaf55c0a7ace3fa9168a3f93dfaca64263980b3c96d862b989b67c5847e4cb"
+    },
+    {
+      "path": "components/LocalWebLabelReview.tsx",
+      "beforeSha256": "258d95ab6827ff23a13bc74fbe3ad0236de0a8241a7445a5ba9f8bab37efd027",
+      "afterSha256": "2101d3e68a98a00e696883a6dbed31c4d2d58bafdfa190b0e7d48dadcd5a600f"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "a32aff76d6cf08c7ea6b910ab9da489ceec0d34a282a24e1714655a6e8a37b88",
+      "afterSha256": "f08e9f79c6c142428001101f7aaabe13f2339fb52e78073fc5ab948869105783"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "810a75b7dfd3224caabb2c785808afa515b258cd31bc53e5e196956da44b9baf",
+      "afterSha256": "dff9bbbb933187a7544f168dbb92753b91fbee4c6096ec187f57a3cba2727bac"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2cecf7672cac4577ce8c405cf152e8e6f072de0f06fd23b4af4a8966b247686a",
+      "afterSha256": "b88ae602fe03858b6a7d2e8279072588bad173279c2941c32ba60052dcbe2ebb"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "334c219957cca54bbce56f3e662156c7fbd061c567dd1bd0562cba9e630b9a92",
+      "afterSha256": "74a36d512bc55c94dfdd571c157486e7596bfbf071b5839aed4275a113cfb14b"
+    }
+  ]
+}

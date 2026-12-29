@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 444,
+    "name": "Verify explicit photo-only creator continuation",
+    "shell": "bash",
+    "scriptSha256": "964a1c764b282d247967777083d39070aebfe29079c3d9a7fedc6bd8d308b932",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/continue-photo-without-match\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f286e239600254c97b253da80cf96859ad09e630890348afec74df0cdac6ed95\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"28de3d2592fef7af8e410b1f43d3d686fe35cca2\" and m[\"baseSource\"]==\"82352dae429ef7c03a8b22672622eba6da0276fc\"\nassert m[\"baseOverlaySha256\"]==\"b2860ec337ffecba2f66c82e90c5bfbb4aa112ca61c98c67bfd76b12c96485c7\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"b7d84c43047bd385165afadc5cecf078643e0e1cc3c779656b9c4419fa2c0e46\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify explicit photo-only creator continuation.\")\nPYOVERLAY\n\n"
+  }
+]
