@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "ff0e85e520a68518f5fceb2290e0a501ae67d268",
+  "baseSource": "8effd438137b937b1cb93d8c17818e8adc1c4b12",
+  "baseOverlaySha256": "0f407655edd1bf61bfdc38a5fa670ad5213a9b1502097d60df70029a59349f93",
+  "patchSha256": "cc4566ab6c0b9ae18214827ce4f5c2e965b95d886d34be3ee987054ff9570129",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "11f87eda0fb886c1b86bc58904086410a298b10dd789c8f563c6bd0ff7269365",
+      "afterSha256": "b04919f512c0099578be8bfc188fbc2f6b243e3bd51254ace05ee5641070f11f"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "cf11c2e56ed05179adeec61011729e5216545cfdd9beeb29bcb77990681b7ddd",
+      "afterSha256": "d1750c6e6c4186f9f0fdc030c043602534690f6896eabebe14c914cca3f6adcc"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "26b517879b08cb344ebdbe47b3d35af4b79c757cbe15915e535a9786afb2a72b",
+      "afterSha256": "5737ee58d7de230aa5644ba07111f36281d48e9630547aefe79da311026d87e2"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "a95a005c83417075c784dc0b90213d4d13b3d9a3805cc6c93f890b2febaf1ece",
+      "afterSha256": "1ed7a7cf0fa6625fe7d4f5305faa6690f829127c792cdc02a7a1d6b7da8c93a1"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "53a562e46c88f9d590cd002c63882713d49aa6be987e51662b47c8078b3bac59",
+      "afterSha256": "9b03814a78acc196fa26e53f6177321211a6c38086fb887753914446470781f4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bb86ad75f28966323cb85dc70d275178e58cea7e4521d20be10c75149e946aa6",
+      "afterSha256": "82bb2d090629aca7a7de42f88ddca9aba661a46f31ab870597dc7220af300fad"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "257e56c27aeb62a8dd1d2230d14db98433546ac4d3b00c3def2270fd3688f004",
+      "afterSha256": "96b72650d799e56ff91b0794bf40a636a87c0ca79d41ad9c34887bc41831c30a"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "cefe1d08d97f0119f9718a2c147de69ae8f3c44b3173e7604c78b558e0e07ff5",
+      "afterSha256": "890d197e4618823af90f10dbc3783c9d88855b6e9bd83dbfa64822e17029ff7c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9f9e5e21cb7009cb7d7e50d0cbd47cf415daed2c4ebfcc189402763384843043",
+      "afterSha256": "de92a15d194c2c534e01ffd65b4e2c8fad5148c86fa99f4a2b8a687cb35f4b94"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "5b2874a12ddeb9368b65d6c7c83be07f327b3b5b2568500e425ff18178fbc229",
+      "afterSha256": "6dcefbc2449ba573068af5589974f8e22d6c51543ce846cbde5396ea5668b71a"
+    }
+  ]
+}
