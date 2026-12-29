@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "53ac34a0d229d7a904ac7b1359da4dafd01f4489",
+  "baseSource": "1ae332b503130324fa67a788ea774058a58ceb1d",
+  "baseOverlaySha256": "e63757a8f5c330730a138991bf0068577cc08abbb0c918347ed1559dbe29154b",
+  "patchSha256": "507414abce740da1a26b807a163d933f773932b2d7ac6749858c2a39c1eaacfc",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "9be6f91459663ce3f415eb43823294005bdc3a1d7f0959cfdd4aaddaff3df4c1",
+      "afterSha256": "9f9c3f9fb838f0861f068c591289c5cc52015dfaad64083a94514468e6f6505d"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "06959d71d546379c7e2fcbef23b11409f0b7192648c3c3dfd89ca934893740d8",
+      "afterSha256": "90e51f5c0877bfc058f523a02365c5e06c0d1395d4924405bc60accaf30b6664"
+    },
+    {
+      "path": "lib/reviewedDelonghiMarkedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "4648cab65e5387567c34e6daa7f25d44a6f8bacb1f5871dc9af1f8b54b017d14"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "62fd2110d9086212eb659266a02d4faffa9c893eeec008dae1c25c2673aa77d5",
+      "afterSha256": "94f57942a86d14e79805ef9b9d3ecf66f6d78c059c5671f6a19e23477e4ad433"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ac003c7bcbed67a1522bbcd4d735dc18827cd61c3f16937bccebbf1831f942c0",
+      "afterSha256": "1e2362fb4370eaf7449e58fac3f48b05661d1c3b600a11df1e9f5d28404b0788"
+    },
+    {
+      "path": "scripts/test-browser-delonghi-marked-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d4867e863a89f0fd8df90b7a8325795c26413fcb218c280831c05fd6aefbe7cc"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "4e0c6e38f547e67b51d3b09dd06c413d263bf4940df573e6969825c670f4abb8",
+      "afterSha256": "43b354c8378ca39d17a7645361201b675f3ab03b7b5be12e17663627e8c6538f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "30075d93117def3cd6c12c526bedea0ee47f292128399a4ce3b7de0fa5961100",
+      "afterSha256": "b1471e4af5527d5c6c697ebbda4fe410a6ed7ca4fc5e817385d2ff68acf40043"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1ee79d5e5e20d1a3a6a8a0fe75ea28b15cfbd311b80a2507a9a1a941701157e5",
+      "afterSha256": "0d6b3598276cd7616cc80ef1631152f1482ce14dc8454ca807a47f6f49885243"
+    },
+    {
+      "path": "scripts/test-reviewed-delonghi-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "30312d2a82b862f55cef08c501f7379f4ca318d33100c8eb14bc85664ed0cc2d"
+    }
+  ]
+}
