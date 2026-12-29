@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Crowded local label receipt and actual Chromium retry
+          - group: Crowded local reader private Ledger explicitly included
             engine: chromium
             mode: app
-            suites: "crowdedLocalLabelReceiptRecovery coldAccountRedBullCreatorViewer"
-          - group: Crowded local label receipt and actual WebKit retry
+            suites: "crowdedLocalLabelPrivateLedgerOn"
+          - group: Crowded private Ledger diagnostic disabled
             engine: webkit-container
             mode: app
-            suites: "webkitCrowdedLocalLabelReceiptRecovery webkitRedBullCreatorViewer"
-          - group: Local label evidence boundaries and iOS source verification
+            suites: "webkitCrowdedLocalLabelPrivateLedgerOff"
+          - group: Crowded diagnostic fixed classification and iOS source verification
             engine: none
             mode: native
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 438 exact pinned synthetic source verifications
+      - name: Replay 439 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 96ee4a07db4890978b91eaab1ffb39589d18ef85b1ca109604d012c6080f43ee --count 438
+          python3 bbt-ci/replay/replay.py --sha256 4eee1024570e572c20f58bac6cd75c29190e148021e546e46510b939e475dbd0 --count 439
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,12 +67,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify local evidence capacity, malformed receipt and recovery boundaries
+      - name: Verify fixed crowded reader diagnostic and private account boundaries
         if: matrix.mode == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-local-photo-recognition.mjs scripts/test-local-web-label-input.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-workshop-label-review.mjs scripts/test-reviewed-drink-printed-label.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-reviewed-drink-printed-label.mjs scripts/test-local-web-label-input.mjs
+          node --test scripts/test-recognition-diagnostic-ledger.mjs scripts/test-native-vision-label-policy.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-feedback-ledger-db.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

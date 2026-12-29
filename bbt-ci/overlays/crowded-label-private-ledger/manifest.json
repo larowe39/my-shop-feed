@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "d26d91dd736dce906af1b8c2e60399268010fca7",
+  "baseSource": "40fe95dae4432bd6bac924ee1b0110a43ca28977",
+  "baseOverlaySha256": "0364fe0a50fa9f202663dd511ec7d08115637d4577edfe99c865f59544147ad9",
+  "patchSha256": "162b8c75edc5a98fb6f7ac3056542aa6ed4695f13cac2d83ab99ea9825267d3a",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "a02d9094fa15cb835f47e6745a06e5d03e105320822188572a26a641a55af45a",
+      "afterSha256": "d072648af87a05e8b57d22536dbb11a06ece32d1c9ef2ef2997aafb5054070ef"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "b56c87440320babf90b3ad6d16e59b0d5c41d0eff8593cb7626f8aeb97629970",
+      "afterSha256": "a724f7cce9259fb96e6519d9c505ef7d2dc1f3bd71222a7f3baaa700501fffd2"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "a66ca79ea1ba08936945aaa6aee535235424f5dad599cc1ce6355a344eea5946",
+      "afterSha256": "440685ccab18eb3c26c5a0a18b3f03af2ebf2da43072827bdf7099ad95e270ab"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "71bc590e05b0fc70a04c88fdffa617586df59283880b3fddcc85e059af022cc2",
+      "afterSha256": "42c1ee59e105ccd8df18b9ce71a27bbe06cf2199f47afe5d0d346c913f14f182"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e6a45382be5a5603eb8d4386ae70375f61e24e08c9ce1d5806ab6bee338fb40a",
+      "afterSha256": "f837f9c414134062182e6d66cb1a78508e15d686c2060b90e1299b5ad5d7bb02"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "57d78a3b71d02177ddc6b2a9e745aa071d354d30829b9af9189dd36a14cca02f",
+      "afterSha256": "10892d416014f5bc4098ce1a8ba82eebe6d95cde979a0748fdfc34fa5544f863"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "299ddc45c72e9f0ab6c4eab8cd956bfe2d1841463e52370952ead0660b5c433c",
+      "afterSha256": "266067aeb43be6d1c7c563c42666d6f3daa489c20e15e425b0c182198484bd68"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "0ef9edd5448a4865201bcc21d97bf619caf06d88a40b09a7f824c98532e1307d",
+      "afterSha256": "e872350ca74c5eb502ac9735ce32157df87b33774336abfe64eab12993e5c659"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "3c474aeef1663da38ac31bb2771d4d529fd023cc8b5900789e82c1c461c97ce3",
+      "afterSha256": "bfcf7bd6d4f47f20229919319c5f96b609ee25930448a246664ba6d1d9a5a628"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "ea7953d8be2401ee95a23847e92977fe96205e5f13f22f905c1b27a89ea3d0af",
+      "afterSha256": "4b1e5e2e9fbf026d703d4b5f18e462f4729ad25fbbc1fc29671325bc726f88fc"
+    }
+  ]
+}

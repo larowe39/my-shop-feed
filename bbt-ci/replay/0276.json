@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 439,
+    "name": "Verify explicitly submitted private crowded-label diagnostic",
+    "shell": "bash",
+    "scriptSha256": "323de0249baff604683267125cbc6c9529b1cc794ba8f65785d0913ecd1313af",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-label-private-ledger\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"68c4b0acebd5fb273a232565922c0439ed64a7c692a4524517ed80ed75620b17\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"d26d91dd736dce906af1b8c2e60399268010fca7\" and m[\"baseSource\"]==\"40fe95dae4432bd6bac924ee1b0110a43ca28977\"\nassert m[\"baseOverlaySha256\"]==\"0364fe0a50fa9f202663dd511ec7d08115637d4577edfe99c865f59544147ad9\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"162b8c75edc5a98fb6f7ac3056542aa6ed4695f13cac2d83ab99ea9825267d3a\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify explicitly submitted private crowded-label diagnostic.\")\nPYOVERLAY\n\n"
+  }
+]
