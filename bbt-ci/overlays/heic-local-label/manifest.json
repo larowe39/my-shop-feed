@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "a78a9dba25d044eeacb8258fe5a44c3dcdecf34a",
+  "baseSource": "85de6250e77eecf8778083c273c159087f7d61b2",
+  "baseOverlaySha256": "3acb216f95dcc335434dcf62e10312af5409300040ac3e3f919e08e3d8de6ff9",
+  "patchSha256": "aa43bac46131c51a2cd2afed79e4b7e6cad6af2e29691d0527e580fb56ba7f73",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "6585cb4522a2a3d95f1ef1f35ed1abd135ff98d42cfb5fadef23faab901b1b33",
+      "afterSha256": "b7516105b85a2de121a9a68ac6f4ca30fa18ce8000b149966bdd5875a8fe0c39"
+    },
+    {
+      "path": "lib/localHeicLabelCopy.ts",
+      "beforeSha256": null,
+      "afterSha256": "5894e348f90d27b928830187e6d8c9c0000e7a8fe2f6850e1bf41f2117cec2b7"
+    },
+    {
+      "path": "lib/localSelectedPhotoLabel.ts",
+      "beforeSha256": "50c4c311bee2e9560fea2897ae87f54b4d72c2d7341cf77f77d7c7e7ca0a6c1b",
+      "afterSha256": "6e7569dbbb31a6a7e433e87e1d9d4f36579c9bdcae07856b0745ac31b50ec0c2"
+    },
+    {
+      "path": "scripts/fixtures/heic-label/README.md",
+      "beforeSha256": null,
+      "afterSha256": "7f5f9d54e323af5d96ff9c07bba4f2cefc4b249711487d8cb9ea163030496e0a"
+    },
+    {
+      "path": "scripts/fixtures/heic-label/synthetic-label-decoded.png",
+      "beforeSha256": null,
+      "afterSha256": "faa4b8471cf35f7bc186a2134305b18418533998f5110c19a00224d01270fadf"
+    },
+    {
+      "path": "scripts/fixtures/heic-label/synthetic-label.heic",
+      "beforeSha256": null,
+      "afterSha256": "ea602586fe59a95d1d9bb43798917ca823d8399df3eeefeac1eed22debdfab55"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4c14b4326705021d02d00a1df6a14f52f3b2ba1272e8f4f59b89e94ef99b3b49",
+      "afterSha256": "a015b23ad198f2429da59f7ee44be7df15b7cc2c83bb77afeae9ab0ac50b3479"
+    },
+    {
+      "path": "scripts/test-browser-heic-label-copy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "65ba23870e7ba3e95218809ce5045afefe70ce2f8ffe8e8c880463a3ad10779d"
+    },
+    {
+      "path": "scripts/test-browser-large-png-label.mjs",
+      "beforeSha256": "c52e82c5cf5b9a060ca076c1a6fa372fa58f7434fe8919dd3e2df2ba4939e873",
+      "afterSha256": "8ec6e09066536c9f2182e6a5812164b53de50105b8f5fd9b51c2250759747965"
+    },
+    {
+      "path": "scripts/test-browser-local-uri-quick-brand.mjs",
+      "beforeSha256": "a6ab7233535b826d8fadabff9ba7b95792d9302a07acf70f5bd9c1dc34a2c1ca",
+      "afterSha256": "51c515badaf8d47d8f37f56905bf42b487f07159d01273ab4cb901285bc54eb0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "01d35fb9baebb201d8aab46d15ba9039c1cb33a054209d0ab21be4ccf9f7a37b",
+      "afterSha256": "831428f52ae73ec2269415ce2f2190b2fd2dcc6ba1b62e56603f8e63ff2f2158"
+    },
+    {
+      "path": "scripts/test-local-heic-label-copy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9e261b571e7f2a896015f9dea7e9a1a3b37d40c079f84d410e78e6b378ff2a9c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "32a7d37c021d7011439f26114306419e9b699d3debab62f5ae7def3364f567d4",
+      "afterSha256": "618cff06a66e3c7217c2b90d42f89cf113778ae3bb52590c1026b4932e8b47a9"
+    }
+  ]
+}

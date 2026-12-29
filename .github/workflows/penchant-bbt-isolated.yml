@@ -22,34 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Brooks Brothers exact private Safari review plan and locked policy
+          - group: HEIC private label copy strict local policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Brooks Brothers exact Studio item selection Chromium
+          - group: Actual HEIC local label and unchanged JPEG PNG worker Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Actual HEIC local label and unchanged JPEG PNG worker WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: HEIC manual-only original and separate label app Chromium
             engine: chromium
             mode: app
-            suites: "brooksFashionChoicesOn brooksFashionChoicesOff"
-          - group: Brooks Brothers exact Studio item selection WebKit
+            suites: "LocalHeicLabelCopyOn LocalHeicLabelCopyOff"
+          - group: HEIC manual-only original and separate label app WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBrooksFashionChoicesOn webkitBrooksFashionChoicesOff"
-          - group: Brooks Brothers creator-to-viewer and save Chromium
-            engine: chromium
-            mode: app
-            suites: "reviewedBrooksStylePublishViewerOn reviewedBrooksStylePublishViewerOff"
-          - group: Brooks Brothers creator-to-viewer and save WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitBrooksStylePublishViewerOn webkitBrooksStylePublishViewerOff"
-          - group: Unchanged J Crew style creator-to-viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "reviewedJCrewStylePublishViewerOn reviewedJCrewStylePublishViewerOff"
-          - group: Unchanged J Crew style creator-to-viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitJCrewStylePublishViewerOn webkitJCrewStylePublishViewerOff"
+            suites: "webkitLocalHeicLabelCopyOn webkitLocalHeicLabelCopyOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -58,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 528 exact pinned synthetic source verifications
+      - name: Replay 529 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3ae8dfd9be5a898fb213048d282d117b5440b555cad086653ba38196fe8967a7 --count 528
+          python3 bbt-ci/replay/replay.py --sha256 ca6aec4e556c4b32442898bef25f4dab615e8df55993c90e74a3951e9d405b90 --count 529
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -88,7 +80,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-brooks-brothers-fashion.mjs scripts/test-reviewed-jcrew-fashion-catalog.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-local-heic-label-copy.mjs scripts/test-local-selected-label-source.mjs scripts/test-still-heic-dimensions.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -156,7 +148,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            timeout --kill-after=10s 180s env EXPO_PUBLIC_PENCHANT_LOCAL_DELONGHI_MARKED_MODEL_REVIEW=1 node --test scripts/test-browser-delonghi-marked-review.mjs
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-heic-label-copy.mjs scripts/test-browser-local-uri-quick-brand.mjs scripts/test-browser-large-png-label.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -184,7 +176,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          timeout --kill-after=10s 180s env EXPO_PUBLIC_PENCHANT_LOCAL_DELONGHI_MARKED_MODEL_REVIEW=1 node --test scripts/test-browser-delonghi-marked-review.mjs
+          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-heic-label-copy.mjs scripts/test-browser-local-uri-quick-brand.mjs scripts/test-browser-large-png-label.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
