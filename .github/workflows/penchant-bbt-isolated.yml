@@ -22,22 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Verify Ledger opener fence and draft recovery Chromium
+          - group: Ledger fixed-section private triage Chromium
             engine: chromium
             mode: app
-            suites: "ledgerOpenerRace feedbackLedgerDraftChoice"
-          - group: Verify Ledger opener fence and draft recovery WebKit
+            suites: "ledgerBrowseTriage"
+          - group: Ledger fixed-section private triage WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitLedgerOpenerRace webkitLedgerNetworkDeadline"
-          - group: Ledger opener and draft policy and locked TypeScript
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native Ledger exact source maps
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitLedgerBrowseTriage"
+          - group: Ledger held accept credential boundary Chromium
+            engine: chromium
+            mode: app
+            suites: "ledgerHeldAcceptCredentialRotation"
+          - group: Ledger held accept credential boundary WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitLedgerHeldAcceptCredentialRotation"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
