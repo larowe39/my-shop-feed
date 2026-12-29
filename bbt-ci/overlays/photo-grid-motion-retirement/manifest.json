@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "48242b59b7d517d44477339fcea2c0817c4a947d",
+  "baseSource": "40a400066369960716735ae3b95862364ff83d54",
+  "baseOverlaySha256": "1a834e1c39d3f2ed1c177194c24fe138de1d1831e748422875747d07dd797309",
+  "patchSha256": "6cf5b42ed161cbf25255194cce835ff304ffdd0babe770962cce0faa50d7894e",
+  "files": [
+    {
+      "path": "components/ProductGrid.tsx",
+      "beforeSha256": "446ab580f3a1cc6703b6e4dad5a15686529508d1551fa3dbcd5cdbf78d0dad0e",
+      "afterSha256": "7b1bcfe7e4c8a568e56e4e1c8d7adc117a8cde9bd3784cca1a3de0b85b2dd256"
+    },
+    {
+      "path": "hooks/use-feed-photo-tap.ts",
+      "beforeSha256": "ac5a9d6bef7e3d78ff636fe30bac948629ad083485c03c9a3283132e3b36e6bd",
+      "afterSha256": "58f972cbe3adf9165849889fd962b673221c49a1053fbe7e48b60734fe32b6de"
+    },
+    {
+      "path": "lib/feedPhotoTapCoordinator.ts",
+      "beforeSha256": "23ed436d81146ed43eecbc74d72f616d542eeb1af79ec0ace4bc04276c25aedc",
+      "afterSha256": "917a2374580dbee201a9ca57d5732fe49a66d54c203f78ee2ccd33292676db88"
+    },
+    {
+      "path": "lib/photoGridTap.ts",
+      "beforeSha256": "36c995bd3befceb8316841b43a95a9e9b9892c5beaeea35f5f3358bed641a2c2",
+      "afterSha256": "5604dd5b62f57f77c180ec76427a8c4f5934574d7390913888df0e37081e2f13"
+    },
+    {
+      "path": "scripts/photo-grid-tap.test.mjs",
+      "beforeSha256": "633e3be860e1cefa8933b13b420ab2086a9b4436b512b0385f27a1c2317dd721",
+      "afterSha256": "b89068397c13d695f7e6f0c6f69fde4345aa5b4d4e232c8ff2f869bbbcd09120"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "11d6cd0e99277e4127611c24fc963fd46a480a78edbc285c5edcbadef427346b",
+      "afterSha256": "cc072c65044a6083c41723a2c2839fa210e689cfc8682ea5a40e3e199fd1e711"
+    },
+    {
+      "path": "scripts/test-feed-photo-tap-coordinator.mjs",
+      "beforeSha256": "e0b5bb334a13cdab41e7995b6c1d280fd94bf42b19a097104b3a174406b56002",
+      "afterSha256": "b0d523234a4d9ac228e9aa6310b0aaa56378f94c35da2b47026388e76a413321"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f7f37d44b7b8fba79d99bb162e39e5a69e7b4377a8cf25b3a76b257a362e96fc",
+      "afterSha256": "c95ed38ffe2a4c203ef96283160a4b9e0b536b84eb14e68e49be0b2a894d69f4"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "91516f3d8e5c4aa3e1480e5988a7a3f5b30a8072feffa78689dfaf09827a5fcd",
+      "afterSha256": "8a8b4cc9281f8849408589466a0add413f332579365f8066967bf44451bb0a23"
+    }
+  ]
+}

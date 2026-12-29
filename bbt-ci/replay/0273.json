@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 436,
+    "name": "Retire displaced grid contacts and verify monotonic photo gesture timing",
+    "shell": "bash",
+    "scriptSha256": "e8bc6d97c08fba121460abb6a3ab8c698362a8e8ae2de595ec916abf7d45f6f6",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/photo-grid-motion-retirement\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"9e38f20ec0d4b52a4a662b2693e3be3d8aa1fed9f6352944ab90a7cc5b450ffc\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"48242b59b7d517d44477339fcea2c0817c4a947d\" and m[\"baseSource\"]==\"40a400066369960716735ae3b95862364ff83d54\"\nassert m[\"baseOverlaySha256\"]==\"1a834e1c39d3f2ed1c177194c24fe138de1d1831e748422875747d07dd797309\"\nassert len(m[\"files\"])==9 and sha(patch)==m[\"patchSha256\"]==\"6cf5b42ed161cbf25255194cce835ff304ffdd0babe770962cce0faa50d7894e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"hooks/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Retire displaced grid contacts and verify monotonic photo gesture timing.\")\nPYOVERLAY\n\n"
+  }
+]

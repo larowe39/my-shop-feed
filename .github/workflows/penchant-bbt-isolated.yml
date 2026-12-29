@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: J.Crew private style feedback Chromium
+          - group: Displaced Discover grid contact and hold recovery
             engine: chromium
             mode: app
-            suites: "privateJCrewScopeSourceFeedback"
-          - group: J.Crew private style feedback WebKit
+            suites: "windowedDiscoverMotionRetirement windowedDiscoverHeldSecondContact windowedDiscoverCrossTileRetirement"
+          - group: Feed and detail photo touch continuity
+            engine: chromium
+            mode: app
+            suites: "touchMainFeedScrollCancelsTap touchMainFeedLikesAndCollectsSamePhoto detailPhotoGesturesOn"
+          - group: Discover movement retirement and actual WebKit taps
             engine: webkit-container
             mode: app
-            suites: "webkitPrivateJCrewScopeSourceFeedback"
-          - group: Private garment Ledger scope and authorization policy
+            suites: "webkitDiscoverMotionRetirement webkitDiscoverTrustedDoubleTap webkitFeedTrustedDoubleTap"
+          - group: Photo gesture timing and both offline native bundles
             engine: none
-            mode: policy
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -42,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 435 exact pinned synthetic source verifications
+      - name: Replay 436 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 fd5313bd61b3014d13981a9d1ea2f655dd7ab2212b2bef03d6565134f0a85cce --count 435
+          python3 bbt-ci/replay/replay.py --sha256 329e5fa351bbf5754135fe32311770ac21270e545793497827325828cd56b94c --count 436
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,12 +71,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify private garment scope review and authorization
-        if: matrix.mode == 'policy'
+      - name: Verify clock and movement retirement and type safety
+        if: matrix.mode == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-jcrew-fashion-catalog.mjs
-          EXPO_PUBLIC_PENCHANT_JCREW_STYLE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-jcrew-fashion-catalog.mjs
+          node --test scripts/photo-grid-tap.test.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -211,4 +214,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
+          node scripts/check-native-pilot.mjs --public-photo-gestures-fixture components/ProductGrid.tsx hooks/use-feed-photo-tap.ts lib/feedPhotoTapCoordinator.ts lib/photoGridTap.ts
