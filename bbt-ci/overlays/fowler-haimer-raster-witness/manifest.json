@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "8be58decfa23fcd30b85c0a0feaf04fddfee9495",
+  "baseSource": "0a6dee28de245de39f9265259612474850ff901c",
+  "baseOverlaySha256": "87893ceb82fb9e364de04241cfb1c3ee65cee942633749ef01e32576706162d2",
+  "patchSha256": "f433a3981899f355c36bb509031a07c472a9951d8177d55e41428dba67732c67",
+  "files": [
+    {
+      "path": "scripts/test-browser-precision-maker-raster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "23221c7928f6dd39d5f3c7560a15ff2e907b2c3bbb8407f118ff337d964367ec"
+    }
+  ]
+}

@@ -22,10 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: All parent and exact precision subset read-only disposable tests
-            engine: none
-            mode: policy
+          - group: Exact real local precision maker raster Chromium
+            engine: chromium
+            mode: worker
             suites: ""
+          - group: Exact real local precision maker raster WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Separate HAIMER manual-off actual creator journey Chromium
+            engine: chromium
+            mode: app
+            suites: "haimerManualMakerRecoveryOff"
+          - group: Separate HAIMER manual-off actual creator journey WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityHaimerManualMakerRecoveryOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -34,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 497 exact pinned synthetic source verifications
+      - name: Replay 498 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e33f58ae29c372758cf847d50bfa3f5fdc0f3b137f76535202fa336e4d4eebc4 --count 497
+          python3 bbt-ci/replay/replay.py --sha256 733a3d1f578d3ac285eca5b737260f7f8ae805c6ec10779f089bd2782b69cafd --count 498
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -133,7 +145,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-older-photo-page-continuity.mjs
+            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-precision-maker-raster.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -161,7 +173,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-browser-older-photo-page-continuity.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-browser-precision-maker-raster.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
