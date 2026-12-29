@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "ccf3aa85cb216bd47b0c5dd4862ca71ee369df9e",
+  "baseSource": "eb5da25a87188a09ec22b2a6e6dfe8ec8441b812",
+  "baseOverlaySha256": "cd42fda409ff1064db1976eaa08441ba813cfcd7ffe463623fa8e939b3bcb64a",
+  "patchSha256": "fa82743e4a1dcf2b3c035018479273460ef270200db60609195d890bf54e9261",
+  "files": [
+    {
+      "path": "catalog-data/home/viski.json",
+      "beforeSha256": null,
+      "afterSha256": "833108c0699d974d4ee8f3f561bf3e36a515bea468ab06bdf247c8b1e6d91f4c"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "8fa6b5f2bc24dbdb7ba32a9c0d97e8280fe3da6d57d650c53dcc6baf70815adf",
+      "afterSha256": "f83568c7c6a0988f5acc2360fdd05a5f28fe302a47e9cb9e090c41a43fb8c088"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "da988d2083f6ad6e70342667dda04d18202fb132a6dbf3014676ab708f6aa6ae",
+      "afterSha256": "53539bebb41f91d2307065428fead14063a7820d32c465ec3e344a7d7cb16766"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "093ee4441882ffcef3492666b9198d618b1ec526ec3f8618842a967a1eaeff59",
+      "afterSha256": "72f2a5b8fc12b722c2a49e4b0ebf14cf2c04a8f393ea7f3bddf6d2d3a51d7331"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "bb62f57a9b54a6fde87a1a74373d25d7b146c783413117a5fd842d794f342885",
+      "afterSha256": "aa945110ad61b9b49235ffd6b27910404791eafacd6a667234f4b00802ecd7a9"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "009fa25b3157f7ed57c0d86c0b7e7e342bd90107383874271463c5ee49816d01",
+      "afterSha256": "063ebdc853cd7b5d97f8f9801f2223b142d8685ba9325af98cf058899e21a86a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "0ff7f38a798a831c93283c47c915b4c2dc6cd3eeee0f957c125062cbf701f744",
+      "afterSha256": "5396bf4a1d80db647bca09f3e055fea85ac6758ff4ffbc587e665bf008516bd0"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "e5f98f85a6c312d44a7fa23da30f3b4572549e5d0a564704e392ba0a68386843",
+      "afterSha256": "f2b0c4260db81477503c76ce185655146a9eba3f8eb8e4ab3da4ddca39b7c9b5"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9f596eb1f8b24ad15ae5635d231cf5c4b58741eb67759fe8cdd3a910b849c79c",
+      "afterSha256": "7ff8d80d1920a51316adaae28c995ebf12f6d878a150807082614ea2af8152ec"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "df555ef2e5c119ccd3c0bc51ee1e70b227b6a7afb487cf9e991fc1e93751a46a",
+      "afterSha256": "b0e7ebe75418cba49514d16241188361a233df066ce761681640a7f32b86a94e"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "ea3ff1ecb09189b2ea35a28b9e3a91e4f147cb5a409cec99253945dc1e33581a",
+      "afterSha256": "a455955fa9e56d27e805d80dafa10ab85bbb4843b914f88c2c06753fdce93a6e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "dc123042094ddecff8e02efaec6b896b6ced889e5c0edb96262fdc4019ae61ee",
+      "afterSha256": "acf17281b8b25993500c73738d900a7d9d608629f96fa8b94a6c9470c223ca4e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "645f6b5b1ff69e8c61e381e71a7e431621f7f3eaab0a6eeb99108c3ac17e9e41",
+      "afterSha256": "24ea72370775d8db52d8f03aef62bbae7764611e55426d9e69f1f387c19ecd09"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "b02bc941cb56746d81119e3fe4596a25efeafc8bbcde0786a2ed9f9d101f3f07",
+      "afterSha256": "1d6c8584f30d03abe5d45c697f170c60a9eb64a394167b519a1b893f5776cd33"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "98527e5e13f6635e9d9cd46951ff4c6def7d1c5ce4ba5cc96b4f203d2e77a0e5",
+      "afterSha256": "7a92b8f4dfd8a920b10237b1a53e02f88e95e91454d25c9e739eef6eccc8e84f"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "ba1e81c51b80b74966861e5731879b69fb92cd15ee4f5772d041627e54cf5cdf",
+      "afterSha256": "2ab8e3d32e57820d7bdd5e91ea28787ee6d58a040339f5e26b7e678e4fbf8b82"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f7dfc9036a6ca9b8a05ff6c643eded35c2a359e817d5cf910d43309bdb0392f8",
+      "afterSha256": "6cca4f5e678fcf92963670b83fa347c4d2b51eafc68f18bdf525d4e703d69f22"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "cbd158181b8af1bda20f2948c1a902a4c2275138c1d3a06b1d5588f50bf11a2b",
+      "afterSha256": "9e0168bf3e6eed228cc1fc3f8f0607f80eb313c3147d0fd2b6744648b8b9d42a"
+    },
+    {
+      "path": "scripts/test-reviewed-viski-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "582bcbfebbc511a1ecb53fb6eedce3211241933d025bbf784e477ba502a55179"
+    }
+  ]
+}

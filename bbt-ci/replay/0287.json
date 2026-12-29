@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 450,
+    "name": "Verify exact Viski optional manufacturer glassware sources",
+    "shell": "bash",
+    "scriptSha256": "ca2a76c5d4f66beffeecbb91bdaa2471547788916ef66f66ae2a17d325d7467f",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/viski-optional-glassware\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"5b14c044ed8135bc4f5b6d985181bccc2a690fa536ff27f825c290b84d13ab5d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ccf3aa85cb216bd47b0c5dd4862ca71ee369df9e\" and m[\"baseSource\"]==\"eb5da25a87188a09ec22b2a6e6dfe8ec8441b812\"\nassert m[\"baseOverlaySha256\"]==\"cd42fda409ff1064db1976eaa08441ba813cfcd7ffe463623fa8e939b3bcb64a\"\nassert len(m[\"files\"])==19 and sha(patch)==m[\"patchSha256\"]==\"fa82743e4a1dcf2b3c035018479273460ef270200db60609195d890bf54e9261\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact Viski optional manufacturer glassware sources.\")\nPYOVERLAY\n\n"
+  }
+]
