@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 511,
+    "name": "Cancel pending Discover anchor and return to exact root on reselect",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/discover-reselect-exact-root')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='16b1ccf1865c3c63f0eb10b87ed78ecc5bb7c01989e06ff9cae7816d23fe918f'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='d2639c7377db486259c0939aee7ce26de92936a4' and m[\"baseSource\"]=='f0958ee9ed8967c9abc08e3e2ffc6be21e42cb65'\nassert m[\"baseOverlaySha256\"]=='8d80219da5c9259d879e2fca40ed5e57df961d76bde9db5ff102d11b76512636'\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]=='388d65d1f3395009c80af94d7c931133cc56f4b62c671a94fa749ce35e77a671'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('app/(tabs)/search.tsx', 'hooks/use-windowed-photo-return.ts', 'scripts/test-browser-windowed-photo-return-anchor.mjs', 'scripts/test-iphone-beta-web.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Cancel pending Discover anchor and return to exact root on reselect.')\nPYOVERLAY\n",
+    "scriptSha256": "206762d417d4825dc3e61365c78f8ba4f4acb8bc4f178bcfb54560ed34513c4c"
+  }
+]

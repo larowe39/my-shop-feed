@@ -62,11 +62,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 510 exact pinned synthetic source verifications
+      - name: Replay 511 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 228411541f88d41db8ffba70e5a8a917dcb294e4635b5502f74063e1db7ab5bf --count 510
+          python3 bbt-ci/replay/replay.py --sha256 8a5b05204b3028d274cb324217680e854dcb9e4f5fe6642dd722c5054bcdc72a --count 511
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
