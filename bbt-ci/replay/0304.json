@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 467,
+    "name": "Require complete private photo response recovery review evidence",
+    "shell": "bash",
+    "scriptSha256": "32d305f5a3560147ac75dc6705a965572ad23c248d285c236e38a70fe54c2fa0",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/private-photo-response-proof\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"b9a9701fa0f6c178d64ad87cb7ba9428bf49e1e18c47b408c5dd38e254018834\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"449c5da170bed9209a855cac189eb6683b5e425d\" and m[\"baseSource\"]==\"fd57c959796e654b0018835ff150651cc7cd534b\"\nassert m[\"baseOverlaySha256\"]==\"42dbaccf7d2d6abfdb21c8362afaa04b3ba47530f10a5753540a67a70bd9686f\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"c4c95a70477d141fce200e8dff07c9870154984b72fb33f06e177777a1404737\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Require complete private photo response recovery review evidence.\")\nPYOVERLAY\n\n"
+  }
+]
