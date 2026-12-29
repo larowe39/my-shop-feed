@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 451,
+    "name": "Verify exact named policy test files before collection",
+    "shell": "bash",
+    "scriptSha256": "4bb092dd485787909906c64afd36f43042d19d88865a81fc30564ebd2f9ae569",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/exact-policy-test-gate\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"9a36a5538ab5200236b5367faaa0de3120104232f5d1a1a6eca18f40f80f44ef\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"c67a9757dfe13187d778cd7fd8547427d3f75925\" and m[\"baseSource\"]==\"ccf3aa85cb216bd47b0c5dd4862ca71ee369df9e\"\nassert m[\"baseOverlaySha256\"]==\"fa82743e4a1dcf2b3c035018479273460ef270200db60609195d890bf54e9261\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"8d2f9edb741dfa22ff7ef460828d96c2876fb3e9b16ed9fe4928c514d2ae6fac\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact named policy test files before collection.\")\nPYOVERLAY\n\n"
+  }
+]

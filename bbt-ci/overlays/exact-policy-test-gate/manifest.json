@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "c67a9757dfe13187d778cd7fd8547427d3f75925",
+  "baseSource": "ccf3aa85cb216bd47b0c5dd4862ca71ee369df9e",
+  "baseOverlaySha256": "fa82743e4a1dcf2b3c035018479273460ef270200db60609195d890bf54e9261",
+  "patchSha256": "8d2f9edb741dfa22ff7ef460828d96c2876fb3e9b16ed9fe4928c514d2ae6fac",
+  "files": [
+    {
+      "path": "scripts/run-exact-policy-tests.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c81d6195a853bb9180f74088794704eaf2c6331f84375cdf23e884d77d24d086"
+    },
+    {
+      "path": "scripts/test-run-exact-policy-tests.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3116b5feb0d45f32ece84edb9b848108b9a210f068f86a8d914611f97cf4ea2a"
+    }
+  ]
+}
