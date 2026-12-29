@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Crowded photo manual creator and returning viewer Chromium
+          - group: Crowded same-photo crop creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "crowdedLocalLabelManualPublishViewer"
-          - group: Crowded photo manual creator and returning viewer WebKit
+            suites: "crowdedLocalLabelCropPublishViewer"
+          - group: Crowded same-photo crop creator and returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCrowdedLocalLabelManualPublishViewer"
-          - group: Manual photo receipt and local label scope
+            suites: "webkitCrowdedLocalLabelCropPublishViewer"
+          - group: Same-photo crop receipt and local label scope
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 440 exact pinned synthetic source verifications
+      - name: Replay 441 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 10c0c65e245720564d725321f646a79f3d2d764cae969e01a79d994126b07b73 --count 440
+          python3 bbt-ci/replay/replay.py --sha256 3401fdf9fec57d51f3ed9fe9642064e1c0e14030f89eadfb2e08f75e8383f621 --count 441
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 441,
+    "name": "Verify same original photo crop recovery after crowded local label",
+    "shell": "bash",
+    "scriptSha256": "369628e8dcb037170e5f175ae15e535ad26b4a6715432beaed3587d7e9d1d842",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-same-photo-crop-publish\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"48170a240240b60fc2cf4860acced6d4a5bf17c004d80ecfe0838c8a0e528042\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ff63593af41e9c51125f7cb03e619eaa191bf3d1\" and m[\"baseSource\"]==\"b814c8b54fd1ce5c197c2f1987d653f4d82bdf88\"\nassert m[\"baseOverlaySha256\"]==\"a107670e7850faf1f1608618e6eabaeb44c6e1311430f0f809b3141de175d6c2\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"18de3244b1c1341ecc9219a2770724695f18c67d32370e20ec92fd7fc4a28422\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",)) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify same original photo crop recovery after crowded local label.\")\nPYOVERLAY\n\n"
+  }
+]
