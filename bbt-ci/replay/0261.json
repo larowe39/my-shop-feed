@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 424,
+    "name": "Distinguish private garment source scope from package complaints",
+    "shell": "bash",
+    "scriptSha256": "c34aa47aa68e8042b65377e22cc832773ca617567f675911f7b14eefcd06fdc9",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-garment-source-scope\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"1d191487b155c447e4e4964b683de0c8c269c433f8bdc728b33dac3cacdf04bd\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"1dbe6ec4cbec4fddf582a9db5e744b873a71643e\" and m[\"baseSource\"]==\"6bb87a5e8572248af140e13c15136289360fc0cc\"\nassert m[\"baseOverlaySha256\"]==\"a8f61c9d8a693afe3ffc2ec4bba4a7ccc3891176060387e9a6b2b0abe6c3a7bc\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"bae371f63e72adc61c971fecdbb74a23ec3c9237fbe04d18057b0dda4978ee5d\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Distinguish private garment source scope from package complaints.\")\nPYOVERLAY\n\n"
+  }
+]
