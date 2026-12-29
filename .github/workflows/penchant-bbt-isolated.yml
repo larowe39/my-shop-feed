@@ -22,34 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual older page selective retry hook Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual older page selective retry hook WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Actual category visibility outage and off Chromium
+          - group: Baseline actual Discover older visibility outage
             engine: chromium
             mode: app
-            suites: "reviewedViewerCategoryVisibilityRetry reviewedViewerCategoryOlderOff"
-          - group: Actual category visibility outage WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityReviewedViewerCategoryVisibilityRetry"
-          - group: Root directory and general category pagination Chromium
-            engine: chromium
-            mode: app
-            suites: "rootCategoryDirectoryPaged rootCategoryDirectoryPagedOff"
-          - group: Category visibility retry and private Ledger policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native category retry and directory source maps
-            engine: none
-            mode: native
-            suites: ""
+            suites: "reviewedViewerDiscoverVisibilityRetry"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -58,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 489 exact pinned synthetic source verifications
+      - name: Replay 490 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 70b95025169440784fbdbfc2f809ac90509246e0ffd0951cd30529fface2dade --count 489
+          python3 bbt-ci/replay/replay.py --sha256 c8ba66f4650d81c2265155edcf08d2992cf46ecaad55e40e48485194f86a8995 --count 490
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
