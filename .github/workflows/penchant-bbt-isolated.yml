@@ -22,9 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact workholding read-only metadata and disposable mismatch tests
-            engine: none
-            mode: policy
+          - group: Reproduce shifted windowed category anchor after detail return Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Reproduce shifted windowed category anchor after detail return WebKit
+            engine: webkit-container
+            mode: worker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 506 exact pinned synthetic source verifications
+      - name: Replay 507 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a1ff9ffabac4ed371bbc7815d6c1241a42f7cd2dd03d74f63f36ebd87c067969 --count 506
+          python3 bbt-ci/replay/replay.py --sha256 b39a276d657e0edb808c895e06d582ac41612e1ec229eb2f6240a241bee5ec03 --count 507
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -130,7 +134,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-older-label-visibility.mjs
+            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-windowed-photo-return-anchor.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -155,7 +159,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-browser-older-label-visibility.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-browser-windowed-photo-return-anchor.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
