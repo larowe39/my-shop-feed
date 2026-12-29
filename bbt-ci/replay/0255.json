@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 418,
+    "name": "Review retained creator source after local package exact identity changes",
+    "shell": "bash",
+    "scriptSha256": "9a7c1c89cdc22e6b2167a9eca6cd1ce0b63b5627203768457df97132cc3fee6d",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/retained-package-source-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"732e8e96ff7e496d0408e57987f416be03ecd49ae0652f9074eae26c5c40dfd0\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"16ce0536aea3afdd388dca942172b94f46c849f4\" and m[\"baseSource\"]==\"5348583342a0d723064d2b13390642c9d88e156d\"\nassert m[\"baseOverlaySha256\"]==\"c7cd54907a03e4d969cf8f6bfad060673c34e1f4fd54ef5ca6b8425413ad84e7\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"ecf6b33eb9f0f32c3314e0b547f90c1538b6bd80d732727c0dadd2ff05c25269\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Review retained creator source after local package exact identity changes.\")\nPYOVERLAY\n\n"
+  }
+]
