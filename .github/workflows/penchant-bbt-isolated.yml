@@ -22,21 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual noisy large PNG deliberate crop Chromium
+          - group: Actual selected File and URI byte retirement Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Actual noisy large PNG deliberate crop WebKit
+          - group: Actual selected File and URI byte retirement WebKit
             engine: webkit-container
             mode: worker
             suites: ""
-          - group: Native complete receipt geometry and local label policies
+          - group: Selected File visibility recovery Chromium
+            engine: chromium
+            mode: app
+            suites: "localLabelVisibilityRetry"
+          - group: Selected File visibility recovery WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitLocalLabelVisibilityRetry"
+          - group: Selected File byte deadline policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Native Vision adapter sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 476 exact pinned synthetic source verifications
+      - name: Replay 477 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 48555b0311fa339242c88549e17328312796cc50f684c8c5e94c1d59c27c14cd --count 476
+          python3 bbt-ci/replay/replay.py --sha256 9ef55dcabd6b23495e7dd22f2a337f8f0acda28d9d1ea6a6842164d52fe7ec2f --count 477
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,7 +79,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-native-vision-label-policy.mjs scripts/test-local-web-label-input.mjs scripts/test-red-bull-spaced-label.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-native-label-region.mjs scripts/test-local-photo-recognition.mjs scripts/test-recovered-label-autofill.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-local-selected-label-source.mjs scripts/test-web-picked-photo-read.mjs scripts/test-local-web-label-input.mjs scripts/test-local-web-label-crop.mjs scripts/test-local-web-label-visibility.mjs scripts/test-native-vision-label-policy.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -143,7 +147,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test --test-concurrency=1 scripts/test-browser-large-png-label.mjs
+            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test --test-concurrency=1 scripts/test-browser-local-uri-quick-brand.mjs scripts/test-browser-large-png-label.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -171,7 +175,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test --test-concurrency=1 scripts/test-browser-large-png-label.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test --test-concurrency=1 scripts/test-browser-local-uri-quick-brand.mjs scripts/test-browser-large-png-label.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5

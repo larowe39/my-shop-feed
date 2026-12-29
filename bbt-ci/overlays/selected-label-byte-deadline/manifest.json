@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "2998da603deb3f09798bab96c9c8516f182325b1",
+  "baseSource": "9ede55a88dce77c8ae86b06d602eab864a5d3570",
+  "baseOverlaySha256": "3ee1ed0357db359e3dc9a3106629901635e74440ca85e30b0e81ef3d44237858",
+  "patchSha256": "21ac5fec8d6433a370b461eecec6618118a70d65c509ea608b635fa539a44f98",
+  "files": [
+    {
+      "path": "lib/localSelectedPhotoLabel.ts",
+      "beforeSha256": "1b2f7483794ac961c340f770a434d760fe0b7b60594929e5c95a02a0c6aca0d2",
+      "afterSha256": "50c4c311bee2e9560fea2897ae87f54b4d72c2d7341cf77f77d7c7e7ca0a6c1b"
+    },
+    {
+      "path": "scripts/test-browser-large-png-label.mjs",
+      "beforeSha256": "cf8a273d7dd6a0566f3cc9a7e54ce4b01af2765a1ad66f3cb6843e951bd0be54",
+      "afterSha256": "c52e82c5cf5b9a060ca076c1a6fa372fa58f7434fe8919dd3e2df2ba4939e873"
+    },
+    {
+      "path": "scripts/test-browser-local-uri-quick-brand.mjs",
+      "beforeSha256": "1ea6dd6733dbaf0a75da2ede4842deb5a2c21d50aaee0f274d37f3a6450fe15a",
+      "afterSha256": "a6ab7233535b826d8fadabff9ba7b95792d9302a07acf70f5bd9c1dc34a2c1ca"
+    },
+    {
+      "path": "scripts/test-local-selected-label-source.mjs",
+      "beforeSha256": "8ce491b5325b63745488db3a92f32c69fb90705b73198e0e65bf58133e0e1df3",
+      "afterSha256": "c489174285154592563057090e048fdba0de72efb1be9389bd3567ed194c558f"
+    }
+  ]
+}
