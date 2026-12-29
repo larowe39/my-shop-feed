@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: J.Crew clothing/source choices Chromium
+          - group: J.Crew creator and viewer garment source Chromium
             engine: chromium
             mode: app
-            suites: "officialJCrewFashionChoicesOn officialJCrewFashionChoicesOff"
-          - group: J.Crew clothing/source choices WebKit
+            suites: "reviewedJCrewStylePublishViewerOn reviewedJCrewStylePublishViewerOff"
+          - group: J.Crew creator and viewer garment source WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitJCrewFashionChoicesOn webkitJCrewFashionChoicesOff"
-          - group: J.Crew Fashion metadata and source isolation policy
+            suites: "webkitJCrewStylePublishViewerOn webkitJCrewStylePublishViewerOff"
+          - group: J.Crew Fashion complete metadata reconciliation policy
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 433 exact pinned synthetic source verifications
+      - name: Replay 434 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6a8838dbe9a48f9381ec473db53360c7ac5fb40a0f3a3727ae003d13d868c135 --count 433
+          python3 bbt-ci/replay/replay.py --sha256 80d25bb39edc37318438b04d40dd0b382467fa1da7fa66c04d0d2d1c05831033 --count 434
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"

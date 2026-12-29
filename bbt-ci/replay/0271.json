@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 434,
+    "name": "Verify J.Crew exact creator-to-viewer fashion paths and full metadata count",
+    "shell": "bash",
+    "scriptSha256": "3ce3a5dd383823d5e3605bf348f7bca62ea2618ef9459e1dd2aeb344a8a98df7",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jcrew-fashion-journey\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"334aa116ea025258e0fb26c4bb043dfc207f0bb938d576847382f385768a7181\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"146bd06af282b7adccdda9d7efabdb4f6a645403\" and m[\"baseSource\"]==\"b45bbb4a37a61ddf2ce36622f41c83bbb9a54ee2\"\nassert m[\"baseOverlaySha256\"]==\"0e8a127e4fddf8fb4d1b8f7d9025e6b59fbe8b7d4010e011ee87707b844df5e2\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"2e9fdfed0bc7350de7d7fa14bc5442c5bf5e2545b28882b717c6bd13e6d747ed\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",)) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify J.Crew exact creator-to-viewer fashion paths and full metadata count.\")\nPYOVERLAY\n\n"
+  }
+]
