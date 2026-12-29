@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "d785661e74d59a5db2fc4618d7efd42a8d60dacb",
+  "baseSource": "d03585846f1289c4d56eee2b7af221f135d9d37c",
+  "baseOverlaySha256": "73b5ce302194d2fc8680e4bfe763d9d1b4e12f2a4359daaf9d266bd95eb8baac",
+  "patchSha256": "633c51c7b91719746c0b08df007e09233e3a70e922cf9e404f529b0825346c77",
+  "files": [
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "adcc34e7fb6dacef451f2f4b9ac50f6d5c405142ea7d291f817dd95240fd5ca8",
+      "afterSha256": "244ef9dfedfa65d349ba58677841a42e596ba144b2d32c00e3bb10a939ddb0c1"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "71e3fdcb14cd12e7a3789efc917a98a7f55758e43f65bd42adf5f58f2879702d",
+      "afterSha256": "925bc132aebe2f7cd07f701170345d82c27586cc30bd42e8031127a8b8248a6f"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "11852edf60859bf259a7e8bcaf7df56d671b3bff3a6ee5183fcf8da09246f09b",
+      "afterSha256": "84f0b17c105ef75fcf05e6085291e08b8a9668153b86a66421423271079ac6a6"
+    }
+  ]
+}

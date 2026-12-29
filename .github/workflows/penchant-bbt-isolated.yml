@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium KEEN typed-only recognition and manual creator routes
+          - group: Chromium promoted hint scope and typed-only maker creator
             engine: chromium
             mode: app
-            suites: "keenBootCreatorRanked keenBootCreatorLegacy kennametalHarviTypedCreator"
-          - group: WebKit KEEN and Kennametal typed-only creator review
+            suites: "keenBootCreatorRanked redBullCyclingWordOn"
+          - group: WebKit promoted hint scope and independent known maker isolation
             engine: webkit-container
             mode: app
-            suites: "webkitKeenBootCreatorRanked webkitParityKennametalHarviTypedCreator"
-          - group: Paired native typed-only maker and local recognition source paths
+            suites: "webkitKeenBootCreatorRanked webkitRedBullCyclingWordOff"
+          - group: iPhone specific Vision OCR source and paired common upload source
             engine: none
             mode: native
             suites: ""
-          - group: Exact typed-only OCR and automatic-label guard policies
+          - group: Exact promotion fence and local recognition policies
             engine: none
             mode: policy
             suites: ""
@@ -924,6 +924,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact typed-only catalog promotion and OCR guard files.")
           PYOVERLAY
+      - name: Verify exact fail-closed reviewed-name promotion and iPhone-specific source gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/promoted-hint-print-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b9c4db16c71a523df1697280d287c3c189bdb2c13a94c2ba0290b4846d17f112'
+          assert m["sourceCommit"]=='d785661e74d59a5db2fc4618d7efd42a8d60dacb' and m["baseSource"]=='d03585846f1289c4d56eee2b7af221f135d9d37c'
+          assert m["baseOverlaySha256"]=='73b5ce302194d2fc8680e4bfe763d9d1b4e12f2a4359daaf9d266bd95eb8baac'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='633c51c7b91719746c0b08df007e09233e3a70e922cf9e404f529b0825346c77'
+          assert [f["path"] for f in m["files"]]==['lib/typedOnlyCatalogMakerEvidence.ts', 'scripts/check-native-pilot.mjs', 'scripts/test-local-known-printed-brand.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact promotion fence, regression and iPhone-specific verifier files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -949,7 +971,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-keen-boot-parents.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-keen-boot-parents.mjs scripts/test-check-native-pilot.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1063,4 +1085,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts" "lib/localPossiblePrintedBrand.ts" "lib/reviewedDrinkPrintedLabel.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture --reviewed-brand-name-hint-fixture "app/(tabs)/upload.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts"
