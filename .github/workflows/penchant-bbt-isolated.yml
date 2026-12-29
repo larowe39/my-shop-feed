@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Contextual Blackstone local maker on and off Chromium
+          - group: Current generic foreground model crop and product choice retirement
             engine: chromium
             mode: app
-            suites: "blackstoneGriddlePrintedCreatorViewerOn blackstoneGriddlePrintedCreatorViewerOff"
-          - group: Contextual Blackstone local maker on and off WebKit
+            suites: "studioLocalWebLabelCropModelReview studioLocalWebLabelProductChoiceRetirement"
+          - group: Current Thermos retired photo after competing-maker catalog promotion
+            engine: chromium
+            mode: app
+            suites: "thermosDrinkwarePrintedChoiceRetiredPhoto"
+          - group: Current Thermos credential-retired maker on WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBlackstoneGriddlePrintedCreatorViewerOn webkitBlackstoneGriddlePrintedCreatorViewerOff"
-          - group: Current original photo and Red Bull recognition after catalog promotion isolation
-            engine: chromium
-            mode: app
-            suites: "coldAccountRedBullCreatorViewer"
-          - group: Context-only maker promotion, native and fuzzy review fences
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Paired native Vision source isolation
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitThermosFoodStoragePrintedChoiceRetiredCredential"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
