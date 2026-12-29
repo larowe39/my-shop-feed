@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium signed-in Ledger to exact private operator snapshot
+          - group: Chromium browser feedback to private weekly snapshot file report
             engine: chromium
             mode: app
-            suites: "ledgerSingleSnapshotTriage"
-          - group: WebKit signed-in Ledger to exact private operator snapshot
+            suites: "weeklyLedgerSnapshotTriage"
+          - group: WebKit browser feedback to private weekly snapshot file report
             engine: webkit-container
             mode: app
-            suites: "webkitLedgerSingleSnapshotTriage"
-          - group: Disposable Ledger privacy, capped snapshot and count-only report policy
+            suites: "webkitWeeklyLedgerSnapshotTriage"
+          - group: Weekly single-snapshot and independent catalog observation policy
             engine: none
             mode: policy
             suites: ""
@@ -515,6 +515,37 @@ jobs:
           for f in source_files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified four exact operator utility and synthetic Ledger test files; privately verified documentation excluded from this sanitized runtime replay.')
           PYOVERLAY
+      - name: Verify weekly private Ledger snapshot handoff exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/weekly-ledger-snapshot-handoff')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='cddb33d368e81a2faea95810d21c2f208e2f19abf1168c0c4a3007b5c030fb41'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='c28cb6c2bd696c627ce01a0a811bb41766266bd6' and m["baseSource"]=='dadc4d40ae75f026333901422ac318b3bf3262d4'
+          assert m["baseOverlaySha256"]=='02e8130c114936e117a01b1a2171c1b3447e43c870b6b7ad404a449e0c227eb6'
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='ff51d7dd289367a05c06679332212811c0945dda2b82b03669e0c645a1bbca15'
+          documentation=[f for f in m["files"] if f["path"]=="docs/private-weekly-operator-brief.md"]
+          assert documentation==[{'path': 'docs/private-weekly-operator-brief.md', 'beforeSha256': 'f84a64cd03b74158c07ec180268b38c9f54b215493e8ed1fdba5ebacbca5e668', 'afterSha256': '6555a6c3a420c0cd9e1a239350ed7886c3c8797182dcfb4686886ceff4407f76'}]
+          # Historical sanitized remote replay did not preserve the exact
+          # baseline documentation bytes. Verify the six actual executable
+          # source/test files, and retain documentation only as private source
+          # evidence, independently verified in the full private checkout.
+          source_files=[f for f in m["files"] if f["path"]!="docs/private-weekly-operator-brief.md"]
+          assert len(source_files)==6
+          for f in source_files:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('docs/private-weekly-operator-brief.md', 'scripts/pilot-regressions.mjs', 'scripts/private-weekly-operator-brief.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-private-weekly-operator-brief.mjs', 'scripts/test-weekly-operator-file-brief.mjs', 'scripts/weekly-operator-file-brief.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--exclude=docs/private-weekly-operator-brief.md","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","--exclude=docs/private-weekly-operator-brief.md","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in source_files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified six exact weekly brief and synthetic Ledger test files; privately verified documentation excluded from sanitized runtime replay.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -535,12 +566,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify private Ledger and single-statement snapshot policy
+      - name: Verify weekly snapshot file handoff and aggregate privacy policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-private-ledger-window-snapshot.mjs scripts/test-feedback-ledger-db.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-ledger-rate-limit-candidate.mjs scripts/test-ledger-quota-metadata.mjs scripts/test-private-ledger-owner-metadata.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-private-ledger-window-snapshot.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-weekly-operator-file-brief.mjs scripts/test-compare-catalog-gap-snapshots.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-summarize-feedback-ledger.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
