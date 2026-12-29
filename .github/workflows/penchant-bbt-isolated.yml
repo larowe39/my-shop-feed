@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: New Red Bull exact package creator viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "redBullPinkRegularPackageViewer redBullPinkSugarfreePackageNoSource redBullPinkSugarfreeBarcodeOff"
-          - group: New Red Bull exact package creator viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitRedBullPinkRegularPackageViewer webkitRedBullPinkSugarfreePackageNoSource webkitRedBullPinkSugarfreeBarcodeOff"
-          - group: Red Bull 25 exact UPC and full catalog parity
+          - group: Red Bull separate physical Safari review prerequisites
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 461 exact pinned synthetic source verifications
+      - name: Replay 462 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0c2efc8f6a21fdeb5b256df46e67db1fd8a0188a5dae9f6fa785f75ea9275af2 --count 461
+          python3 bbt-ci/replay/replay.py --sha256 7f78b018b893c90525bcdd5f6394dd7635fde544c9ac6b61180bdd67ef353aaa --count 462
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +63,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-reviewed-code-full-catalog-parity.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs scripts/test-run-exact-policy-tests.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

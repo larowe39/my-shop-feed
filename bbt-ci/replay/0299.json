@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 462,
+    "name": "Verify exact Red Bull physical Safari package review profile",
+    "shell": "bash",
+    "scriptSha256": "6be160e406952a3e7cac3bd999824f570239d566ba11a49b9fbb6e9632435c44",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/redbull-edition-private-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"17ccbf8462e7e8f4889c61ae4f173e6ba6f2441b9cbf95e0caf633f773353b6c\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"5327315007e82a3124dbb1583093644b7cefac52\" and m[\"baseSource\"]==\"0e9b63060aed584f7634a3d5b1c55684c49bb727\"\nassert m[\"baseOverlaySha256\"]==\"c1f94efe00b6d8495e345dc92bac86522381e3552b3609bd0878819e0971cb3b\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"26c592ae1fc20eea7f2868d37f407558ad9bcc491daa05eced2ed2354e23ec85\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact Red Bull physical Safari package review profile.\")\nPYOVERLAY\n\n"
+  }
+]
