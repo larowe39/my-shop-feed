@@ -22,11 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Paired native KEEN runtime source paths with exact catalog data replay
+          - group: Chromium KEEN typed-only recognition and manual creator routes
+            engine: chromium
+            mode: app
+            suites: "keenBootCreatorRanked keenBootCreatorLegacy kennametalHarviTypedCreator"
+          - group: WebKit KEEN and Kennametal typed-only creator review
+            engine: webkit-container
+            mode: app
+            suites: "webkitKeenBootCreatorRanked webkitParityKennametalHarviTypedCreator"
+          - group: Paired native typed-only maker and local recognition source paths
             engine: none
             mode: native
             suites: ""
-          - group: One receipt price-free and upload metadata structure review
+          - group: Exact typed-only OCR and automatic-label guard policies
             engine: none
             mode: policy
             suites: ""
@@ -894,6 +902,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact single metadata receipt review source and test files.")
           PYOVERLAY
+      - name: Verify exact typed-only KEEN and Kennametal maker scope
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/keen-kennametal-typed-only')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3acdbd2dce5684629cb3191340f37e7676f8fdb3a67d3993922dc9c32eda981c'
+          assert m["sourceCommit"]=='d03585846f1289c4d56eee2b7af221f135d9d37c' and m["baseSource"]=='1010947a024feef7e1f021e8e658ed80819158c4'
+          assert m["baseOverlaySha256"]=='d5238ce3231ade77e43c5e71e6aa8aaa605c4f529375100c530b1d6caf44d9d3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='73b5ce302194d2fc8680e4bfe763d9d1b4e12f2a4359daaf9d266bd95eb8baac'
+          assert [f["path"] for f in m["files"]]==['lib/typedOnlyCatalogMakerEvidence.ts', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-known-printed-brand.mjs', 'scripts/test-reviewed-brand-name-hints.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact typed-only catalog promotion and OCR guard files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -919,7 +949,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-staging-price-free-post-schema-readiness.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-keen-boot-parents.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-keen-boot-parents.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1033,4 +1063,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "app/(tabs)/categories.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/creatorTaggedFitnessBrowse.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts" "lib/localPossiblePrintedBrand.ts" "lib/reviewedDrinkPrintedLabel.ts"
