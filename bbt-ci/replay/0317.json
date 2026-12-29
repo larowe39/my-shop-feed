@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 480,
+    "name": "Reproduce stale category popularity on a returning photo",
+    "shell": "bash",
+    "scriptSha256": "c09ab7daa20feba781e76c4007df8a2dfc5bc21040d249370ad6e3d9adc2e17e",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/category-popularity-visibility-fixture\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"bd0bea317015faf58f888f6becb13fb7830731b31e61d75c08fdf7e94e207c8c\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"318df01ba64417021e0326b583f797fe4b32587e\" and m[\"baseSource\"]==\"246c0d2f191d98502e90adbfe7b0ae1e05eeb46a\"\nassert m[\"baseOverlaySha256\"]==\"4a93cc57d74c3e5a9e356d9ea792be5b4374bb1a6f6b2c379ee8a94b5ae5c4a4\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"29f27cb6478760ceedeb237ef8ecef26cf8eb27647be8ddf9581c1b929890647\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"] in (\"package.json\",\"hooks/useProgressiveCanonicalCategoryFacets.ts\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Reproduce stale category popularity on a returning photo.\")\nPYOVERLAY\n\n"
+  }
+]
