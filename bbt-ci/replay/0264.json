@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 427,
+    "name": "Reconcile catalog metadata and verify creator-to-viewer model-line source",
+    "shell": "bash",
+    "scriptSha256": "dfc33549ccb58fd87407d0b0456b509e9dddc97d7d35f3b58a748bc0e75af905",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/snowmobile-line-journey\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"3e985a6b6e05c5519e307563531692c2f7a5dee9dcd71dec7520c2e46d3a4a76\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"a234623c32bd888bd476af2b8f7a52cbbdd228de\" and m[\"baseSource\"]==\"1ae900266cfca9b707e62ccf380adf77be7b0cbc\"\nassert m[\"baseOverlaySha256\"]==\"1367d6a52c62b39ddf4afc522c7c69cb47f60ada8c87fe42cee44efed506bd2c\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"c8f8af260aed020b51911dfcfee41ac39076cabef8fa55e00a708aadfb6234fd\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",)) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Reconcile catalog metadata and verify creator-to-viewer model-line source.\")\nPYOVERLAY\n\n"
+  }
+]

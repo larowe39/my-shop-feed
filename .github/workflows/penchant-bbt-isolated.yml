@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Model-line source choices Chromium
+          - group: Model-line creator viewer Chromium
             engine: chromium
             mode: app
-            suites: "officialSnowmobileLineSourceChoices officialSnowmobileLineSourceDisabled"
-          - group: Model-line source choices WebKit
+            suites: "creatorSnowmobileLineViewerOn creatorSnowmobileLineViewerOff"
+          - group: Model-line creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSnowmobileLineSourceChoices webkitSnowmobileLineSourceDisabled"
+            suites: "webkitSnowmobileLineViewerOn webkitSnowmobileLineViewerOff"
           - group: Model-line source review isolated policy
             engine: none
             mode: policy
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 426 exact pinned synthetic source verifications
+      - name: Replay 427 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 8e9644fabf435ed83b2e01722f310855ee0ded1ab7b50204183cdcc864de2e42 --count 426
+          python3 bbt-ci/replay/replay.py --sha256 64e3929c95320d6d9ded95a39c6099576b9513f53b88959aa33b205512fb58d3 --count 427
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
