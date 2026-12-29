@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "1ae900266cfca9b707e62ccf380adf77be7b0cbc",
+  "baseSource": "7195fd9a9186bf0a4c3d7239050fb9825e426e08",
+  "baseOverlaySha256": "c3e6effa821f499895a54e3c3acafd06171329bf3405bc05a7ee040490f9dd83",
+  "patchSha256": "1367d6a52c62b39ddf4afc522c7c69cb47f60ada8c87fe42cee44efed506bd2c",
+  "files": [
+    {
+      "path": "catalog-data/automotive/polaris.json",
+      "beforeSha256": "971a0e4585cddb42e7f7a5d68f265c8ef1adf661a619aaec7c5625e9f3574b11",
+      "afterSha256": "0eb95dc1a458ff9441c2ea6e792f76d87429f36ea2f17cfac0d2e83498f307fc"
+    },
+    {
+      "path": "catalog-data/automotive/ski-doo.json",
+      "beforeSha256": "0e35795b438efa4f179869d66d02d5d372129a333251e4c97226dc04b8a740aa",
+      "afterSha256": "7282e01343dd9131344269ed8d4923e641d656586bf3147374a5a3e131c7cd27"
+    },
+    {
+      "path": "docs/reviewed-snowmobile-model-line-sources.md",
+      "beforeSha256": null,
+      "afterSha256": "e727e66f717964ca1b026b1f8a4d32dadd14ff7a007cb4174f2352e44ef5c117"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "16649d06765910020b9b8cef799d46317aede2b296a8b91a3a5ee82b85ebe412",
+      "afterSha256": "615f78cfbecf9bc0dd5547a74933e418730da416928279546859804081415c8a"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "445c3bf9f9bdc9cfce630ba228b1a429eebd03bf1a08b8c0540eaec130f84cdb",
+      "afterSha256": "4d6f933fad31a72408649a88f45b9502977e57b0656b936e31181443594e77eb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d3d121f933edc98b4bf543f6f9a47c92a9a84de8f8cf62761824f1703455a65e",
+      "afterSha256": "4865bebf853ff4be7285bfe5d30745ac34c41c4e9ef569cc17fc940426254ccb"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "47df13167ffd9f4959eae6c286e54cbbd0a6f9101e93bcde615d898be19ddfc4",
+      "afterSha256": "69e5b4aee2b4bc7d9767895bc611c8d6121e15292bb393e56bd4ad7a49e3615e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2920b435de7ab72842f711a7f96cbfbdf7499f4f2727efd394d62f20940df28d",
+      "afterSha256": "5df2cbc3f3a40d4853fcd3b069ccbd6ce7b3cbb8d6fc5962ec8e524f3a7be89a"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "f161ef44a6f2893906ae340a33339aa61460d1b97dab3461a21908dd62ea4f93",
+      "afterSha256": "27bd34e52ba132554af85684c0f8572abf028d79f8323c6f63bcb1fcd1b0b1e7"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "2f8f085a4a4c84e5852ad2f64eda9ecb4b8d2d7f47132eff0579e4d4e8716855",
+      "afterSha256": "e092ac222b2124ba1bafb59d61d2e1de7fa9d86429f887505c932e3b791de76d"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "6d25300f065412c696a57704561a9bd2d9ddf5a2a1f647a6e28cb3fbc37e91ae",
+      "afterSha256": "0b0524261d65af73081685a7f38064959d08c129129e06121012a0e919746bef"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "23d3622d18cdc310feff520695ea556637556a302cbf2af0e19382ba8ea6c3f7",
+      "afterSha256": "a26cfae5bdb21e78472d2dcc5c9d8a2500d2e94844ef751933c67598decce745"
+    },
+    {
+      "path": "scripts/test-plan-local-visual-reference-cohorts.mjs",
+      "beforeSha256": "c5bf7bb42a26d125b70e2c3b1daea0785ad4261337d78599652f55f9c6b8493b",
+      "afterSha256": "78d15c324605c7b3c8065545a7834f5a98ad827e2c2ec5ced5cdb30fe0a54458"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "76430f1dce7da13628fbc32308aba07810962b9723595b6e261fe41c198f36e6",
+      "afterSha256": "f2f2677984e9145de0b8e016ddfbc8f0c5dffce483f404cf0ad2a819b591f398"
+    }
+  ]
+}

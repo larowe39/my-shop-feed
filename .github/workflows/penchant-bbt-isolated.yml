@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Private garment source scope creator and returning viewer Chromium
+          - group: Model-line source choices Chromium
             engine: chromium
             mode: app
-            suites: "privateGarmentScopeSourceFeedback"
-          - group: Private garment source scope creator and returning viewer WebKit
+            suites: "officialSnowmobileLineSourceChoices officialSnowmobileLineSourceDisabled"
+          - group: Model-line source choices WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPrivateGarmentScopeSourceFeedback"
-          - group: Private garment source scope Ledger isolated policy
+            suites: "webkitSnowmobileLineSourceChoices webkitSnowmobileLineSourceDisabled"
+          - group: Model-line source review isolated policy
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 425 exact pinned synthetic source verifications
+      - name: Replay 426 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 6cdf782957be1ba05534b76a4522477ab978ddbcf6b0aa387526de1c61b81d4a --count 425
+          python3 bbt-ci/replay/replay.py --sha256 8e9644fabf435ed83b2e01722f310855ee0ded1ab7b50204183cdcc864de2e42 --count 426
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,12 +63,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify cross-surface source scope Ledger aggregate and disposable access policies
+      - name: Verify model-line source review and explicit default-off gate
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-private-ledger-owner-metadata.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-plan-local-visual-reference-cohorts.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          EXPO_PUBLIC_PENCHANT_SNOWMOBILE_LINE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
