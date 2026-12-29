@@ -22,14 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Brand product search exact native evidence policy and locked TypeScript
+          - group: Exact older brand label query and disposable DB policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Brand product-name filter and creator gallery paired offline native source maps
-            engine: none
-            mode: native
-            suites: ""
+          - group: Older brand name fallback retry exact source and off Chromium
+            engine: chromium
+            mode: app
+            suites: "brandOlderProductNameOn brandOlderProductNameOff"
+          - group: Older brand name fallback retry exact source and off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitBrandOlderProductNameOn webkitBrandOlderProductNameOff"
+          - group: Unchanged global older label recovery and clothing Chromium
+            engine: chromium
+            mode: app
+            suites: "olderProductLabelSchemaRecovery olderCreatorClothing"
+          - group: Unchanged global older label recovery and clothing WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityOlderProductLabelSchemaRecovery webkitParityOlderCreatorClothing"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -38,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 534 exact pinned synthetic source verifications
+      - name: Replay 535 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 bd28c0772eddec5d5c24cddaab66299e4bae88b0ccf022f2988ca5ec66694dfb --count 534
+          python3 bbt-ci/replay/replay.py --sha256 4c78bd5283160c587bd609bafd97e333bd6fe415e70aa7d767bdc9cb98914c55 --count 535
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -68,7 +80,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-brand-post-search.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-creator-post-search.mjs scripts/test-collection-photo-search.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-older-public-label-db.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-brand-post-search.mjs scripts/test-brand-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

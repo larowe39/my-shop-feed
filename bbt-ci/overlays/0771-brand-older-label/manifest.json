@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "e8892e56e172bc4c498036a299dcab94454858d4",
+  "baseSource": "896a150d575f9c83e0d10475c38c243a19a7e2cb",
+  "baseOverlaySha256": "a955ac868065024ed650b2bcdd013cdb3f309f66e75835f2182a08fb9afb1ba5",
+  "patchSha256": "e4155d32de91d012599445ff71213a802bf0a7786951a1a5abe5ad21113c718d",
+  "files": [
+    {
+      "path": "app/brand/[brand].tsx",
+      "beforeSha256": "b7e95d5797216721f3da62a3ac31184793211d92abde2a83e6ef867a70fe6119",
+      "afterSha256": "ce4cb41dba65951a7aade539a8843b3307c82051ea54f7cacfb44c7e793c4101"
+    },
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "beforeSha256": "dc4159dd4f7c2708a6cf9faa1d1f9c3d47bd7acf68945a5a6d90995fc929f592",
+      "afterSha256": "e04ebe7a16430ae3a0cc3dc08d34ccd779f64d5e87295480cccdc31362d9b391"
+    },
+    {
+      "path": "hooks/useOlderPublicPhotoLabelPages.ts",
+      "beforeSha256": "ca6c29ca8c11fd648645818a811e369a7dc906b881401f5c437a69fffcb9d239",
+      "afterSha256": "0a1bdd72aa7367fba05a783034a34bd0581ff2c190cb6ff1f9f274e981732f3d"
+    },
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "beforeSha256": "0bcc2a3279c2acaad5754b0b37f7f2df45bf2a6ec06367a3b7979a43eeb74e85",
+      "afterSha256": "da9eb4a9484c9a75fb23584fd1bf2106c737ad94ed3fffa7f7b2c22c2289100e"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "a0cfa71becb410a8a3e29077a52360fa6a9ffcb006758015424ddbfdb6edfa40",
+      "afterSha256": "fc14a3e76307111d5a499bdda7fedede6c8db5a2c7bed09ba018687fbf9b3ecd"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "3e1ae1ebccc1098c26b0fec521a7875b919be8f16919f0a3c4240bccc267f246",
+      "afterSha256": "1ceed2bd1591e154e74d02a0fd63ac9841b27fbe59e40532b99602493c19c3c4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "50296d8931fb264c5ddfcb27e9649ef421bf7dc9f41db1c0eaf70ad147860096",
+      "afterSha256": "201b494d09d7e706673102932bc7c2c0809681f8e5fb39b754c3453db348eaa2"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "0330523aac2d0f8716927d00f0322fa5642b8afc4d948884a7734cde4c350fb2",
+      "afterSha256": "e7b93df02fceed2cc4fdd5964b3a5c0b1c9bc1437111030254c44534414a2e99"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "af808b7817158634d6e68d6caa57fda10f9839be81c5a0580cc2f67876a99d70",
+      "afterSha256": "3ab8f54afc36bf220ab00a9ed64a76a647d42df931a5a2dbc42e521a9e275c61"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "70d968997b82ecd8faf09b499ab97882b0acd23675136d6d4d2cc1109fcabf2d",
+      "afterSha256": "449b7c1138b351d9f9695b3beae4f563c92e0d9b4d9f1948e6dc132cd566d66c"
+    },
+    {
+      "path": "scripts/test-older-public-label-db.mjs",
+      "beforeSha256": "379048682fc008577a43cb38af4ec8d91b67875195ac614a9b7d12e4ec3b8904",
+      "afterSha256": "05e814a39328e5bd9bb363604779758ebf93cb2a888edcf8a506d07ab335212c"
+    },
+    {
+      "path": "scripts/test-older-public-photo-label-hydration.mjs",
+      "beforeSha256": "704bdbf772ee8e3bc8fcbed2869bd79d9fad9cac630615b306974ed236fe2bc7",
+      "afterSha256": "b11f396b22ccb625d656080410197dc9411b47731a0693fd3a1a32bbb154cb26"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "c0ba7c844c77052145410627d251238808242e151192dc7b0fad659da511df57",
+      "afterSha256": "3c642e7e92e1ecf079c5488ead4dbc12eaa49fd4cb5b3b6c28d0756dc4c2c09d"
+    }
+  ]
+}
