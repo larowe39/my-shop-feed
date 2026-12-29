@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Blank apparel creator-viewer exact evidence and locked TypeScript
+          - group: Blank apparel private Ledger aggregate and authorization policies
             engine: none
             mode: policy
             suites: ""
-          - group: Exact Gildan creator to returning viewer Chromium
+          - group: Blank apparel signed-in Studio and photo Ledger Chromium
             engine: chromium
             mode: app
-            suites: "reviewedBlankApparelPublishViewerOn reviewedBlankApparelPublishViewerOff"
-          - group: Exact Gildan creator to returning viewer WebKit
+            suites: "privateBlankApparelScopeSourceFeedback"
+          - group: Blank apparel signed-in Studio and photo Ledger WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBlankApparelPublishViewerOn webkitBlankApparelPublishViewerOff"
+            suites: "webkitPrivateBlankApparelScopeSourceFeedback"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 538 exact pinned synthetic source verifications
+      - name: Replay 539 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 16a1c32e6074bb50975239b3d2e520baf6b3293e1600d81cb51f261e706fd115 --count 538
+          python3 bbt-ci/replay/replay.py --sha256 97e07f5610cdc2ef9897c088c60b401c436ee1ebfa85ff852ec076ad678e2728 --count 539
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-blank-apparel-parents.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-feedback-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-canonical-mode-routing.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
