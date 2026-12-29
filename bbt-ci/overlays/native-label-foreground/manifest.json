@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "3b876e3425cb789a50f27e0b2d5e50390a18c8d7",
+  "baseSource": "b730adf82119fe0499c33e26337f3436b6049c4d",
+  "baseOverlaySha256": "99409dea98b6bd3859d4d82e3f4b6d3aaa658f1657cdc0dabc40d217858e2d18",
+  "patchSha256": "eb56a4db7a20080387c8a5362a8e9a19cc05d7fb548cd9a4b67097590a49cf59",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "4e4c865f9441c30f9ceccef8c4676298dd7a30bffd027030848ae47dfc411a64",
+      "afterSha256": "63b259f07a684959186df0a22e34f05d5f2628647ebc001cc907d70684bcb9df"
+    },
+    {
+      "path": "lib/nativeLabelForegroundRecovery.ts",
+      "beforeSha256": null,
+      "afterSha256": "1b0a88582371ffa814e613cd9001b118e324fb7cdb29be6b8136d6ae465ab838"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "14e5b900e5bec9fe9d388c2563109bcc3356614ae095d4c89a23528e540b927e",
+      "afterSha256": "450225c50f2e6d923cb2a0f87aaf7ca1a9071aa944029f99df20a7f5b19e7528"
+    },
+    {
+      "path": "scripts/test-native-label-foreground-recovery.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8ce794712794b9a2950d0a8a71492592dca1a1807cc4d459260bb7a2f92e1fc0"
+    },
+    {
+      "path": "scripts/test-native-label-region.mjs",
+      "beforeSha256": "51ac7f57b47b0af78ff197fea1485604a67cc00b5c26e160ba2b64e3f80a27ff",
+      "afterSha256": "ae2e10c1c1722609112b58593bcf92aa424b820f3cec5a648bec8e9ec44df29e"
+    }
+  ]
+}

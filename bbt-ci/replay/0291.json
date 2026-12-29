@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 454,
+    "name": "Verify iPhone local label foreground retirement and explicit retry",
+    "shell": "bash",
+    "scriptSha256": "25a55c2c427535a8c300d645f7a29ee216472aef470962a92fe6ef3236ed8384",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/native-label-foreground\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"7b6fbdcba1918f66a68300dc9cac7a3ef5fd015a1abc4bdce5eb0ce092d5a907\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"3b876e3425cb789a50f27e0b2d5e50390a18c8d7\" and m[\"baseSource\"]==\"b730adf82119fe0499c33e26337f3436b6049c4d\"\nassert m[\"baseOverlaySha256\"]==\"99409dea98b6bd3859d4d82e3f4b6d3aaa658f1657cdc0dabc40d217858e2d18\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"eb56a4db7a20080387c8a5362a8e9a19cc05d7fb548cd9a4b67097590a49cf59\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify iPhone local label foreground retirement and explicit retry.\")\nPYOVERLAY\n\n"
+  }
+]
