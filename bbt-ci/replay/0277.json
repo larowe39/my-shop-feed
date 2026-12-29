@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 440,
+    "name": "Verify manual caption and photo publish after crowded local label",
+    "shell": "bash",
+    "scriptSha256": "c550ca2a5bfd9a58fdc5b4fde3b40e0ce29c41f8aeb29d2cdcdcfbd2194a5ba7",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-manual-photo-publish\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"5002b534a28730b00894af37a789839550e3143598281d8dee03a66823c630ab\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"b814c8b54fd1ce5c197c2f1987d653f4d82bdf88\" and m[\"baseSource\"]==\"d26d91dd736dce906af1b8c2e60399268010fca7\"\nassert m[\"baseOverlaySha256\"]==\"162b8c75edc5a98fb6f7ac3056542aa6ed4695f13cac2d83ab99ea9825267d3a\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"a107670e7850faf1f1608618e6eabaeb44c6e1311430f0f809b3141de175d6c2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",)) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify manual caption and photo publish after crowded local label.\")\nPYOVERLAY\n\n"
+  }
+]

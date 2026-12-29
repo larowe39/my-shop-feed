@@ -22,17 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Crowded local reader private Ledger explicitly included
+          - group: Crowded photo manual creator and returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "crowdedLocalLabelPrivateLedgerOn"
-          - group: Crowded private Ledger diagnostic disabled
+            suites: "crowdedLocalLabelManualPublishViewer"
+          - group: Crowded photo manual creator and returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCrowdedLocalLabelPrivateLedgerOff"
-          - group: Crowded diagnostic fixed classification and iOS source verification
+            suites: "webkitCrowdedLocalLabelManualPublishViewer"
+          - group: Manual photo receipt and local label scope
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 439 exact pinned synthetic source verifications
+      - name: Replay 440 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4eee1024570e572c20f58bac6cd75c29190e148021e546e46510b939e475dbd0 --count 439
+          python3 bbt-ci/replay/replay.py --sha256 10c0c65e245720564d725321f646a79f3d2d764cae969e01a79d994126b07b73 --count 440
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,11 +67,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify fixed crowded reader diagnostic and private account boundaries
-        if: matrix.mode == 'native'
+      - name: Verify manual photo receipt and local label scope
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-recognition-diagnostic-ledger.mjs scripts/test-native-vision-label-policy.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-feedback-ledger-db.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-local-web-label-input.mjs scripts/test-local-photo-recognition.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-photo-suggestion-review.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
