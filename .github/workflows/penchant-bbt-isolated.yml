@@ -22,26 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Workholding weak label guidance raster Chromium
+          - group: Corrected detailing and weak workholding creator Chromium
             engine: chromium
-            mode: worker
-            suites: ""
-          - group: Workholding weak label guidance raster WebKit
+            mode: app
+            suites: "griotsTypedDetailingCreator kurtWeakWorkholdingCreator glacernWeakWorkholdingCreator"
+          - group: Corrected detailing and weak workholding creator WebKit
             engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Workholding typed-only product and maker safety policies
+            mode: app
+            suites: "webkitParityGriotsTypedDetailingCreator webkitParityKurtWeakWorkholdingCreator webkitParityGlacernWeakWorkholdingCreator"
+          - group: Reviewed detailing catalog, parent metadata and typed selection policies
             engine: none
             mode: policy
             suites: ""
-          - group: Weak workholding manual creator and viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "kurtWeakWorkholdingCreator glacernWeakWorkholdingCreator"
-          - group: Weak workholding manual creator and viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityKurtWeakWorkholdingCreator webkitParityGlacernWeakWorkholdingCreator"
+          - group: Native reviewed detailing catalog and creator sources
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -50,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 513 exact pinned synthetic source verifications
+      - name: Replay 514 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 8c6c3c2d954c109eafdca7c500b1e35a2c83d20bc33cfbdc9ff56ba9d5c7d0d3 --count 513
+          python3 bbt-ci/replay/replay.py --sha256 b49c60a9c710e8a3543e85413dfe5c722ad888908029d0c83a479e0e29b9d5d8 --count 514
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,7 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-workholding-catalog.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-workshop-label-review.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-detailing-maker-correction.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -220,4 +216,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" components/CategoryDirectoryPhotoWall.tsx hooks/use-windowed-photo-return.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/(tabs)/upload.tsx" lib/uploadProductSuggestionRank.ts lib/uploadBrandSuggestionRank.ts

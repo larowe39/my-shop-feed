@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "4b3c30ba7b9f1cae38f363d51b3ff2fa1ac31207",
+  "baseSource": "9571c52dd53689029e1a555e835314238232a08a",
+  "baseOverlaySha256": "89e911b222a79ebed85187d0f070f362aa11f23e4eb71ca50ede1e28a9dbb7f7",
+  "patchSha256": "d267f5891547e69ec9a8e1ddd3937e19b27289e0db9e935baa0ffbfd29064486",
+  "files": [
+    {
+      "path": "catalog-data/automotive/griots-garage.json",
+      "beforeSha256": null,
+      "afterSha256": "cbae3053e02966cd68bec16a93ad48956d90c570402ef44a765b2fc79c9feca7"
+    },
+    {
+      "path": "catalog-data/automotive/meguiars.json",
+      "beforeSha256": "f154d18c032b5c856d0f4ac3a001c8088e48630c030ef200c923116282d8d76a",
+      "afterSha256": "f09be8291dc63c755b7b95413a12443627810f6435be23472b90dc08a861bfa6"
+    },
+    {
+      "path": "docs/griots-garage-detailing-maker-correction-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "39207e938243013fc296165d1b3cdbc6db662df233b8828ecd684b566c3e0e25"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "6517ff42bc78f8bf92e54713d4413b82e582aaaef4b3445f0f8bbbf9548a9b4e",
+      "afterSha256": "280d481f407039c7137dbd7a30b19de884ec7bd6a24f1e473fce26b9499a297a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "fa40798e0410776ee051459471670b8d09c0e5fc87829260a9ba062b6936cd9b",
+      "afterSha256": "7b0647806c8624b07d7e1a03ecba0b2a198ce1194104434bd7cef80987ddd84e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "1c2a0c0ab5d042080eef0dcd988efee5bb40edd0b0d6b749723de8100a1c631e",
+      "afterSha256": "9a062f2a4ed029af2ddb60776224397cbd2f7403123f4da5e584bb3124c5e5d0"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "744b06e752b416a934ea50dab5d0a47ed2feb39c607910eb1f6ffd7daf1777a8",
+      "afterSha256": "cfb3ffcf34a62fe00ad0e5c5af8090174497a8a0b0df45c90db2dbdd42fae155"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3375605492f13158c0f5be251ab24fd2608ab2e84a91b9ff02f7c5f8f97aa1d4",
+      "afterSha256": "ee756f770ca129cdc987c9acf889c99b9ae151e7c7a12010d6402e0e08cb75a8"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "ee3aa2344bf1820191b26da9eecd0e7dd3e5425e3082458cdd84e6bdc37a3335",
+      "afterSha256": "e1423797050a645d773b196bfb7ccaf7d1c79b0da04a85ed40da099ca014fbc4"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "c6bc22f946d7bb683df6208e57c22e700a4af64da80041f122d44a158e3c2aeb",
+      "afterSha256": "8a2b573d5e7d8cc09f39832c7d5f0855fca46d3e705000544dde4665c7a5af8e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8af54b0a4378cb2e5d0cd8e9e4b4561a8bb98b2d5f96db16ff7773aacd5ada70",
+      "afterSha256": "2d68c947ba72da1144d61b6016bfebc370278717551bb03124447fa8acacca35"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "fb48d66ef7a44dcf4ee37e861b94fe7e9e4a84d4ed64253a480fbf02c3fd82c4",
+      "afterSha256": "3ab5a0b83715cd2efeeb1d4b8be2a17b479697255af7ba4052d4a6aa8d0e9aaa"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "33fc47feafa8e3234f08df011f568ea3f39e772e9b408513b57f161b03e7b629",
+      "afterSha256": "1ee4721989bcb9e7793e126d3dd1eb8877d5a3a88393fab7e546524177372876"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "0e7dc727aa484623a53cafe31abad0af91cd81dd4aae431d1d02fa294efe9021",
+      "afterSha256": "8b90e8f24c4b290cdf72e305c0f9bd4b150e715ff69029147f9e8ec56647ee16"
+    },
+    {
+      "path": "scripts/test-reviewed-detailing-maker-correction.mjs",
+      "beforeSha256": null,
+      "afterSha256": "aa034a9f9c7cce8c061a66097126836d1a3d202eaebaeb564a73161112ba651c"
+    }
+  ]
+}
