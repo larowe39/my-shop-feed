@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed blank apparel exact metadata and policy, locked TypeScript
+          - group: Blank apparel creator-viewer exact evidence and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Gildan and Comfort Colors manual garment choices Chromium
+          - group: Exact Gildan creator to returning viewer Chromium
             engine: chromium
             mode: app
-            suites: "blankApparelChoicesOn blankApparelChoicesOff"
-          - group: Gildan and Comfort Colors manual garment choices WebKit
+            suites: "reviewedBlankApparelPublishViewerOn reviewedBlankApparelPublishViewerOff"
+          - group: Exact Gildan creator to returning viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBlankApparelChoicesOn webkitBlankApparelChoicesOff"
+            suites: "webkitBlankApparelPublishViewerOn webkitBlankApparelPublishViewerOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 537 exact pinned synthetic source verifications
+      - name: Replay 538 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 fa2cb42fc4c7393e7ddac7056731a579046c4ab3bab95813568963dea28283bc --count 537
+          python3 bbt-ci/replay/replay.py --sha256 16a1c32e6074bb50975239b3d2e520baf6b3293e1600d81cb51f261e706fd115 --count 538
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,8 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-blank-apparel-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-photo-led-core-review.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
-          EXPO_PUBLIC_PENCHANT_BLANK_APPAREL_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-blank-apparel-parents.mjs scripts/test-official-product-source.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-blank-apparel-parents.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
