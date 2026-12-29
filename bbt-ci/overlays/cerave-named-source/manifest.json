@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "4b757bbfc88fc0ed24e71674875f445e6b415f46",
+  "baseSource": "f64eda6f258efdb2034f604d0c4602b821398af0",
+  "baseOverlaySha256": "a1e485ab4570c893e1600c841082f8d0844636ad0894d7481fd3b035be4456ea",
+  "patchSha256": "449209122d1169900f3a672ccf9da06803568bfb2fe33cc2db99909e4ee85a13",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "ce3e0781a4208c5dacf03ce702626566c873e0709f0b6f0c1c6f918ff032115a",
+      "afterSha256": "5ee45b9e7b99dc16d4ecca0390864ebd003ea3966d0ecf5809f8f8023e5b1cd4"
+    },
+    {
+      "path": "catalog-data/beauty/cerave.json",
+      "beforeSha256": "7c54d8a7f24b991094ba1640729a511dfa2e5b767c7feda4158363a6e347e963",
+      "afterSha256": "ff12394c96aa924dbe01dd4ec19b74472ed57a686050d846a149901fb3304850"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "32f56817039e0c8c5866fd452036536fec2037faca4ca689ce13e704bf1f7995",
+      "afterSha256": "27cc440e552877d54fb8d416516a0856213984bce3de4caab461837152cac648"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "05c42165b507b501565fe239ca322fa35c89ebebfb5e1697a89fca78f8bebb7a",
+      "afterSha256": "7485b131fb95e470318d3e7bbbf04f7d36a833ecd644ea962e7b0b796de7c48c"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "3f7784a843269239cda904e4a9e707f7fb4fa32160e4729b88cac3f8a36555ac",
+      "afterSha256": "5faf1914ea390764b9fa97292cbdfb661010f76808827ffe09d4b141d992bb7a"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "0d3d6c3ab3ade1dea5319709762f145ed78f4dd695ece40c8cfc772fe9a0d14a",
+      "afterSha256": "b642db94a57583087c9fa3d7b290ca599f6d8097ca99aa9c6322b8ff3d3903f4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "cc5389a0b1a4e7a8cef9744aaad80624b204767c409f0fc9cb930cdff947a9ac",
+      "afterSha256": "0d8417b4d9af16a755c1727e0a2d202df43ee4fb1c37cd5d2a2c96c76f915cfa"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fd4c546ed942809f9ee91c01355b75fee425efe5ebc0e1c9221ac069392bed71",
+      "afterSha256": "beb0e5002b381d7a323aab0aa6e2a6e6efe080a853b24d4e8ef2edd5abb71ea0"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "53e7d7f3fb280de1827d635172f77ecb50ab41783155be6a7fee481a01f33b2b",
+      "afterSha256": "0e3a1121c6ac0720d475dfb00d099a21c001f57c5d9546a58df5f806ba6e2ec4"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "bb32ff6864e462b57a70d8a5ecb8104f1c03ad901b300895bb5cb47e877c5e51",
+      "afterSha256": "e3694ae21d29fc5aa7f37f31364cef7e369321622f038c1938208bc3ed03e1c9"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "9fa75a51323734ded3e0972c216a4b21f8a7978702d20fe4e5e4905aeae51e4d",
+      "afterSha256": "43ca7dee16971ce82ee5835aefd4163d814ffc2cbdd92170c8d42505f9316840"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c680a0ffba29e43d4afcb7abb35d1bb8a3bcae835c01077886a3814ea3742773",
+      "afterSha256": "2a4aa3e8399ad1cc2a221afe4c4bdd5fbb497495446f64499aa2437688f3d23b"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "43f3de4623571d3f7d301cc8b5e28f5a74a09c628505d2ebad8a263188cd28d8",
+      "afterSha256": "1b8b25fe03249c95a844988bbfe3444aeb7efd48f053b5e4457b4cf45555acc2"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "3889a4a1e332007917eaf0fe1ace2fbd0d9950b4b8c2fd8a130afdd75c767bf5",
+      "afterSha256": "68d77ac012e8af5186b5db342e2af998fcb68dbb5d3883485adfd8b98abf21ad"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "9f428420c424e74349a4c07bbc993842e22d174a2c6d80c4061ea38f59574d9e",
+      "afterSha256": "25bf8635404d2a651c89d1f45e44ed3bf171bea0e8b2f0040c038dc766cdd25a"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "eaaccc6c6fb5e5250e3d897139b75b4d6c783c733286786a24f14d59b4be8cec",
+      "afterSha256": "4d53bbde6d5060e8373c6b2de8330c339a7496aa2f897e441a75192b81667d2c"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "a133d12f0ead88434fdfcbd847a4fe636ff9ec9b89c555f951066d615668bc3b",
+      "afterSha256": "3e30eeb29f5386386bef3d7f8ae2060e7f3e46df919a06e43398302b6696b598"
+    }
+  ]
+}

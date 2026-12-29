@@ -22,9 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete offline pilot artifact reproducibility and tamper rejection
+          - group: CeraVe named skincare creator viewer source-on Chromium
+            engine: chromium
+            mode: app
+            suites: "ceraveCreatorViewerOn"
+          - group: CeraVe named skincare creator viewer source-off Chromium
+            engine: chromium
+            mode: app
+            suites: "ceraveCreatorViewerOff"
+          - group: CeraVe named skincare creator viewer source-on WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitCeraveCreatorViewerOn"
+          - group: CeraVe named skincare creator viewer source-off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitCeraveCreatorViewerOff"
+          - group: CeraVe exact source boundaries and artifact reproducibility
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native optional skincare source consuming code
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 408 exact pinned synthetic source verifications
+      - name: Replay 409 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 be8f13eae0a489a640993164a6dfa6c6cfea570c4639b8bc43409d82b177ddab --count 408
+          python3 bbt-ci/replay/replay.py --sha256 a3173c9e35232c661d846ebf444786f69247a11e7c885446372ea97ade0e1710 --count 409
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -55,12 +75,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify standard catalog check and independent artifact drift rejection
+      - name: Verify CeraVe named source with locked dependencies and both gates
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-fashion-readiness.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-local-personal-care-barcode.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
+          EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -199,4 +220,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/[id].tsx" app/sign-in.tsx components/RelatedPhotoWall.tsx lib/authReturn.ts lib/relatedPhotoWall.ts
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts

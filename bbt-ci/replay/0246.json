@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 409,
+    "name": "Separately gated CeraVe named skincare parent reference and creator viewer",
+    "shell": "bash",
+    "scriptSha256": "d7e14832ff86721901c2d36325f113e3ca4bb4515489778d803a332df6c165f6",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cerave-named-source\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"65afc1cffa672579e4d69fcf5970d3b71a87331b9683ccb36f079e023a64ddfe\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"4b757bbfc88fc0ed24e71674875f445e6b415f46\" and m[\"baseSource\"]==\"f64eda6f258efdb2034f604d0c4602b821398af0\"\nassert m[\"baseOverlaySha256\"]==\"a1e485ab4570c893e1600c841082f8d0844636ad0894d7481fd3b035be4456ea\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"449209122d1169900f3a672ccf9da06803568bfb2fe33cc2db99909e4ee85a13\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/beauty/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Separately gated CeraVe named skincare parent reference and creator viewer.\")\nPYOVERLAY\n\n"
+  }
+]
