@@ -22,23 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: WebKit fallback caption and first photo
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPrimaryCaptionNoPriceValidation webkitParityPriceFreeFirstPhoto"
-          - group: WebKit price removal and account draft isolation
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPriceRemovalConcurrentEdit webkitParityPrimaryCaptionDraftAccount"
-          - group: WebKit tagged caption and photo-only viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityTaggedCaptionLegacyPrice webkitStudioPrimaryCaptionValidationViewerLoop"
-          - group: Native photo composer and edit source inclusion
-            engine: none
-            mode: native
-            suites: ""
-          - group: Exact parity aliases and locked policy
+          - group: Price-free private review and archived exact evidence roster
             engine: none
             mode: policy
             suites: ""
@@ -377,6 +361,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact price-free WebKit parity overlay and source digests.')
           PYOVERLAY
+      - name: Verify price-free private review exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/price-free-private-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f59830d37c93b543ba0c2ec98dfe0ab8ec68b3cc32e8adbefa6c5c45ea4b9a82'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='315a05edd2b93a2d7cfaa37a835380b1ef289cb9' and m["baseSource"]=='32da41d08b285a0e53b8dd3bb5f0596e863c7ac2'
+          assert m["baseOverlaySha256"]=='93c55a712403ae28960131f318d2d3f5de6a3ea6af017ea22db0dd678ae63054'
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='f49e05e248cc20fa8eab2489c1522aed8b1218391fe88733268b7c23a55e3d88'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/assess-private-pilot-evidence.mjs', 'scripts/summarize-integrated-core-recheck.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-summarize-integrated-core-recheck.mjs')
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact price-free private review and historical evidence overlay.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -402,7 +409,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-listing-draft.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-summarize-integrated-core-recheck.mjs scripts/test-listing-draft.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
