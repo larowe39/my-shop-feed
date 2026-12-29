@@ -1,0 +1,168 @@
+{
+  "sourceCommit": "871e420c8b8917cff2a4e1d6e470ee6e17c0e4fd",
+  "baseSource": "bc7d426eb37cb0d00ebcfb4b7fd3b64e0a11e430",
+  "baseOverlaySha256": "9e72ef63386a2173d47c66ec08f220708c1fa3a8d7f6c943c5a1e732025abb68",
+  "patchSha256": "654d20bbbd4bbfc35592028c3e7b3dfa980669af895b696696eb116b8d004065",
+  "files": [
+    {
+      "path": "catalog-data/fashion/hanes.json",
+      "beforeSha256": null,
+      "afterSha256": "ad384f855dd915fa72e7eed9bf382628f1cf7ceedb746fe96c92f9a8d505cc42"
+    },
+    {
+      "path": "docs/hanes-parent-style-sources-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "7a71c1e7dab33cb7abae73530f4484bcf8e576ae809b6bf7e7958f4f7d9a1dc8"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "ea1524fe7f1ef3d0e54c6e8593b14177f64278e17533420898d18b88ba5efd34",
+      "afterSha256": "496355b05187b3463407e0ec0e5058a33c25673888d857a5e6dbe27cbc0b89f3"
+    },
+    {
+      "path": "lib/reviewedBlankApparelMarkedStyle.ts",
+      "beforeSha256": "9b5fb919900399eb40e4ba4e21bd1ac67cc28958c4492d1d39a14ff228da741d",
+      "afterSha256": "9655a24444de4ebf7c7bcaffb58b2445da0560ef77633f4c1679b3e8e083d66c"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "787048cceea9ea74dd672dd6af93fae25e4b999003279208dee7a5d22e36dd57",
+      "afterSha256": "e5f6908fa262de75a24ba584f1cca8e5d1c34eff251c70ef00f8f36696389883"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c4c9e9f73a617c01956b96a5043db876ae133961b032be348853132453691774",
+      "afterSha256": "4513b7cb5d212b14fdf90b47ad1bcf3865e062e8c56cec1ab87a01b5c8d9ac54"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "a1d02f85270a42fa14ba177f3767b7f0cca3d8630be1d465ec3285a05946c15c",
+      "afterSha256": "1a34cb503bab6f08e5abf90138066bef2f785a53a72c52d8f88e627ac38700a1"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "5898c91e8d7857b561577e999f1577f8574fd78fd30d34456dc6939ccfa3b921",
+      "afterSha256": "c7198f6c4f2bc9ee6cee6da02722479d0e716481bc94a5ea90814bc02d64867a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "b7b67c209f0277e44e777d845cf3e2c05fc2edc3c195f947972b2a967228b995",
+      "afterSha256": "192ce45a475e57c331ae20d089b3f2111259d43faa4f844baf0ef7e1a3fdf5a4"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "4211c20c49349a30f79476f312272fe30efd05e1bf798dd2b30ba7855119772e",
+      "afterSha256": "c67965be757889358f6af517451b8f0b534d1c86c0ec3a3fefa555e5c01786f2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "2f2672f4b2032a9e813daeeae7ffdbaf9b495125860d5daa71749ee71d956b21",
+      "afterSha256": "34a772566e5c51aecf537dde9908a5e39e577ebe2b2b84285a734ee9ac59ecf5"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "96098320a3e8eb56e9149b7fb6a371ca6756075da4e3847a12473acecb17d448",
+      "afterSha256": "139f934631f1214ddd667a6e3c10aaa81a5e055acc48b2ded7818dbd42d4a772"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "653906cd211e612d2d640e4bba4223f7198dc50ff38ef2f23da55d83dd5a96eb",
+      "afterSha256": "7a36144009c4e943d6eb3772e9d52f75c1510d351e7016d180d130415bfc1785"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "17526689cc11f46530ea6c424a607f6c094cd552cc555b6d599026259a57b8e3",
+      "afterSha256": "04872276448797220325aeb00c41ca4a9b6feca90a51eb775616dff49501b5cb"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "0f7cd1ead47e0de72617f390c65ba98a2476d18ab7abaf0dfef2d433ff823731",
+      "afterSha256": "6fbd5262f6901207fb75b0044262756600e9912a7e2ed300ed4e510efcb69a87"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "d291529f870b806c5d542f6ec5832dafde478638c3e0bbf7d11e8fffd13e606b",
+      "afterSha256": "f422d692b1090e7a3143c97d47c13cf2a0b352670386e5102c31c4727bc544eb"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "189914b592c117aa85044b46f3fc8e32ef74cdf23c4c966cffbf734949c4f5bb",
+      "afterSha256": "db2643f82fb2dc56182d9c462ce2a541e6f0cc0358b45f8ef5992d8df75c97a7"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "73918359a8e0bc597e2601e9ee88a5d62855d086122b963763ebb463e98c0078",
+      "afterSha256": "90609f18b950e8318086447844a624838412e2a9845d5cb4cb0502e42ca8ea78"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "326792c5b1d8b437306069699271dcaae44e988879b75bc169c78d19f7c9ec0e",
+      "afterSha256": "9b1c8ca9b3dc1aa45eb9df25008621c7760f7ae2ee35343595ed0969b28a54fe"
+    },
+    {
+      "path": "scripts/test-browser-blank-apparel-marked-style.mjs",
+      "beforeSha256": "5c5ad3d4cfffe307e6596e717c6471d487a38eacd46aa856174dcd1c582fde18",
+      "afterSha256": "a2fecec159283d064164a44097edeac0da172697a17ab0e9df3f644095791d4c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b5d3541bda21e682d5fa9d2d63e76e9db15fc8609f8aa05369853b63d8ce9c1e",
+      "afterSha256": "e3dcf71c1351bd3c363ca7a8872fe1bf26901968b903e8893fdcb5ce6f11cc3d"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "367c60eedb299ad2ac257a89329424ecf559d86ad4cca60dbc7a3ca1485736d9",
+      "afterSha256": "76a40da35daeb173153916b42ad417205d7e92985963a4bec3d9d10baa7e7a85"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "6be45f448238d25bc1978fc9a751841dceb527b19e3bfd1a8b8b125ad802fd07",
+      "afterSha256": "0bc8e239dcbc7ac34d5649ac07285bc84c270c80ed795d8045dc19ca76b11235"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "fd2fd3d0f41d245f9de7a791069a5bf67ce1b0dcb83e0651e2de238cdde988c2",
+      "afterSha256": "c11fd5237423fd00c4109a180f2bfebcc7dd250cda51d7b0f2d895441ffa8ac4"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f66bc3798fe5df77973a507845f1c201f97569658584550d0ef225cd146f7268",
+      "afterSha256": "e6726a336052809791ef4d6a23158a4e40171b223212947148f28080dc6e1253"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "625f375092a76631fcfb00af70003cfe16cf4462745244bace2cc360b41a7de9",
+      "afterSha256": "8a16d960465fdb42a8878d2ce3ceda2904ada57764cda9f76ce1de54fa301d6c"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "d9c2ec981b294aa4713a4c820b1ec80760b5f84bd5783919cc5418e8d2df2242",
+      "afterSha256": "daa6e761f23e225c2aaf58721797f8d2c2170be86c6bbf410465411d497fe3a6"
+    },
+    {
+      "path": "scripts/test-reviewed-blank-apparel-marked-style.mjs",
+      "beforeSha256": "1db62043e9f1dd10eaf71b11f532a9075c74df3e0c285c05de3073d5f325ba1f",
+      "afterSha256": "f8c563f823e5381c211995c2b2aefb5f9ef5f0f17fdd7e6652e17825be1af02a"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "e0685846d0533f653245a6dc2b0bcf7295b6c7f4376a78de44f49219a37dfd15",
+      "afterSha256": "ac4576918dc634bc730e0b70b106bd30b61390d193b7b032c559791d25ad30ab"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "f7cc10e6105ec5dbfa5124a11c4728b3d3969b44662db44b0fc1c989f23e0418",
+      "afterSha256": "f599d2f7c06f4e02189f7d0264f7d2b946f8d1b9a9e86e671aeef955c054c9f4"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "325dafaa9a430c357789f338bf3fc4fb299176986a07a65d2951f212b1b73fbb",
+      "afterSha256": "8cc962ec00f1634706e59f222712174a7fa6aabfb1f78194bff4d208bdbe5e9c"
+    },
+    {
+      "path": "scripts/test-reviewed-hanes-style-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "eb9bf2372a8e3e97287337868310407d2c30463010407823d0c841bed9c172d7"
+    }
+  ]
+}
