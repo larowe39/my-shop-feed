@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "c3469af74646b568fbc89f855576f18d7acc34e6",
+  "baseSource": "538afe1cf62997372c45a394368bcf8b1bcdaffa",
+  "baseOverlaySha256": "edbe07f2a15b10e40cf9a490299f4f35acd7064c43df05aa07adcc30568eac94",
+  "patchSha256": "7711907693805766476b94f9896b460dff148ca51153cd46e75a3470a0803a91",
+  "files": [
+    {
+      "path": "lib/localPhotoRecognition.ts",
+      "beforeSha256": "a465433a89a357944a364ecfa400399ba6ef31566544ac2b962d9738f17a0508",
+      "afterSha256": "7d20f7eba465b7473e87dc59f8f07f761b52a0e1826ad312b4c8977ceb2b8277"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "e3a00ec8031ca03da5e0150398a3952012c29ccc21bf4f5dac7148d397f8beff",
+      "afterSha256": "06959d71d546379c7e2fcbef23b11409f0b7192648c3c3dfd89ca934893740d8"
+    },
+    {
+      "path": "lib/readLocalWebLabel.ts",
+      "beforeSha256": "7ee082131966ad7f8b17b28053845ff7df707d81c3cc429f20d9ebecc72cd5bb",
+      "afterSha256": "9baf6a2390576f46ae7eb4838deff5d7f741b758149069ff2ec60f9637e9ec43"
+    },
+    {
+      "path": "lib/redPrintedPairPolicy.ts",
+      "beforeSha256": "bbf4aa9e9a68cf73db740435946ac830ab4ab4eee8592977a4c9010912124dcf",
+      "afterSha256": "b0c041b128992eec70a5eb7a937b42731a95895e2461410055653de3a7ea256d"
+    },
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "99353c018649f760daac07397a1003d7fef29274a5ac14ec53a21b771736b7dc",
+      "afterSha256": "1fbe0d31f6b72acb8c0665adf26b4d95f9fc1442ef9e27e2ec33724e019fbb7d"
+    },
+    {
+      "path": "scripts/test-browser-large-png-label.mjs",
+      "beforeSha256": "1b440a1d173c446630fe1697c123ef7949571b819c9abb527eba21cc51d3d336",
+      "afterSha256": "f2ba17db864e44ffb55c94f04118ecf50fad0d043b7588bdcb12a9ecc5a099a0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "daef2160d1e5930b7dc605a14c1ad3b7e4623b6cf0f147677cc8279c280d284b",
+      "afterSha256": "61765e7d894f89bbaa7b6966ec3ee93f22e11a434367b4159feb79fa946352f4"
+    },
+    {
+      "path": "scripts/test-local-web-label-input.mjs",
+      "beforeSha256": "d3ee5d09264c24d503597d998a8d3a1a5e33104dc6c26d43225e3dff4a03e50a",
+      "afterSha256": "2c0a5030fb0f0b121ace1e96e3deba280a37bd86c52d9483a9b1f0cb680917b4"
+    },
+    {
+      "path": "scripts/test-red-bull-spaced-label.mjs",
+      "beforeSha256": "e7962ebcc2b95db8ea1da8c1116e0cc0ea95c3fcf39c8c1e295a2e9b2ed3feaf",
+      "afterSha256": "71e3e58f6aff1fff4cec77cd515e6198fed9ffdbf8f4744b41ce02a92de2cb6a"
+    },
+    {
+      "path": "scripts/test-reviewed-drink-printed-label.mjs",
+      "beforeSha256": "1db312caef3deaec41684d4a7a6ee8face83d17c3a274e0a72a421d119e5a2b4",
+      "afterSha256": "f4807e0148b4cbcf1049cb23e79fc521b0d6439a93d00ec3f1a19f0a4beeb497"
+    }
+  ]
+}

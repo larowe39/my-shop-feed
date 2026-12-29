@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 474,
+    "name": "Preserve complete OCR geometry before constructing adjacent label suggestions",
+    "shell": "bash",
+    "scriptSha256": "85ca031c8950a087b02bbcdb6486e5c3117245413b83d781fd87a07ffcf21013",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-label-geometry-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"fe1e998f5ca905bd712ad5483901ebfb49e76d7c4d6f0fbfa36478659ce3239f\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"c3469af74646b568fbc89f855576f18d7acc34e6\" and m[\"baseSource\"]==\"538afe1cf62997372c45a394368bcf8b1bcdaffa\"\nassert m[\"baseOverlaySha256\"]==\"edbe07f2a15b10e40cf9a490299f4f35acd7064c43df05aa07adcc30568eac94\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"7711907693805766476b94f9896b460dff148ca51153cd46e75a3470a0803a91\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Preserve complete OCR geometry before constructing adjacent label suggestions.\")\nPYOVERLAY\n\n"
+  }
+]
