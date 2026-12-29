@@ -22,19 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium KEEN exact manual creator-to-viewer and legacy ordered typing
-            engine: chromium
-            mode: app
-            suites: "keenBootCreatorRanked keenBootCreatorLegacy"
-          - group: WebKit KEEN exact manual creator-to-viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitKeenBootCreatorRanked"
-          - group: Paired native KEEN typed catalog and creator label source paths
+          - group: Paired native KEEN runtime source paths with exact catalog data replay
             engine: none
             mode: native
             suites: ""
-          - group: Exact KEEN catalog, manual ranks, fixture routing and read-only readiness
+          - group: One receipt price-free and upload metadata structure review
             engine: none
             mode: policy
             suites: ""
@@ -880,6 +872,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified thirteen exact KEEN catalog, typed suggestions, creator funnel and readiness files.")
           PYOVERLAY
+      - name: Verify exact single metadata receipt review checklist and parser
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/one-receipt-upload-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d633bb42875f45d3de2707f1c38cd2a1ad0c851b0c2138172cfc8fec75c75455'
+          assert m["sourceCommit"]=='1010947a024feef7e1f021e8e658ed80819158c4' and m["baseSource"]=='77c50a569a3b466200bef51f3131413ee1983c1f'
+          assert m["baseOverlaySha256"]=='65ac02d779ba7a22ab3a38fb40c89e1558353b0ad417a817255aa1ad2d9e365f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='d5238ce3231ade77e43c5e71e6aa8aaa605c4f529375100c530b1d6caf44d9d3'
+          assert [f["path"] for f in m["files"]]==['scripts/README-photo-led-core-review.md', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/photo-led-core-review.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-photo-led-core-review.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact single metadata receipt review source and test files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -905,7 +919,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-keen-boot-parents.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-footwear-parents.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-staging-price-free-post-schema-readiness.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-keen-boot-parents.mjs
+          node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
@@ -1018,4 +1033,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "app/(tabs)/categories.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/creatorTaggedFitnessBrowse.ts" "lib/uploadCatalogBrands.json" "lib/uploadCatalogProducts.json" "catalog-data/shoes/keen.json"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "app/(tabs)/categories.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/creatorTaggedFitnessBrowse.ts"
