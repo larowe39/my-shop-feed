@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 428,
+    "name": "Preflight exact reviewed catalog fingerprints before dependencies",
+    "shell": "bash",
+    "scriptSha256": "18f0c6c50060b4dcfc2f4d1da834f7d3b543baacd4aec896a8c9de000d3698ee",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/catalog-digest-preflight\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"511bb925cca68da689ef129f83b137341c277d45f67b4c29764c411771ccdc5b\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"9536ac7336d70ae6f09b85e20cf8d1648d8730d4\" and m[\"baseSource\"]==\"a234623c32bd888bd476af2b8f7a52cbbdd228de\"\nassert m[\"baseOverlaySha256\"]==\"c8f8af260aed020b51911dfcfee41ac39076cabef8fa55e00a708aadfb6234fd\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"b9f3bf8a8858520dc9d7dc1bf09636f0ab549163c72e87b5d123dba477b9362e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"docs/reviewed-catalog-baseline.md\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Preflight exact reviewed catalog fingerprints before dependencies.\")\nPYOVERLAY\n\n"
+  }
+]

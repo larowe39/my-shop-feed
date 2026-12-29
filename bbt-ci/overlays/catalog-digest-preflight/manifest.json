@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "9536ac7336d70ae6f09b85e20cf8d1648d8730d4",
+  "baseSource": "a234623c32bd888bd476af2b8f7a52cbbdd228de",
+  "baseOverlaySha256": "c8f8af260aed020b51911dfcfee41ac39076cabef8fa55e00a708aadfb6234fd",
+  "patchSha256": "b9f3bf8a8858520dc9d7dc1bf09636f0ab549163c72e87b5d123dba477b9362e",
+  "files": [
+    {
+      "path": "docs/reviewed-catalog-baseline.md",
+      "beforeSha256": "a09b66a3a48581c2b18dd1647c3323ca804914822660a639faa22ec2a312df08",
+      "afterSha256": "43392296a5374a838dfe6706d7046aaddf9b4a50f3e79e0af4edf267bb716b97"
+    },
+    {
+      "path": "package.json",
+      "beforeSha256": "c8f41434e7d2530d307bf554a9bf4ccb6f27b8ee29db6e1e71827cebb65f4962",
+      "afterSha256": "4108520d957481252fa7e00e5755ca5851dbe1b86802f58661a460cc5b308568"
+    },
+    {
+      "path": "scripts/check-reviewed-catalog-digests.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0311e630fe0c7f0bf05ebb7a5804847d8704c6815255b3c62ecd56bcb701be34"
+    },
+    {
+      "path": "scripts/lib/reviewedCatalogDigest.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b5d2a3ef23f7bbeece03ed4e0476419e4cea43ba503c2165f2c0bb5e22835401"
+    },
+    {
+      "path": "scripts/reviewed-catalog-baseline.mjs",
+      "beforeSha256": "48e60aa245a37ef0107be6cd704a10b670b7a333b648f1c31a0c4b73fba0a89d",
+      "afterSha256": "c7043112f464f6200ccb16dd8906cb7edf9fd376010e9e3f0d9e54230a90c95f"
+    },
+    {
+      "path": "scripts/test-reviewed-catalog-digests.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6e45e8ec5a2c8460db32221eaaf547e1cce6253d5774c79b0df24bfef052995a"
+    }
+  ]
+}
