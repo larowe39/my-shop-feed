@@ -22,18 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Verified setup feedback separate-window report and private DB policy
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Actual signed-in setup feedback to operator count-only report Chromium
+          - group: Legacy creator upload price-field audit before removal
             engine: chromium
             mode: app
-            suites: "setupRecoveryPrivateLedger"
-          - group: Actual recovered private setup feedback to operator count-only report WebKit
-            engine: webkit-container
+            suites: "uploadValidation"
+          - group: Tagged photo-only composer caption and no-price audit
+            engine: chromium
             mode: app
-            suites: "webkitSetupRecoveryLedgerLostReply"
+            suites: "taggedComposerCatalog unlistedPhotoOnlyViewerLoop"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
