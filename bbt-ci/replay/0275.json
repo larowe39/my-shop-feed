@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 438,
+    "name": "Bound local label candidate expansion and preserve manual retry",
+    "shell": "bash",
+    "scriptSha256": "b48e6317c7672ad81c3a03fdf6da8aea9090a828918bbc830653521895425862",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-local-label-evidence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f1d33aa1481e0cbc632e4ffe5e8c33398db6d2a1f323f4b4cb2285aa456a40dd\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"40fe95dae4432bd6bac924ee1b0110a43ca28977\" and m[\"baseSource\"]==\"88b19f94dd67a794690fbc2734dee4aac71a1729\"\nassert m[\"baseOverlaySha256\"]==\"08b7e76009012e0e44edca5269f5ca0e5af9de446e80f15ee499dd0b47e8fd60\"\nassert len(m[\"files\"])==10 and sha(patch)==m[\"patchSha256\"]==\"0364fe0a50fa9f202663dd511ec7d08115637d4577edfe99c865f59544147ad9\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Bound local label candidate expansion and preserve manual retry.\")\nPYOVERLAY\n\n"
+  }
+]

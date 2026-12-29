@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "40fe95dae4432bd6bac924ee1b0110a43ca28977",
+  "baseSource": "88b19f94dd67a794690fbc2734dee4aac71a1729",
+  "baseOverlaySha256": "08b7e76009012e0e44edca5269f5ca0e5af9de446e80f15ee499dd0b47e8fd60",
+  "patchSha256": "0364fe0a50fa9f202663dd511ec7d08115637d4577edfe99c865f59544147ad9",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "3a1abf12b19c31b89e3f29bfa32ceee566dbf9b1a81d661c8c619723d85f3096",
+      "afterSha256": "b56c87440320babf90b3ad6d16e59b0d5c41d0eff8593cb7626f8aeb97629970"
+    },
+    {
+      "path": "lib/localPhotoRecognition.ts",
+      "beforeSha256": "48de01e901a59795e687548273553a2a7b3ed5ba115ff370ad1eb75d7d490454",
+      "afterSha256": "a465433a89a357944a364ecfa400399ba6ef31566544ac2b962d9738f17a0508"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "ff766813de9ac5d66840b8c2c6f4766503daeeba9e719ab582deb4c0724680d8",
+      "afterSha256": "1aebec3cc34047a9c474395db848ec3a96d9ca1e24fae2376a946725ee4bd7c0"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "73bb3ce0d0c62d0d957098f49e9f655041d6aa9baa5a2bcf3255e36d5c7d0867",
+      "afterSha256": "a66ca79ea1ba08936945aaa6aee535235424f5dad599cc1ce6355a344eea5946"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9e9442cb224efbbbcf1307b64d182f64a7f8c904b5525302ef2a8fd1a211f9b3",
+      "afterSha256": "e6a45382be5a5603eb8d4386ae70375f61e24e08c9ce1d5806ab6bee338fb40a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1ee23a88268ce33494fd22535911af7061b4f612667bfea7ef73c6bff0b63f69",
+      "afterSha256": "57d78a3b71d02177ddc6b2a9e745aa071d354d30829b9af9189dd36a14cca02f"
+    },
+    {
+      "path": "scripts/test-local-photo-recognition.mjs",
+      "beforeSha256": "f943aa92ca0ab89042bbce8f8b5520a1085dfe4de08292f3fc642308d4ee505b",
+      "afterSha256": "09e96b22d7db657bc9a82455a6207e3af1219e2d3951d2c6aa06365adaa739ea"
+    },
+    {
+      "path": "scripts/test-local-web-label-input.mjs",
+      "beforeSha256": "4c8ace5a47afacaccf6f312dd6314937b280740c111e04c4dc86e86649f47f7d",
+      "afterSha256": "d3ee5d09264c24d503597d998a8d3a1a5e33104dc6c26d43225e3dff4a03e50a"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "1b674318be2bea116862e1016794b4285bc526d6b873829649cec0e174a23bd2",
+      "afterSha256": "299ddc45c72e9f0ab6c4eab8cd956bfe2d1841463e52370952ead0660b5c433c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "973b0ccccfdfe218cf4fc57d680a004cb05c7726cf131b363ad69ee6920d09e8",
+      "afterSha256": "0ef9edd5448a4865201bcc21d97bf619caf06d88a40b09a7f824c98532e1307d"
+    }
+  ]
+}
