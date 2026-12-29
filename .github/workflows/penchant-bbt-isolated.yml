@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected local manufacturer model exact policies and private review boundaries
+          - group: Calibrated selected local model fixtures and policy
             engine: none
             mode: policy
             suites: ""
-          - group: Bosch BISSELL Canon and off locally selected models Chromium
+          - group: Calibrated Bosch BISSELL Canon selected models Chromium
             engine: chromium
             mode: app
             suites: "localSelectedModelBosch localSelectedModelBissell localSelectedModelCanon localSelectedModelOff"
-          - group: Bosch BISSELL Canon and off locally selected models WebKit
+          - group: Calibrated Bosch BISSELL Canon selected models WebKit
             engine: webkit-container
             mode: app
             suites: "webkitLocalSelectedModelBosch webkitLocalSelectedModelBissell webkitLocalSelectedModelCanon webkitLocalSelectedModelOff"
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 552 exact pinned synthetic source verifications
+      - name: Replay 553 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 0010d6bf4f00da0847727feaa23bc55a7b5415dd56bbd49ea1ba83f741a1a88f --count 552
+          python3 bbt-ci/replay/replay.py --sha256 5124239198fe56ff8b6acf8cd42380a136f1a3c083228f7183192ddce43424a7 --count 553
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"

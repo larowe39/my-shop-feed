@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 553,
+    "name": "Verify measured complete marked model fields and synthetic OCR receipt",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/selected-model-calibrated-fixture')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='6b7a419bf53e7de189e9ef5d7f5465039e4218c7f529ac03136acb2b070ec0c8'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='fbbf950538b7dfc3ff0f60dc3afd973f68ff8540' and m[\"baseSource\"]=='ff0e85e520a68518f5fceb2290e0a501ae67d268'\nassert m[\"baseOverlaySha256\"]=='cc4566ab6c0b9ae18214827ce4f5c2e965b95d886d34be3ee987054ff9570129'\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]=='bb6d397d436dfe31a7037c084a9bce2e61bf6bccd561c302789d40c317073d38'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-manufacturer-model-text.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify measured complete marked model fields and synthetic OCR receipt.')\nPYOVERLAY\n",
+    "scriptSha256": "7c0780c938c7b23e90265430d7354b430b48cf09ae91ea45070816535e3a5ca6"
+  }
+]
