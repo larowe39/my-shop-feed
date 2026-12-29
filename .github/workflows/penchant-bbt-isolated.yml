@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bounded setup state receipt policies and types
+          - group: Setup gate interaction isolation policies and types
             engine: none
             mode: policy
             suites: ""
-          - group: Oversized setup receipt recovery and original listing Chromium
+          - group: Oversized setup receipt and inert background Chromium
             engine: chromium
             mode: app
             suites: "setupOversizedResponseRecovery setupOwnerProgressDeadline setupOwnerCompletionLostReply"
-          - group: Oversized setup receipt recovery and original listing WebKit
+          - group: Oversized setup receipt and inert background WebKit
             engine: webkit-container
             mode: app
             suites: "webkitSetupOversizedResponseRecovery"
-          - group: Common setup transport iOS and Android source maps
+          - group: Account gate and signed-in setup native source maps
             engine: none
             mode: native
             suites: ""
@@ -96,6 +96,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact bounded setup receipt overlay and source digests.')
+          PYOVERLAY
+      - name: Verify onboarding recovery inert navigation exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/onboarding-inert-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='42f0a37fe2aacd035b618a026c8e03a4d5fcc0e00b934984f22d674a6ecd7fa3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='3ee0549b660e7c092c62571c63dad4b16dd5e664' and m["baseSource"]=='6e8dbf58c5c0a169ac2a004cb833b90a64b1e560'
+          assert m["baseOverlaySha256"]=='64b7c4bfe2422bf2962b79dc83cdad6ea50feff216ab98f31e504f1c36bb441a'
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='59d636484da02c0b673131a1bfcd532ed45db88371b682e30c811b82d3ad7052'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('app/_layout.tsx', 'scripts/test-iphone-beta-web.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact setup recovery inert navigation overlay and source digests.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
@@ -234,4 +257,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs lib/ownerBoundTasteSetup.ts lib/boundedPhotoJsonResponse.ts hooks/TasteOnboardingContext.tsx
+          node scripts/check-native-pilot.mjs app/_layout.tsx lib/ownerBoundTasteSetup.ts hooks/TasteOnboardingContext.tsx
