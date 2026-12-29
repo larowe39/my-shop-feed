@@ -22,14 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Legacy creator upload price-field audit before removal
+          - group: No-price creator validation and sign-in draft privacy
             engine: chromium
             mode: app
-            suites: "uploadValidation"
-          - group: Tagged photo-only composer caption and no-price audit
+            suites: "uploadValidation studio"
+          - group: No-price creator publish and historical edit safety
+            engine: chromium
+            mode: app
+            suites: "sellerPublish sellerFirstListing sellerEdit"
+          - group: Photo-only tagged creator and unlisted viewer
             engine: chromium
             mode: app
             suites: "taggedComposerCatalog unlistedPhotoOnlyViewerLoop"
+          - group: Private feedback preserves no-price creator draft
+            engine: chromium
+            mode: app
+            suites: "studioPrivateFeedback studioRecoveryPrivateFeedback"
+          - group: Exact no-price source policy and typecheck
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -250,6 +262,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact setup feedback operator-triage integration overlay and source digests.')
           PYOVERLAY
+      - name: Verify no-price photo composer exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/no-price-photo-composer')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f092eedaaba25a7f366f53c8f819a61d64e6909dcfee2b19e7218e00d6057492'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='68f4b63839f3d5221642c0fa720d6e4887e8a3b2' and m["baseSource"]=='3619376bb4c772b50253c19e9ca8b8cb7886bc35'
+          assert m["baseOverlaySha256"]=='7b6d8431b2fba2384655e443ef4dd12929f560cbffc424445da9745e65c5dcd0'
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='2cee3dc3386a3dc9a7a1f461bd0ec725c5ce6f16b0857b978cbe212100ae3bcd'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('app/(tabs)/upload.tsx', 'scripts/fixtures/iphone-beta-seller-listing.mjs', 'scripts/test-iphone-beta-web.mjs')
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact no-price photo composer overlay and source digests.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -275,7 +310,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-compare-separate-ledger-exports.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-listing-draft.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
