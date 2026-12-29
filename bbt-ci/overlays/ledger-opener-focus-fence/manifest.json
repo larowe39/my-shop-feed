@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "a74902f34e5fa9ae6fdcfa032e7504497044526b",
+  "baseSource": "cfee769cc1fed024b3071271a8c84507250c86b4",
+  "baseOverlaySha256": "953dc6119b1827de2b980382a93606f12cf33993758d6bd90dd23da315883c40",
+  "patchSha256": "ce2872a5ab016cc3943bdc32814de29e5b52160e1c7c0cc16538628d61ec296c",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "1fc218c58864c69e1762c3d1b14b633b206d2071f6d9994a3cc60b193f5795e9",
+      "afterSha256": "a848721f5faace54b716044bf6b2c9ac62868dc74da53d62c13cd020ff6f8c55"
+    },
+    {
+      "path": "lib/ledgerOpenerFocus.ts",
+      "beforeSha256": null,
+      "afterSha256": "8b32e1a1e2313d2d775360a836704e70474ae89dc7ff435c1a536d248783fb57"
+    },
+    {
+      "path": "scripts/test-ledger-opener-focus.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ba71d5618e301ed68b428cf9d76ba46f10e94eaeed9153be5fd71a46850f6d99"
+    }
+  ]
+}

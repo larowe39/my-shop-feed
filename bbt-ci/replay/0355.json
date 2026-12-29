@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 518,
+    "name": "Fence current private Ledger opener dismissal focus",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/ledger-opener-focus-fence')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='2e54fce2637283d91bb1f4fa04f051fdb6d5ea2dda5d74552e93bdbb6a1f0a69'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='a74902f34e5fa9ae6fdcfa032e7504497044526b' and m[\"baseSource\"]=='cfee769cc1fed024b3071271a8c84507250c86b4'\nassert m[\"baseOverlaySha256\"]=='953dc6119b1827de2b980382a93606f12cf33993758d6bd90dd23da315883c40'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='ce2872a5ab016cc3943bdc32814de29e5b52160e1c7c0cc16538628d61ec296c'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('components/FeedbackLedger.tsx', 'lib/ledgerOpenerFocus.ts', 'scripts/test-ledger-opener-focus.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Fence current private Ledger opener dismissal focus.')\nPYOVERLAY\n",
+    "scriptSha256": "80afc41f1742c1686aae253e64d28ca260aa433eaae7653251e64d5bd0361666"
+  }
+]

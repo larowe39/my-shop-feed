@@ -22,14 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reproduce private Ledger delayed opener focus Chromium
+          - group: Verify Ledger opener fence and draft recovery Chromium
             engine: chromium
             mode: app
-            suites: "ledgerOpenerRace"
-          - group: Reproduce private Ledger delayed opener focus WebKit
+            suites: "ledgerOpenerRace feedbackLedgerDraftChoice"
+          - group: Verify Ledger opener fence and draft recovery WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitLedgerOpenerRace"
+            suites: "webkitLedgerOpenerRace webkitLedgerNetworkDeadline"
+          - group: Ledger opener and draft policy and locked TypeScript
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native Ledger exact source maps
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -38,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 517 exact pinned synthetic source verifications
+      - name: Replay 518 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 837941f62bda985f93dbd14d681421e93261fed0bd08459da9ed289756a09e13 --count 517
+          python3 bbt-ci/replay/replay.py --sha256 4ac7533552adc467d0bc54dafff9df8a15ac24b9037f45c3af2f1041d1fa3e08 --count 518
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,7 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-makita-platform-correction.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-feedback-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-report-trigger-focus.mjs scripts/test-ledger-opener-focus.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -208,4 +216,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/(tabs)/upload.tsx" lib/uploadProductSuggestionRank.ts lib/uploadBrandSuggestionRank.ts
+          node scripts/check-native-pilot.mjs --photo-header-ledger-fixture components/FeedbackLedger.tsx lib/ledgerOpenerFocus.ts
