@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium boxed EAN photo creator to viewer and typed off
+          - group: Chromium Luigi exact typed source on and off
             engine: chromium
             mode: app
-            suites: "zwieselBoxPhotoCreatorViewer realWebZwieselBoxTypedOff"
-          - group: WebKit boxed EAN typed creator to viewer and photo off
+            suites: "luigiOptionalGlasswareSourceOn luigiOptionalGlasswareSourceOff"
+          - group: WebKit Luigi exact typed source on and off
             engine: webkit-container
             mode: app
-            suites: "webkitZwieselBoxTypedCreatorViewer webkitZwieselBoxPhotoOff"
-          - group: Reviewed boxed EAN isolated browser routing policy
+            suites: "webkitLuigiOptionalGlasswareSourceOn webkitLuigiOptionalGlasswareSourceOff"
+          - group: Exact typed glassware operator review and route policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native UI source and web-only boxed EAN flags
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1232,6 +1228,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact boxed EAN creator and viewer source, route and fixture files.")
           PYOVERLAY
+      - name: Verify isolated Luigi source and private review gates
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/luigi-source-boxed-review-gates')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='10cf8de8c4a6bbf470a6377a270ca56cfd95aabaec42bb588fdb3011ce8ef2bd'
+          assert m["sourceCommit"]=='83f1bbe59ba2e42047fd004afb62ea9e5e90f8bf' and m["baseSource"]=='0b11f38527e118a969f74c597970276f1e3fdff0'
+          assert m["baseOverlaySha256"]=='5c761349ad31b4e395d6600792985f2e7301e38fe07ec9596bb10f5d2c67ff41'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='29432b33963531189ed35167b685a9d1eb20e12b08611f431c71794fd651f3c9'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact Luigi source browser fixture and independent private evidence gate files; runtime unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1257,7 +1275,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
