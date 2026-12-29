@@ -22,10 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Baseline actual Discover older visibility outage
+          - group: Discover visibility recovery normal and windowed Chromium
             engine: chromium
             mode: app
-            suites: "reviewedViewerDiscoverVisibilityRetry"
+            suites: "reviewedViewerDiscoverVisibilityRetry windowedDiscoverVisibilityRetry"
+          - group: Discover visibility recovery normal and windowed WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityReviewedViewerDiscoverVisibilityRetry webkitParityWindowedDiscoverVisibilityRetry"
+          - group: Typed private photo searches Chromium
+            engine: chromium
+            mode: app
+            suites: "scopedTypedDiscoverPrivatePhotos windowedScopedTypedDiscoverPrivatePhotos"
+          - group: Typed private photo searches WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitScopedTypedPrivatePhotos"
+          - group: Discover continuity and private diagnostic policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native Discover visibility recovery sources
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -34,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 490 exact pinned synthetic source verifications
+      - name: Replay 491 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 c8ba66f4650d81c2265155edcf08d2992cf46ecaad55e40e48485194f86a8995 --count 490
+          python3 bbt-ci/replay/replay.py --sha256 59870073d3d32bd161bf40f343bbf8c3835ac2ff0d3bd48a3e610fc8687f2067 --count 491
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,7 +83,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-staging-reviewed-viewer-older-pages.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-category-diagnostic-ledger.mjs scripts/test-category-page-presentation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-search-diagnostic-ledger.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-staging-reviewed-viewer-older-pages.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -204,4 +224,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" hooks/useReviewedViewerOlderPages.ts components/CategoryDirectoryPhotoWall.tsx
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/(tabs)/search.tsx" hooks/useReviewedViewerOlderPages.ts lib/stagingReviewedViewerOlderPages.ts
