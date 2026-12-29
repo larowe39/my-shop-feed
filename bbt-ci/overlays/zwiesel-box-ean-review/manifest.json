@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "8b9b91a5a55c6ebe6cfc1d4bf6be1492cb783c58",
+  "baseSource": "02f967fd6e9f38cedebac1415c68c3c3fc7278ab",
+  "baseOverlaySha256": "098dd7501608d5b137d447d5be722b2073e151812e5f5a3fa4c6e85cdb3cce80",
+  "patchSha256": "443c3a2f86fb548b8981970e7ca0a99dfaeb267ae1f7f86df1acc8ff9ba6e6c7",
+  "files": [
+    {
+      "path": "docs/zwiesel-luigi-glassware-source-review-20261229.md",
+      "beforeSha256": "3e4191fe4450e3bf273a56c46a5ef5b6250d8ee044b0c8ce13d42a7b2b5bdd58",
+      "afterSha256": "a84b328f2291d8655e6dbb264486c88a4044415accdcb28531f0b0d154747425"
+    },
+    {
+      "path": "lib/reviewedLocalHomeDrinkwareBarcode.ts",
+      "beforeSha256": "783beb7239e7c338a0ae4a0b89d4fad41893a55a72ae1ff4cb975549a50a400d",
+      "afterSha256": "0ae555df92bc6dd836ea4e01e7dc0bbb2782ac42544ff1e7be90062cdc80352d"
+    },
+    {
+      "path": "lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json",
+      "beforeSha256": "d748b28e753de4d07d738e2b49ae7da2b0c25ba9e07bce46c5741d95190f7ac7",
+      "afterSha256": "dc96eaffa825f3d5bfe2c1cb6f51549d3cb7d24993b978b5b04ebd71988ee74d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "2195777bfaff019ca45407dfe1f052641236fd405913795d9174714391743022",
+      "afterSha256": "ac30896dc08f017a68ec274f69851ca7bd0c12f5ea46c53dede3e5b27985f17d"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "e3ec8804f15845a07026825f887f2e73e67c47077f5b21b89abaf2935c4c5f84",
+      "afterSha256": "671c2dae22b30c73149c312cf3e78d4f06ea84ffa396859d5dbcc5fa66cfc02e"
+    },
+    {
+      "path": "scripts/sync-reviewed-home-drinkware-barcode-starter.mjs",
+      "beforeSha256": "559a344834c6ff7d6c12744c7d9ac2d42a9a64d7c83a9c37d097b59a7bc999ae",
+      "afterSha256": "91161ba8a3c04a6c64099e2b9ff596cf9c13ec34d35fd872f90974d1eaff7000"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "65dab1a318412ca93fd4079d9e387b738cccbe1e6bc81baef87a34b869d26b93",
+      "afterSha256": "8fda2a60e2dcbff67b5e1fc231797df0e8be437495aa7b617d7e149a3c332069"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "cd5fefa72e722ed096884b653743a953dc8faf39b39c4ca28205f9602c64b0b0",
+      "afterSha256": "574c8dec30684d73dc6b7ad2bc51d9e9914e2cb2f545045153751e5d302ad1f8"
+    },
+    {
+      "path": "scripts/test-reviewed-local-home-drinkware-barcode.mjs",
+      "beforeSha256": "f9c53a6b533bb5b272fcff75041ed0360b73fa40b4f96ef1769864610b342773",
+      "afterSha256": "bc4286aaac334cd06ae17f0516b088fce4659788d37c4587b8b5336c18aa31ec"
+    },
+    {
+      "path": "scripts/test-reviewed-zwiesel-box-barcode-raster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "578a9e56388664002a3d35e485179b5cffecd50e52b6ef444a57f06e6036f778"
+    },
+    {
+      "path": "scripts/test-reviewed-zwiesel-box-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "71b19f4487e783113ec30422016fa5ee37c4b03cebdab680ac509698f1ee4ed0"
+    },
+    {
+      "path": "scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs",
+      "beforeSha256": "4279d55671fdc50f94dfe8db3447546381af03f856652f8b631a6d93e594b995",
+      "afterSha256": "29baf0cdcba58b52e41ce084651cfa8da2db414e838dbb52eb1477f24caf41ad"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected exact glassware readiness and locked policies
+          - group: Exact boxed Germany EAN local fences and raster review
             engine: none
             mode: policy
             suites: ""
@@ -1154,6 +1154,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact regenerated reviewed parent worksheet; identical runtime sources.")
           PYOVERLAY
+      - name: Verify exact boxed Germany EAN candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/zwiesel-box-ean-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='45267ef3d455fb71e5f3a15a90e93bd721d866d6adf7118674a61aa7f7cab422'
+          assert m["sourceCommit"]=='8b9b91a5a55c6ebe6cfc1d4bf6be1492cb783c58' and m["baseSource"]=='02f967fd6e9f38cedebac1415c68c3c3fc7278ab'
+          assert m["baseOverlaySha256"]=='098dd7501608d5b137d447d5be722b2073e151812e5f5a3fa4c6e85cdb3cce80'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=='443c3a2f86fb548b8981970e7ca0a99dfaeb267ae1f7f86df1acc8ff9ba6e6c7'
+          assert [f["path"] for f in m["files"]]==['docs/zwiesel-luigi-glassware-source-review-20261229.md', 'lib/reviewedLocalHomeDrinkwareBarcode.ts', 'lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/staging/read-reviewed-full-code-readiness.sql', 'scripts/sync-reviewed-home-drinkware-barcode-starter.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-reviewed-full-code-readiness.mjs', 'scripts/test-reviewed-local-home-drinkware-barcode.mjs', 'scripts/test-reviewed-zwiesel-box-barcode-raster.mjs', 'scripts/test-reviewed-zwiesel-box-barcode.mjs', 'scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact boxed EAN source, generated roster, worksheet and synthetic fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1179,7 +1201,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-reviewed-local-home-drinkware-barcode.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs scripts/test-reviewed-zwiesel-box-barcode-raster.mjs scripts/test-local-retail-barcode-jpeg.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
