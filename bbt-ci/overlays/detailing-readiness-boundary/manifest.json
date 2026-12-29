@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "9eaf5520355e49a9cd5f542d4e046776127390ca",
+  "baseSource": "4b3c30ba7b9f1cae38f363d51b3ff2fa1ac31207",
+  "baseOverlaySha256": "d267f5891547e69ec9a8e1ddd3937e19b27289e0db9e935baa0ffbfd29064486",
+  "patchSha256": "5725ff9be8e41fb59459d435aa5ad45d7ca314273ba820f3b2122a7a2f2ed308",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-detailing-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ae75ae074a340a839063cf4e6927137abd6253cbd2817db780dd78e4fe44ec6b"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-detailing-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "70adb91e8258af05c29d1e99659a14923ad89e359e0e1794e673a8f0c5aae10b"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "6e7c5affd100b7131f8de3268af49503bee08ca97996a920680aa8a45bd882d6",
+      "afterSha256": "109b333db6e2ca0e48eb585de0f4e0ef0773d5c948f19513b2519be80791ef74"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 515,
+    "name": "Verify exact detailing parents and aggregate legacy alias review",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/detailing-readiness-boundary')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='6c1a1c48c704c766bab75e1d635c803f24e7775e62927636c46e469ff5b0821d'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='9eaf5520355e49a9cd5f542d4e046776127390ca' and m[\"baseSource\"]=='4b3c30ba7b9f1cae38f363d51b3ff2fa1ac31207'\nassert m[\"baseOverlaySha256\"]=='d267f5891547e69ec9a8e1ddd3937e19b27289e0db9e935baa0ffbfd29064486'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='5725ff9be8e41fb59459d435aa5ad45d7ca314273ba820f3b2122a7a2f2ed308'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/build-reviewed-detailing-readiness.mjs', 'scripts/staging/read-reviewed-detailing-readiness.sql', 'scripts/test-reviewed-parent-readiness.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify exact detailing parents and aggregate legacy alias review.')\nPYOVERLAY\n",
+    "scriptSha256": "15d8a0c37402a4d09539f9168c126673634714bf1878e0964b22849b766575e4"
+  }
+]
