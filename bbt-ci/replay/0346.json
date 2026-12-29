@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 509,
+    "name": "Verify actual virtualized anchor and keyboard focus settle",
+    "shell": "bash",
+    "scriptSha256": "a53f46b46892324ea4eded253b975fa64830356bc886d0ebcf926c0357b852d4",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/windowed-photo-return-focus-settle-fixture')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='3c34d43d879bd95de4a357e6433a6a1a4eb4149bda461de2b96b25c913f99516'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='957f98911a671f170c954e9e2277297228f29739' and m[\"baseSource\"]=='c4ad219262917fb6a2d081c05137ed067fb76596'\nassert m[\"baseOverlaySha256\"]=='a6fd0d9599eda7a9256022b7c47be0a4bf8c9360a48760d5489cf669fe5450c2'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='1c70def4c6115745e7537899493fab131c975291e6f4e031c91e1498de9879c6'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-browser-windowed-photo-return-anchor.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify actual virtualized anchor and keyboard focus settle.')\nPYOVERLAY\n"
+  }
+]

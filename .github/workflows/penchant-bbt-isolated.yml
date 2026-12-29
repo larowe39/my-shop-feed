@@ -22,29 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Preserve exact visible photo anchor after windowed category reorder Chromium
+          - group: Verify actual virtualized anchor and keyboard focus settle Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Preserve exact visible photo anchor after windowed category reorder WebKit
+          - group: Verify actual virtualized anchor and keyboard focus settle WebKit
             engine: webkit-container
             mode: worker
-            suites: ""
-          - group: Actual windowed category and root directory return Chromium
-            engine: chromium
-            mode: app
-            suites: "windowedCategoryLarge rootCategoryDirectoryPaged"
-          - group: Actual windowed category and root directory return WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitWindowedCategoryLarge webkitParityRootCategoryDirectoryPaged"
-          - group: Windowed category return adjacent policies and TypeScript
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native category return and directory source inclusion
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -54,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 508 exact pinned synthetic source verifications
+      - name: Replay 509 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 3f972d47185f80c0b9fe0174f0211ad88928e94fc8a784f606194f03a08cb85d --count 508
+          python3 bbt-ci/replay/replay.py --sha256 39134bc1074783d3ee05e834e969a5db4d7becb2e347ec31884d8513b45b4fd3 --count 509
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
