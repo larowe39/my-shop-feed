@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "c14a3087c2bfaede100558d32348b036084f3384",
+  "baseSource": "490e7e0244e1af3d462d04629040d3bec1af6c3f",
+  "baseOverlaySha256": "f22fdf183d61ba629665b1d9a66fecf3e162b87169932027572ef1a96a97c756",
+  "patchSha256": "4190aa64f0c10a2523f5eb3c9424ed3b81d01c029dd9c70f0a2dc804bbb8d588",
+  "files": [
+    {
+      "path": "lib/localVisualCatalogReview.ts",
+      "beforeSha256": "d77905de5dafd33a78155075ddecfc85787720c2162ec7cae926bfedc90c2106",
+      "afterSha256": "315f9b77c29ebe1bf688d4ae43a82d542b9d886b0eaca02e4a1687b96a7b8fc7"
+    },
+    {
+      "path": "scripts/test-browser-visual-reference.mjs",
+      "beforeSha256": "5ec7fab499b96524dc2c19f86fcc0c3d48795aa18f9edcb8b6b87fe0619f941c",
+      "afterSha256": "a9cabb83e71a2a29e8b3220025dfb1f23db63ab0723f6295307e9ede244f710a"
+    },
+    {
+      "path": "scripts/test-local-visual-reference.mjs",
+      "beforeSha256": "b44e561044ecdcadb8b45754d3c845a2d61deeff0ab6db135999bd9b4b799b2e",
+      "afterSha256": "af42b02185c86a3046c5925724724b78d4d95ee505c73029e1e62fed73e3b9c3"
+    }
+  ]
+}

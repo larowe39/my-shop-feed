@@ -22,43 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reviewed CeraVe source scope creator and returning viewer Chromium
+          - group: Actual local visual review deadline and synthetic static reference creator Chromium
             engine: chromium
             mode: app
-            suites: "ceraveCreatorViewerOn ceraveCreatorViewerOff"
-          - group: Reviewed CeraVe source scope creator and returning viewer WebKit
+            suites: "staticPagedVisualReferencePublish staticPagedVisualReferenceAmbiguous"
+          - group: Actual local visual review deadline and synthetic static reference creator WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCeraveCreatorViewerOn webkitCeraveCreatorViewerOff"
-          - group: Reviewed Dickies style scope creator and returning viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "reviewedDickiesStyleSourceOn reviewedDickiesStyleSourceOff"
-          - group: Reviewed Dickies style scope creator and returning viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitDickiesStyleSourceOn webkitDickiesStyleSourceOff"
-          - group: Reviewed Fjallraven style scope creator and returning viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "reviewedFjallravenStylePublishViewerOn reviewedFjallravenStylePublishViewerOff"
-          - group: Reviewed Fjallraven style scope creator and returning viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitFjallravenStylePublishViewerOn webkitFjallravenStylePublishViewerOff"
-          - group: Private cross-surface source scope Ledger digest corrected Chromium
-            engine: chromium
-            mode: app
-            suites: "privateSourceScopeFeedbackDigest"
-          - group: Private cross-surface source scope Ledger digest corrected WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitPrivateSourceScopeFeedbackDigest"
-          - group: Exact reviewed source note policy and locked TypeScript
+            suites: "webkitStaticPagedVisualReferencePublish webkitStaticPagedVisualReferenceAmbiguous"
+          - group: Local visual review deadline and catalog isolation policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native exact source note consuming paths
+          - group: Native local visual reference source isolation
             engine: none
             mode: native
             suites: ""
@@ -70,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 421 exact pinned synthetic source verifications
+      - name: Replay 422 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 de18eff995aee1e6f83deeb7f6b194c4f0ba2bee819ade2b47a25dd9e418cb14 --count 421
+          python3 bbt-ci/replay/replay.py --sha256 4ff82073be095a5eca21e2788e9efd284a440ba98c3f0ac3e82897b4d2ae999c --count 422
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -91,13 +67,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact reviewed source note in both independent gate settings
+      - name: Verify local visual review deadline, private release and synthetic native reader isolation
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-draft-context-review.mjs scripts/test-summarize-feedback-ledger.mjs
-          EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW=1 EXPO_PUBLIC_PENCHANT_FJALLRAVEN_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-local-visual-reference.mjs scripts/test-reviewed-local-reference-release.mjs scripts/test-native-visual-reference-review.mjs scripts/test-visual-product-review-candidate.mjs scripts/test-visual-exact-catalog-adapter.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -137,6 +112,7 @@ jobs:
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
+            PENCHANT_REFERENCE_WEBKIT=1 node --test scripts/test-browser-visual-reference.mjs
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
           '
       - name: Verify actual WebKit Thermos family worker in isolated no-network browser container
@@ -180,6 +156,7 @@ jobs:
           fi
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
+          node --test scripts/test-browser-visual-reference.mjs
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
       - name: Actual pinned Thermos family local OCR manual maker proposal
         if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
@@ -232,10 +209,8 @@ jobs:
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW: "1"
-          EXPO_PUBLIC_PENCHANT_FJALLRAVEN_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL: "1"
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts "app/[id].tsx"
+          node scripts/check-native-pilot.mjs --synthetic-native-visual-fixture "app/(tabs)/upload.tsx"

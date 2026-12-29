@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 422,
+    "name": "Bound stalled local visual reference read before independent catalog text",
+    "shell": "bash",
+    "scriptSha256": "f4a5db306e15466aab964b074f7ca221ed7a0b52f2b74a4ccbecf72bf76d04fc",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-visual-read-deadline\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"7e7fc2820aabf03c4a64ded3548483a2102a71139f66707c851a7241c7b8943d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"c14a3087c2bfaede100558d32348b036084f3384\" and m[\"baseSource\"]==\"490e7e0244e1af3d462d04629040d3bec1af6c3f\"\nassert m[\"baseOverlaySha256\"]==\"f22fdf183d61ba629665b1d9a66fecf3e162b87169932027572ef1a96a97c756\"\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]==\"4190aa64f0c10a2523f5eb3c9424ed3b81d01c029dd9c70f0a2dc804bbb8d588\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Bound stalled local visual reference read before independent catalog text.\")\nPYOVERLAY\n\n"
+  }
+]
