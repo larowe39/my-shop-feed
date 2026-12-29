@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 522,
+    "name": "Measure actual offline DeLonghi maker and marked model pairs without identity inference",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/delonghi-marked-raster-witness')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='38fe6e5a926ab122dc620cb046ae4f1f753443183fd0f4ed45d900aae899a0a9'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='1ae332b503130324fa67a788ea774058a58ceb1d' and m[\"baseSource\"]=='5257dedce738796aa96b8a32b11ba464e7da65cd'\nassert m[\"baseOverlaySha256\"]=='8df84da8b93ecc8560327a737ad34dd49fa10d2080f51ffa486e7a107c26f128'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='e63757a8f5c330730a138991bf0068577cc08abbb0c918347ed1559dbe29154b'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-browser-delonghi-marked-calibration.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Measure actual offline DeLonghi maker and marked model pairs without identity inference.')\nPYOVERLAY\n",
+    "scriptSha256": "6654bbf09fab446f6dc638fbed652bd60e23a600ecfd400b804bc81692e7b7b1"
+  }
+]
