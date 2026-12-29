@@ -22,9 +22,37 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected baseline older photo append cancellation
+          - group: Actual older photo page continuity hook Chromium
             engine: chromium
             mode: worker
+            suites: ""
+          - group: Actual older photo page continuity hook WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Discover older photo wall enabled and off Chromium
+            engine: chromium
+            mode: app
+            suites: "reviewedViewerDiscoverOlderOn reviewedViewerDiscoverOlderOff"
+          - group: Discover older photo wall enabled and off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityReviewedViewerDiscoverOlderOn webkitParityReviewedViewerDiscoverOlderOff"
+          - group: Creator and brand server photo pages Chromium
+            engine: chromium
+            mode: app
+            suites: "reviewedCreatorPhotoWallServerPages reviewedBrandPhotoWallServerPages"
+          - group: Creator and brand server photo pages WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityReviewedCreatorPhotoWallServerPages webkitParityReviewedBrandPhotoWallServerPages"
+          - group: Older photo continuity and pagination policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native older photo page source navigation
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +62,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 486 exact pinned synthetic source verifications
+      - name: Replay 487 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 86e92ae6f7421d8467dedfbc8db3ee200569d1e14908bee3f7c40b9efea7131d --count 486
+          python3 bbt-ci/replay/replay.py --sha256 372fab9a34a1fe39cb00ccb04f50b03210d46ae9ed1d9dbed9aa4254dc6b73e6 --count 487
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,7 +91,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-progressive-category-facet-visibility.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-later-fashion-facets.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-staging-reviewed-viewer-older-pages.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-feed-page-presentation.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -204,4 +232,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" hooks/useProgressiveFashionFacets.ts lib/progressiveCategoryFacetVisibility.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture "app/category/[category].tsx" hooks/useReviewedViewerOlderPages.ts lib/stagingReviewedViewerOlderPages.ts

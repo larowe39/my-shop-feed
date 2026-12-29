@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "46c8d1c445110e116dec8594859589c264620b53",
+  "baseSource": "20fdc7ba8f49dce1ba8d996f8ed8eff9aa2fa790",
+  "baseOverlaySha256": "b9b37902c5c960d8da50dbef7a047a30dd677c78426e295912f1abd82c31d037",
+  "patchSha256": "e29f637ad87ddf9ac839cba3d56b275504c59084c7f42aaa3d03816f3b81e73b",
+  "files": [
+    {
+      "path": "hooks/useReviewedViewerOlderPages.ts",
+      "beforeSha256": "f35af09bca793e5d7da16cb6363ca62659c3b55cdabe2b3c33b6586fc53d70cf",
+      "afterSha256": "88f89bddbc53cbbf039ac725d837114bb066aaa629bc3eba196d8d5f7e01f53e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "532ad89cb3651c4e93453a3408d2f2c74df78a6607a9119ce74da38602e63191",
+      "afterSha256": "9c30e8dde5f0564daa59cf849d4ab4c634afe1b9df3af25f8120b5eaa92e511a"
+    },
+    {
+      "path": "scripts/test-browser-older-photo-page-continuity.mjs",
+      "beforeSha256": "3c19b210977d78fb6989ae04786f09780b8d686fe5fb7e713d392ad760bb0951",
+      "afterSha256": "1773cb64c447ebfae5c9b00fe93b23dab1aa09543a659659dbf508eaccaadbd1"
+    }
+  ]
+}
