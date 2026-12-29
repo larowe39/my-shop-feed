@@ -22,18 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: HEIC Safari review evidence policy and locked TypeScript
+          - group: HEIC named generic close-up privacy policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: HEIC account-gated manual-only original and fallback Chromium
+          - group: Actual local HEIC named generic input and unchanged JPEG PNG worker Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Actual local HEIC named generic input and unchanged JPEG PNG worker WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: HEIC named generic close-up and original on off fallback Chromium
             engine: chromium
             mode: app
-            suites: "LocalHeicLabelCopyOn LocalHeicLabelCopyOff localHeicLabelActualCapability"
-          - group: HEIC account-gated manual-only original and fallback WebKit
+            suites: "LocalHeicLabelGenericMime LocalHeicLabelCopyOn LocalHeicLabelCopyOff localHeicLabelActualCapability"
+          - group: HEIC named generic close-up and original on off fallback WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitLocalHeicLabelCopyOn webkitLocalHeicLabelCopyOff webkitLocalHeicLabelActualCapability"
+            suites: "webkitLocalHeicLabelGenericMime webkitLocalHeicLabelCopyOn webkitLocalHeicLabelCopyOff webkitLocalHeicLabelActualCapability"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 530 exact pinned synthetic source verifications
+      - name: Replay 531 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 274103d6bf3112df88c6be01b4597776b41bf856f02b4e72357b39f71dbe957d --count 530
+          python3 bbt-ci/replay/replay.py --sha256 003bf8be73f1dcaf2c957567ca3d13bf09575e14ec0832ef43c78ef6519a7e04 --count 531
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
