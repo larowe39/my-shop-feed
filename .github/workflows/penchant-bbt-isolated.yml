@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Primary caption and no-price draft discard with guest return
+          - group: Price-free first creator photo and returning viewer
             engine: chromium
             mode: app
-            suites: "uploadValidation studio signOutRetry"
-          - group: Caption and optional story draft account isolation
+            suites: "sellerFirstListing commerceJourney"
+          - group: Price-free draft publish recovery and Ledger
             engine: chromium
             mode: app
-            suites: "creatorDraftAccountBoundary studioPrivateFeedback"
-          - group: Primary caption new photo publish and catalog review
+            suites: "sellerPublish studioPrivateFeedback"
+          - group: Historical price edit and explicit removal
             engine: chromium
             mode: app
-            suites: "sellerPublish sellerFirstListing"
-          - group: Tagged photo composer remains caption-first
+            suites: "sellerEdit clearOptionalPhotoDetails"
+          - group: Tagged caption editor preserves historical price
             engine: chromium
             mode: app
-            suites: "taggedComposerCatalog"
-          - group: Exact caption and price policy and typecheck
+            suites: "taggedCaptionEdit"
+          - group: Exact price-free edit policy and typecheck
             engine: none
             mode: policy
             suites: ""
@@ -307,6 +307,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact primary caption fallback overlay and source digests.')
+          PYOVERLAY
+      - name: Verify price-free photo edit exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/price-free-photo-edit')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='68bb324c7948a27f49546bdca936a89318801a7d5b3a40e1168bff1b1117f954'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='9354cda26dcecf6c23c284176a6be45d4e423544' and m["baseSource"]=='9c44390c4cfccfbc30764103f97559911fc99c39'
+          assert m["baseOverlaySha256"]=='051c4049bcedd90f2d7c98e516052f83840c3a2ab4aab24ca28668149dfb989f'
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='c2fcc01d29168d5c73f7e780c69392abbc6286123ca9653e2be35264cbb3c1be'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('app/edit/[id].tsx', 'scripts/fixtures/iphone-beta-clear-optional-details.mjs', 'scripts/fixtures/iphone-beta-seller-listing.mjs', 'scripts/test-iphone-beta-web.mjs')
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact price-free photo edit overlay and source digests.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |

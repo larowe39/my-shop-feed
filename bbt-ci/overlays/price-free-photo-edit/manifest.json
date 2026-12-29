@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "9354cda26dcecf6c23c284176a6be45d4e423544",
+  "baseSource": "9c44390c4cfccfbc30764103f97559911fc99c39",
+  "baseOverlaySha256": "051c4049bcedd90f2d7c98e516052f83840c3a2ab4aab24ca28668149dfb989f",
+  "patchSha256": "c2fcc01d29168d5c73f7e780c69392abbc6286123ca9653e2be35264cbb3c1be",
+  "files": [
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "d6ce47eb385c6b98be0c26f975007f08085adaac730e99b8bae2565b541f86c3",
+      "afterSha256": "4b222e7a5c8d88d5b114f9c67174a273724c84f88070a92c5eda1b34c8704f8f"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-clear-optional-details.mjs",
+      "beforeSha256": "68e1d1244e88e85c2e486c149a688e5bf6b57ddd98b87ec1b81dcb2ad676c24c",
+      "afterSha256": "15db0727baf0816f0d790eeeab16e2e66aba10993eed44f7271207ce92380c6f"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-seller-listing.mjs",
+      "beforeSha256": "177ac3dff6084f3e46be6bd37bcc83960fe1dea392080487a4d89f8abba04b15",
+      "afterSha256": "ca056a8d3cacd268b6844c7b1087f400fe563393a72e8f09aa3a64f158abc826"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b044334fc9e88c6b8aa41b9aa59c7894756152e3acc82ea29a1f7f7d30df06cd",
+      "afterSha256": "bc589335f26a57733353e324b7b79594c320640867d7ec4f952b2ff84861ff7c"
+    }
+  ]
+}
