@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 458,
+    "name": "Verify exact Red Bull edition type and named creator fixture routing",
+    "shell": "bash",
+    "scriptSha256": "20348cd0270540ed2804d12d683687893d8d88349f5a28aa3f52dc1d3f361c31",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/redbull-edition-fixture-fix\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f8f03cf939dc390c26139c0f4b175667c43ca31e5874f79ba129cfd701bf223f\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"7548eea23cef4d16c4876a15124e78a1d8103713\" and m[\"baseSource\"]==\"364c66ae92a453fb51c7a08022808dbe1959bed8\"\nassert m[\"baseOverlaySha256\"]==\"a111289e79ffd95bd177d57a238567e65780999243b0fd33293f0901ceeaa9d7\"\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]==\"10aace2b3bcc48fafcd96d75e3f0493682ad566cc6e055810652d032448f5234\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact Red Bull edition type and named creator fixture routing.\")\nPYOVERLAY\n\n"
+  }
+]

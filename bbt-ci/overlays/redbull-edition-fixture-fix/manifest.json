@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "7548eea23cef4d16c4876a15124e78a1d8103713",
+  "baseSource": "364c66ae92a453fb51c7a08022808dbe1959bed8",
+  "baseOverlaySha256": "a111289e79ffd95bd177d57a238567e65780999243b0fd33293f0901ceeaa9d7",
+  "patchSha256": "10aace2b3bcc48fafcd96d75e3f0493682ad566cc6e055810652d032448f5234",
+  "files": [
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "f8e208a636f030a7e52989bb0aa03cfe2283f1c8c0d752a9ba43741b8927e3f5",
+      "afterSha256": "b2c79894093477c53982cece0ec0a1648b693f82605890d26f83793109065441"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "87ba38307e92bd0b8ce90e2519f5d20e512ec18d86f27f8a04205e2d87cf464e",
+      "afterSha256": "4ecadabe9a91be34810f5fb46043a501d0bf4e9701d91126df1e01d7259ab9c1"
+    }
+  ]
+}
