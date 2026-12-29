@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 421,
+    "name": "Reviewed skincare and apparel page scope plus exact private feedback route correction",
+    "shell": "bash",
+    "scriptSha256": "8506356dcb8532c727fef806b6911e4efd30f5d11849bc6f64430f4ea8d6bde7",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/reviewed-style-viewer-scope\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"acda25ba24f62b83d4e5f3a5cd1c91fb3ea65661c095855c80871aae0565cc76\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"490e7e0244e1af3d462d04629040d3bec1af6c3f\" and m[\"baseSource\"]==\"62288c33b6e45ef03f233ac59660e780ca712591\"\nassert m[\"baseOverlaySha256\"]==\"839515f49e0a7f86d616ad834ebd6929cc4addebd62c4d9d9a3c49ee120b03a2\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"f22fdf183d61ba629665b1d9a66fecf3e162b87169932027572ef1a96a97c756\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Reviewed skincare and apparel page scope plus exact private feedback route correction.\")\nPYOVERLAY\n\n"
+  }
+]
