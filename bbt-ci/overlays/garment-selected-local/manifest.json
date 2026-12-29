@@ -2,17 +2,12 @@
   "sourceCommit": "fc1f27cb2f4ebc9158dce004a7182a49d88c07b5",
   "baseSource": "febe6f6b2bba22aae78e716fa04acc2606980956",
   "baseOverlaySha256": "a4e896efba029d0fb16925752612f15c5f3f37c4570471e3ff4cc23932bce2aa",
-  "patchSha256": "5e7c5fbe95ba4e8f34932611e8cfea5b00d03aa49a0be6670e0eef0196616259",
+  "patchSha256": "b424e21e82adad23d8c04f8b56c2c50cff999a1e948abc590dd330720819772e",
   "files": [
     {
       "path": "components/LocalWebLabelReview.web.tsx",
       "beforeSha256": "a6e244bfb4b3c79056775ad349cd684152e04e9e1307ca6f483a3e57aeee1b5e",
       "afterSha256": "11f87eda0fb886c1b86bc58904086410a298b10dd789c8f563c6bd0ff7269365"
-    },
-    {
-      "path": "docs/local-printed-product-review-candidate.md",
-      "beforeSha256": "e326447c7c44e135b8fcbd0f728491ee212c47ba3dd5fa39cd8b2b87fe9cada2",
-      "afterSha256": "00ab670561448fbd9e01d21a7dce8d166322e2351258066d52747281cceebcd2"
     },
     {
       "path": "lib/localWebLabelSuggestion.ts",
