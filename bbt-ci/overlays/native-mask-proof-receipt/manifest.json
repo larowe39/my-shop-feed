@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "70b2c691ba1d086acbee2951f94d72b9f7e180d3",
+  "baseSource": "0f428f75e35345ac574b04b923faffeddc3d9bc7",
+  "baseOverlaySha256": "e6f79681475c3c58e8980fe3ad2448faf353a68eedc2306267fc413dc2914b36",
+  "patchSha256": "f4631c6ed666451c13874bed1b260c3df3e10827420cf5f6fe10a6e2fc842946",
+  "files": [
+    {
+      "path": "docs/font-free-core-chrome.md",
+      "beforeSha256": "37b6c06d74e649f4bbd6568182797d128733d3d2a6610b9ed0b0f85ff9d5feed",
+      "afterSha256": "f73301874635d4dfc42e1b6bc18b39d3c3bc6ff08094c5a6b16ea07b0a36e1f6"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "634099aa23f05c2e62b77a7955fb71307081c7a926675a4767c85916fd6509d5",
+      "afterSha256": "b3305b7f76452777c067c642385d0773271e897b99e77bbbc171496afb88727e"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "f277c2d80d0251955a4805a3b1c15ab993015da66da73c483851b012c730e2e2",
+      "afterSha256": "71e3fdcb14cd12e7a3789efc917a98a7f55758e43f65bd42adf5f58f2879702d"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "a49195b86b6a8a9283c3aea0bb7c0553bce5bf096829f8b3575a382fa86494ce",
+      "afterSha256": "7f9f4f8ab45ce415962715cd97a55d0fb62903fa9775c6000104a22640b04dcb"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "2e0202878ec9e2ce1c7a1cedb8aeadad87aa39f91c3fe3beea6a78d4ae74e685",
+      "afterSha256": "8f142d3637da1a0539776001ab6b6afd02d231f52a860c541c93dfdf5aef79f6"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "6da51bb6074d6d94f81420521826c44d066c9ec0766d51ba59bdff17c1da8a73",
+      "afterSha256": "97f97830ba33496246a23e2007bfab59f9d23568d5ba0a1ce99572195fff9894"
+    },
+    {
+      "path": "scripts/test-native-nav-icon-assets.mjs",
+      "beforeSha256": "919bb5dc2f36ef0c205289d2c6f35106bdc910810fbc3fb91550664880bb4db8",
+      "afterSha256": "ebe47e7d5c4b87280d5cb637d0d472f095ab118547515b1ce17f67d0ef9dbd63"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "8a8a9b59c85648889725eaca34fd960d3ab348ff4fd3dd4031b3f6446e6cb0a6",
+      "afterSha256": "4ef35eb52a1ffa593faa96fc7bc5372d3a44c3998d9777b29c58e6841a931ec0"
+    },
+    {
+      "path": "scripts/verify-native-nav-icon-assets.mjs",
+      "beforeSha256": "bac6a908c01a9b4f789d216610425a780471655d4b7a77c3c47bbe7081031691",
+      "afterSha256": "884d3b96c129e594ad7ffd93603e8c0cb6358876541098d11c230f9f38e4fb99"
+    }
+  ]
+}

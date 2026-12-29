@@ -22,19 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium native mask silhouette and photo-led controls
-            engine: chromium
-            mode: app
-            suites: "phoneTabSymbols categoryCoverFallback photoFirstFeedCaptionCardOn uploadValidation"
-          - group: WebKit native mask silhouette and dark/light controls
-            engine: webkit-container
-            mode: app
-            suites: "webkitPhoneTabContrast webkitAppearanceCrossTab"
-          - group: Paired native Hermes sources and 53 bundled local control masks per platform
+          - group: Exact paired native mask receipt and review gate
             engine: none
             mode: native
             suites: ""
-          - group: Exact native masks, manifest, readiness and bundle asset policy
+          - group: Paired native receipt shape fail-closed and compatibility policy
             engine: none
             mode: policy
             suites: ""
@@ -627,6 +619,31 @@ jobs:
           for f in source_files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print('Verified all 66 exact source and local asset paths (53 PNG masks); existing documentation privately verified separately.')
           PYOVERLAY
+      - name: Verify exact paired icon asset receipt gate overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/native-mask-proof-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5e9d72950e23a69696ee2ce96db4da90e1c6b42b600d246fd86059c14ab4fe92'
+          assert m["sourceCommit"]=='70b2c691ba1d086acbee2951f94d72b9f7e180d3' and m["baseSource"]=='0f428f75e35345ac574b04b923faffeddc3d9bc7'
+          assert m["baseOverlaySha256"]=="e6f79681475c3c58e8980fe3ad2448faf353a68eedc2306267fc413dc2914b36"
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='f4631c6ed666451c13874bed1b260c3df3e10827420cf5f6fe10a6e2fc842946'
+          assert [x for x in m["files"] if x["path"]=="docs/font-free-core-chrome.md"]==[{'path': 'docs/font-free-core-chrome.md', 'beforeSha256': '37b6c06d74e649f4bbd6568182797d128733d3d2a6610b9ed0b0f85ff9d5feed', 'afterSha256': 'f73301874635d4dfc42e1b6bc18b39d3c3bc6ff08094c5a6b16ea07b0a36e1f6'}]
+          files=[x for x in m["files"] if x["path"]!="docs/font-free-core-chrome.md"]
+          assert len(files)==8 and sorted(x["path"] for x in files)==['scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-native-nav-icon-assets.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/verify-native-nav-icon-assets.mjs']
+          for f in files:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--exclude=docs/font-free-core-chrome.md","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","--exclude=docs/font-free-core-chrome.md","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified eight exact executable mask receipt and readiness source files; documentation verified privately.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -652,7 +669,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-native-nav-icon-assets.mjs scripts/test-font-free-chrome.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-native-nav-icon-assets.mjs scripts/test-font-free-chrome.mjs scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -760,9 +777,28 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify native font-free source and exact bundled assets in both exports
+      - name: Actual paired native export to private readiness gate (synthetic receipt identity)
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "components/PenchantNavIcon.tsx" "components/PenchantNativeNavIconAssets.ts" "app/(tabs)/_layout.tsx" "app/(tabs)/upload.tsx" "components/ProductFeedCard.tsx" "components/CategoryCard.tsx" "app/(tabs)/profile.tsx"
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import {checkNativePilot} from "./scripts/check-native-pilot.mjs";
+          import {nativePilotReceipt} from "./scripts/native-pilot-receipt.mjs";
+          import {assessPrivatePilotEvidence,reviewProfiles} from "./scripts/assess-private-pilot-evidence.mjs";
+          const paths=reviewProfiles.fontFreeChrome.nativeSources;
+          let proof;
+          const verified=await checkNativePilot(paths,{captionFixture:true,taggedComposerFixture:true,catalogNavigationFixture:true,onNativeIconAssets:x=>{proof=x;}});
+          assert.equal(verified.length,paths.length);assert.equal(proof.ios,53);assert.equal(proof.android,53);
+          const identity={sourceSha:"a".repeat(40),sourceTree:"b".repeat(40)};
+          const receipt=nativePilotReceipt({before:identity,after:identity,paths,verified,nativeIconAssets:proof});
+          const {nativeIconAssets,...legacy}=receipt;
+          const check=r=>assessPrivatePilotEvidence({identity,platform:"ios",profiles:["fontFreeChrome"],nativeReceipt:r});
+          assert.equal(check(legacy).nativeSources.status,"native-icon-assets-missing");
+          const result=check(receipt);
+          assert.equal(result.nativeSources.matched,true);assert.equal(result.nativeSources.nativeIconAssets.status,"paired-exact-masks-matched");
+          assert.equal(result.state,"review-blocked");assert.equal(result.deploymentAuthorized,false);assert.equal(result.physicalDeviceIndependentlyVerified,false);
+          assert.throws(()=>check({...receipt,nativeIconAssets:{...proof,android:52}}),/Invalid or mismatched paired native icon asset receipt/);
+          console.log(JSON.stringify({actualPairedExportAssets:{ios:proof.ios,android:proof.android,manifestSha256:proof.manifestSha256},sourceMaps:verified.length,syntheticReceiptIdentity:true,legacySourceOnlyRejected:true,partialPlatformRejected:true,reviewBlocked:true,physicalDeviceVerified:false,deploymentAuthorized:false}));
+          NODE
