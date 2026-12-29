@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium same viewer held private detail retry
+          - group: Chromium exact Blueair Plus creator and viewer
             engine: chromium
             mode: app
-            suites: "reviewedDetailCredentialRetry"
-          - group: WebKit same viewer held private detail retry
+            suites: "blueairOptionalPurifierSourceOn blueairOptionalPurifierSourceOff"
+          - group: WebKit exact Blueair Plus creator and viewer
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedDetailCredentialRetry"
-          - group: Same viewer held detail retry and exact privacy policies
+            suites: "webkitBlueairOptionalPurifierSourceOn webkitBlueairOptionalPurifierSourceOff"
+          - group: Air quality catalog source taxonomy and policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired air quality label and source maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1338,6 +1342,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact same-viewer private detail credential retry fixture files.")
           PYOVERLAY
+      - name: Verify exact typed air circulator and purifier parents
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/home-air-quality-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='ef6feb24386ca779f7203f1e38b3d2696d48650b4c27bc9952a654c023b452d5'
+          assert m["sourceCommit"]=='5757e33b13314fe681dbd16001fe38ac8e63a401' and m["baseSource"]=='396b532757f1973e8d24281af5b86475b6924b05'
+          assert m["baseOverlaySha256"]=='d0ca834d393c5475d3d60898540a31610b2e14f4404dca3345d96a2ba344fd99'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==23 and sha(patch)==m["patchSha256"]=='d1e519760ea8b7ecd41cd214d173a5fd613d6d6f84da59d5ccce155812dcc4f3'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/blueair.json', 'catalog-data/home/vornado.json', 'catalog-data/taxonomy.json', 'docs/reviewed-home-air-quality-20261229.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-air-quality-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 23 exact air quality catalog, source, taxonomy, and browser fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1363,7 +1389,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-staging-private-photo-gateway-policy.mjs scripts/test-staging-private-photo-acceptance.mjs scripts/test-private-photo-thumbnail-bytes.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-air-quality-catalog.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1477,4 +1503,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --reviewed-viewer-photo-fixture "components/StagingListingPhoto.tsx" "lib/stagingListingPhotos.ts" "app/[id].tsx"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/officialProductSource.ts" "lib/typedOnlyCatalogMakerEvidence.ts"
