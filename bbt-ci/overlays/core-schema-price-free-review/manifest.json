@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "9a942ff11d004809e40c2876952743a256b3c479",
+  "baseSource": "895903903549c07bb2be6af4d2c096836f4cd5a2",
+  "baseOverlaySha256": "57a615f6ac904a8371df31a32370a5c07d23fdc0f4872c37b887d5b60d585f0b",
+  "patchSha256": "d5bf6a367c6264f8a4223d7af4f6e53058ef9af85caac6a96afce692a7c4819b",
+  "files": [
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "f8c6e25d41630c21375b900d3cfe8a4f21655d9845267e515dda56d7ae86e13b",
+      "afterSha256": "8f85a72168cc652a55061bec9752f6ff152c9e5263415ddd7b663372888694e6"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "767cdae9541e939a21b556e0f7a4bd64a217c14fd6dc45ba763b0d7aa26490ce",
+      "afterSha256": "46c9d5453b7d6c2dcba0777cf14944215f877e8b308ef6a78e917fac0647a9da"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-schema.sql",
+      "beforeSha256": "992621124b2c5b0a0aff39938a605e88e050f2969f3298c2fa282941a846d150",
+      "afterSha256": "8b46e0b2ea7ee9455b82c46dd276a2173dc521860c19b7ffb65cc4a4efaf486f"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "3f9b8f9acc1b8d81118796e69bd7e0c4d12c0e90f3b28d33dee340782c9bb758",
+      "afterSha256": "40e1670e02284e66668a60194f946dd869f248d8454aba45e5f52587ad238d88"
+    },
+    {
+      "path": "scripts/test-photo-led-price-free-shape.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e8a5e07d1e3e6e49d65d5598948a09c2d867627df28ec1d875708718ba4fdcea"
+    }
+  ]
+}
