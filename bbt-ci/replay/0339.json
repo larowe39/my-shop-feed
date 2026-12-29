@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 502,
+    "name": "Reproduce stale older product labels on returning photos",
+    "shell": "bash",
+    "scriptSha256": "bedde5fd8a6cd1fdb771351102bdfcedf3bbef894a880e23ee67eb4eb4373192",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/older-label-visibility-baseline')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='a7c59b8c40e4f22cf42cc27a414ed1bde2804aaa268d166f3acc864e123b0051'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='8a6df2a7cd12889a14555a70891278e90383d0d9' and m[\"baseSource\"]=='44ae562612193dc1602980d43d2059aa4326be33'\nassert m[\"baseOverlaySha256\"]=='8cf6734bc796935afac843261c447a52a930d7fa5cc01e98440d96c5a076b0de'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='a7a8fc200c0bf7a483bd17e2db43db9af1c70f156fef2a2bfd8b959b80d9cb2d'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-browser-older-label-visibility.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Reproduce stale older product labels on returning photos.')\nPYOVERLAY\n"
+  }
+]
