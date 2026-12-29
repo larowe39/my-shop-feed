@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 430,
+    "name": "Private model-line source scope feedback in creator and returning viewer",
+    "shell": "bash",
+    "scriptSha256": "c647ae89b08b28cc73d838204b977df63d2f70d1e723cded78040c6d39837ae2",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/model-line-ledger-journey\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"090fb7ba7b63855cc32fa5f6e627ea040fbb055d913bb3372925718a2136dfe4\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"e51db4bb103ba4d961237e13f8be2b373a1d588f\" and m[\"baseSource\"]==\"76b805c33ada679f33d95844335edb6cb7d04056\"\nassert m[\"baseOverlaySha256\"]==\"ea2394c4a5d90c4848f13c287f5e1aa6b2ffdd3bb7f792013721a03a101f02c1\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"f4ff90d6364807e97007cf09e59223446519c6d02d720ecea184d06a7b4a3ba6\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",)) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Private model-line source scope feedback in creator and returning viewer.\")\nPYOVERLAY\n\n"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "e51db4bb103ba4d961237e13f8be2b373a1d588f",
+  "baseSource": "76b805c33ada679f33d95844335edb6cb7d04056",
+  "baseOverlaySha256": "ea2394c4a5d90c4848f13c287f5e1aa6b2ffdd3bb7f792013721a03a101f02c1",
+  "patchSha256": "f4ff90d6364807e97007cf09e59223446519c6d02d720ecea184d06a7b4a3ba6",
+  "files": [
+    {
+      "path": "scripts/fixtures/invite-ledger-recovery.mjs",
+      "beforeSha256": "8c3463a42173ffe77a33bbbe3ece094a3287d289449a29bceb8b8b40ba6b4fc7",
+      "afterSha256": "1c926b92e8a601840f1607df18315ae2f56745fb9022e8261cd614763c8db467"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "7170e57323b6b8fd01e2e4c2809a5b0397115f86a6af3c33a75cc78979d6ea63",
+      "afterSha256": "6f7f1df36bfbedbe8b5a51be9880c704c115eea303284b7658552d87fa41c305"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0e387dace646afefd22d22fc9c27741b1c6b5a4faa6be39a1baae00f7fd7837f",
+      "afterSha256": "baace26b8a9bccbba91c7467231a4f667074632f43335dd6616efa3dc4bbf239"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b30ffb8b6f1ae596a9a5bdf88710d4dab77236b8142a5a0369ea1a0d41e99ff0",
+      "afterSha256": "e778dca5a20b51c8b81adef5a44348b21c9823fe0fa41b1d7fe0dce1a01e3a6b"
+    }
+  ]
+}
