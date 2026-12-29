@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Current photo-first publish-edit receipt and private collections
+          - group: Chromium signed-in Ledger to exact private operator snapshot
             engine: chromium
             mode: app
-            suites: "studioPublishEditViewerReceipts categoryPagedWallCollections privateCollectionOlderPhotoReturnAcrossAccounts"
-          - group: Current WebKit photo-first viewer, discovery continuation and dark category
+            suites: "ledgerSingleSnapshotTriage"
+          - group: WebKit signed-in Ledger to exact private operator snapshot
             engine: webkit-container
             mode: app
-            suites: "webkitParityStudioPublishEditViewerReceipts webkitParityPagedDiscoverRetriesAndContinues webkitParityCanonicalCategoryBrowseDark"
-          - group: Current Chromium scrolling wordmark and three-wide search wall
-            engine: chromium
-            mode: app
-            suites: "signedInFeedPinnedWordmarkReturnToTop typedPhotoSearchUsesThreeColumnWall"
-          - group: Exact paired native source maps, caption, full food and workshop
+            suites: "webkitLedgerSingleSnapshotTriage"
+          - group: Disposable Ledger privacy, capped snapshot and count-only report policy
             engine: none
-            mode: native
-            suites: "full-food"
-          - group: Exact paired native source maps, independent energy-only category
-            engine: none
-            mode: native
-            suites: "energy-only"
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -492,6 +484,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact Alani exact Food and energy creator funnel and synthetic workshop creator journey source.')
           PYOVERLAY
+      - name: Verify private Ledger exact closed-window snapshot exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-ledger-window-snapshot')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='44f57431198ba4e133963379ab1ea8f0dc321c07ebc17484a094dc216220cb49'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='dadc4d40ae75f026333901422ac318b3bf3262d4' and m["baseSource"]=='95bb347086c321bbd38f7e07c857b91281acbe8f'
+          assert m["baseOverlaySha256"]=='4135b93655a3a17168aa162aca393f3d9185365c7f50864934c4f50c21789078'
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='02e8130c114936e117a01b1a2171c1b3447e43c870b6b7ad404a449e0c227eb6'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('docs/feedback-ledger-pilot.md', 'scripts/pilot-regressions.mjs', 'scripts/private-ledger-window-snapshot.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-private-ledger-window-snapshot.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact operator snapshot utility and synthetic Ledger browser fixture (no live feedback).')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -512,12 +527,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify crowded retry recognition safety
+      - name: Verify private Ledger and single-statement snapshot policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-reviewed-kennametal-harvi-parents.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-private-ledger-window-snapshot.mjs scripts/test-feedback-ledger-db.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-ledger-rate-limit-candidate.mjs scripts/test-ledger-quota-metadata.mjs scripts/test-private-ledger-owner-metadata.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
