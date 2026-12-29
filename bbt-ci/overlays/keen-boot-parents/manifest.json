@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "77c50a569a3b466200bef51f3131413ee1983c1f",
+  "baseSource": "4b4915e949060d79dac4bf312f5bdee39b7046ed",
+  "baseOverlaySha256": "d36145218ae26b7ff5643efcd6dfdf420cce902025210137190ec88822a9d351",
+  "patchSha256": "65ac02d779ba7a22ab3a38fb40c89e1558353b0ad417a817255aa1ad2d9e365f",
+  "files": [
+    {
+      "path": "catalog-data/shoes/keen.json",
+      "beforeSha256": null,
+      "afterSha256": "9c92897718bb88a3fd51d78f01bb0af07b5e043405aa3854362f6cf008b723d7"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "19b023ae073e23a22b98337372e57d1ca865a67aa10976fb8e0544d56e9abfa2",
+      "afterSha256": "8f67413e58480796c1e04bf4b94f167938f0d6db2a3b4eab45ae8122d941c7dd"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "f82479db4602c9fa067e824ec758f98da910af3a8473bb7e37b775c91fa09c2b",
+      "afterSha256": "ef10806f46f5121cd6a7bbb166994118764325c93bddf65f0a4b62b8127f3759"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "89a2dba7df346c43a8b10e018cd4208e452b5a791e2725e1a4b72dd8be07f677",
+      "afterSha256": "5093efcc408a08cfeb23102bcedd3a8add715a3ddce32ed3f0a5ae4832201d7d"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "beforeSha256": "3fdb00e10a9c7ee5e753f2879bc8a556e0296ca5cb042994382bbdd1c2f6ab1b",
+      "afterSha256": "a9e0e357327db96eb2489ea16ae5345d53fca17835fc1fd421bbe2e34ae3180e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "669f5751d8884bfb65b88075e194a7bc7ef4b03b4a5ef55f996bcaac44731ab8",
+      "afterSha256": "2abcb75bc5c3cff456e2573ae52399a551c5d6a3417fd9a614eb42ca853af610"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "00e8493a18f7a92c02bd38467ffabe1b3fcd6007d971046e5f44a72f2011c821",
+      "afterSha256": "7eeba019cef0d059f34b9f5427e960fa57eeb9c9c210048f6dd2327afbc6e223"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "09ebec1a5de786158e368bf890987840bd629eb0b31f3a9f41d8bd14ae5be1bd",
+      "afterSha256": "a7051903a3c36e2a0203aa946021c9cd4791ba015fbca067e9ece86ab7a3829c"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "b4a5b21343a394cac80344798444a05187806f260abc0cca47ce33ceeab0436b",
+      "afterSha256": "9ae210aaadf45893a19978db180cba9b2ebc275b7dada4c9603c55852deed5f8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d7834c66f685ac00b85cfae20fbf8d3dc878abaeeab6f5300e94ce4a17798142",
+      "afterSha256": "265cf793eb75df5202310f2ebc179b5b113ac9017f97fb18619eab4855926876"
+    },
+    {
+      "path": "scripts/test-keen-boot-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f7ec49f3eab1252d753ea7194e04219051140f6a5e1efc9a7b01cbd6947cd218"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "1c1a2f0f905e47adf2d1af18b532fb4f1c4aea2f6be4dfa1cfbd049c5b35bde5",
+      "afterSha256": "ea583d150acfc67b511cc1b1d1d24358dcf28ad2a3d38ec469dfcef9c4b5c73a"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "13c4d59f440f9dd97936d8d4225cea0d0bf23cb5d166eb7679150df5e9af78ab",
+      "afterSha256": "66cf2516507eb2ca13785772ea82b6633ab4341a8ba4fd41b391e8625efdfdcd"
+    }
+  ]
+}

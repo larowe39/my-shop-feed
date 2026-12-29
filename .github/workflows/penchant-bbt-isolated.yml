@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium decoded public photo wall and legacy photo recovery
+          - group: Chromium KEEN exact manual creator-to-viewer and legacy ordered typing
             engine: chromium
             mode: app
-            suites: "photoWallRetryStableTile photoWallDeadline savedPhotoRetry replacedGridPhotoRace gridImpressions"
-          - group: WebKit decoded public photo wall and deadline
+            suites: "keenBootCreatorRanked keenBootCreatorLegacy"
+          - group: WebKit KEEN exact manual creator-to-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitPhotoWallRetryStableTile webkitPhotoWallDeadline"
-          - group: Chromium private thumbnail scope and visibility regression
-            engine: chromium
-            mode: app
-            suites: "windowedReviewedThumbnailDiscoverOn windowedReviewedThumbnailDiscoverOff windowedReviewedThumbnailOverlap"
-          - group: Paired native photo wall and exact decoded impression source paths
+            suites: "webkitKeenBootCreatorRanked"
+          - group: Paired native KEEN typed catalog and creator label source paths
             engine: none
             mode: native
             suites: ""
-          - group: Exact locked visibility and photo recovery policies
+          - group: Exact KEEN catalog, manual ranks, fixture routing and read-only readiness
             engine: none
             mode: policy
             suites: ""
@@ -862,6 +858,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact decoded wall impression and fixture files.")
           PYOVERLAY
+      - name: Verify exact KEEN boot parent catalog, bounded manual search and creator funnel overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/keen-boot-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='490770759e30ace2e62e40dc419c8d82a3fbbf3fca5de92eb81580e60e535105'
+          assert m["sourceCommit"]=='77c50a569a3b466200bef51f3131413ee1983c1f' and m["baseSource"]=='4b4915e949060d79dac4bf312f5bdee39b7046ed'
+          assert m["baseOverlaySha256"]=='d36145218ae26b7ff5643efcd6dfdf420cce902025210137190ec88822a9d351'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==13 and sha(patch)==m["patchSha256"]=='65ac02d779ba7a22ab3a38fb40c89e1558353b0ad417a817255aa1ad2d9e365f'
+          assert [f["path"] for f in m["files"]]==['catalog-data/shoes/keen.json', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'lib/uploadProductSuggestionRank.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-keen-boot-parents.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-report-local-recognition-scope.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified thirteen exact KEEN catalog, typed suggestions, creator funnel and readiness files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -887,7 +905,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-public-photo-attempt.mjs scripts/test-grid-impression-policy.mjs scripts/test-listing-media-policy.mjs scripts/test-local-review-receipt-file.mjs scripts/test-native-nav-icon-assets.mjs scripts/test-font-free-chrome.mjs scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-keen-boot-parents.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-footwear-parents.mjs
+          node scripts/check-photo-led-artifact-reproducibility.mjs
+          node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -998,4 +1018,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/search.tsx" "app/(tabs)/profile.tsx" "components/ProductGrid.tsx" "components/PhotoRetryNotice.tsx" "hooks/use-public-photo-deadline.ts" "lib/publicPhotoAttempt.ts" "lib/publicListingPhotoUri.ts" "lib/gridImpressionPolicy.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "app/(tabs)/upload.tsx" "app/(tabs)/categories.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/creatorTaggedFitnessBrowse.ts" "lib/uploadCatalogBrands.json" "lib/uploadCatalogProducts.json" "catalog-data/shoes/keen.json"
