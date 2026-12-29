@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 504,
+    "name": "Recheck older clothing continuation without detached pointer click",
+    "shell": "bash",
+    "scriptSha256": "bcea892b849c31170fc8a31ab437cb50176f0adbebb8f04e74ca5e3b35c6bcfa",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/older-clothing-keyboard-page-fixture')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='8b9957b8310d4cb07136d7b1244be18942cf0aa078276512e5661b182ab7cc39'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='fac437ce0ee03b8f0f8960d35550c28a23a6252f' and m[\"baseSource\"]=='aa9b8a0b7ec0fc86c228828e2e0a916fe841c5d8'\nassert m[\"baseOverlaySha256\"]=='7218ce0aaf7bee658a2aeee96de129145f0284e7c84d12d844b4b15c7674403a'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='d8598ea3936183ac642360c434f7a1bdda19f42463dbfd8f411490642da26f46'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-iphone-beta-web.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Recheck older clothing continuation without detached pointer click.')\nPYOVERLAY\n"
+  }
+]

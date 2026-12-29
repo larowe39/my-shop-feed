@@ -22,38 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retire exact older label and clothing receipts per photo Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Retire exact older label and clothing receipts per photo WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Actual older product name search and recovery Chromium
-            engine: chromium
-            mode: app
-            suites: "olderProductLabelSearch olderProductLabelSchemaRecovery olderProductLabelAccountRetirement olderProductLabelSearchOff"
-          - group: Actual older product name search and recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitOlderProductLabelSearch webkitParityOlderProductLabelSchemaRecovery webkitParityOlderProductLabelAccountRetirement webkitParityOlderProductLabelSearchOff"
-          - group: Actual older creator clothing filter and switch Chromium
-            engine: chromium
-            mode: app
-            suites: "olderCreatorClothing olderCreatorClothingOff olderCreatorClothingSwitch"
-          - group: Actual older creator clothing filter and switch WebKit
+          - group: Actual older clothing WebKit recheck
             engine: webkit-container
             mode: app
             suites: "webkitParityOlderCreatorClothing webkitParityOlderCreatorClothingOff webkitParityOlderCreatorClothingSwitch"
-          - group: Older label and page visibility TypeScript and policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native older public label discovery and category sources
-            engine: none
-            mode: native
-            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -62,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 503 exact pinned synthetic source verifications
+      - name: Replay 504 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 9832ff17517e809f491c04afa87951b31ba89d0eecc46088d5eb749457d80a7e --count 503
+          python3 bbt-ci/replay/replay.py --sha256 f31be3c57cfb119349a885c486597c3847cf244d172db4c8849ac0e4c381a31a --count 504
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
