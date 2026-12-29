@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Waterford exact article selection and optional source Chromium
+          - group: DeLonghi exact model selection and optional source Chromium
             engine: chromium
             mode: app
-            suites: "waterfordOptionalGlasswareSourceOn waterfordOptionalGlasswareSourceOff"
-          - group: Waterford exact article selection and optional source WebKit
+            suites: "delonghiOptionalCoffeeSourceOn delonghiOptionalCoffeeSourceOff"
+          - group: DeLonghi exact model selection and optional source WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWaterfordOptionalGlasswareSourceOn webkitWaterfordOptionalGlasswareSourceOff"
-          - group: Waterford catalog, source, recognition and locked TypeScript
+            suites: "webkitDelonghiOptionalCoffeeSourceOn webkitDelonghiOptionalCoffeeSourceOff"
+          - group: DeLonghi catalog, source, recognition and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Native Waterford typed choices and creator browse source maps
+          - group: Native DeLonghi typed choices and creator browse source maps
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 520 exact pinned synthetic source verifications
+      - name: Replay 521 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 15bdcc9b594595b412f67f5afd01c4f1d89e9834f610ebc3f32c1bb676d0e881 --count 520
+          python3 bbt-ci/replay/replay.py --sha256 63b963cec64f8c057dd6e81206c9cc7abd8a61ccd8088f1321aff341fa56a3d5 --count 521
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -76,7 +76,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-delonghi-coffee-models.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

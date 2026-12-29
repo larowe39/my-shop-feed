@@ -1,0 +1,108 @@
+{
+  "sourceCommit": "5257dedce738796aa96b8a32b11ba464e7da65cd",
+  "baseSource": "96563459f7780566423cb288246dd0a5e04fcd66",
+  "baseOverlaySha256": "ef79c76b93378ee613e820ee075533f05c643e8ea071acbe4fa0f6ebb5e6ea87",
+  "patchSha256": "8df84da8b93ecc8560327a737ad34dd49fa10d2080f51ffa486e7a107c26f128",
+  "files": [
+    {
+      "path": "catalog-data/home/delonghi.json",
+      "beforeSha256": null,
+      "afterSha256": "898eabb62b25e3503e54ef571836f5b6568601a2b1d4a560f1aca721c8e3586a"
+    },
+    {
+      "path": "docs/delonghi-coffee-model-sources-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "cd2577f45f72e48d927af25643532d126806b7e5f4d9168e3f79ac9a97d7a746"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "761a0f6c4d8f65b3679b46230b86d6c2f48692cd8ef277379f833174862c1289",
+      "afterSha256": "a24eacf60b48ec350cb996e92fbf764603834b92070155f070075546a3141169"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "0a2dbc058c31ffff8379306435fe0fae25387d74ca6f51cd086c012d6fb64bdd",
+      "afterSha256": "f8b5d7f1d39e32416bd5856be3930e2e610d972fd4a69f30319b321b8f3649fc"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "1212c05b3a20bc3f01a76146564822adcf5a22294e6c7aa664600c7490f1cc9a",
+      "afterSha256": "59becc8842f22bb2d4a88d5670ca0e7a767ae1658e328b6ff821de5e70848933"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "f0b71bdc47ed585eee385c56caf5dd8dd61a723cb2a6d5f4ee63ca9a81956409",
+      "afterSha256": "5adefde2d2fe849768f72ea0df19a4f832027370d4dddafac4523f734d037c5c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "06f223f56b1046b847b4b8d718012bf7daef25b0df77c3b3bc5291413e5c7b7d",
+      "afterSha256": "e06cf6eccf4ba23fb8c6261c969f48dd2e1694a7f30661ab7e8ec973b0c7ae54"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "9c4d670ded94054596c528d35655df22b012b9b88b20e8b2dde3a83bae281bdf",
+      "afterSha256": "cb89442fb3d94bc5178733489e80eebda2053df863b12aecab31b4b5d84ce232"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "0f09f8554de26f8cc49699a31c76ee9e856fb90e4045da69599d8c9177942f8e",
+      "afterSha256": "62fd2110d9086212eb659266a02d4faffa9c893eeec008dae1c25c2673aa77d5"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "7dee5ce7d0f380f391edfc1645db68124fc9b1c2c34cb75bc84a89a9c6d39134",
+      "afterSha256": "535f605e61a6590d9969328c765001b91e481bf992195957b4a32b07bc6f26e5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3c7697ebfaf9b0cc07e4b6b0e24da20b658b7bc326f890a231d630528e81aa36",
+      "afterSha256": "ac003c7bcbed67a1522bbcd4d735dc18827cd61c3f16937bccebbf1831f942c0"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "dcbb922ff924dcbc8093ceb1e13436cd22e9431506cd52fc1fb7afbda393419c",
+      "afterSha256": "2e4164a2014193d7cc89514186df442f1030c310fd98e15e8fae8a08bca1d290"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f262ede101764ec09d6b0e95443ae08be9629cc729322cdb9ece450c6dba210a",
+      "afterSha256": "4e0c6e38f547e67b51d3b09dd06c413d263bf4940df573e6969825c670f4abb8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b66f5dde3e3d8ffd019745df935b7d61278668f940693facf35f7a0ef5e81d33",
+      "afterSha256": "30075d93117def3cd6c12c526bedea0ee47f292128399a4ce3b7de0fa5961100"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "c362ca670c35d34640f846d1ae87d839cfdd043ea652b51706afe1bfb9041f8c",
+      "afterSha256": "5ba9a0181826261cab42339dc232e082e05c03f85d2066950de35b3f4978ecd5"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "78122f8504ec2cf0503a42a1cbe3b4c8fcd357986bd245507f3321a7b5d14cb2",
+      "afterSha256": "2df46c042ecf56e72dca68e5e3667004f1494c454e2d3ea2b435c25f567421f4"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "c3affed6b3e5732d5ff22e2d2e9e7afded4338c933e566387d8c4e5e6debde74",
+      "afterSha256": "c54259c953bd9f542d7a70cd039f3caad51de1dac373a4a1a9ec5d13d0159331"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "91e75f92984f196e0618b375206e40943398675376252d3bde29b661bab7b866",
+      "afterSha256": "1ee79d5e5e20d1a3a6a8a0fe75ea28b15cfbd311b80a2507a9a1a941701157e5"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "e4d56914ce59a790a7a20f691400b4a89a41f0d3041984eaa293624b3e6e2cbe",
+      "afterSha256": "77835551cbad14657b93180bf1b6440fc189a76589af546f291289d698132fda"
+    },
+    {
+      "path": "scripts/test-reviewed-delonghi-coffee-models.mjs",
+      "beforeSha256": null,
+      "afterSha256": "53eb6d3eb04ebd73930c80946512fcc195d0ea4d5a36af26c0f2f6350e7ca7d3"
+    }
+  ]
+}
