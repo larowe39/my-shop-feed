@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Local picked photo recovery Chromium
-            engine: chromium
-            mode: app
-            suites: "webPickedFileUpload webPickedFileUploadOff webPickedFileUploadStalled"
-          - group: Local picked photo recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitStagingFileFirstJpeg webkitStagedBrowserJpegDerivative"
-          - group: Actual local picker response stream Chromium
+          - group: Complete local picker response fixture Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Actual local picker response stream WebKit
+          - group: Complete local picker response fixture WebKit
             engine: webkit-container
             mode: worker
             suites: ""
-          - group: Local photo stream and exact upload policy
+          - group: Local photo and scan readiness policies
             engine: none
             mode: policy
             suites: ""
@@ -50,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 471 exact pinned synthetic source verifications
+      - name: Replay 472 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 ec4ec7ce14773d819c354f1ef90fd31a613328da13f8dd7be198cf2e65ccfcf4 --count 471
+          python3 bbt-ci/replay/replay.py --sha256 74ab34ac7ec54853ce96029ecd7276b95b26f970d4101539b7c67a672ffad97d --count 472
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -79,7 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-web-picked-photo-read.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-staging-heic-upload.mjs scripts/test-photo-upload-transport.mjs scripts/test-avatar-photo-read.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

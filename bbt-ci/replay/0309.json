@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 472,
+    "name": "Verify independent local photo and scan recovery review with complete fixture imports",
+    "shell": "bash",
+    "scriptSha256": "4605dd962fbd0d22dd3fd056c0a1ca5d998492fe36ece94b5d933d71a2a28332",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-photo-scan-review\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"dbda93e643286eaa080807e3ba083fcf3118631ab9d2cb5547bfa83e06d27976\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ea25cf7fbe338096f8a1dbc784ca09bdf2289192\" and m[\"baseSource\"]==\"2241bae6b09758fc5bc55e135a6aa3264abbd340\"\nassert m[\"baseOverlaySha256\"]==\"639b3a87e30ee170da43900fcdef3ce153235d2f865a6ce602ebdb8eff2e241a\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"2330b500ff3cc4f9929181dc443d789b9e0e51733156eefef544ce75c5671358\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify independent local photo and scan recovery review with complete fixture imports.\")\nPYOVERLAY\n\n"
+  }
+]

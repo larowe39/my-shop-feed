@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "ea25cf7fbe338096f8a1dbc784ca09bdf2289192",
+  "baseSource": "2241bae6b09758fc5bc55e135a6aa3264abbd340",
+  "baseOverlaySha256": "639b3a87e30ee170da43900fcdef3ce153235d2f865a6ce602ebdb8eff2e241a",
+  "patchSha256": "2330b500ff3cc4f9929181dc443d789b9e0e51733156eefef544ce75c5671358",
+  "files": [
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "ba8b6fecd8e0a541521f0e5b37d9d3f570ced5736c008db6a1e144682b9edb83",
+      "afterSha256": "868cab376cc8424eb933dca6c1f6780b2c71f2181520cf9e5b2d4a06cda35e80"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "83f2c357dec031b3a4abe3db7b90fd92f83c11c59b0f5e81cc5210282cfd711f",
+      "afterSha256": "09cc36c9f0c7085a4219d68b3549a4cc7735a38b12ba6f26e81e5d5b78e19293"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6ab7d4ea5b7a94f15ea19ad3e2efcf733285b872d249fd0f12840695cb1a8da7",
+      "afterSha256": "41c512d4d54e0b31229bbd2528b21133009849cf552ba5dfd12c5a1a1c224e15"
+    },
+    {
+      "path": "scripts/test-browser-picked-photo-transport.mjs",
+      "beforeSha256": "ee306adda4321c33f9b039c6b27c3c22cd7f5b6a4ecc34d6ca8838b786ce1f99",
+      "afterSha256": "6ef96da8b875917263a3e3c79eeb5ad108b6cefaefaf00367151811ef2375ea4"
+    }
+  ]
+}
