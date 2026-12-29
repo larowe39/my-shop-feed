@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 456,
+    "name": "Verify distinct Safari and native foreground recognition review prerequisites",
+    "shell": "bash",
+    "scriptSha256": "bb94a01fb63c196c74f5112c24d5d79ab74c696d365344103953a7e7db60d032",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/label-foreground-review-profile\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"3e21ddac58481d673e35ac798df6f3c30e90b1d921a3193fea45239bcddfc3ca\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"d687eb891348343a7f0966bd7e4cad19ba2a24a5\" and m[\"baseSource\"]==\"eab9aa71c518560d9760252b9423e6a08cba8bfa\"\nassert m[\"baseOverlaySha256\"]==\"20a21584135dc24c415ad4e61e7eeeef16e30fc92811aa44549859e1f5518468\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"92b48965ba38786cbce23d68be9ba4e957538068af9d40db321b61ff87b21544\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify distinct Safari and native foreground recognition review prerequisites.\")\nPYOVERLAY\n\n"
+  }
+]

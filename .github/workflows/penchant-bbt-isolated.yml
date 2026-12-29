@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Scoped unclaimed browser label recovery Chromium
-            engine: chromium
-            mode: app
-            suites: "localLabelVisibilityBeforeClaim localLabelVisibilityRetry localLabelVisibilitySkip"
-          - group: Scoped unclaimed browser label recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitLocalLabelVisibilityBeforeClaim webkitLocalLabelVisibilityRetry webkitLocalLabelVisibilitySkip"
-          - group: Browser label scope and native parity policy
+          - group: Distinct Safari and native foreground private review gate
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 455 exact pinned synthetic source verifications
+      - name: Replay 456 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7b9dc0236693548aa30bb7793bae6c5259c5c33fcd1586cce55ef38305cfd80d --count 455
+          python3 bbt-ci/replay/replay.py --sha256 67f10b7f6b48599690b6df9e4f97f9cc311bc83de886c8c6dc4dc2b04e36140d --count 456
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +63,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-local-web-label-visibility.mjs scripts/test-native-label-foreground-recovery.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-pilot-regressions.mjs scripts/test-run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-parent-metadata-private-review-boundary.mjs scripts/test-pilot-regressions.mjs scripts/test-run-exact-policy-tests.mjs scripts/test-local-web-label-visibility.mjs scripts/test-native-label-foreground-recovery.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
