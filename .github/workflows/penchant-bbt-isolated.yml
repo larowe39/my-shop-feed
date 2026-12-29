@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Monster exact printed flavor review Chromium
+          - group: CELSIUS exact flavor review Chromium
             engine: chromium
             mode: app
-            suites: "monsterFlavorLabelOn monsterFlavorLabelOff monsterStrawberryPackageViewer monsterJuicePackageSourceOff"
-          - group: Monster exact printed flavor review WebKit
+            suites: "celsiusFlavorLabelOn celsiusFlavorLabelOff celsiusPeachMultipackViewer celsiusLemonadeSourceOff"
+          - group: CELSIUS exact flavor review WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitMonsterFlavorLabelOn webkitMonsterFlavorLabelOff webkitMonsterStrawberryPackageViewer webkitMonsterJuicePackageSourceOff"
-          - group: Monster exact parent package and full catalog parity
+            suites: "webkitCelsiusFlavorLabelOn webkitCelsiusFlavorLabelOff webkitCelsiusPeachMultipackViewer webkitCelsiusLemonadeSourceOff"
+          - group: CELSIUS exact parent package and full catalog parity
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 463 exact pinned synthetic source verifications
+      - name: Replay 464 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 9b248b9d664f0442ae59acaef4aaf535a5a1bd50470dd1af92ae8f1b7e522597 --count 463
+          python3 bbt-ci/replay/replay.py --sha256 15f9ecac5afe846475dce84d481e17452d5db0f53e36783647b80abbd6f2c620 --count 464
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"

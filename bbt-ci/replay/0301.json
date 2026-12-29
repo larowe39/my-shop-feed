@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 464,
+    "name": "Verify seven CELSIUS exact parent flavors and seven consumer UPCs",
+    "shell": "bash",
+    "scriptSha256": "b132c4b66d2086ef610eaa4af116265811687d6dba12990f0889a230b5a1b46c",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/celsius-flavor-catalog\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"b4bdacd7c656f08c79c0b6c1c5db8622ffb1f9a564f182094f43c0782f49fe2d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"613dbc985daf89a94df6c14cf0dce4478512a613\" and m[\"baseSource\"]==\"167fe6f5e674b82cb0008e3bfc212fbfd5e3bcd9\"\nassert m[\"baseOverlaySha256\"]==\"664bcbc01bb44a4cc6fcc047e097dff2a1e3afdcd948959ea42ab4b6472f4f1c\"\nassert len(m[\"files\"])==25 and sha(patch)==m[\"patchSha256\"]==\"03548f815cc19336ed184a0b9abba95b940fe383d2123e09929af7da42c97b5e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify seven CELSIUS exact parent flavors and seven consumer UPCs.\")\nPYOVERLAY\n\n"
+  }
+]
