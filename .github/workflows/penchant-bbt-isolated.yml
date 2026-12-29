@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium promoted hint scope and typed-only maker creator
+          - group: Chromium private photo head retry without reload
             engine: chromium
             mode: app
-            suites: "keenBootCreatorRanked redBullCyclingWordOn"
-          - group: WebKit promoted hint scope and independent known maker isolation
+            suites: "reviewedViewerBatchOversize reviewedViewerBatchStall reviewedViewerCategoryBatchStall"
+          - group: WebKit private photo head retry without reload
             engine: webkit-container
             mode: app
-            suites: "webkitKeenBootCreatorRanked webkitRedBullCyclingWordOff"
-          - group: iPhone specific Vision OCR source and paired common upload source
+            suites: "webkitReviewedViewerBatchOversize webkitReviewedViewerBatchStall webkitReviewedViewerCategoryBatchStall"
+          - group: Paired native source for private photo head recovery
             engine: none
             mode: native
             suites: ""
-          - group: Exact promotion fence and local recognition policies
+          - group: Private photo receipt retry and navigation policy
             engine: none
             mode: policy
             suites: ""
@@ -946,6 +946,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact promotion fence, regression and iPhone-specific verifier files.")
           PYOVERLAY
+      - name: Verify exact private head photo eligibility recovery candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/reviewed-head-in-place-retry')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e364a613ea34157c00c5f37d798169a182d5f8274550117ce22f98aa0aaa5e70'
+          assert m["sourceCommit"]=='cdbc72c5a49dfaf31d3b453477a82e56817cda5b' and m["baseSource"]=='d785661e74d59a5db2fc4618d7efd42a8d60dacb'
+          assert m["baseOverlaySha256"]=='633c51c7b91719746c0b08df007e09233e3a70e922cf9e404f529b0825346c77'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='2ae9e207b66b72da3b61d3486d6aca4a3208d11ee1026becbb3fefd6d4bc79f4'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'app/category/[category].tsx', 'components/ReviewedHeadPhotoStatus.tsx', 'hooks/useReviewedViewerPhotoWallEligibility.ts', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact private photo head retry declarations and synthetic browser test.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -971,7 +993,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-keen-boot-parents.mjs scripts/test-check-native-pilot.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1085,4 +1107,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture --reviewed-brand-name-hint-fixture "app/(tabs)/upload.tsx" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" "components/ReviewedHeadPhotoStatus.tsx" "hooks/useReviewedViewerPhotoWallEligibility.ts"
