@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 437,
+    "name": "Preserve legacy caption-only photo reads with no inferred category",
+    "shell": "bash",
+    "scriptSha256": "dfd8ee8de14d7058f0f35c4a7cf1f5c148175bfc459511bf3851e54da3073202",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/legacy-null-photo-category\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f45ca28cd28e948d4d58b194376b85ac38de7cbec815616ddd365240d9e5d9c7\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"88b19f94dd67a794690fbc2734dee4aac71a1729\" and m[\"baseSource\"]==\"48242b59b7d517d44477339fcea2c0817c4a947d\"\nassert m[\"baseOverlaySha256\"]==\"6cf5b42ed161cbf25255194cce835ff304ffdd0babe770962cce0faa50d7894e\"\nassert len(m[\"files\"])==13 and sha(patch)==m[\"patchSha256\"]==\"08b7e76009012e0e44edca5269f5ca0e5af9de446e80f15ee499dd0b47e8fd60\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Preserve legacy caption-only photo reads with no inferred category.\")\nPYOVERLAY\n\n"
+  }
+]

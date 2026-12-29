@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Displaced Discover grid contact and hold recovery
+          - group: Legacy caption-only feed and detail gestures
             engine: chromium
             mode: app
-            suites: "windowedDiscoverMotionRetirement windowedDiscoverHeldSecondContact windowedDiscoverCrossTileRetirement"
-          - group: Feed and detail photo touch continuity
-            engine: chromium
-            mode: app
-            suites: "touchMainFeedScrollCancelsTap touchMainFeedLikesAndCollectsSamePhoto detailPhotoGesturesOn"
-          - group: Discover movement retirement and actual WebKit taps
+            suites: "detailPhotoGesturesOn detailPhotoGestureCredentialRotation"
+          - group: Legacy caption-only card and direct photo on and off
             engine: webkit-container
             mode: app
-            suites: "webkitDiscoverMotionRetirement webkitDiscoverTrustedDoubleTap webkitFeedTrustedDoubleTap"
-          - group: Photo gesture timing and both offline native bundles
+            suites: "webkitLegacyCaptionOnlyPhotoOn webkitLegacyCaptionOnlyPhotoOff"
+          - group: Legacy optional category and verified read boundaries
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 436 exact pinned synthetic source verifications
+      - name: Replay 437 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 329e5fa351bbf5754135fe32311770ac21270e545793497827325828cd56b94c --count 436
+          python3 bbt-ci/replay/replay.py --sha256 476eaf3537c3a2390eba104db69c089ec9a0e78d3119647160c12fd44091267d --count 437
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,11 +67,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify clock and movement retirement and type safety
-        if: matrix.mode == 'native'
+      - name: Verify legacy null category and exact authorization boundaries
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/photo-grid-tap.test.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-pilot-regressions.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs
+          node --test scripts/test-owner-bound-catalog-head.mjs scripts/test-feed-page-presentation.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-staging-reviewed-viewer-older-pages.mjs scripts/test-owner-profile-posts.mjs scripts/test-pilot-regressions.mjs scripts/test-feed-page-continuation.mjs scripts/test-root-grid-contact.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
