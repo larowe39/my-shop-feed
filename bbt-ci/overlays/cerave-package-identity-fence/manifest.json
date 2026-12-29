@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "b967024ad71b6c4cbe69f5c24e0fd7b8d43d594a",
+  "baseSource": "5c8b1dd5e01c9d393d5d97367054b5d3c3732294",
+  "baseOverlaySha256": "51af75bcd4f69710d4d404e4f4f314ec043784dfe2fde8c6776beec4ff56f40b",
+  "patchSha256": "c3932e250bb4fed66fc0dddabbea939bb7b534da47532ef704c6c89ae1e0534c",
+  "files": [
+    {
+      "path": "lib/reviewedLocalPersonalCareBarcode.ts",
+      "beforeSha256": "6a4523cac3811173e223f14e0814101abc83508389ea4cdca3c15c0833b34b25",
+      "afterSha256": "5c6b8da2b5bd77f242eb0e9bc0f40b6588dbaf2ab3de33a518bd054c028989f5"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-personal-care-barcode.mjs",
+      "beforeSha256": "d4c68c395a3cc9d7be2c8d7a25e01ab63de4e6be8cd526a6ce4cf8ebe9311dcc",
+      "afterSha256": "a36e5ac99f7d369635768a94673b6a2fb725a48762c981f1d624ea5731a6459d"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "1b8b25fe03249c95a844988bbfe3444aeb7efd48f053b5e4457b4cf45555acc2",
+      "afterSha256": "6a79e097fa6c9ef971b025be50715a9b487318ed6582b3418fa48a09b59d9d0d"
+    },
+    {
+      "path": "scripts/test-reviewed-local-personal-care-barcode.mjs",
+      "beforeSha256": "0356b6e4f9d3427e8bedbffaeb8db125581efa091e29c99ff048efde5034675c",
+      "afterSha256": "4e2a53c52102903d83c364c40fe88fcac5bb4ce9fe6e89eb154f34295c959785"
+    }
+  ]
+}

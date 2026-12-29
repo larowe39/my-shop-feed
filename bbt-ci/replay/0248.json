@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 411,
+    "name": "Fix the exact skincare package identity source and name-only catalog promotion fence",
+    "shell": "bash",
+    "scriptSha256": "1d9f82d8f1365b576c5def5d715d0cf4dc3aa7ac4a18ca015d6a3f2ef3bf4fb3",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/cerave-package-identity-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"e591b90e42862c89c025c9f34d848baadd5b998c7a9fd99bb1b1365fffa1cd81\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"b967024ad71b6c4cbe69f5c24e0fd7b8d43d594a\" and m[\"baseSource\"]==\"5c8b1dd5e01c9d393d5d97367054b5d3c3732294\"\nassert m[\"baseOverlaySha256\"]==\"51af75bcd4f69710d4d404e4f4f314ec043784dfe2fde8c6776beec4ff56f40b\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"c3932e250bb4fed66fc0dddabbea939bb7b534da47532ef704c6c89ae1e0534c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/beauty/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Fix the exact skincare package identity source and name-only catalog promotion fence.\")\nPYOVERLAY\n\n"
+  }
+]
