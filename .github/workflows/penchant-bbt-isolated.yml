@@ -22,18 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Brand older name scope retirement evidence and locked TypeScript
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Brand navigation retires held older product name Chromium
+          - group: Exact older public name credential and gallery visibility retry Chromium
             engine: chromium
             mode: app
-            suites: "brandOlderProductNameRetirement"
-          - group: Brand navigation retires held older product name WebKit
+            suites: "olderProductLabelAccountRetirement reviewedBrandOlderVisibilityRetry reviewedCreatorOlderVisibilityRetry"
+          - group: Exact older public name credential and gallery visibility retry WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBrandOlderProductNameRetirement"
+            suites: "webkitParityOlderProductLabelAccountRetirement webkitParityReviewedBrandOlderVisibilityRetry webkitParityReviewedCreatorOlderVisibilityRetry"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
