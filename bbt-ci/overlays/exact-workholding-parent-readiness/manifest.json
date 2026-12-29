@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "001c7a78ae2b21c6891617fc2db7f090391ecba6",
+  "baseSource": "50f9f9f59821278fe5d07709c9cb45a7e8d03626",
+  "baseOverlaySha256": "f4d26eabc06681e043beb3a65c155f7db78b3c37915d0c0bb1fd94952fabd9c5",
+  "patchSha256": "db16026dbb257af96052927da3c5a39796f16365ad43ec9356415ea669578668",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-workholding-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0d5e302e2fa7d05b301fa6a24608375fc86f56714954d2ef2a042c37e4e60d92"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-workholding-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "926d08352191e9fc13f221afff48653d764b6193d997437bff59997f3ad1cf75"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "c7a31731f29afae4b01fbd60fb5f109498019998aa2ca10165c15dd8ad0841d6",
+      "afterSha256": "6e7c5affd100b7131f8de3268af49503bee08ca97996a920680aa8a45bd882d6"
+    }
+  ]
+}

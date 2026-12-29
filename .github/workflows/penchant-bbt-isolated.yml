@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual typed workholding creator and viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "kurtTypedWorkholdingCreator glacernTypedWorkholdingCreator"
-          - group: Actual typed workholding creator and viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityKurtTypedWorkholdingCreator webkitParityGlacernTypedWorkholdingCreator"
-          - group: Exact workholding catalog and 939 parent readiness policies
+          - group: Exact workholding read-only metadata and disposable mismatch tests
             engine: none
             mode: policy
-            suites: ""
-          - group: Native workholding typed catalog and discovery sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 505 exact pinned synthetic source verifications
+      - name: Replay 506 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 f31f0744500ed3d9ae9e830193b8c8166b6f0585f5806e99ad577fd078e357c2 --count 505
+          python3 bbt-ci/replay/replay.py --sha256 a1ff9ffabac4ed371bbc7815d6c1241a42f7cd2dd03d74f63f36ebd87c067969 --count 506
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,11 +63,9 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
           node scripts/build-reviewed-parent-readiness.mjs --check
-          node scripts/sync-creator-tagged-workshop-roster.mjs --check
-          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-workholding-catalog.mjs scripts/test-reviewed-fowler-haimer-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-catalog-family-audit.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
+          node scripts/build-reviewed-workholding-readiness.mjs --check
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

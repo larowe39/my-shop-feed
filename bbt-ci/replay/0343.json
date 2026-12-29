@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 506,
+    "name": "Verify eleven exact workholding parent metadata rows independently",
+    "shell": "bash",
+    "scriptSha256": "6a054f1b81899ddbf5c3f5e8dcb81034004fa4034a295712f96031479e1d0f29",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/exact-workholding-parent-readiness')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='d1b5a09cae21421d7a9e1e3e019d888644dbf33ce699d997d61830383fc4f6a5'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='001c7a78ae2b21c6891617fc2db7f090391ecba6' and m[\"baseSource\"]=='50f9f9f59821278fe5d07709c9cb45a7e8d03626'\nassert m[\"baseOverlaySha256\"]=='f4d26eabc06681e043beb3a65c155f7db78b3c37915d0c0bb1fd94952fabd9c5'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='db16026dbb257af96052927da3c5a39796f16365ad43ec9356415ea669578668'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/build-reviewed-workholding-readiness.mjs', 'scripts/staging/read-reviewed-workholding-readiness.sql', 'scripts/test-reviewed-parent-readiness.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify eleven exact workholding parent metadata rows independently.')\nPYOVERLAY\n"
+  }
+]
