@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "eab9aa71c518560d9760252b9423e6a08cba8bfa",
+  "baseSource": "3b876e3425cb789a50f27e0b2d5e50390a18c8d7",
+  "baseOverlaySha256": "eb56a4db7a20080387c8a5362a8e9a19cc05d7fb548cd9a4b67097590a49cf59",
+  "patchSha256": "20a21584135dc24c415ad4e61e7eeeef16e30fc92811aa44549859e1f5518468",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "a1e1671e995b5fbf6f84e0ce229f484b66df1afb5ef06b47b070a003512c6cfa",
+      "afterSha256": "6585cb4522a2a3d95f1ef1f35ed1abd135ff98d42cfb5fadef23faab901b1b33"
+    },
+    {
+      "path": "lib/localWebLabelVisibility.ts",
+      "beforeSha256": "8d0928c395a69e0a10c39a182d0e7e00dc90f252d403e063ca5b3c8618fcdeee",
+      "afterSha256": "10092a799dae977bbfda3737a590f7f499952efbe5ba201fa16bbbfe17797bf6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "2beacf299035b4b1b29423cb107e92e510b2333df360a425d793feb1a339ac76",
+      "afterSha256": "c8089eb98e5c0e427dc150d9c2cb33098759de4fe60d25c6690c6a33a775323f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "79085905bab651942790da48b1dbc7bfb0a358b0cf3676227cbada06d27d2ad1",
+      "afterSha256": "3ec778e8eda9a932c602789005e19d770776149d152f4e79ff93a98fafd6b74b"
+    },
+    {
+      "path": "scripts/test-local-web-label-visibility.mjs",
+      "beforeSha256": "7f36b7bcc7d721ba1c2ea6c406f299b932e219952455723d7981f9abd5c12343",
+      "afterSha256": "dd7101ce5949a07ef03ec27f513fa60716a41eacc01dc66304784a2a0a60cc69"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8a7ad40a8a190109bd71200c2ea334a9c2bac0d795aaab334d010db3bc7d819e",
+      "afterSha256": "f7303f60895fa0127c484ff9270b7187af8e44ef2e9899a57b342909359158c6"
+    }
+  ]
+}
