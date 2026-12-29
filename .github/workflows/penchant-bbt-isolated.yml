@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Crowded curved retry and clean contrast Chromium
+          - group: Private crowded curved receipt Chromium
             engine: chromium
             mode: app
-            suites: "quickCurvedSparseCrowded explicitLocalColorContrast"
-          - group: Crowded and fresh curved retry WebKit
+            suites: "quickCurvedSparseCrowdedLedgerOn"
+          - group: Crowded curved receipt disabled WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitQuickCurvedSparseCrowded webkitQuickCurvedSparseRecovery"
-          - group: Crowded retry recognition safety
+            suites: "webkitQuickCurvedSparseCrowdedLedgerOff"
+          - group: Crowded retry guidance and private diagnostic
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 442 exact pinned synthetic source verifications
+      - name: Replay 443 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 7bf3b0f7d6e145331b011b6a5a36314f0f4cdaa030621df131ef9c471ab07799 --count 442
+          python3 bbt-ci/replay/replay.py --sha256 2abb006ea0082d06a1e6cf966bf0bea0883351d7cf6708de729bbb26b50f3d1d --count 443
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-explicit-color-contrast-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-local-red-printed-contrast.mjs scripts/test-local-web-label-input.mjs scripts/test-local-photo-recognition.mjs scripts/test-local-known-printed-brand.mjs scripts/test-red-bull-spaced-label.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-photo-suggestion-review.mjs scripts/test-native-vision-label-policy.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-explicit-color-contrast-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
