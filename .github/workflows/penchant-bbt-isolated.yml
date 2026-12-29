@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: HEIC named generic close-up privacy policy and locked TypeScript
+          - group: Photo picker rejection review policy and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Actual local HEIC named generic input and unchanged JPEG PNG worker Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual local HEIC named generic input and unchanged JPEG PNG worker WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: HEIC named generic close-up and original on off fallback Chromium
+          - group: Actual rejected generic post and preserved original Chromium
             engine: chromium
             mode: app
-            suites: "LocalHeicLabelGenericMime LocalHeicLabelCopyOn LocalHeicLabelCopyOff localHeicLabelActualCapability"
-          - group: HEIC named generic close-up and original on off fallback WebKit
+            suites: "LocalHeicPickerRejectedRecovery LocalHeicLabelGenericMime"
+          - group: Actual rejected generic post and preserved original WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitLocalHeicLabelGenericMime webkitLocalHeicLabelCopyOn webkitLocalHeicLabelCopyOff webkitLocalHeicLabelActualCapability"
+            suites: "webkitLocalHeicPickerRejectedRecovery webkitLocalHeicLabelGenericMime"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -50,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 531 exact pinned synthetic source verifications
+      - name: Replay 532 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 003bf8be73f1dcaf2c957567ca3d13bf09575e14ec0832ef43c78ef6519a7e04 --count 531
+          python3 bbt-ci/replay/replay.py --sha256 913dd574034e85a13f4413e7811fd0716b8d4c21ea6eac3e75110fab832eb7e4 --count 532
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -80,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-local-heic-label-copy.mjs scripts/test-local-selected-label-source.mjs scripts/test-still-heic-dimensions.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-local-heic-label-copy.mjs scripts/test-local-selected-label-source.mjs scripts/test-still-heic-dimensions.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-listing-draft.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
