@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ten Independent Trading garment parents and locked policies
+          - group: Independent Trading creator and viewer exact evidence policies
             engine: none
             mode: policy
             suites: ""
-          - group: Independent Trading exact choices Chromium
+          - group: Independent Trading outerwear creator to viewer Chromium
             engine: chromium
             mode: app
-            suites: "independentTradingStyleChoicesOn independentTradingStyleChoicesOff"
-          - group: Independent Trading exact choices WebKit
+            suites: "reviewedIndependentTradingPublishViewerOn reviewedIndependentTradingPublishViewerOff"
+          - group: Independent Trading outerwear creator to viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitIndependentTradingStyleChoicesOn webkitIndependentTradingStyleChoicesOff"
+            suites: "webkitIndependentTradingPublishViewerOn webkitIndependentTradingPublishViewerOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 544 exact pinned synthetic source verifications
+      - name: Replay 545 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 27da2c7f01c3994c28b1f60fcf6f2fe0b9e9f95a2232e88516213dca6c81ce3c --count 544
+          python3 bbt-ci/replay/replay.py --sha256 87d97f23dc368bd45ae4917ea91401230e638d846bb832a817d7b881cbf4e624 --count 545
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,8 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-independent-trading-styles.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-photo-led-core-review.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-staging-metadata-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
-          EXPO_PUBLIC_PENCHANT_INDEPENDENT_TRADING_STYLE_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-independent-trading-styles.mjs scripts/test-official-product-source.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-independent-trading-styles.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
