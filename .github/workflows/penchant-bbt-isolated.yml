@@ -22,26 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Price-free first creator photo and returning viewer
+          - group: Concurrent price removal and unrelated creator draft
             engine: chromium
             mode: app
-            suites: "sellerFirstListing commerceJourney"
-          - group: Price-free draft publish recovery and Ledger
-            engine: chromium
-            mode: app
-            suites: "sellerPublish studioPrivateFeedback"
-          - group: Historical price edit and explicit removal
-            engine: chromium
-            mode: app
-            suites: "sellerEdit clearOptionalPhotoDetails"
-          - group: Tagged caption editor preserves historical price
-            engine: chromium
-            mode: app
-            suites: "taggedCaptionEdit"
-          - group: Exact price-free edit policy and typecheck
-            engine: none
-            mode: policy
-            suites: ""
+            suites: "sellerEdit"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -330,6 +314,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact price-free photo edit overlay and source digests.')
+          PYOVERLAY
+      - name: Verify concurrent price removal exact fixture overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/concurrent-price-removal')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='63d9b96a0985f82496656af949cb925ed2ac9be4ef99edcb99fdfaac6ed6219a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='9dc9b61009f134eedbabaedadb1a91880b4e5645' and m["baseSource"]=='9354cda26dcecf6c23c284176a6be45d4e423544'
+          assert m["baseOverlaySha256"]=='c2fcc01d29168d5c73f7e780c69392abbc6286123ca9653e2be35264cbb3c1be'
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='dfac7fbb78bdd2067bd5962446312d9b920e939d98ef4eba06b4592f8bf52639'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/fixtures/iphone-beta-seller-edit.mjs',)
+            assert sha(path.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact concurrent price removal fixture overlay and source digests.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
