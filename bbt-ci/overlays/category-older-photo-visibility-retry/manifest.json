@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "cf729b2de0c10d302228ffb56d75039a9ed84f91",
+  "baseSource": "c239c90e6cd4ac706c301e649bdee88a4554e522",
+  "baseOverlaySha256": "5572f1767f63cd4217b5bdb6c8f6c27f4a7bb8df5f08f0d4ed498834375e0c18",
+  "patchSha256": "b2684d8f44b554878b4477291217cad928643da353817f48219074cda208964c",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "8e31664acca55fc138d5b0dec9da849c5f147226a1c86d2a70fcc693611c2776",
+      "afterSha256": "da602c8a04a03e71444ccb79ab33bbd7ee7f9c2b1782083affbdf6b40c2102b6"
+    },
+    {
+      "path": "components/CategoryDirectoryPhotoWall.tsx",
+      "beforeSha256": "7225eb100528e22b2243efd51400831e6aafab1130cb005dd73e0fc56ad23c66",
+      "afterSha256": "8dd1e21d4cba81ad503d427fbfa864544f2bb96c35a4d75cdc5879809c1816ff"
+    },
+    {
+      "path": "hooks/useReviewedViewerOlderPages.ts",
+      "beforeSha256": "88f89bddbc53cbbf039ac725d837114bb066aaa629bc3eba196d8d5f7e01f53e",
+      "afterSha256": "80edba998e0aa6899dfbe64faa04a710d2353aa205c65b8081779c5b0656fdae"
+    },
+    {
+      "path": "scripts/test-browser-older-photo-page-continuity.mjs",
+      "beforeSha256": "1773cb64c447ebfae5c9b00fe93b23dab1aa09543a659659dbf508eaccaadbd1",
+      "afterSha256": "e6cc11429e2dc1042cb05a38906d1a468fd95342405f03cd1a1991587102d904"
+    }
+  ]
+}
