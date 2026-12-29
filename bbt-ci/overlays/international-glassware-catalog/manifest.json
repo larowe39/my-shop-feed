@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "0c2253f78e3cce624dc3e2275840e6652a7e5793",
+  "baseSource": "3c1dc311ca9bc74a18a6ff6d4bceb5aaba9fede0",
+  "baseOverlaySha256": "315c75daa21b8950cae050a33d6c7f91bb39bee1e886292e7d77e1293096d57b",
+  "patchSha256": "b316dd8b2a5fd7ebc9e0ea15cd5e5ab41c8b26e11be783c42304903942765819",
+  "files": [
+    {
+      "path": "catalog-data/home/nachtmann.json",
+      "beforeSha256": null,
+      "afterSha256": "bd9d5bae6c22a18af899e7f8b85709a97800470a74ab4c6c121fcfb628645cff"
+    },
+    {
+      "path": "catalog-data/home/spiegelau.json",
+      "beforeSha256": null,
+      "afterSha256": "59f7c3ad9ad1f5720576846ba811d79aa4920acef5d2aa1c249ba508012944d6"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "85fe23584acf176f4f48b85b1aa7739bc91ac2843a9bd9281935683ad360ceb3",
+      "afterSha256": "8fa6b5f2bc24dbdb7ba32a9c0d97e8280fe3da6d57d650c53dcc6baf70815adf"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "c4f9915461b79001d57e8416d040781333522c2b8ce22c41dbdfdb70b5bea7a8",
+      "afterSha256": "58632313aac0116fedde107f7704daa31b1898a01b1d73d2017b4609a834f3ec"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "c826e8c60b9bc4eede18059dbe6923b3f56a8cabb384e5eb418d39be643ee4c1",
+      "afterSha256": "bb62f57a9b54a6fde87a1a74373d25d7b146c783413117a5fd842d794f342885"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "fb646a4dc6c9204252dd014d8b300756e735e87230d88a4510b6838f1d2e4c82",
+      "afterSha256": "009fa25b3157f7ed57c0d86c0b7e7e342bd90107383874271463c5ee49816d01"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "b91543869ec66dfaec0f39e27d68315cdbab94b9b5ec0f620ff8ba202edbb723",
+      "afterSha256": "0ff7f38a798a831c93283c47c915b4c2dc6cd3eeee0f957c125062cbf701f744"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "545ffba7df09f68819a21ea1fa6709cb9ec4086d87e4831d2c633df527520dd2",
+      "afterSha256": "e5f98f85a6c312d44a7fa23da30f3b4572549e5d0a564704e392ba0a68386843"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f9b8c1cd94bfc7d1096a5ffbafccf6425066fc6cca55811ff3158b69cc583e76",
+      "afterSha256": "9f596eb1f8b24ad15ae5635d231cf5c4b58741eb67759fe8cdd3a910b849c79c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "07e9a95e41e8979ac68432e05dabdcff577ff7c2db16c88439ce908df844d0a6",
+      "afterSha256": "df555ef2e5c119ccd3c0bc51ee1e70b227b6a7afb487cf9e991fc1e93751a46a"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "81c0e7c458f20c804c9af15ab7b3d7d851f158ccbe3e736c3e419c7496dd6f96",
+      "afterSha256": "ea3ff1ecb09189b2ea35a28b9e3a91e4f147cb5a409cec99253945dc1e33581a"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "1b3ca6bfaa6a15fe34d473e83a50ec86edb152ee5ac4b04ebedc8d717afe12b7",
+      "afterSha256": "dc123042094ddecff8e02efaec6b896b6ced889e5c0edb96262fdc4019ae61ee"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3fa398b76fefa418e239b9566c6bd6dc8195949161ac1669bccd7d5942521a73",
+      "afterSha256": "c932d861c03bcbac969cae5526af876598fcff191090587aa1cc9068c6857d8e"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "6b2537a5605998e15829cfec447894b0fefb770782448ec0057b95bb1abe74e5",
+      "afterSha256": "98527e5e13f6635e9d9cd46951ff4c6def7d1c5ce4ba5cc96b4f203d2e77a0e5"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "8e8064d72d46f1da4578c9c9b5fdf28e4a64bb6c24eaf452db2fdd08f670edd2",
+      "afterSha256": "ba1e81c51b80b74966861e5731879b69fb92cd15ee4f5772d041627e54cf5cdf"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8b10ca989b031c5e37a851f1c08811f1b3cf2388f259fa064270c69038a5f96e",
+      "afterSha256": "f7dfc9036a6ca9b8a05ff6c643eded35c2a359e817d5cf910d43309bdb0392f8"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "a1315d627b7b1f54234d9f1f1f6a227d24d63d01fb2098e1b8cf0ba67465ebb2",
+      "afterSha256": "cbd158181b8af1bda20f2948c1a902a4c2275138c1d3a06b1d5588f50bf11a2b"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "debc7bf73a153f665670ead6b27ac5fc69f84f1a451a183d3a3baeaf8f459ca7",
+      "afterSha256": "8585ac979b832f0cfbab111202376e87c2b3e858505b0794e95653c279a3e8fe"
+    },
+    {
+      "path": "scripts/test-reviewed-international-glassware-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "83cab554db96d163b270e22b942f8f1041449530e5fea16c2ea88bc305621fcd"
+    }
+  ]
+}
