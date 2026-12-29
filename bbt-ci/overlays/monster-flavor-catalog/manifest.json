@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "167fe6f5e674b82cb0008e3bfc212fbfd5e3bcd9",
+  "baseSource": "5327315007e82a3124dbb1583093644b7cefac52",
+  "baseOverlaySha256": "26c592ae1fc20eea7f2868d37f407558ad9bcc491daa05eced2ed2354e23ec85",
+  "patchSha256": "664bcbc01bb44a4cc6fcc047e097dff2a1e3afdcd948959ea42ab4b6472f4f1c",
+  "files": [
+    {
+      "path": "catalog-data/food-drink/monster-energy.json",
+      "beforeSha256": "cbc3db4952e8bf9b1bdb7384598f1b26a85784c5bb3a3d3f47ed257f407f9093",
+      "afterSha256": "cf303c828ce50d72b76522db42c4a3488ddd3c9635f33cf11220eca3a484fd9d"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "53539bebb41f91d2307065428fead14063a7820d32c465ec3e344a7d7cb16766",
+      "afterSha256": "681bb08d4ee5e91346d53c63184e5b7c74cccce0750d08bcdd340edef0964336"
+    },
+    {
+      "path": "lib/reviewedDrinkPrintedLabel.ts",
+      "beforeSha256": "b2c79894093477c53982cece0ec0a1648b693f82605890d26f83793109065441",
+      "afterSha256": "922713b222acf9fee31c7fad652fb7b7f587994cb22cdc538ae8b0b7221f5149"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "56818516335f39628eb3a1a43a01c78ae01e322c93abe35ccdb664e016ad4b6d",
+      "afterSha256": "01478d788acfe627ad60aceaa75f8e516ce9b0ca0b79a99da76aa502e4b3fe55"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "beforeSha256": "4c164985db549568ad8ec002a825d598db36085db356c4b09e2a467c427899ce",
+      "afterSha256": "7b669c8b1b7199784032087ae044f5fd7cf335a5e6d806be087944148c0e9c39"
+    },
+    {
+      "path": "lib/uploadReviewedFoodBarcodeCatalog.json",
+      "beforeSha256": "6a9ae3f2b99d431938ab82adb1be67800767d44d46158836db7f283b0ff85f11",
+      "afterSha256": "d0601c7ac3d2ee806dffabd0b6c94c8da7648d1792bcb8787ad076f8bc1360af"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ae3132bc2aa91b14078945c0b9ef56029965ebc9704c42ad27290e707cfca912",
+      "afterSha256": "58526506c6ccb6008d4dcf13ea0573f38da8dd4a2869453c36670c7ad832f2ef"
+    },
+    {
+      "path": "scripts/fixtures/web-reviewed-drink-labels.mjs",
+      "beforeSha256": "b68a888e2a1369ef416864dfe1bc5fbf6823d756fe79387d4628fe4586e48748",
+      "afterSha256": "a6e038cb93db64500149d934acfa74a3efeaca9e1df93ab585d7b26401565eed"
+    },
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "7e1afd2b21d4e525a0c7dbbe7a88e2ad5f5e9f0857e8c01c47eb576be2ffa810",
+      "afterSha256": "a890a3b6443d18080141292256319168e5c037107704d989a574990cdfb38043"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "fa56d2f4eb8a03b564a7776e0447f0ab99ec05c6d11c7a3226f098e0057f5a42",
+      "afterSha256": "c6fed038c0e980c7eacfa35bfef4fec8dbf4de05c712fd89245e836f11a39e4a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a60dc1b2b05911e796c3d98d1e02b3b6dd18c6f79b9d87d26683c42abf07b959",
+      "afterSha256": "7312f4c9e61ddc1db7898420fc7146b09b5961b1e3903c2c0c8a7569f42daf4b"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "71c3e50506e2139a58bf59916b72e01683f88755d1d0f1a40997ac7dcf04ed96",
+      "afterSha256": "1c2906c1262316a53d34f09d74fbd49769784a26b9fad8fcb8cefc6d8d03f73f"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "b8059c0ef0c605489022577602833b9f2b3a8452862fa402a09e4b8399831e2b",
+      "afterSha256": "ca157e0a8f17099f6aaeafaad895073426e9e085447606a6c9ed8918d90ac1ee"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "48f62b36bf65208bbc26a7aa2b77609204301d3041cdb7545bbb7d0c380ade34",
+      "afterSha256": "70f0948a265a9541dc7bfc01e7a8cb4ec4497e7f0ae0b5f05bc3dda2c493d2b8"
+    },
+    {
+      "path": "scripts/test-food-drink-canonical-data.mjs",
+      "beforeSha256": "98dd024ff0bf24cec04776f752271c8e766cf862acd8fe8f0e8b1542a3c11c77",
+      "afterSha256": "78ce469080bc57d994ba58328ac401d27d91e2846af3def3af7ba2e33393d815"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "35f47ecc729026b6619ec8a1e9397aae60452ff6aa26e4a0480d9aedbe70667e",
+      "afterSha256": "99d1eef048e87f5a1ccc42503b6062495af3e44e603fc5778f3e8e70a94ef7b8"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "0bcc821e4ad2a2bebb3fa4d6131c91e327ea71381fd9999300576b38cd954aa5",
+      "afterSha256": "6c5f21cdfa8a280635be0fdb456631fc2ed43412b4354b126a278d951cab458c"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "78d92bec91b721c6ae139f60c4de7a18e7896e8dcb0679b90182be18044848de",
+      "afterSha256": "36331b6e9474947c5793893d0094f54c7c9768847ee9a41391b1f26b35432683"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "763febd7c4e92b594fd9a522e949681ec7470ae0a8b140092e9409d2f271d36b",
+      "afterSha256": "5bc8a5bb48d7b91adc76edb5b0132d30c54100ff837e4010f3d7f71796798649"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "261e92fffb142ceb5f0d7e5aaee41ba7992ecef8222d587923e510570399f247",
+      "afterSha256": "dfb3778852705eb9f84ab7c2b0d29b866d6adbf32d6741f0b6a1382b34c0c247"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "234ee21211f7278af45b4704e323aeddb07953cf8efb24380314eff5822d3a84",
+      "afterSha256": "30e5ac439b31aa8358e05066d781fcb27328dffcce993f36f6c3b1210b413b77"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "b0b652c009a4cc5708779a684cf9d4b1ee060b024b0011a1b7d66459d959d7be",
+      "afterSha256": "580f9b79c7fe1db89cce1fd59e9c7f07db6b441e1e306ec657c4082653bd16f9"
+    },
+    {
+      "path": "scripts/test-reviewed-drink-printed-label.mjs",
+      "beforeSha256": "2c4027c30b0b5f7213597578246470c17c984575476a6e363576cd974a5e05d6",
+      "afterSha256": "e6f936841f98db093fcbfa6c4e3899865e94017f8a23dd866971427a95fe0eec"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "10f21865fee99a09f8d4854e812c86dccf5b0be0790cddfbeedb3b4b86073a83",
+      "afterSha256": "e271ea25ccf311b5192fc40b51589b93e9cc44f0255b7bea0508ceec91a45dd6"
+    },
+    {
+      "path": "scripts/test-reviewed-local-food-barcode.mjs",
+      "beforeSha256": "f583b3aae1f02f158fbf03e267834da01d83c13ecb45c23df55c2db8a3fe51ac",
+      "afterSha256": "983eb3c109568ca705d795a4483d46646be570887ce9201a459d2853e6902061"
+    }
+  ]
+}

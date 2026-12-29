@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 463,
+    "name": "Verify eleven Monster exact parent flavors and six consumer UPCs",
+    "shell": "bash",
+    "scriptSha256": "9c1795d6e4e0efd4ad8d47c68db1b3f385799fca6b374bba3df11a05a34b4515",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/monster-flavor-catalog\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"d6ddfc017177db7514c1546026f50a03ad8903519c4147e4444479fb44507405\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"167fe6f5e674b82cb0008e3bfc212fbfd5e3bcd9\" and m[\"baseSource\"]==\"5327315007e82a3124dbb1583093644b7cefac52\"\nassert m[\"baseOverlaySha256\"]==\"26c592ae1fc20eea7f2868d37f407558ad9bcc491daa05eced2ed2354e23ec85\"\nassert len(m[\"files\"])==25 and sha(patch)==m[\"patchSha256\"]==\"664bcbc01bb44a4cc6fcc047e097dff2a1e3afdcd948959ea42ab4b6472f4f1c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify eleven Monster exact parent flavors and six consumer UPCs.\")\nPYOVERLAY\n\n"
+  }
+]
