@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "d6920d148c4ee6a4b389589e5c33a19d35685ece",
+  "baseSource": "74135af14b020a3f80ca0bffa46d6ab5a02a71db",
+  "baseOverlaySha256": "760d5e186917086734392d0765a3c8be8dfa34b24ba1e808936b19407e001a7a",
+  "patchSha256": "edf66d3a7bf8c93453d4bb0e7ff666207859161590a5c573c5c5c025e9fe7f7a",
+  "files": [
+    {
+      "path": "catalog-data/automotive/fowler.json",
+      "beforeSha256": null,
+      "afterSha256": "4e23dab97f7f1c3b5b70447a79f8ee135f6ce543919f04fca54c8bb2e000960c"
+    },
+    {
+      "path": "catalog-data/automotive/haimer.json",
+      "beforeSha256": null,
+      "afterSha256": "7baa6ce3bdc7ad1e37d6da7304a2df0e4e73c33b906f020ba057596e0aa40865"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "b5ddc79a5cafc3e083991256c681a98b418193673dfeb8376f80ef8ca0170d32",
+      "afterSha256": "e1f246238b8f5a5e134c25a328b8208d13423c86246cb23494b7ccf119a353a0"
+    },
+    {
+      "path": "docs/fowler-haimer-precision-tools-source-review-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "178c56ef65f7496fd3bae3b2ab8d926e34a301964b39cc49b294fad2efa169ba"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "2bd284c79ff776d334c93d14e8a0f48e8b21f6962e64b9c53c5b38f6e28cfee3",
+      "afterSha256": "f544db27097229e3b7598a9bc2c92e283d73dc7772de66085fe554dbd1eb10f0"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "063ebdc853cd7b5d97f8f9801f2223b142d8685ba9325af98cf058899e21a86a",
+      "afterSha256": "634fcb8fbef1aab127a6da20c020c589d2869c1270c4722feed02d35dbb0b72a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "5396bf4a1d80db647bca09f3e055fea85ac6758ff4ffbc587e665bf008516bd0",
+      "afterSha256": "0d02d103ebe8b1cee1528c97c2f3ae54b8cadc49c4687b58cb1ea8456ff62426"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "5580a6375ea4bdd4b9ba3aad6506486a8537bd23028d3ca3f4c639909217e808",
+      "afterSha256": "cae7039dcc9043fa2de5e60baeb6c51e50cc33d8687d85289fd1a14cb9b0b0e1"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "3f6aaa38f06f0f521e3e23fc6dc576d556ace00e86dd7ccd08998ffb49660171",
+      "afterSha256": "7b48e0887c81c60f3eb4319aab5c9d97f0a28cc70a007ee1d79fa1e1e220c9d4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "56f466b77227ac5395a34e22e606a6865202c849ade0664098f1efda5cca7ea8",
+      "afterSha256": "8e9d6509541289b48add7d79c64471311b1234eea39f05c64d2babf735342168"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "eb4a1cc63e0ca784afce4077ba39a685b746d25f46124aad2e7a4dc23571562c",
+      "afterSha256": "5f05b9a82fd121956c45774c99cdff6cae58cf477667d1890db404d82f652410"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "28bad1671a5e749d4f4f9126b73dfc461ab58ddf04c720e10126ed569f370de3",
+      "afterSha256": "d0bd80fba97c99dc0c47f91377521a19e7b544ce008672fb5933c040b19138e8"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "de5756876aed00559d027e3306cdc309a9b388524996cf8ad3ebd5df629f8432",
+      "afterSha256": "0111ae955eaea6dd30e3188de074e17028d2e8067a9a0dc204dbe6c4453d5e7f"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "aab2cbc1a8fb64c1c156bc078db0768dd37c9ff4d582295ef0228350840d66bd",
+      "afterSha256": "227fb4f391079fd41ca6bdcaf450589bf82b7b7deea26c93c7242cca0f401c88"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "34b5f3444eaf716866419f0fa2cd2d48dc67b6767b2f54b1fcff6444f3909022",
+      "afterSha256": "d2480bbb9ac6b3f244130aa4097aa36423334c749d0b3ea243043da77a34e80a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e3f662613ad18611e27455db0b991730b103b5a9cf624fbb14df3476ecf88e5d",
+      "afterSha256": "55debb0da4de866eae6726c8663bbdd850f1835cc477606bafd93c2ea17b6a18"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "12f44bf2fb7aa2fc3c3f0e70d06c167f7da1179989670e198762038585a18887",
+      "afterSha256": "191707c76046349ac097b737dd2038ade8fd0a6ecb349e7f6a78fdb4523cd46a"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "51dbcf711bf9ab88bf6c039f4ebc3c30ca208eea44537e834715cdfc4ff7b925",
+      "afterSha256": "8620c4a55835918a75e578c13139b97a71cfe59d8fa68ff81913af751fb274bd"
+    },
+    {
+      "path": "scripts/test-reviewed-fowler-haimer-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0fab7fb11daa2d73278b24554f3c7e61cb028a5bb52cf291839466ef4b9f9d28"
+    }
+  ]
+}
