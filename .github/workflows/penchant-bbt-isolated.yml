@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Kennametal typed workshop creator and viewer
+          - group: Chromium Alani full and narrow energy creator journeys
             engine: chromium
             mode: app
-            suites: "kennametalHarviTypedCreator"
-          - group: WebKit Kennametal typed workshop creator and viewer
+            suites: "alaniTypedFullCreator alaniTypedEnergyCreator"
+          - group: WebKit Alani full and narrow energy creator journeys
             engine: webkit-container
             mode: app
-            suites: "webkitParityKennametalHarviTypedCreator"
-          - group: Kennametal series parent catalog and typed policy
+            suites: "webkitParityAlaniTypedFullCreator webkitParityAlaniTypedEnergyCreator"
+          - group: Chromium broad photo wall with food funnel on and off
+            engine: chromium
+            mode: app
+            suites: "creatorTaggedFoodDepartmentHead creatorTaggedFoodDepartmentOff"
+          - group: Full Food and Fashion identity roster and exact endpoint policy
             engine: none
             mode: policy
             suites: ""
@@ -461,6 +465,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact Kennametal manual parent catalog and synthetic workshop creator journey source.')
           PYOVERLAY
+      - name: Verify Alani exact Food and energy creator funnel exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/alani-food-funnel')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a8bea1b7ca27b917de36dddffd4220476ae9f6b958050c6dba6ae545691601ba'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='95bb347086c321bbd38f7e07c857b91281acbe8f' and m["baseSource"]=='73ac1fc68f4fbe301eb2f54fe57258aef910388b'
+          assert m["baseOverlaySha256"]=='01263c0f69060ad86775f6977e3fa047f0b3a06af824d3509e346293de60c6f9'
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='4135b93655a3a17168aa162aca393f3d9185365c7f50864934c4f50c21789078'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('lib/creatorTaggedFitnessBrowse.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact Alani exact Food and energy creator funnel and synthetic workshop creator journey source.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -486,7 +513,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-kennametal-harvi-parents.mjs scripts/test-reviewed-brand-name-hints.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-reviewed-kennametal-harvi-parents.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
