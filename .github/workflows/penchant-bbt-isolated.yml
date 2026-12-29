@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Read-only Blackstone exact variant and ambiguity readiness
+          - group: Dickies explicit source add and replacement Chromium
+            engine: chromium
+            mode: app
+            suites: "reviewedDickiesStyleSourceOn reviewedDickiesStyleSourceOff reviewedDickiesStyleGlobalOff"
+          - group: Dickies explicit source add and replacement WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitDickiesStyleSourceOn webkitDickiesStyleSourceOff"
+          - group: Exact Dickies parent policy gates, catalog and TypeScript
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native scoped optional source consumers
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 403 exact pinned synthetic source verifications
+      - name: Replay 404 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e88f96db61d8bc6fd1c19367dd6863ad71ae6186e18e8ca05d975d42f111a221 --count 403
+          python3 bbt-ci/replay/replay.py --sha256 111adaa184cf601565fd579e553df6beef0314b9fe01849f578ac132ddd80f70 --count 404
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -55,11 +67,14 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify read-only metadata receipt scope and catalog on disposable database
+      - name: Verify exact named workwear source policy and independent flag gates
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-blackstone-griddle-readiness.mjs scripts/test-reviewed-blackstone-griddle-parents.mjs scripts/test-photo-led-core-review.mjs scripts/test-staging-ice-maker-catalog-readiness.mjs scripts/test-staging-beverage-refrigerator-catalog-readiness.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs
+          node scripts/reviewed-catalog-baseline.mjs --check
+          for flag in 0 1; do
+            EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW="$flag" node --test scripts/test-dickies-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          done
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -193,6 +208,7 @@ jobs:
           EXPO_PUBLIC_PENCHANT_THERMOS_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
+          EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts

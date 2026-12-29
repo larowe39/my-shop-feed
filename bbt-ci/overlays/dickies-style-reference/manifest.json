@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "3a90de3f447c20c7fc2c44c133887d28460658f9",
+  "baseSource": "1dd64e0cd309d5fb992760ddb9cdc67fd1c45646",
+  "baseOverlaySha256": "692f27b37fc290bc47b5aac27324484830eeb4462a3dcb20700b3dbe77612325",
+  "patchSha256": "69ff46e9a7040856326db33c8c1f9ba4deebcfaa7e9e5402edad5a3a5b8c78a7",
+  "files": [
+    {
+      "path": "catalog-data/fashion/zz-batch-2/dickies.json",
+      "beforeSha256": "dcf548a8c741b151d9c838cbf2a33c3730a4e24501072bc4f1e4d3a7bb241d21",
+      "afterSha256": "86bdbd1b12a82af701dcbd031a596df2b009a44b10561c23396f6e4ae53c646a"
+    },
+    {
+      "path": "docs/reviewed-dickies-style-reference.md",
+      "beforeSha256": null,
+      "afterSha256": "dafd8e048ea7318d85dabf8b24d0cbed9574953891ed269026b05e1b69a624a6"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "f1911b54a5e6f8aaf595c0100d7e2d5f84eaef66edc08dff7225d5a6abd8e46e",
+      "afterSha256": "de2babe22211d0f01ed0d082bcccda6c29bcee12ad359f09f89235495403ef69"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "4651f31ec3de3a3e1f5a7c1dd94421634c0964c3a75678e837dab59b549d5072",
+      "afterSha256": "05c42165b507b501565fe239ca322fa35c89ebebfb5e1697a89fca78f8bebb7a"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "a47daefe4c0a9f9781d901a319322a851d246b6219414f9714e964af4572047d",
+      "afterSha256": "3f7784a843269239cda904e4a9e707f7fb4fa32160e4729b88cac3f8a36555ac"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "28ea988af194061f9348989f6efb9c16d3c385db63182aa31ebd492e187f45b1",
+      "afterSha256": "cc5389a0b1a4e7a8cef9744aaad80624b204767c409f0fc9cb930cdff947a9ac"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "babe98a7ac2d7f66ce45e5792d3b016fbffd58c08501c6ccc7c93bef5849a654",
+      "afterSha256": "30b1cafc8038bfcec237918885822a5d49f1820c53284c9cc1e5916b9529f27d"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "1d1df466c44267aa373465e23af4dea93bf2cfee184d47bdc777223fd47f40ac",
+      "afterSha256": "53e7d7f3fb280de1827d635172f77ecb50ab41783155be6a7fee481a01f33b2b"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "983cf815219a0aaa1181c12268ccfb36555112a84c88318d48d977a857b2f36d",
+      "afterSha256": "bb32ff6864e462b57a70d8a5ecb8104f1c03ad901b300895bb5cb47e877c5e51"
+    },
+    {
+      "path": "scripts/test-dickies-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a5c69b5edf3bb3c29c5190a5dd1b7eb8c998f6673f20cb6e0563e6d57b7bfca6"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0035340c81d7d2c64e797de7508fd4a78c2fd4ab2a7ac3221f7bb1625505d554",
+      "afterSha256": "2df56864bf7a2e6d0cae588cd1eb533ef29356a6652f69a73c7b8211fc0b48d1"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "0ccc674ac1e5d3845d3ff2826704b1edd70c9e5456ca2a9fc27200b9814811fa",
+      "afterSha256": "43f3de4623571d3f7d301cc8b5e28f5a74a09c628505d2ebad8a263188cd28d8"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "10072dfe6fdd44369627c5dce032171a486e463bb825bc5bff5c6fb688c4c6ce",
+      "afterSha256": "3889a4a1e332007917eaf0fe1ace2fbd0d9950b4b8c2fd8a130afdd75c767bf5"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "c43edc19b6f5b5cf5a204bc19b0165ff02336880b95e9d21ff165de3f0c03bdc",
+      "afterSha256": "a133d12f0ead88434fdfcbd847a4fe636ff9ec9b89c555f951066d615668bc3b"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 404,
+    "name": "Six exact creator-selected Dickies workwear style references",
+    "shell": "bash",
+    "scriptSha256": "ec9fc1ca23e55f37d6814e99c801794fa2102fd8ef571489332fe73ec5b487de",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/dickies-style-reference\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"0196b484ea301c92fd3eebd1989e36caa49f422641d74cb906b6eb2a6f3d6c33\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"3a90de3f447c20c7fc2c44c133887d28460658f9\" and m[\"baseSource\"]==\"1dd64e0cd309d5fb992760ddb9cdc67fd1c45646\"\nassert m[\"baseOverlaySha256\"]==\"692f27b37fc290bc47b5aac27324484830eeb4462a3dcb20700b3dbe77612325\"\nassert len(m[\"files\"])==14 and sha(patch)==m[\"patchSha256\"]==\"69ff46e9a7040856326db33c8c1f9ba4deebcfaa7e9e5402edad5a3a5b8c78a7\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"docs/\",\"scripts/\",\"lib/\",\"catalog-data/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Six exact creator-selected Dickies workwear style references.\")\nPYOVERLAY\n\n"
+  }
+]
