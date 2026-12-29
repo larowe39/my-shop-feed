@@ -22,13 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reproduce retired browse retry blocking fresh context Chromium
+          - group: Fresh exact browse retries after account and filter changes Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Reproduce retired browse retry blocking fresh context WebKit
+          - group: Fresh exact browse retries after account and filter changes WebKit
             engine: webkit-container
             mode: worker
+            suites: ""
+          - group: Actual category brand feed and saved recovery Chromium
+            engine: chromium
+            mode: app
+            suites: "browseRecovery feedRecovery savedCatalogRecovery"
+          - group: Actual category brand feed and saved recovery WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityBrowseRecovery webkitParityFeedRecovery webkitParitySavedCatalogRecovery"
+          - group: Scoped catalog retry TypeScript and adjacent policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native scoped catalog retry consuming sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -38,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 500 exact pinned synthetic source verifications
+      - name: Replay 501 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 58385930ee8271973739582bcd8f62cc7fff95654d3b4b1eb13edbd68b5e2d07 --count 500
+          python3 bbt-ci/replay/replay.py --sha256 eaaf46561cce07744b497110103b85d9d717650e4f1b8b0ecedcef021d6443b2 --count 501
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,9 +83,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/build-reviewed-parent-readiness.mjs --check
-          node scripts/build-reviewed-precision-measuring-readiness.mjs --check
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-saved-collection.mjs scripts/test-feed-page-continuation.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -118,9 +132,6 @@ jobs:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
           pinned_node="$(dirname "$(dirname "$(command -v node)")")"
           image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
           test -x "$pinned_node/bin/node"
@@ -159,9 +170,6 @@ jobs:
         timeout-minutes: 8
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          node scripts/verify-sparse-local-label-assets.mjs public/penchant-local-label-v1 --prepare-new
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
@@ -210,4 +218,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --creator-tagged-workshop-fixture "app/(tabs)/upload.tsx" lib/creatorTaggedFitnessBrowse.ts lib/uploadProductSuggestionRank.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --creator-tagged-workshop-fixture "app/(tabs)/index.tsx" "app/category/[category].tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "app/[id].tsx" components/SavedCollection.tsx hooks/use-browse-catalog-retry.ts

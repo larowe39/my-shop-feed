@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 501,
+    "name": "Fresh exact browse retries after account and filter changes",
+    "shell": "bash",
+    "scriptSha256": "adc7912b580b94eafa0e4fae19db6a70f103681d3b3a12190e0cbe4538f13e75",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/browse-retry-scope-fix')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='93bb895afb139cd8c63478ce18e62aa1d15452b6ba1b3459296edb836df46cb2'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='44ae562612193dc1602980d43d2059aa4326be33' and m[\"baseSource\"]=='4d4e5c6b048bb369c46fd954f98acdce63e33fa3'\nassert m[\"baseOverlaySha256\"]=='ce1599fd048efbe827d391b37170f426f1c35a77a470f7492b1ea21ed0069b39'\nassert len(m[\"files\"])==2 and sha(patch)==m[\"patchSha256\"]=='8cf6734bc796935afac843261c447a52a930d7fa5cc01e98440d96c5a076b0de'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('hooks/use-browse-catalog-retry.ts', 'scripts/pilot-regressions.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Fresh exact browse retries after account and filter changes.')\nPYOVERLAY\n"
+  }
+]
