@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Four exact detailing parents and historical aliases read-only fixture
+          - group: Corrected Makita platform and regional maker creator Chromium
+            engine: chromium
+            mode: app
+            suites: "makitaXgtTypedCreator makitaRegionalTypedCreator"
+          - group: Corrected Makita platform and regional maker creator WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityMakitaXgtTypedCreator webkitParityMakitaRegionalTypedCreator"
+          - group: Exact Makita source metadata, reference holds and typed selection policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Native corrected catalog and creator source paths
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -34,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 515 exact pinned synthetic source verifications
+      - name: Replay 516 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4addddf6f9e55e3a8470579060bdb5a779b95ea322ff3fdcd08d74efe19c5cee --count 515
+          python3 bbt-ci/replay/replay.py --sha256 1ab9a3333be0c178445721a702023eade92491f1f4f0fa9c5299bf78440291f4 --count 516
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -63,8 +75,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-detailing-maker-correction.mjs
-          node scripts/build-reviewed-detailing-readiness.mjs --check
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-makita-platform-correction.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-official-reference-coverage.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

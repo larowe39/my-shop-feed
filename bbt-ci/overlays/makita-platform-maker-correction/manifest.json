@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "cfa5e51675416ed8264a273f58c20dba05e82f3d",
+  "baseSource": "9eaf5520355e49a9cd5f542d4e046776127390ca",
+  "baseOverlaySha256": "5725ff9be8e41fb59459d435aa5ad45d7ca314273ba820f3b2122a7a2f2ed308",
+  "patchSha256": "e430ec00a95619b9155140ebf96e9301772254c6cdcc0ac1d86c632045b716ef",
+  "files": [
+    {
+      "path": "catalog-data/automotive/makita.json",
+      "beforeSha256": "582f24ea9a821e2d6433be2f6c6a84307a93744de07c66f352e21284c567a8c7",
+      "afterSha256": "31acb75ed488b85ad3ad613762302c8a63d14414b15055c9b210007b3c560aee"
+    },
+    {
+      "path": "docs/makita-platform-maker-correction-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "e393d81945374a5798a78e7ea5928f719f1332b477c408862273169040553bd2"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "58632313aac0116fedde107f7704daa31b1898a01b1d73d2017b4609a834f3ec",
+      "afterSha256": "25821eefce9cb15d3468c53f1d6f0d8ef9d5a837bc46482a79fddbf016744868"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "7b0647806c8624b07d7e1a03ecba0b2a198ce1194104434bd7cef80987ddd84e",
+      "afterSha256": "e63033dfd3f3c58c28f6c69e65debb539bdbe7f9a1e72a72d18e88394e773b59"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "9a062f2a4ed029af2ddb60776224397cbd2f7403123f4da5e584bb3124c5e5d0",
+      "afterSha256": "407e8a0fb58ea27f2c99a0b847dcd65cc5e3bdb3f261ae9517a42722ff4e0d81"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "cfb3ffcf34a62fe00ad0e5c5af8090174497a8a0b0df45c90db2dbdd42fae155",
+      "afterSha256": "b6cb6238a90baea02122f352a785f76be9a45bcfac57bf958fac5c298059f08c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ee756f770ca129cdc987c9acf889c99b9ae151e7c7a12010d6402e0e08cb75a8",
+      "afterSha256": "72e54851d980a040d4940619d41ebd6bf10671c4cc6e2c27f5e9ab32315f04c4"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "e1423797050a645d773b196bfb7ccaf7d1c79b0da04a85ed40da099ca014fbc4",
+      "afterSha256": "ea1ae631d780977395efd1808dfd6f103f7aad62ce723915463c28d21c16f45b"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "8a2b573d5e7d8cc09f39832c7d5f0855fca46d3e705000544dde4665c7a5af8e",
+      "afterSha256": "34eead1b61a6ace5c6283dfd5af8735f096db79a38d52802fc9574e8d891d0de"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2d68c947ba72da1144d61b6016bfebc370278717551bb03124447fa8acacca35",
+      "afterSha256": "f72160e0a2d3fb5a1e85f971312df893d99f7d7ac0d18296c1abdc7cfb9013a7"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "eb6383aef72968eca8e03c4c79366a33fe92cdf4aec12532498e98964ef58af0",
+      "afterSha256": "92f595e36fe30e5abd6741c88ff398609788d968d54c177279fd2b162b99cb79"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "3ab5a0b83715cd2efeeb1d4b8be2a17b479697255af7ba4052d4a6aa8d0e9aaa",
+      "afterSha256": "0a9c18ed215931398e77be39aade4ba8e796b2b7eef06d8be1a28e3ee182eeca"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1ee4721989bcb9e7793e126d3dd1eb8877d5a3a88393fab7e546524177372876",
+      "afterSha256": "bde530daa6b7f12d5baec9923294982db3004c92ced597e4b4e5aae61d81d239"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "8b90e8f24c4b290cdf72e305c0f9bd4b150e715ff69029147f9e8ec56647ee16",
+      "afterSha256": "318ccfa52ad3671f1ea8f5bb6ab9714d22dbe53d2cec01e3d7f6bed389bac052"
+    },
+    {
+      "path": "scripts/test-reviewed-makita-platform-correction.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5f7b09767190d8f326a03e9e4278819fc86f52c911e1084d5c1f7e8a1d268a2e"
+    }
+  ]
+}
