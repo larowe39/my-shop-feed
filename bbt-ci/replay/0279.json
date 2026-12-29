@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 442,
+    "name": "Verify crowded contrast and curved recovery safety",
+    "shell": "bash",
+    "scriptSha256": "14ec674e02fcb088d4b18d72b91b8d835ca2c02b3b098d597edf6a0a31089990",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/crowded-fallback-policies\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ba123d026d67a1b9801ca29113d7d25750531baa2afbdeb5013ff736f21840c9\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"7beecd7710e4ed59f68663bc21d5ca5415f45189\" and m[\"baseSource\"]==\"ff63593af41e9c51125f7cb03e619eaa191bf3d1\"\nassert m[\"baseOverlaySha256\"]==\"18de3244b1c1341ecc9219a2770724695f18c67d32370e20ec92fd7fc4a28422\"\nassert len(m[\"files\"])==12 and sha(patch)==m[\"patchSha256\"]==\"c0edf98d395aab67e7f991fa9d48ac173feb2bf14dad0ec6a5f10cda253d3c14\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify crowded contrast and curved recovery safety.\")\nPYOVERLAY\n\n"
+  }
+]
