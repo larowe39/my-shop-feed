@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cross-device setup completion policy and types
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Stale setup progress and required account gates Chromium
+          - group: Photo-first posting and original signed-in return Chromium
             engine: chromium
             mode: app
-            suites: "setupProgressCrossDeviceCompletion accountGateBlocksAppRoutesUntilSignIn"
-          - group: Stale setup progress and required account history WebKit
+            suites: "studioPublishEditViewerReceipts guestTagReturnSurvivesRequiredSetup touchDiscoverCollectionDrop"
+          - group: Photo-first posting browse and keyboard collections WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSetupProgressCrossDeviceCompletion webkitAccountGateHistory"
-          - group: Common signed-in setup source maps
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitParityStudioPublishEditViewerReceipts webkitParityPagedDiscoverRetriesAndContinues webkitKeyboardCollections"
+          - group: Feed layout and private feedback after root gate change
+            engine: chromium
+            mode: app
+            suites: "signedInFeedPinnedWordmark ledgerSessionBoundary photoDiscoveryKeepsSourceNotPrice"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
