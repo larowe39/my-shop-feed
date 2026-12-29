@@ -22,38 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual older photo page continuity hook Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual older photo page continuity hook WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Discover older photo wall enabled and off Chromium
+          - group: Baseline actual category older visibility outage
             engine: chromium
             mode: app
-            suites: "reviewedViewerDiscoverOlderOn reviewedViewerDiscoverOlderOff"
-          - group: Discover older photo wall enabled and off WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityReviewedViewerDiscoverOlderOn webkitParityReviewedViewerDiscoverOlderOff"
-          - group: Creator and brand server photo pages Chromium
-            engine: chromium
-            mode: app
-            suites: "reviewedCreatorPhotoWallServerPages reviewedBrandPhotoWallServerPages"
-          - group: Creator and brand server photo pages WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityReviewedCreatorPhotoWallServerPages webkitParityReviewedBrandPhotoWallServerPages"
-          - group: Older photo continuity and pagination policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native older photo page source navigation
-            engine: none
-            mode: native
-            suites: ""
+            suites: "reviewedViewerCategoryVisibilityRetry"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -62,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 487 exact pinned synthetic source verifications
+      - name: Replay 488 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 372fab9a34a1fe39cb00ccb04f50b03210d46ae9ed1d9dbed9aa4254dc6b73e6 --count 487
+          python3 bbt-ci/replay/replay.py --sha256 f6169f8b20cb8a1af966847be7347a748fd5bd4d6aee232af74c1730a8f5ab03 --count 488
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
