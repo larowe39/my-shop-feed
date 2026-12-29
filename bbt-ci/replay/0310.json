@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 473,
+    "name": "Bound local selected photo source before private printed label recognition",
+    "shell": "bash",
+    "scriptSha256": "eef3ab4c22fc2385aa68201e13a842a6494288b68bbf79e340810e81fc13c55f",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/bounded-local-ocr-source\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"195d7794956096bdba93d411eb318c87287f3b56056870169681762d0a5e7897\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"538afe1cf62997372c45a394368bcf8b1bcdaffa\" and m[\"baseSource\"]==\"ea25cf7fbe338096f8a1dbc784ca09bdf2289192\"\nassert m[\"baseOverlaySha256\"]==\"2330b500ff3cc4f9929181dc443d789b9e0e51733156eefef544ce75c5671358\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"edbe07f2a15b10e40cf9a490299f4f35acd7064c43df05aa07adcc30568eac94\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Bound local selected photo source before private printed label recognition.\")\nPYOVERLAY\n\n"
+  }
+]
