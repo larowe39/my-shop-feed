@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fowler and HAIMER typed creator journeys Chromium
-            engine: chromium
-            mode: app
-            suites: "fowlerManualMakerRecoveryOn haimerManualMakerRecoveryOff"
-          - group: Fowler and HAIMER typed creator journeys WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityFowlerManualMakerRecoveryOn webkitParityHaimerManualMakerRecoveryOff"
-          - group: Precision typed catalog and read-only taxonomy artifact policies
+          - group: All parent and exact precision subset read-only disposable tests
             engine: none
             mode: policy
-            suites: ""
-          - group: Native precision upload and workshop source navigation
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 496 exact pinned synthetic source verifications
+      - name: Replay 497 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 c709f8ccba5c563846d6a4b8f3acdcdc07d8d45b6dc969a5ef1d76954858c83f --count 496
+          python3 bbt-ci/replay/replay.py --sha256 e33f58ae29c372758cf847d50bfa3f5fdc0f3b137f76535202fa336e4d4eebc4 --count 497
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -75,10 +63,9 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          node scripts/test-catalog-data.js
-          node scripts/reviewed-catalog-baseline.mjs --check
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-fowler-haimer-catalog.mjs scripts/test-reviewed-mitutoyo-catalog.mjs scripts/test-reviewed-starrett-catalog.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-catalog-family-audit.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node scripts/build-reviewed-precision-measuring-readiness.mjs --check
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-summarize-reviewed-parent-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

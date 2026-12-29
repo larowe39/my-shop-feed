@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "0a6dee28de245de39f9265259612474850ff901c",
+  "baseSource": "d6920d148c4ee6a4b389589e5c33a19d35685ece",
+  "baseOverlaySha256": "edf66d3a7bf8c93453d4bb0e7ff666207859161590a5c573c5c5c025e9fe7f7a",
+  "patchSha256": "87893ceb82fb9e364de04241cfb1c3ee65cee942633749ef01e32576706162d2",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-precision-measuring-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "dbf81f2d01222040863dfca3abdb49de13a9cae4dd52210c4587aa0aeb9c2978"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "41e194f10f085fc266a3bc02a8867b71480630f4168b53122587294531962137",
+      "afterSha256": "181d49100885526587a4e73f3a215c17fb40a2a731834990030c59c6d54d9804"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-precision-measuring-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "b2a44071f626ff8297ad6f8444fd61ba37fe71b6f2bf54f5177f1163c749801c"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "ad880ecd8baaa5ee2bdd62d43cf9c29e2576f3f34e663a690f38876cc0ecf514",
+      "afterSha256": "c7a31731f29afae4b01fbd60fb5f109498019998aa2ca10165c15dd8ad0841d6"
+    }
+  ]
+}
