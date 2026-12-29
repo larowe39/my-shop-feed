@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 460,
+    "name": "Verify exact Red Bull viewer single deliberate source attempt",
+    "shell": "bash",
+    "scriptSha256": "fd86c5583459052b288491fe1d8187abf2c2ea5e7593fc324f3f8a8f8ecab306",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/redbull-edition-viewer-endpoint\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"b061f77401b2258fcd0da57304db40ba441e04ed3c683b05b202bbd7a0ec4c03\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"08c83f1f462eaff051361be7118a7ca62c3bab5b\" and m[\"baseSource\"]==\"f54b7eaa33d5e659933439a4f7990bcd4011069b\"\nassert m[\"baseOverlaySha256\"]==\"32263a768bab38676f488a1d47a3b02b5717c9fd99056f2074990b65c6e3d933\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"8d1cd04193a30c865ffcc917f855ca28b12e7b606f6f4c16a94d052dd98bba0e\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify exact Red Bull viewer single deliberate source attempt.\")\nPYOVERLAY\n\n"
+  }
+]
