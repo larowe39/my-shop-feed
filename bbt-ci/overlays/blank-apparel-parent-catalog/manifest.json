@@ -1,0 +1,158 @@
+{
+  "sourceCommit": "f3167a3fd139c0127e676feccfa3058635783c26",
+  "baseSource": "b8010e3b0a662e538fa36be4e9fdf21b8a53b7cd",
+  "baseOverlaySha256": "7162477cbf8badfb7a4cb60cc679f09d2d50be6e7b361171cb2ee1e48aa091fe",
+  "patchSha256": "8a00a30e1bf000dea77d65f95e173c9bd2cc5b80897d7f06c8e5c9b65690ee30",
+  "files": [
+    {
+      "path": "catalog-data/fashion/comfort-colors.json",
+      "beforeSha256": null,
+      "afterSha256": "eb457db950aea8d7f5a815adf1db778dfcef6967adba2573ddea77893df55e1c"
+    },
+    {
+      "path": "catalog-data/fashion/gildan.json",
+      "beforeSha256": null,
+      "afterSha256": "2aaadfdead969bbbadba7bd04a30e2b44eca82a1c00e778ea90416df64a90b6a"
+    },
+    {
+      "path": "docs/gildan-comfort-colors-parent-sources-20261229.md",
+      "beforeSha256": null,
+      "afterSha256": "c7cb6fc3eae3a5f0e48c12780a183d15af9981a295cd5fd2782b1331a1528470"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "91ba4a3a7619087d16d097af2e5819a20bd918f43ba098b951178eb73de5bd5f",
+      "afterSha256": "ea1524fe7f1ef3d0e54c6e8593b14177f64278e17533420898d18b88ba5efd34"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "2a78425748b84db783690eb4a42f6f27b7639ee42b0d65e05a8d7e7b6e0f25c4",
+      "afterSha256": "787048cceea9ea74dd672dd6af93fae25e4b999003279208dee7a5d22e36dd57"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "076a6479546b351d8b91024b7735fa1defcba65156f7c2adb380ee81904a3259",
+      "afterSha256": "c4c9e9f73a617c01956b96a5043db876ae133961b032be348853132453691774"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "6113223b8813699299d9c842aab579f5060eaa4329fc2530060ca61b52ef9bf1",
+      "afterSha256": "a1d02f85270a42fa14ba177f3767b7f0cca3d8630be1d465ec3285a05946c15c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a797341eed5b6aacc8e6c1b3db93f651e6c2f9b7df2986da2e77a49ddcc7d52b",
+      "afterSha256": "5898c91e8d7857b561577e999f1577f8574fd78fd30d34456dc6939ccfa3b921"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "c7d4e712d82bbeb8ce9367cca2e7fdeb256cede21105a7d49fd732fdd12ed329",
+      "afterSha256": "b7b67c209f0277e44e777d845cf3e2c05fc2edc3c195f947972b2a967228b995"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "33faf3da0917348998ff678360c1d8d229061d16247ad76087d45f9aed6aabb7",
+      "afterSha256": "4211c20c49349a30f79476f312272fe30efd05e1bf798dd2b30ba7855119772e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d4ae3d5fbf7e9ffa07ca71d13aad3d9936b4e103f78884276b0b70e7545703e4",
+      "afterSha256": "2f2672f4b2032a9e813daeeae7ffdbaf9b495125860d5daa71749ee71d956b21"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "9e7c3063ddbc6bba068961d6d4c7ef081cf4ae6966008bbe8ed2a14b79092f72",
+      "afterSha256": "96098320a3e8eb56e9149b7fb6a371ca6756075da4e3847a12473acecb17d448"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "589f77b786b49df152d1945616d17df8285499ba06ea4021cb77a642f4fe9bc0",
+      "afterSha256": "39dcc7ae559fcc17b0c5910afa84e13cda5416422f676149ca60e3b739b19492"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "905241770076e0fc495ba8099e7017a6e8bb9988037aca223288fc6dca748db8",
+      "afterSha256": "17526689cc11f46530ea6c424a607f6c094cd552cc555b6d599026259a57b8e3"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "eafe9de61beb209aa440c2c5090f70217a845e8ca7ae5917dde472b43f506fbf",
+      "afterSha256": "0f7cd1ead47e0de72617f390c65ba98a2476d18ab7abaf0dfef2d433ff823731"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "073910c9a6eae41c78c19c723a9b9ff4e37284c7ac6bdb7a3321480841c9c3eb",
+      "afterSha256": "d291529f870b806c5d542f6ec5832dafde478638c3e0bbf7d11e8fffd13e606b"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "edc638cc8b2b52ef332d7f25f3755d938ab20d08f5c7a20145bd194ce12de32c",
+      "afterSha256": "189914b592c117aa85044b46f3fc8e32ef74cdf23c4c966cffbf734949c4f5bb"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "7b192d00022dc86fc918ecbf43b4ae622bdd7a6b8b031ecb048342ce34c9d3d8",
+      "afterSha256": "73918359a8e0bc597e2601e9ee88a5d62855d086122b963763ebb463e98c0078"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "23c0ec9e011a23a3e012ccad91e599786201e1a32a4415bbf4f51e440f8d5dd7",
+      "afterSha256": "326792c5b1d8b437306069699271dcaae44e988879b75bc169c78d19f7c9ec0e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "474a904baba62539d77bdf68012978e878139513d558dbec667086bdae6167a0",
+      "afterSha256": "14faf365bfb505d35c601b14fd91835ad6c9c159c5e64caf5a759c0937a868c6"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "61a386b4576876fa63ddb78ec9f370dac95cac98ac209f36d4078b620948735e",
+      "afterSha256": "367c60eedb299ad2ac257a89329424ecf559d86ad4cca60dbc7a3ca1485736d9"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "af372f3fa1504660c5ea61bb48ecf4c56ac759317ce8c6b98e7ede192074c9dc",
+      "afterSha256": "6be45f448238d25bc1978fc9a751841dceb527b19e3bfd1a8b8b125ad802fd07"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "f5eaab48d9663248eed427cb0dc0ff3fea5caa96d89bd6f94dcb46f701fdc299",
+      "afterSha256": "fd2fd3d0f41d245f9de7a791069a5bf67ce1b0dcb83e0651e2de238cdde988c2"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "50c143bea108dcb1e578b1e6d9cbe418326b51c6fa05de7122543d55b41a468d",
+      "afterSha256": "297f1b986845bdec7cb615f3d189c2920b7af189a478fbfc55cb1ce22fe57dde"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "2b706c08a8bf5dbcbfca24d3f7005dfa850886066611de914f8047c0a11c94e8",
+      "afterSha256": "625f375092a76631fcfb00af70003cfe16cf4462745244bace2cc360b41a7de9"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "40be6b4868297d948a6947b0525856ccc822a0268445b9c5e687e3f87f714e79",
+      "afterSha256": "d9c2ec981b294aa4713a4c820b1ec80760b5f84bd5783919cc5418e8d2df2242"
+    },
+    {
+      "path": "scripts/test-reviewed-blank-apparel-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9312ac11430dc7a3d80e938e77c9d202d626cc4dd7859ec550b652aad58537e9"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "ab1d8598b4bd35e224b02c8e7159c269c4152d88a74bcf50f9ba2a5b0264b6db",
+      "afterSha256": "e0685846d0533f653245a6dc2b0bcf7295b6c7f4376a78de44f49219a37dfd15"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "4d3220b089ea00295a9ea66429036d194669be725ec08dc0993fc3f0ab65f12a",
+      "afterSha256": "f7cc10e6105ec5dbfa5124a11c4728b3d3969b44662db44b0fc1c989f23e0418"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "6cba18108663b18bf21d38a2bd50016a6ec1cfe2b93ff1c2bdb52cd16d167368",
+      "afterSha256": "325dafaa9a430c357789f338bf3fc4fb299176986a07a65d2951f212b1b73fbb"
+    }
+  ]
+}
