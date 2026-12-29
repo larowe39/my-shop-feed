@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 512,
+    "name": "Verify actual workholding maker label confidence and ambiguity",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/workholding-maker-raster')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='2d0075e219e869305686ab32dd846c1967a358f25ed13a090f74468697268701'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='89522a65b28b5203fd2213736c2fd7cca23c59f6' and m[\"baseSource\"]=='d2639c7377db486259c0939aee7ce26de92936a4'\nassert m[\"baseOverlaySha256\"]=='388d65d1f3395009c80af94d7c931133cc56f4b62c671a94fa749ce35e77a671'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='6d0ec1b3586d41874ac33c4665944da76ccfa84d5a1067ddc1ca0f10f09f67a8'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-browser-workholding-maker-raster.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify actual workholding maker label confidence and ambiguity.')\nPYOVERLAY\n",
+    "scriptSha256": "169eace8fea1df9c7065ddd05e5eb16ed2e217aaeddc8b5c752ae690bae42b0c"
+  }
+]
