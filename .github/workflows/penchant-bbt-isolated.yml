@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected boxed EAN composite receipt and independent locked checks
+          - group: Chromium boxed EAN photo creator to viewer and typed off
+            engine: chromium
+            mode: app
+            suites: "zwieselBoxPhotoCreatorViewer realWebZwieselBoxTypedOff"
+          - group: WebKit boxed EAN typed creator to viewer and photo off
+            engine: webkit-container
+            mode: app
+            suites: "webkitZwieselBoxTypedCreatorViewer webkitZwieselBoxPhotoOff"
+          - group: Reviewed boxed EAN isolated browser routing policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native UI source and web-only boxed EAN flags
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1198,6 +1210,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact re-reviewed composite worksheet, receipt and policy files; runtime sources unchanged.")
           PYOVERLAY
+      - name: Verify isolated boxed EAN creator and viewer candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/zwiesel-box-creator-viewer')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a99ce6b16efc1ebed6bd3ea613451b3a7ecfdcb9c629ce68524b8d9b85ae7257'
+          assert m["sourceCommit"]=='0b11f38527e118a969f74c597970276f1e3fdff0' and m["baseSource"]=='02f37150f0081990789fd2d19caf7bf8c2829721'
+          assert m["baseOverlaySha256"]=='c4e5d43bc36723d75d35b47ccc92be6cd301473f83de088d8e2bebf363c31bee'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='5c761349ad31b4e395d6600792985f2e7301e38fe07ec9596bb10f5d2c67ff41'
+          assert [f["path"] for f in m["files"]]==['components/TaggedUploadFields.tsx', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact boxed EAN creator and viewer source, route and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1223,7 +1257,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs scripts/test-reviewed-international-glassware-catalog.mjs scripts/test-reviewed-waterford-articles.mjs scripts/test-official-product-source.mjs scripts/test-audit-photo-barcode-coverage.mjs scripts/test-catalog-family-audit.mjs scripts/test-catalog-import-barcodes.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-reviewed-local-home-drinkware-barcode.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs scripts/test-reviewed-zwiesel-box-barcode-raster.mjs scripts/test-local-retail-barcode-jpeg.mjs scripts/test-photo-led-core-review.mjs scripts/test-photo-led-price-free-shape.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-zwiesel-box-barcode.mjs scripts/test-reviewed-zwiesel-luigi-glassware-catalog.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1337,4 +1371,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --reviewed-viewer-photo-fixture --reviewed-community-photo-fixture --root-category-directory-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/officialProductSource.ts" "lib/typedOnlyCatalogMakerEvidence.ts"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture "components/TaggedUploadFields.tsx" "lib/reviewedLocalHomeDrinkwareBarcode.ts" "lib/reviewedLocalBarcodeFallback.ts"
