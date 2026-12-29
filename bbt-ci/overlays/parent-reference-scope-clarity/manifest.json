@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "8faa7d6926ca2e16e18406953d4acf182b9bc2c2",
+  "baseSource": "8038bf10fcd85063d73f72d4070bac5c503463c9",
+  "baseOverlaySha256": "a37da30956bb256e5de29e9a25969491e6e7272e20f3f5d96ab9497c62631f54",
+  "patchSha256": "cf918362c6ff52a9062642111cd9c31b1262fc53e51da5f5f8e8049d4fab33f0",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "ef9cc05cae9f2fdf9f140bd917956bcafd67807c61c7f6a00e8ae8171e4d7ce1",
+      "afterSha256": "03de35ce7155db8781e1a322c5217ac525ad0287754a2ae2e9fc1c0dec7a4aaf"
+    },
+    {
+      "path": "app/[id].tsx",
+      "beforeSha256": "f0ef6216d092a156e5575e36cb3b06c498acbbc9818ad17c739bbead1ce857eb",
+      "afterSha256": "ff9ee0bb277761fc20c8efe44a01fd5fde343e851055ccd3898051e4e4fd84e9"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "5929870e6d2eb7eaa36bf0dda80e271ec4f254d6f259ac2713b4100ec3074880",
+      "afterSha256": "93711f559b9668200e7e8915cdb0323f6b1807460d995e2e4e2ccf11c9916720"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-home-drinkware-barcode.mjs",
+      "beforeSha256": "52eed930830fd56be60f469d289a29bd3e19cc89e723c0d5a2ab6d575202cddd",
+      "afterSha256": "4ae9e9f5d54f8435c9b306d5d0947b336cbd96d0b2a86322228d2a76f90ee4e1"
+    },
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "ba4546f4562c37d14d0d26b4c99dd36c64fe9c15a05cedad7b053b517ea795ec",
+      "afterSha256": "d4515099d0faacf2281f6e2ec61a9454592509d4df4a5489cbadaaa81ea81cf4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fc2f2a57e5155b1258720f1cf21e521863dc4f4ba30eee33097ee91e9c8eb12d",
+      "afterSha256": "e14d99775821450608553c1a121ad66f43c908643367036ada37e55820e945ed"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "97999851519647da42ad8dfe23cfc30b62f5461561bfe796db2487eb305f909d",
+      "afterSha256": "f261af5aa15d51ccc0679d67a1a640e821ac894460207823b8dcd524d5697f4d"
+    }
+  ]
+}

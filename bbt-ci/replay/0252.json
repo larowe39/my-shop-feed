@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 415,
+    "name": "Exact reviewed food and glassware parent reference scope on creator and viewer",
+    "shell": "bash",
+    "scriptSha256": "f84976d07dc8123b7bb221d92023b86536a544e25ccc073f840f5267afff84d2",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/parent-reference-scope-clarity\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"7940a892c48ce4ee92b07699c59e90d7f8b9e103233fca4cdd3dba4ce7debe18\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"8faa7d6926ca2e16e18406953d4acf182b9bc2c2\" and m[\"baseSource\"]==\"8038bf10fcd85063d73f72d4070bac5c503463c9\"\nassert m[\"baseOverlaySha256\"]==\"a37da30956bb256e5de29e9a25969491e6e7272e20f3f5d96ab9497c62631f54\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"cf918362c6ff52a9062642111cd9c31b1262fc53e51da5f5f8e8049d4fab33f0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Exact reviewed food and glassware parent reference scope on creator and viewer.\")\nPYOVERLAY\n\n"
+  }
+]
