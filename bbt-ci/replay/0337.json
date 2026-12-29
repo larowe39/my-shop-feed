@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 500,
+    "name": "Reproduce retired browse retry blocking fresh context",
+    "shell": "bash",
+    "scriptSha256": "4f30a1d932b5dbbfa0717588e1e8a9c75ae0245bb91c990b5b2719c973e7b535",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/browse-retry-scope-baseline')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='3452d93b7bf98c4084bcf8ac428fab5171945c754375a2aede86640bc5b1e24d'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='4d4e5c6b048bb369c46fd954f98acdce63e33fa3' and m[\"baseSource\"]=='7c71433e7fa65c08ea85f31791cf9f1d9313eaf1'\nassert m[\"baseOverlaySha256\"]=='3bc69e2b5ec5f0c1e9e400c0ab0407923d7db6a2f17967ed73ae11db89f2a1dc'\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]=='ce1599fd048efbe827d391b37170f426f1c35a77a470f7492b1ea21ed0069b39'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/test-browser-scoped-browse-catalog-retry.mjs',)\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Reproduce retired browse retry blocking fresh context.')\nPYOVERLAY\n"
+  }
+]
