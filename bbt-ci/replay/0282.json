@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 445,
+    "name": "Verify corrected native continuation ref",
+    "shell": "bash",
+    "scriptSha256": "0b598ce931cafe65ed05aa05db6bcfd427d683aa90c99b99f7d675e150011081",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/photo-only-continuation-native-ref\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"593d42121ef646c40ce7143a268e2b388c70091986f4c2214f2f4af337abdb3f\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"ae107b84c0a09823ffe45d9ca8f478e3b44bece6\" and m[\"baseSource\"]==\"28de3d2592fef7af8e410b1f43d3d686fe35cca2\"\nassert m[\"baseOverlaySha256\"]==\"b7d84c43047bd385165afadc5cecf078643e0e1cc3c779656b9c4419fa2c0e46\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"963dc5542462f2f45fa9973139646ef6d5ccec9497ae8b3c5e46b8fa196ee453\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify corrected native continuation ref.\")\nPYOVERLAY\n\n"
+  }
+]
