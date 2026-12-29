@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "40a400066369960716735ae3b95862364ff83d54",
+  "baseSource": "146bd06af282b7adccdda9d7efabdb4f6a645403",
+  "baseOverlaySha256": "2e9fdfed0bc7350de7d7fa14bc5442c5bf5e2545b28882b717c6bd13e6d747ed",
+  "patchSha256": "1a834e1c39d3f2ed1c177194c24fe138de1d1831e748422875747d07dd797309",
+  "files": [
+    {
+      "path": "lib/feedbackTopics.mjs",
+      "beforeSha256": "d9c479b155229966c7596178644445eea941bf7c4ed4db899759e5547e7c1c73",
+      "afterSha256": "290d47431b51fffac73ada744c31d5e5cb272decc8e6e924114cb832f956529b"
+    },
+    {
+      "path": "scripts/fixtures/invite-ledger-recovery.mjs",
+      "beforeSha256": "1c926b92e8a601840f1607df18315ae2f56745fb9022e8261cd614763c8db467",
+      "afterSha256": "ff51b3eb460f17c15f7dfce4f39beb259680bf65da66dce8d4497633c2fb1d0d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "31a6e284c9e0be2caa196e72344cc6093f757558d1f3890020486e33f443de10",
+      "afterSha256": "11d6cd0e99277e4127611c24fc963fd46a480a78edbc285c5edcbadef427346b"
+    },
+    {
+      "path": "scripts/summarize-feedback-ledger.mjs",
+      "beforeSha256": "00499fa9edc747535c1893eedd70f35873a9e13d59999f83b5c42ced03a91781",
+      "afterSha256": "7b80ef3e0d962214aee58563ac0e9051389cc2e541be4292b6e9797ddb7f8e13"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6a228d60e027f48e9fe827b612c4423cf5747b590f023547eef1de46e4f7b2ca",
+      "afterSha256": "f7f37d44b7b8fba79d99bb162e39e5a69e7b4377a8cf25b3a76b257a362e96fc"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "63582d66ddf4b432f86b335e655d74b3ceaba8ca1cef28832837d5678dac035c",
+      "afterSha256": "91516f3d8e5c4aa3e1480e5988a7a3f5b30a8072feffa78689dfaf09827a5fcd"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "90a5aada22da9b14b25da428f19fcc7669bf8ec86d5a3f0f7d281d5ce382e4f8",
+      "afterSha256": "ea7953d8be2401ee95a23847e92977fe96205e5f13f22f905c1b27a89ea3d0af"
+    }
+  ]
+}

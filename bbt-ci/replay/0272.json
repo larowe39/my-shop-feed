@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 435,
+    "name": "Separate retained garment fit scope from package review and verify private J.Crew Ledger",
+    "shell": "bash",
+    "scriptSha256": "90eaf6fba0e0ef49eb88f7b7772f522d3bb3e446eef5181b2845fe6686a5524a",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/jcrew-private-style-ledger\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f1c404a2346c533842a9dbc01e6a0666fa042a29da12935d416c351a41dc04d3\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"40a400066369960716735ae3b95862364ff83d54\" and m[\"baseSource\"]==\"146bd06af282b7adccdda9d7efabdb4f6a645403\"\nassert m[\"baseOverlaySha256\"]==\"2e9fdfed0bc7350de7d7fa14bc5442c5bf5e2545b28882b717c6bd13e6d747ed\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"1a834e1c39d3f2ed1c177194c24fe138de1d1831e748422875747d07dd797309\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Separate retained garment fit scope from package review and verify private J.Crew Ledger.\")\nPYOVERLAY\n\n"
+  }
+]
