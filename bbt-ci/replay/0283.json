@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 446,
+    "name": "Verify retired recognition navigation contact",
+    "shell": "bash",
+    "scriptSha256": "598dedccbd83de1ca2cae39de329c0f5d22979baf63a924c9710d6aea576b325",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/continuation-contact-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"f25cb621d5b4f4bfb088c04d2681edb2047b87ae23a67a65d83963c831c83ad9\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"f2d84993be2fe12b7f2742d8f8458c4d6d512b62\" and m[\"baseSource\"]==\"ae107b84c0a09823ffe45d9ca8f478e3b44bece6\"\nassert m[\"baseOverlaySha256\"]==\"963dc5542462f2f45fa9973139646ef6d5ccec9497ae8b3c5e46b8fa196ee453\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"9f5789f7a58b0246e333ced4a835b86e859173022f80b27451ad1b9ee239d35c\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify retired recognition navigation contact.\")\nPYOVERLAY\n\n"
+  }
+]
