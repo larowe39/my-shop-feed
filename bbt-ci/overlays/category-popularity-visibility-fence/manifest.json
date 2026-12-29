@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "9b7247c4497396be76db481a17bdd613621d8bb1",
+  "baseSource": "318df01ba64417021e0326b583f797fe4b32587e",
+  "baseOverlaySha256": "29f27cb6478760ceedeb237ef8ecef26cf8eb27647be8ddf9581c1b929890647",
+  "patchSha256": "305435b75f003a9487d22c31437f3803124667362d557fb0da2d6eca861dbcf7",
+  "files": [
+    {
+      "path": "hooks/useCategoryPopularity.ts",
+      "beforeSha256": "18e075412cadea17e54bf4b1943f687af0e222f1fb6d1f4a89a0bd571ee82c9a",
+      "afterSha256": "845ddb6eaa0b84dd8ff2e6df630fc8b3c903300c4516fb37a1d7c2d056294511"
+    },
+    {
+      "path": "lib/progressiveCategoryFacetVisibility.ts",
+      "beforeSha256": "9ffe5982d04d0780d28a5fc65c311ba6cf829acac799f6e5f9de1ae563913a1c",
+      "afterSha256": "0d941a027bf893dbc7c5b215920c94a29b07ed5b9c899fceaa9dc97df89a3edf"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "52d133f5c4c3a6d3165b69d7439828cd8d02bf36186807ca9da007c0070a6478",
+      "afterSha256": "ce286b8d0a3a6477b8a97010f7bce94c37bd1164de2e14c693acd7201cb9ef2b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "da688ed0b9f9c05e39637a30fe5644e6be2150a61aa4eb0d37ca87bf2b8d421f",
+      "afterSha256": "161a23442fa02ca06d1a89c882a5fcc2449418064a8cfe9c8fafae0396585574"
+    }
+  ]
+}
