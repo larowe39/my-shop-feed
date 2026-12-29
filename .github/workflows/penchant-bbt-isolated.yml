@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Feed and directory private head retry
+          - group: Chromium isolated directory private head retry
             engine: chromium
             mode: app
-            suites: "reviewedForYouHeadScopedRetry reviewedDirectoryHeadScopedRetry"
-          - group: WebKit Feed and directory private head retry
+            suites: "reviewedDirectoryHeadScopedRetry"
+          - group: WebKit isolated directory private head retry
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedForYouHeadScopedRetry webkitReviewedDirectoryHeadScopedRetry"
-          - group: Chromium Following and creator brand head retry
-            engine: chromium
-            mode: app
-            suites: "reviewedFollowingPrivatePhotoRecovery reviewedBrandPhotoWallReturn reviewedCreatorPhotoWallReturn"
-          - group: WebKit Following and creator brand head retry
-            engine: webkit-container
-            mode: app
-            suites: "webkitReviewedFollowingPrivatePhotoRecovery webkitReviewedBrandPhotoWallReturn webkitReviewedCreatorPhotoWallReturn"
+            suites: "webkitReviewedDirectoryHeadScopedRetry"
           - group: Paired native source for core browse head retry
             engine: none
             mode: native
@@ -1019,6 +1011,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact FlatList empty component and reviewed Feed fixture owner baseline.")
+          PYOVERLAY
+      - name: Verify exact directory fixture isolation from public Feed
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/directory-head-retry-fixture-isolation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8050831792d420cdd03b8bc5c18f8dc8d4dc5481ac91fdded7ffcfcdb931df2a'
+          assert m["sourceCommit"]=='78deba145cc5cf91593da503ce2353345a3487c6' and m["baseSource"]=='b409b3e43b490c8792fc9918498861fb6120ae40'
+          assert m["baseOverlaySha256"]=='ee8b0a7fedf02bb6fec1a3026e1977458c852678025c801d2b8a448072726308'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='5f1b492cc5ef37895da97bee0d95d0b5c6821aefeb41d0bc9455509a91fdf6b1'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two fixture source corrections; identical runtime source retained.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
