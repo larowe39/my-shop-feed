@@ -22,26 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual For You and Following scoped recovery Chromium
+          - group: Baseline actual brand older visibility outage
             engine: chromium
             mode: app
-            suites: "reviewedViewerForYouVisibilityRetry reviewedFollowingVisibilityScopedRetry"
-          - group: Actual For You and Following scoped recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityReviewedViewerForYouVisibilityRetry webkitParityReviewedFollowingVisibilityScopedRetry"
-          - group: Feed reviewed-photo gates disabled
+            suites: "reviewedBrandOlderVisibilityRetry"
+          - group: Baseline actual creator older visibility outage
             engine: chromium
             mode: app
-            suites: "reviewedViewerFeedOff reviewedFollowingPrivatePhotoOff"
-          - group: Feed continuity and visibility retry policy
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native Feed visibility recovery sources
-            engine: none
-            mode: native
-            suites: ""
+            suites: "reviewedCreatorOlderVisibilityRetry"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -50,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 493 exact pinned synthetic source verifications
+      - name: Replay 494 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 a1564505d6b96ba83ce27848eab9cb427fe971fdbe0fa8fa92eeae66a88a1e9b --count 493
+          python3 bbt-ci/replay/replay.py --sha256 7ccf080dab1847cf32e6c396f62eb74307ac29fdb5e08214835ed35b8c8a3c3c --count 494
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
