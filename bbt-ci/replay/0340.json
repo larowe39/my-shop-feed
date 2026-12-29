@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 503,
+    "name": "Retire exact older label and clothing receipts per photo",
+    "shell": "bash",
+    "scriptSha256": "085189d7de9fd2b295d42be7ea987fbdd6a821f3ee0ad985818e3b7965ac3a57",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/older-label-visibility-fix')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='e1f04179eafd2147dfb8385f87c486c89c26f44d69fc891af8013a43d61e6dd5'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='aa9b8a0b7ec0fc86c228828e2e0a916fe841c5d8' and m[\"baseSource\"]=='8a6df2a7cd12889a14555a70891278e90383d0d9'\nassert m[\"baseOverlaySha256\"]=='a7a8fc200c0bf7a483bd17e2db43db9af1c70f156fef2a2bfd8b959b80d9cb2d'\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]=='7218ce0aaf7bee658a2aeee96de129145f0284e7c84d12d844b4b15c7674403a'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('hooks/useDiscoveryCatalogPages.ts', 'hooks/useOlderPublicPhotoLabelPages.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-browser-older-label-visibility.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Retire exact older label and clothing receipts per photo.')\nPYOVERLAY\n"
+  }
+]

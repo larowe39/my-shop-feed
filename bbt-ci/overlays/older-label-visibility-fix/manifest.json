@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "aa9b8a0b7ec0fc86c228828e2e0a916fe841c5d8",
+  "baseSource": "8a6df2a7cd12889a14555a70891278e90383d0d9",
+  "baseOverlaySha256": "a7a8fc200c0bf7a483bd17e2db43db9af1c70f156fef2a2bfd8b959b80d9cb2d",
+  "patchSha256": "7218ce0aaf7bee658a2aeee96de129145f0284e7c84d12d844b4b15c7674403a",
+  "files": [
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "beforeSha256": "0f6e9ef2c22975a6234a3512a7cdf0b81e405ca42d31359fa77aa8c7ab55d013",
+      "afterSha256": "dc4159dd4f7c2708a6cf9faa1d1f9c3d47bd7acf68945a5a6d90995fc929f592"
+    },
+    {
+      "path": "hooks/useOlderPublicPhotoLabelPages.ts",
+      "beforeSha256": null,
+      "afterSha256": "ca6c29ca8c11fd648645818a811e369a7dc906b881401f5c437a69fffcb9d239"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "7363829cda4f9090543c4f0ae8ff6a93889046785dfdbabd295ee14502c8e3a9",
+      "afterSha256": "3a2cd33a3409c07c04eeb75002f8ef2f16097aca1d161df12067e4abf47e68b6"
+    },
+    {
+      "path": "scripts/test-browser-older-label-visibility.mjs",
+      "beforeSha256": "94ac20adbbfc37cad5a7f8c46bc72dc7dc3c07f19b616fa3c5f5ba3cf8405b90",
+      "afterSha256": "eaa53cea530851a0db38c3dfa6481605f5dac923d4008dc90d6c7a37d32053b3"
+    }
+  ]
+}

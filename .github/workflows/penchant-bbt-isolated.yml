@@ -22,13 +22,37 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Reproduce stale older product labels on returning photos Chromium
+          - group: Retire exact older label and clothing receipts per photo Chromium
             engine: chromium
             mode: worker
             suites: ""
-          - group: Reproduce stale older product labels on returning photos WebKit
+          - group: Retire exact older label and clothing receipts per photo WebKit
             engine: webkit-container
             mode: worker
+            suites: ""
+          - group: Actual older product name search and recovery Chromium
+            engine: chromium
+            mode: app
+            suites: "olderProductLabelSearch olderProductLabelSchemaRecovery olderProductLabelAccountRetirement olderProductLabelSearchOff"
+          - group: Actual older product name search and recovery WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitOlderProductLabelSearch webkitParityOlderProductLabelSchemaRecovery webkitParityOlderProductLabelAccountRetirement webkitParityOlderProductLabelSearchOff"
+          - group: Actual older creator clothing filter and switch Chromium
+            engine: chromium
+            mode: app
+            suites: "olderCreatorClothing olderCreatorClothingOff olderCreatorClothingSwitch"
+          - group: Actual older creator clothing filter and switch WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityOlderCreatorClothing webkitParityOlderCreatorClothingOff webkitParityOlderCreatorClothingSwitch"
+          - group: Older label and page visibility TypeScript and policies
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native older public label discovery and category sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -38,11 +62,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 502 exact pinned synthetic source verifications
+      - name: Replay 503 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 9ea5220825669b18dcd8a2892fe177230c0165f3b2340f6e98807d8c20f28e06 --count 502
+          python3 bbt-ci/replay/replay.py --sha256 9832ff17517e809f491c04afa87951b31ba89d0eecc46088d5eb749457d80a7e --count 503
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,7 +91,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-saved-collection.mjs scripts/test-feed-page-continuation.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-older-public-label-db.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-creator-fashion-details.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -202,4 +226,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --creator-tagged-workshop-fixture "app/(tabs)/index.tsx" "app/category/[category].tsx" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "app/[id].tsx" components/SavedCollection.tsx hooks/use-browse-catalog-retry.ts
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --creator-tagged-workshop-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" hooks/useDiscoveryCatalogPages.ts hooks/useOlderPublicPhotoLabelPages.ts lib/olderPublicPhotoLabelHydration.ts
