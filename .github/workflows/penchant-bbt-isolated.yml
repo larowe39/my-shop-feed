@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Calibrated selected local model fixtures and policy
+          - group: Native selected manufacturer model policies and physical review gates
             engine: none
             mode: policy
             suites: ""
-          - group: Calibrated Bosch BISSELL Canon selected models Chromium
+          - group: iPhone selected manufacturer model source maps and Android absence
+            engine: none
+            mode: native
+            suites: ""
+          - group: Selected manufacturer model combined candidate Chromium
             engine: chromium
             mode: app
             suites: "localSelectedModelBosch localSelectedModelBissell localSelectedModelCanon localSelectedModelOff"
-          - group: Calibrated Bosch BISSELL Canon selected models WebKit
+          - group: Selected manufacturer model combined candidate WebKit
             engine: webkit-container
             mode: app
             suites: "webkitLocalSelectedModelBosch webkitLocalSelectedModelBissell webkitLocalSelectedModelCanon webkitLocalSelectedModelOff"
@@ -42,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 553 exact pinned synthetic source verifications
+      - name: Replay 554 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 5124239198fe56ff8b6acf8cd42380a136f1a3c083228f7183192ddce43424a7 --count 553
+          python3 bbt-ci/replay/replay.py --sha256 d6564c096b1252758de398f9317520fad2bed6f521188efd90137f6ab3c7a575 --count 554
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,7 +76,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-pilot-regressions.mjs scripts/test-local-printed-product-review.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-native-vision-label-policy.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-check-native-pilot.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-native-pilot-receipt.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -178,9 +182,9 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify explicit iPhone selected garment style and Android stub source maps
+      - name: Verify explicit iPhone selected manufacturer model and Android stub source maps
         if: matrix.mode == 'native'
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-garment-style-fixture "app/(tabs)/upload.tsx" lib/nativeVisionMode.ts lib/automaticBarcodePolicy.ts
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-manufacturer-model-fixture "app/(tabs)/upload.tsx" lib/nativeVisionMode.ts lib/automaticBarcodePolicy.ts
