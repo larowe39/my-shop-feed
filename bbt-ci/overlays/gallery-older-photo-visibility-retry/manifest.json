@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "74135af14b020a3f80ca0bffa46d6ab5a02a71db",
+  "baseSource": "631294bc7145f0f9a318847e212bdffb38c8517b",
+  "baseOverlaySha256": "c7c5b3b17ce539eefad7d329cfc1ee65b699e8cbc415ccfa9ce45a64954779f5",
+  "patchSha256": "760d5e186917086734392d0765a3c8be8dfa34b24ba1e808936b19407e001a7a",
+  "files": [
+    {
+      "path": "app/brand/[brand].tsx",
+      "beforeSha256": "a3f2fb70d5a7f450ff65c97e5de7fbad89ca9b140d2a5525433a4f5375374a1d",
+      "afterSha256": "68dea58e7f8ec6994657393ac26c27d2e0ee236cfa03b799b9946dfaa8ab6968"
+    },
+    {
+      "path": "app/seller/[userId].tsx",
+      "beforeSha256": "332d99965c1724c02bdf12d826679e2d457fcf6fab99f3d593d1ea451f446e2c",
+      "afterSha256": "efb343472465587a9e2a966ef0336a6ecec25e677a71c0f7bb00950ea6fd943d"
+    }
+  ]
+}
