@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 465,
+    "name": "Verify private photo batch strict URL and canceled body recovery",
+    "shell": "bash",
+    "scriptSha256": "49e0ff7e481acfc176480528471bd4c238955619189e2e108715153efc6d2438",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/viewer-batch-response-boundary\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"8f13669a16a467ca776d2332847237b97bbf5a810aecebdd04a14375f336366d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"c782280a86dc9fb95311247eb6c74a4e4143372d\" and m[\"baseSource\"]==\"613dbc985daf89a94df6c14cf0dce4478512a613\"\nassert m[\"baseOverlaySha256\"]==\"03548f815cc19336ed184a0b9abba95b940fe383d2123e09929af7da42c97b5e\"\nassert len(m[\"files\"])==5 and sha(patch)==m[\"patchSha256\"]==\"77ad5d06fa19d77891ae7e8ec01de8263138330b34fd03193b7d1614aa7cee92\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify private photo batch strict URL and canceled body recovery.\")\nPYOVERLAY\n\n"
+  }
+]

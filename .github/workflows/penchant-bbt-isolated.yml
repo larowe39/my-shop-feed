@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: CELSIUS exact flavor review Chromium
+          - group: Private eligibility batch recovery Chromium
             engine: chromium
             mode: app
-            suites: "celsiusFlavorLabelOn celsiusFlavorLabelOff celsiusPeachMultipackViewer celsiusLemonadeSourceOff"
-          - group: CELSIUS exact flavor review WebKit
+            suites: "reviewedViewerBatchOversize reviewedViewerBatchStall reviewedViewerCategoryBatchStall reviewedViewerDiscoverHeadOff"
+          - group: Private eligibility batch recovery WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCelsiusFlavorLabelOn webkitCelsiusFlavorLabelOff webkitCelsiusPeachMultipackViewer webkitCelsiusLemonadeSourceOff"
-          - group: CELSIUS exact parent package and full catalog parity
+            suites: "webkitReviewedViewerBatchOversize webkitReviewedViewerBatchStall webkitReviewedViewerCategoryBatchStall"
+          - group: Private photo batch transport policy
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 464 exact pinned synthetic source verifications
+      - name: Replay 465 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 15f9ecac5afe846475dce84d481e17452d5db0f53e36783647b80abbd6f2c620 --count 464
+          python3 bbt-ci/replay/replay.py --sha256 0a710e5f6c39521afaf10a69301a9f404a7e44ff83b9bf294a2e98014504898f --count 465
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +71,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-reviewed-code-full-catalog-parity.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-staging-reviewed-viewer-wall-plan.mjs scripts/test-staging-reviewed-viewer-older-pages.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-staging-reviewed-viewer-thumbnail-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
