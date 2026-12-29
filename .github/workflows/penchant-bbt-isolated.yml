@@ -22,18 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Independent Trading creator and viewer exact evidence policies
+          - group: Garment transcribed words and strict local policies
             engine: none
             mode: policy
             suites: ""
-          - group: Independent Trading outerwear creator to viewer Chromium
+          - group: Garment transcribed words creator to viewer Chromium
             engine: chromium
             mode: app
-            suites: "reviewedIndependentTradingPublishViewerOn reviewedIndependentTradingPublishViewerOff"
-          - group: Independent Trading outerwear creator to viewer WebKit
+            suites: "garmentTranscribedWords"
+          - group: Garment transcribed words creator to viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitIndependentTradingPublishViewerOn webkitIndependentTradingPublishViewerOff"
+            suites: "webkitGarmentTranscribedWords"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 545 exact pinned synthetic source verifications
+      - name: Replay 546 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 87d97f23dc368bd45ae4917ea91401230e638d846bb832a817d7b881cbf4e624 --count 545
+          python3 bbt-ci/replay/replay.py --sha256 5ffc7f25f8186e511cd42faac1ba0ea80eb7f8678ff1500722816bbf1e672bb1 --count 546
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -72,7 +72,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-reviewed-independent-trading-styles.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-printed-text-review.mjs scripts/test-local-printed-sensitive-labels.mjs scripts/test-local-printed-product-review.mjs scripts/test-reviewed-blank-apparel-marked-style.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

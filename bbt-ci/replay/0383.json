@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 546,
+    "name": "Verify explicit garment transcribed words after strict abstention",
+    "shell": "bash",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path('bbt-ci/overlays/garment-transcribed-words')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())=='8bfdd11661b898152519eaa798d678e002ac0dd5cd3aa31d7bed94888584ce30'\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]=='9825d72ed7ad63d3d46851b9b37e8a07bf92e7ae' and m[\"baseSource\"]=='4ca3753864d2564705836591bd690aaa659c9899'\nassert m[\"baseOverlaySha256\"]=='6d5599f6de76998d3bde0c48c5b2c1e929a14fef77f003a1a479f23537db1c5e'\nassert len(m[\"files\"])==3 and sha(patch)==m[\"patchSha256\"]=='26425ef755931a2e4e2ddb0d958cc616c63552106f61e35d5d79196be391c585'\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"] in ('scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-printed-product-review.mjs')\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint('Verified exact overlay and source digests: Verify explicit garment transcribed words after strict abstention.')\nPYOVERLAY\n",
+    "scriptSha256": "0440eee4ea53183bebe84273824c86787ce79b5b6958ad9489e57026863737c9"
+  }
+]
