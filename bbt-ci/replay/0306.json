@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 469,
+    "name": "Verify manual adjacent named drink label recovery and weak-line veto",
+    "shell": "bash",
+    "scriptSha256": "eb98b4188803407b2af18c14189ec6d298b631986b67fd42973baccc7d40a06c",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/adjacent-drink-labels\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"310bb5097e3d8d44b748e25e1ac2e58bd4d574d4185ed1b619351c0bde317504\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"2d87ea7f0e5de11d1eceba0374161bced4ed6828\" and m[\"baseSource\"]==\"7692bf847c14e1ceee8a62490ee8de91b54c10ab\"\nassert m[\"baseOverlaySha256\"]==\"b2d331cbfb48c599bb855f69107ae69fc158d1ef75234945230e1e509c87c5a7\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"af6618338f8988f9c7f73fc43a319a2607e6bbc607cc2e4037f9c2b9800a7432\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify manual adjacent named drink label recovery and weak-line veto.\")\nPYOVERLAY\n\n"
+  }
+]

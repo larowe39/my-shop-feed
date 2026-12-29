@@ -22,15 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Alani Nu exact flavor review Chromium
+          - group: Adjacent drink label review Chromium
             engine: chromium
             mode: app
-            suites: "alaniFlavorLabelOn alaniFlavorLabelOff alaniPinkMiniMultipackViewer alaniPinkSingleSourceOff"
-          - group: Alani Nu exact flavor review WebKit
+            suites: "adjacentDrinkLabelOn adjacentDrinkLabelOff"
+          - group: Adjacent drink label review WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitAlaniFlavorLabelOn webkitAlaniFlavorLabelOff webkitAlaniPinkMiniMultipackViewer webkitAlaniPinkSingleSourceOff"
-          - group: Alani Nu package and full catalog parity
+            suites: "webkitAdjacentDrinkLabelOn webkitAdjacentDrinkLabelOff"
+          - group: Adjacent drink local OCR geometry Chromium
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: Adjacent drink local OCR geometry WebKit
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Adjacent drink exact manual label policy
             engine: none
             mode: policy
             suites: ""
@@ -42,11 +50,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 468 exact pinned synthetic source verifications
+      - name: Replay 469 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 07bb9f72113d17daa1fb9e182bd00cfc79548765f9594a70d0e4d20d948f8ff2 --count 468
+          python3 bbt-ci/replay/replay.py --sha256 04f84f392ab9d1b1aa9d88646f74c5a806c125e1607b25bab878c4eaf1e733c5 --count 469
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -71,7 +79,7 @@ jobs:
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/run-exact-policy-tests.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-local-known-printed-brand.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-photo-led-core-review.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-reviewed-code-full-catalog-parity.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-drink-printed-label.mjs scripts/test-local-known-printed-brand.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-local-web-label-reader.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-run-exact-policy-tests.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -113,7 +121,7 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
           '
-      - name: Verify actual WebKit Thermos family worker in isolated no-network browser container
+      - name: Verify actual WebKit adjacent drink label worker in isolated no-network browser container
         if: matrix.engine == 'webkit-container' && matrix.mode == 'worker'
         timeout-minutes: 12
         env:
@@ -138,7 +146,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-thermos-maker-label.mjs
+            EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 timeout --kill-after=10s 180s node --test scripts/test-browser-adjacent-drink-label.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -155,7 +163,7 @@ jobs:
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-      - name: Actual pinned Thermos family local OCR manual maker proposal
+      - name: Actual pinned adjacent drink OCR geometry
         if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
         timeout-minutes: 8
         run: |
@@ -165,7 +173,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          EXPO_PUBLIC_PENCHANT_LOCAL_THERMOS_PRINTED_MAKER_REVIEW=1 node --test scripts/test-browser-thermos-maker-label.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW=1 node --test scripts/test-browser-adjacent-drink-label.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
