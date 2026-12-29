@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "6fb299e85b9a6dc1e64fe421e8c4ea75fc6276ac",
+  "baseSource": "9ee7b8afd781773ff743227462c0d54164841bf1",
+  "baseOverlaySha256": "d573aa0a974a28c65c267ab9a671622d11aee05a1187c7f2b9d0270a18a92a0d",
+  "patchSha256": "8cef3da66e019f7c4b0fef0024f751e0b91ecef2f5173716d037b965ab6c8d9b",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "5a88313b61d028616ca9e8550ba4e825cc7ebc42d3f7b377ac0c5dd37ad77f5b",
+      "afterSha256": "45bf6111d7e433aaac06aca3f9c5df836ae7cf863f38c423860266583ebf7abd"
+    },
+    {
+      "path": "components/PhotoVisibilityFeedbackAction.tsx",
+      "beforeSha256": null,
+      "afterSha256": "f2c580eadda7587cd7dd51b4d6e0ca632ed6e6bb700a3b51bd77a8f1c75cd7c4"
+    },
+    {
+      "path": "components/ReviewedHeadPhotoStatus.tsx",
+      "beforeSha256": "940931dc68709e5eceb611d0b335be866c50f8614791b2f14e5c8016031e72f8",
+      "afterSha256": "1df6cce8fb0a8be88d2a6dc44104bb01669c16c181c50e5a8a3f57d120e8742c"
+    },
+    {
+      "path": "docs/private-photo-visibility-ledger-candidate.md",
+      "beforeSha256": null,
+      "afterSha256": "0439c691b1184cf41b286d528471514139fae1cb5cc3f6f17f325e117e24e451"
+    },
+    {
+      "path": "hooks/LedgerEntryContext.tsx",
+      "beforeSha256": "af9adfc7d2e1b791e62fa0be05bf0dd1a8f35f8916c0771169952fdd0ab7d312",
+      "afterSha256": "6525bc48a4c3dad84fd8051f944dbc341a39c1637234d238516a10b625a847b5"
+    },
+    {
+      "path": "lib/feedbackTopics.mjs",
+      "beforeSha256": "9f463f8ad098ef6ca1d5e61dfe8978b0bb20de494be968b21e9bb33b45ec28f6",
+      "afterSha256": "293a66afd83a769ca1087530261c3c847c3d046c41434974a93e9fcae2c1c5c3"
+    },
+    {
+      "path": "lib/photoVisibilityDiagnosticLedger.ts",
+      "beforeSha256": null,
+      "afterSha256": "463b4c46c7541878f835c9c89e3a77191e008fc93e98f06eaa0f54105c8feba2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8e94bacd7dc9a817da3518ce71c81bc44cd3caf97042a6a2e0f04783f6f8eee2",
+      "afterSha256": "715835fc3f85904251b9209c9f5b2f2461a666bccd5989323a0c5460c30f4c8c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b8417e529eef24287bc5205467885bd253591ed173a064781a11c7929c17696c",
+      "afterSha256": "7e8c0519ddce8bd395bc056d557d9e768d55a8704410e6ce9a297673a529d2a6"
+    },
+    {
+      "path": "scripts/test-photo-visibility-diagnostic-ledger.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8dc4b135530734f0d99e18a7a93a791169d711e5fee48c71766279d3f0b8958f"
+    }
+  ]
+}
