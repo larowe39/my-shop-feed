@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 466,
+    "name": "Verify private original and thumbnail response header cancellation",
+    "shell": "bash",
+    "scriptSha256": "46f1d79d3a945ead7c07a4652e2a8c1601a9f498dfdc8c29805ae5fd60eeebd4",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/private-photo-body-fence\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"ff938a6ca070cf02d5f2abde9b9e4b42a269e68eec61ebd98e53c20aa8e83947\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"fd57c959796e654b0018835ff150651cc7cd534b\" and m[\"baseSource\"]==\"c782280a86dc9fb95311247eb6c74a4e4143372d\"\nassert m[\"baseOverlaySha256\"]==\"77ad5d06fa19d77891ae7e8ec01de8263138330b34fd03193b7d1614aa7cee92\"\nassert len(m[\"files\"])==8 and sha(patch)==m[\"patchSha256\"]==\"42dbaccf7d2d6abfdb21c8362afaa04b3ba47530f10a5753540a67a70bd9686f\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify private original and thumbnail response header cancellation.\")\nPYOVERLAY\n\n"
+  }
+]

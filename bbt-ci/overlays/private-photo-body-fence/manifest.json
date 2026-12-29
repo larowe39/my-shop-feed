@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "fd57c959796e654b0018835ff150651cc7cd534b",
+  "baseSource": "c782280a86dc9fb95311247eb6c74a4e4143372d",
+  "baseOverlaySha256": "77ad5d06fa19d77891ae7e8ec01de8263138330b34fd03193b7d1614aa7cee92",
+  "patchSha256": "42dbaccf7d2d6abfdb21c8362afaa04b3ba47530f10a5753540a67a70bd9686f",
+  "files": [
+    {
+      "path": "components/StagingListingPhoto.tsx",
+      "beforeSha256": "80bb91081459733282a57cb7ed5ce434c54533ae975e506e1e2480052a223686",
+      "afterSha256": "5ad26a12c20fd12d31a72403525502b2e3d9db0cc04521806d40e430bd0de160"
+    },
+    {
+      "path": "lib/stagingListingPhotos.ts",
+      "beforeSha256": "8182fbea62e730a77f3c2986c864b5b4fb6c9e2f76b6f5a25e0c88a2d2dfbfe2",
+      "afterSha256": "6a430b1b3890266546abb362502090eba4b05a8c5f319bdc1f995077676944df"
+    },
+    {
+      "path": "lib/stagingReviewedViewerThumbnailTransport.ts",
+      "beforeSha256": "e735e45f6d9e4b03e21ce57d890b558d40b9c0f906808fb7eb8b948d384932ca",
+      "afterSha256": "5eacf352f34e3e477cde0f03403d90d60a34118bd41326a59cd7142477c84d25"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "35a2ef4a8a321af4a8775bc7264056890262ea4b047dda04a0e4e94657089b9e",
+      "afterSha256": "493e2c8d2ba617c615ac0e8d0c49685bd0957c08869038902b4ca3e684efd1fa"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "91dedba3be53860e8c1f69ac12b8e5cd0978c77ced721130b368aa20ed9873d4",
+      "afterSha256": "5f3629ebca284c2a2c9f1b92be0632155020c153503f5d943122e3d65ed455bd"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b07d5b354c07757a9dc6d8d912e3e9a795a4c88344085fdfb890334c3825e761",
+      "afterSha256": "55f4118a72899c51a544923fc004b0b96a9019b251af7c0da012be832899b8b4"
+    },
+    {
+      "path": "scripts/test-staging-listing-photo-retry.mjs",
+      "beforeSha256": "a6d921d80947e8284438da866a4152e2e9d7b041866f9ab163d8dae439ac81ee",
+      "afterSha256": "11333f7437cf5bbd8e3df4bef34920b00e8432d907da25dd1b5055d9144db773"
+    },
+    {
+      "path": "scripts/test-staging-reviewed-viewer-thumbnail-transport.mjs",
+      "beforeSha256": "d99ebdea687307af51614213193c18e33cbbc1a0698e8a3a47b1d6820911b216",
+      "afterSha256": "a29ea3989715d8c4e2197ca99d43ebf06859da2e4c3d395d6b7e6d7e04e3406f"
+    }
+  ]
+}
