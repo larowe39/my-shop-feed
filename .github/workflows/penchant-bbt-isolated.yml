@@ -22,21 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local visual review deadline and synthetic static reference creator Chromium
+          - group: Isolated mock visual text retirement and explicit consent Chromium
             engine: chromium
             mode: app
-            suites: "staticPagedVisualReferencePublish staticPagedVisualReferenceAmbiguous"
-          - group: Actual local visual review deadline and synthetic static reference creator WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitStaticPagedVisualReferencePublish webkitStaticPagedVisualReferenceAmbiguous"
-          - group: Local visual review deadline and catalog isolation policies
+            suites: "syntheticWebFallbackDecline syntheticWebFallbackReplace"
+          - group: Local receipt corrected TypeScript and mock text retirement policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Native local visual reference source isolation
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -46,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 422 exact pinned synthetic source verifications
+      - name: Replay 423 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4ff82073be095a5eca21e2788e9efd284a440ba98c3f0ac3e82897b4d2ae999c --count 422
+          python3 bbt-ci/replay/replay.py --sha256 96d25a317fb149756df560b551a27f2bd12e3d0d9ce780c87616b68bb96e3189 --count 423
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,12 +59,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify local visual review deadline, private release and synthetic native reader isolation
+      - name: Verify bounded local receipt, exact text retirement and isolated authorization
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-local-visual-reference.mjs scripts/test-reviewed-local-reference-release.mjs scripts/test-native-visual-reference-review.mjs scripts/test-visual-product-review-candidate.mjs scripts/test-visual-exact-catalog-adapter.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-local-visual-reference.mjs scripts/test-reviewed-local-reference-release.mjs scripts/test-native-visual-reference-review.mjs scripts/test-visual-product-review-candidate.mjs scripts/test-visual-exact-catalog-adapter.mjs scripts/test-web-visual-catalog-review.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -156,7 +148,7 @@ jobs:
           fi
           read -r -a suite_names <<< "$SUITES"
           args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-          node --test scripts/test-browser-visual-reference.mjs
+          node --test scripts/test-browser-web-visual-transport.mjs
           timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
       - name: Actual pinned Thermos family local OCR manual maker proposal
         if: matrix.mode == 'worker' && matrix.engine != 'webkit-container'
