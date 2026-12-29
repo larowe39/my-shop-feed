@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 453,
+    "name": "Verify private browser label visibility recovery and same-photo continuation",
+    "shell": "bash",
+    "scriptSha256": "fb5ea88f70797f5e17b4f97c20cde665d4ae37dae90978597db988dd52e307f5",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/local-label-visibility\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"b08ba430c2eaa048e781092c4aac4f33e33fd43b1d033b9c4c2e3c325ade2904\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"b730adf82119fe0499c33e26337f3436b6049c4d\" and m[\"baseSource\"]==\"cc18383308aaf8c461028dd5714f2fe44844811e\"\nassert m[\"baseOverlaySha256\"]==\"bd3030b8593ffdba42cbc6848c69de512b0171a0529962292fa22d72a63bdb28\"\nassert len(m[\"files\"])==6 and sha(patch)==m[\"patchSha256\"]==\"99409dea98b6bd3859d4d82e3f4b6d3aaa658f1657cdc0dabc40d217858e2d18\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Verify private browser label visibility recovery and same-photo continuation.\")\nPYOVERLAY\n\n"
+  }
+]
