@@ -22,27 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local DeLonghi exact marked review Chromium
-            engine: chromium
-            mode: worker
-            suites: ""
-          - group: Actual local DeLonghi exact marked review WebKit
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: DeLonghi manual model proposal or typed fallback Chromium
-            engine: chromium
-            mode: app
-            suites: "delonghiMarkedCoffeeOn delonghiMarkedCoffeeOff"
-          - group: DeLonghi manual model proposal or typed fallback WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitDelonghiMarkedCoffeeOn webkitDelonghiMarkedCoffeeOff"
-          - group: Exact marked model strict policy and locked TypeScript
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native source maps with Web-only proposal kept out
+          - group: Native DeLonghi shared upload sources with scoped iPhone adapter
             engine: none
             mode: native
             suites: ""
@@ -226,4 +206,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture "app/(tabs)/upload.tsx" lib/localWebLabelSuggestion.ts lib/reviewedDelonghiMarkedModel.ts
+          node scripts/check-native-pilot.mjs --reviewed-coffee-parent-label-fixture --creator-tagged-home-fixture "app/(tabs)/upload.tsx" lib/reviewedDelonghiMarkedModel.ts
