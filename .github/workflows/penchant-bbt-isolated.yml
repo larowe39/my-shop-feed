@@ -22,35 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: JBL exact color package and parent re-selection Chromium
+          - group: Mr Heater portable model creator viewer source-on Chromium
             engine: chromium
             mode: app
-            suites: "jblColorPackageSourceBoundary"
-          - group: JBL exact color package and parent re-selection WebKit
+            suites: "mrHeaterPortableSourceOn"
+          - group: Mr Heater portable model creator viewer source-off Chromium
+            engine: chromium
+            mode: app
+            suites: "mrHeaterPortableSourceOff"
+          - group: Mr Heater garage model creator viewer source-on WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitJblColorPackageSourceBoundary"
-          - group: YETI exact color package and creator viewer Chromium
-            engine: chromium
-            mode: app
-            suites: "yetiColorPackageSourceBoundary"
-          - group: YETI exact color package and creator viewer WebKit
+            suites: "webkitMrHeaterGarageSourceOn"
+          - group: Mr Heater garage model creator viewer source-off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitYetiColorPackageSourceBoundary"
-          - group: Sony photo and typed color package identity legacy routes
-            engine: chromium
-            mode: app
-            suites: "realWebReviewedSonyPackages realWebTypedBarcodeOn"
-          - group: Existing barcode recognition flag-off paths
-            engine: chromium
-            mode: app
-            suites: "realWebLocalReviewedElectronicsBarcodeOff realWebLocalReviewedOutdoorDrinkwareBarcodeOff"
-          - group: All exact color packages and missing source or canonical proposal guards
+            suites: "webkitMrHeaterGarageSourceOff"
+          - group: Exact heater model and offline source metadata policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native color package source consumers
+          - group: Paired native heater model optional source consumers
             engine: none
             mode: native
             suites: ""
@@ -62,11 +54,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 413 exact pinned synthetic source verifications
+      - name: Replay 414 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 808a638e338cefbe046527192f9e5397ee34f568a8a7daafb8b1dd6c629822ca --count 413
+          python3 bbt-ci/replay/replay.py --sha256 332f544afdbfd0fedfca4cbc90412976333712f2a897acf3bf370804ac5c7c2c --count 414
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -83,13 +75,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact reviewed color package identity and source boundaries
+      - name: Verify exact reviewed heater source references and offline scope
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm run catalog:review-baseline:check
-          node --test scripts/test-official-product-source.mjs scripts/test-starter-catalog-review.mjs scripts/test-starter-product-identity-concern.mjs scripts/test-reviewed-local-code-fence.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-sony-packages.mjs scripts/test-reviewed-local-outdoor-drinkware-barcode.mjs
-          EXPO_PUBLIC_PENCHANT_CERAVE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
+          node --test scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-assess-pilot-flag-plan.mjs
+          EXPO_PUBLIC_PENCHANT_HEATER_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -228,4 +220,4 @@ jobs:
           EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/reviewedLocalElectronicsBarcode.ts lib/reviewedLocalOutdoorDrinkwareBarcode.ts components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts

@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 414,
+    "name": "Nine direct heater model optional references with explicit no-safety-claim boundary",
+    "shell": "bash",
+    "scriptSha256": "a244006ddf2af9e66c42bb726595f1ce04064e2982c216c5270222cb7bb249c2",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/heater-model-source\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"37e07ebe55d33c488bd811ffdec695a8017973451b56c9178d190bc8e771f418\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"8038bf10fcd85063d73f72d4070bac5c503463c9\" and m[\"baseSource\"]==\"30165d791b8a6f5087560636fdb9c5638db5e3c3\"\nassert m[\"baseOverlaySha256\"]==\"cd8a891cc8461f683556ea099e6c4634e5e46b906f63971d52b29386f73b40e1\"\nassert len(m[\"files\"])==17 and sha(patch)==m[\"patchSha256\"]==\"a37da30956bb256e5de29e9a25969491e6e7272e20f3f5d96ab9497c62631f54\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Nine direct heater model optional references with explicit no-safety-claim boundary.\")\nPYOVERLAY\n\n"
+  }
+]
