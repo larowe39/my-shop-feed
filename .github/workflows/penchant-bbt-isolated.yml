@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 20dc4568a1e459cb9b82a161307d855edb61ea30ae49bd6d3f1ef9578f0cc815 --count 447
+          python3 bbt-ci/replay/replay.py --sha256 c897e5b3589d6beddf72fa7d57e1e41f7f9b67954b4fdb83432092719da53ea9 --count 447
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
