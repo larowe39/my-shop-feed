@@ -15,29 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Local recognition and catalog - ${{ matrix.group }}
+    name: Private Ledger - ${{ matrix.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected Makita platform and regional maker creator Chromium
+          - group: Reproduce private Ledger delayed opener focus Chromium
             engine: chromium
             mode: app
-            suites: "makitaXgtTypedCreator makitaRegionalTypedCreator"
-          - group: Corrected Makita platform and regional maker creator WebKit
+            suites: "ledgerOpenerRace"
+          - group: Reproduce private Ledger delayed opener focus WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityMakitaXgtTypedCreator webkitParityMakitaRegionalTypedCreator"
-          - group: Exact Makita source metadata, reference holds and typed selection policies
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Native corrected catalog and creator source paths
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitLedgerOpenerRace"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -46,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 516 exact pinned synthetic source verifications
+      - name: Replay 517 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 1ab9a3333be0c178445721a702023eade92491f1f4f0fa9c5299bf78440291f4 --count 516
+          python3 bbt-ci/replay/replay.py --sha256 837941f62bda985f93dbd14d681421e93261fed0bd08459da9ed289756a09e13 --count 517
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
