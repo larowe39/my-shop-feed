@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Price-free private review and archived exact evidence roster
+          - group: Price-free post schema and private review policies
             engine: none
             mode: policy
             suites: ""
@@ -384,6 +384,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact price-free private review and historical evidence overlay.')
           PYOVERLAY
+      - name: Verify price-free schema readiness exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/price-free-schema-readiness')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='0b8b81f4e7c5fe0c3587a209ee439205bcb5dc8d555e55be2b986ee3882b57b1'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='e878a7b62aa81708a74c79b61b4c408468859835' and m["baseSource"]=='315a05edd2b93a2d7cfaa37a835380b1ef289cb9'
+          assert m["baseOverlaySha256"]=='f49e05e248cc20fa8eab2489c1522aed8b1218391fe88733268b7c23a55e3d88'
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='f7800ea18b1d5ceaf7346e10991bc03e56a7a8e3d2c1461154292afb1584ec37'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('docs/staging-price-free-post-schema-readiness.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/interpret-staging-price-free-post-readiness.mjs', 'scripts/staging-price-free-post-schema-readiness.sql', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-staging-price-free-post-schema-readiness.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact price-free Staging metadata worksheet overlay; isolated synthetic test only.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -409,7 +432,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-summarize-integrated-core-recheck.mjs scripts/test-listing-draft.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-summarize-integrated-core-recheck.mjs scripts/test-listing-draft.mjs scripts/test-staging-price-free-post-schema-readiness.mjs scripts/test-interpret-staging-photo-readiness.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

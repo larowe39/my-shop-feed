@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "e878a7b62aa81708a74c79b61b4c408468859835",
+  "baseSource": "315a05edd2b93a2d7cfaa37a835380b1ef289cb9",
+  "baseOverlaySha256": "f49e05e248cc20fa8eab2489c1522aed8b1218391fe88733268b7c23a55e3d88",
+  "patchSha256": "f7800ea18b1d5ceaf7346e10991bc03e56a7a8e3d2c1461154292afb1584ec37",
+  "files": [
+    {
+      "path": "docs/staging-price-free-post-schema-readiness.md",
+      "beforeSha256": null,
+      "afterSha256": "c37c2fae3c9980cf2eeff191325dfe095ec07e880374a52a5f5752becae929ec"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "8cc19520de7a717504c710b831f946a77ecf50013228bd8e550cd69222417829",
+      "afterSha256": "1b0a9666c5077801c580722f9aee48c60ced0ccd87922a6f505dbf5f0a2f04ef"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ed128b2cea36dcba930850adee72d470262a781896d403a49a8a4c6802657e5a",
+      "afterSha256": "68cd8a1d90de34ad1783fbf5f7b8c753e49224dbbd598e9a56031796f6f9e49f"
+    },
+    {
+      "path": "scripts/interpret-staging-price-free-post-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "aa76511504d5643b45b87ed74cbbeeadec672ae7516c2dcc46354de68bbc565d"
+    },
+    {
+      "path": "scripts/staging-price-free-post-schema-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "eee4f7cb5b0d7c1a0b87f4c50c1aec93aedce40fcfcecf6857d95e43e829cdfa"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "27ee020b722766034b6718dba6af32f408c3dc5ed05b721b88a295d3cc1d8cac",
+      "afterSha256": "0e2770ffc198c04fdc8ca987855f02dbc6324908e1548e0fb62237d81e842c50"
+    },
+    {
+      "path": "scripts/test-staging-price-free-post-schema-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4ecbfc27edf7806e35652384ecb30fc0e14987a595918c57eb41176cad279bce"
+    }
+  ]
+}
