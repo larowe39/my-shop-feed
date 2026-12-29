@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium browser feedback to private weekly snapshot file report
+          - group: Chromium terminal-asserted private weekly snapshot receipt
             engine: chromium
             mode: app
             suites: "weeklyLedgerSnapshotTriage"
-          - group: WebKit browser feedback to private weekly snapshot file report
+          - group: WebKit terminal-asserted private weekly snapshot receipt
             engine: webkit-container
             mode: app
             suites: "webkitWeeklyLedgerSnapshotTriage"
-          - group: Weekly single-snapshot and independent catalog observation policy
+          - group: Exact Ledger terminal routing and closed-window weekly policies
             engine: none
             mode: policy
             suites: ""
@@ -545,6 +545,29 @@ jobs:
           subprocess.run(["git","apply","--exclude=docs/private-weekly-operator-brief.md","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in source_files:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified six exact weekly brief and synthetic Ledger test files; privately verified documentation excluded from sanitized runtime replay.')
+          PYOVERLAY
+      - name: Verify Ledger actual snapshot terminal witness exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ledger-snapshot-terminal-witness')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='bec6d227b6cd029ca65f7f18575a5c10916ccd4dbe873fd858a088da03ebf9f6'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='e0aba54fe6e34394a8378615a4306b779e07693b' and m["baseSource"]=='c28cb6c2bd696c627ce01a0a811bb41766266bd6'
+          assert m["baseOverlaySha256"]=='ff51d7dd289367a05c06679332212811c0945dda2b82b03669e0c645a1bbca15'
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='807c348c772625104a009cd955122895e347303a55cf77e471c52fa9c143ee6d'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact terminal-witness test-only correction for actual snapshot and weekly operator endpoints.')
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
