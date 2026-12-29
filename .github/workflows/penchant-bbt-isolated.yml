@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit catalog text query contact policy and types
+          - group: Retired explicit local model choice policy and types
             engine: none
             mode: policy
             suites: ""
-          - group: Retired catalog search contact Chromium
+          - group: Selected model replacement photo held contact Chromium
             engine: chromium
             mode: app
-            suites: "printedExactCatalogRetiredContact printedExactCatalogReplace printedExactCatalogMissing"
-          - group: Retired catalog search contact WebKit
+            suites: "localSelectedModelRetiredPhoto"
+          - group: Selected model credential refresh held contact WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPrintedExactCatalogRetiredContact"
-          - group: iPhone recognition selection source maps and Android absence
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitLocalSelectedModelRetiredCredential"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -51,6 +47,29 @@ jobs:
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
           python3 bbt-ci/replay/replay.py --sha256 1b7c2faefa98d123d322eefb59c74973255c11d0a3b07d7bda4a373b7bfc8854 --count 557
+      - name: Verify recovered exact local model contact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-model-retired-contact')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f6a5cd8ebccff89c10e5846b066d5b6be7997f91b3f89c42e3a1621965cb4246'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='1a03bc927804f1029d695094dceb8bafe245e78a' and m["baseSource"]=='a46ad5bcc40e5d7320a5b69e698f4d10300e36bf'
+          assert m["baseOverlaySha256"]=='86e03e3e580b105752d45c4f9ea52f0c81c054752dfb6f6eb0ab48c2f2200fc2'
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='f471286edf740aeab9356897b2efec70cc362a8f904044a234d3a42125120736'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified recovered exact local-model contact overlay and source digests.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -76,7 +95,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-printed-exact-catalog-review.mjs scripts/test-optional-catalog-choice-contact.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-local-recognition-choice-contact.mjs scripts/test-reviewed-manufacturer-model-text.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
