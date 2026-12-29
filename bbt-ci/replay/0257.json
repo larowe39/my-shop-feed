@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 420,
+    "name": "Signed-in private Ledger source scope feedback in Studio and Photo",
+    "shell": "bash",
+    "scriptSha256": "b8c6ed1ba2d8c67c3f0ae31c8665c38f1a610b567439aa5711aaefec5500a1d9",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/ledger-source-scope-journey\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"a83e009992f46fa0be6f183382edcb10440f76276d068144eff5e8c91ba54699\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"62288c33b6e45ef03f233ac59660e780ca712591\" and m[\"baseSource\"]==\"859f3c061e74864f3270f14b9c29fd5a3e2a68b9\"\nassert m[\"baseOverlaySha256\"]==\"b1c4740f4fcaf8f3a5ee324d2a64726576b254a746b86de88e9f075081f71d01\"\nassert len(m[\"files\"])==4 and sha(patch)==m[\"patchSha256\"]==\"839515f49e0a7f86d616ad834ebd6929cc4addebd62c4d9d9a3c49ee120b03a2\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"app/\",\"lib/\",\"catalog-data/home/\",\"scripts/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Signed-in private Ledger source scope feedback in Studio and Photo.\")\nPYOVERLAY\n\n"
+  }
+]
