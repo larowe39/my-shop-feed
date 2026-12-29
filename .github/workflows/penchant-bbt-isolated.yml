@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Dickies source publish and returning viewer Chromium
+          - group: Related uppercase UUID navigation and auth return Chromium
             engine: chromium
             mode: app
-            suites: "reviewedDickiesStylePublishViewerOn reviewedDickiesStylePublishViewerOff"
-          - group: Dickies source publish and returning viewer WebKit
+            suites: "relatedUuidCaseReturn"
+          - group: Related uppercase UUID navigation and auth return WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitDickiesStylePublishViewerOn webkitDickiesStylePublishViewerOff"
-          - group: Exact source policy, creator endpoint and TypeScript
+            suites: "webkitRelatedUuidCaseReturn"
+          - group: Exact related navigation and auth return policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native style caveat source consumers
+          - group: Paired native related navigation source consumers
             engine: none
             mode: native
             suites: ""
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 405 exact pinned synthetic source verifications
+      - name: Replay 406 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 e1a70228fd673d831741adee671a6f2e85da6a1ec1fde7fba5ba2c4cde543725 --count 405
+          python3 bbt-ci/replay/replay.py --sha256 7dfe67fe97e52a9f99459a6e2771632d49ce537508dd34bbe06f3a4ce8cf46e2 --count 406
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -67,11 +67,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact source and creator terminal endpoint assertions
+      - name: Verify related identity and bounded auth continuation policy
         if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs scripts/test-dickies-optional-source.mjs scripts/test-official-product-source.mjs scripts/test-assess-pilot-flag-plan.mjs
+          node --test scripts/test-related-photo-wall.mjs scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'
@@ -206,6 +206,8 @@ jobs:
           EXPO_PUBLIC_PENCHANT_DURALEX_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_BUCK_MASON_OFFICIAL_SOURCE_REVIEW: "1"
           EXPO_PUBLIC_PENCHANT_DICKIES_OFFICIAL_SOURCE_REVIEW: "1"
+          EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL: "1"
+          EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL: "1"
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs "app/[id].tsx" components/RelatedPhotoWall.tsx lib/authReturn.ts lib/relatedPhotoWall.ts

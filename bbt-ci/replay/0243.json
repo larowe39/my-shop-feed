@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 406,
+    "name": "Related UUID return identity and distinct route origin safety",
+    "shell": "bash",
+    "scriptSha256": "361ddca11a48ba846cbc66ad4ee0a38d94e6ac587030056d79bef87725b24b17",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/related-uuid-return\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"7e4ba232b79c1e2356f310fb27b6f64741400db7d73a9a961f2400b22510db7a\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"9d4b0aa541afdee3ab479d743d8f7d7bf5c9fd25\" and m[\"baseSource\"]==\"ea640ee57d000e17483bd1890ca01a6dd44f5c5d\"\nassert m[\"baseOverlaySha256\"]==\"c92b37d0310ccbce45c07f8d3252c9c433ef8f919b49471ca618ceaf2e0dcfaa\"\nassert len(m[\"files\"])==7 and sha(patch)==m[\"patchSha256\"]==\"d7d28d63314a5ea863271033d81fc741164050407bb6cdbdc1dc4b0b55ef8797\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and f[\"path\"].startswith((\"app/\",\"components/\",\"lib/\",\"scripts/\"))\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Related UUID return identity and distinct route origin safety.\")\nPYOVERLAY\n\n"
+  }
+]
