@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "875d416735caaaae76b3f45f047136b626716d3f",
+  "baseSource": "eda278bc815074d2f6625cfe8d98acc3fbaca354",
+  "baseOverlaySha256": "059821d6b22d5fd0959ea2d2f5c572ca468ab7750e07fc3d8807e595f22528e2",
+  "patchSha256": "363d798b16a335a24002d0512fea1a3719408c99d51779975f7cf7f68d8b3a9b",
+  "files": [
+    {
+      "path": "lib/stagingListingPhotos.ts",
+      "beforeSha256": "6a430b1b3890266546abb362502090eba4b05a8c5f319bdc1f995077676944df",
+      "afterSha256": "6922a3a0adffa07c8c1ea42ff7e27c7a1d63be4184d7fa3239ec6b9bae86298b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b79a46aa5dd361e4fefe69e5fb55180ea63d29577ec479e9758840eacc166943",
+      "afterSha256": "64ab6f8b88aee90a638ba54c9612c14d966f477a206c1de9b23d6853a3644631"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1fefe1949be450c4e9f66e4a191fad7f64b71f8da9e9f6b15ef031a9e2db15d6",
+      "afterSha256": "333f76c2fa52551efede990b9ef3f1a769c940d5200da0c61403b97f6d58dfe2"
+    },
+    {
+      "path": "scripts/test-staging-listing-photo-retry.mjs",
+      "beforeSha256": "11333f7437cf5bbd8e3df4bef34920b00e8432d907da25dd1b5055d9144db773",
+      "afterSha256": "0e8c53505bddcc695c16a4c4fa3de9ac13105d58511749d8fcad693d7408c6d5"
+    }
+  ]
+}

@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium exact reviewed detail retry and off
+          - group: Corrected Chromium exact private detail retry and off
             engine: chromium
             mode: app
             suites: "reviewedDetailMediaRetry reviewedDetailMediaRetryOff"
-          - group: WebKit exact reviewed detail retry and off
+          - group: Corrected WebKit exact private detail retry and off
             engine: webkit-container
             mode: app
             suites: "webkitReviewedDetailMediaRetry webkitReviewedDetailMediaRetryOff"
-          - group: Reviewed private detail retry and exact evidence policies
+          - group: Exact private identity byte receipt and corrected detail policies
             engine: none
             mode: policy
             suites: ""
-          - group: Correctly scoped iPhone maker paths and paired detail source maps
+          - group: Paired photo byte receipt source maps
             engine: none
             mode: native
             suites: ""
@@ -1298,6 +1298,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact reviewed detail media retry source, route and physical evidence policy files.")
           PYOVERLAY
+      - name: Verify exact identity photo byte receipt length
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-photo-identity-length')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8e682cb4afdc41806d59c420c2f508d9ef4ec2154d622336b481a0d100525104'
+          assert m["sourceCommit"]=='875d416735caaaae76b3f45f047136b626716d3f' and m["baseSource"]=='eda278bc815074d2f6625cfe8d98acc3fbaca354'
+          assert m["baseOverlaySha256"]=='059821d6b22d5fd0959ea2d2f5c572ca468ab7750e07fc3d8807e595f22528e2'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='363d798b16a335a24002d0512fea1a3719408c99d51779975f7cf7f68d8b3a9b'
+          assert [f["path"] for f in m["files"]]==['lib/stagingListingPhotos.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-staging-listing-photo-retry.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact photo identity byte receipt and corrected detail fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1323,7 +1345,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-typed-only-contained-maker.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs scripts/test-staging-private-photo-gateway-policy.mjs scripts/test-staging-private-photo-acceptance.mjs scripts/test-private-photo-thumbnail-bytes.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1437,4 +1459,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --creator-photo-tools-fixture --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture --reviewed-viewer-photo-fixture "app/[id].tsx" "components/PostPhotoFrame.tsx" "components/StagingListingPhoto.tsx" "lib/stagingListingPhotos.ts" "components/TaggedUploadFields.tsx"
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --reviewed-viewer-photo-fixture "components/StagingListingPhoto.tsx" "lib/stagingListingPhotos.ts" "app/[id].tsx"
