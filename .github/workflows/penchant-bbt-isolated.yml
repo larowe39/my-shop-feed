@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact older brand label query and disposable DB policy and locked TypeScript
+          - group: Brand older name scope retirement evidence and locked TypeScript
             engine: none
             mode: policy
             suites: ""
-          - group: Older brand name fallback retry exact source and off Chromium
+          - group: Brand navigation retires held older product name Chromium
             engine: chromium
             mode: app
-            suites: "brandOlderProductNameOn brandOlderProductNameOff"
-          - group: Older brand name fallback retry exact source and off WebKit
+            suites: "brandOlderProductNameRetirement"
+          - group: Brand navigation retires held older product name WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBrandOlderProductNameOn webkitBrandOlderProductNameOff"
-          - group: Unchanged global older label recovery and clothing Chromium
-            engine: chromium
-            mode: app
-            suites: "olderProductLabelSchemaRecovery olderCreatorClothing"
-          - group: Unchanged global older label recovery and clothing WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityOlderProductLabelSchemaRecovery webkitParityOlderCreatorClothing"
+            suites: "webkitBrandOlderProductNameRetirement"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -50,11 +42,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 535 exact pinned synthetic source verifications
+      - name: Replay 536 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 4c78bd5283160c587bd609bafd97e333bd6fe415e70aa7d767bdc9cb98914c55 --count 535
+          python3 bbt-ci/replay/replay.py --sha256 8531962ab15c1b9ce2236b86f9702ee845d080e43ad7e4a6364c138e9f363d4e --count 536
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
