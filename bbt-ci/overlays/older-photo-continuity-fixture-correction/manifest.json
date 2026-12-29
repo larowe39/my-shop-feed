@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "20fdc7ba8f49dce1ba8d996f8ed8eff9aa2fa790",
+  "baseSource": "23805c65e596ca207db6bb09b5cda8b1074e74aa",
+  "baseOverlaySha256": "ed5bf954d7ce03d28f2a369347b80324238401649371d84a34d30d8dad042079",
+  "patchSha256": "b9b37902c5c960d8da50dbef7a047a30dd677c78426e295912f1abd82c31d037",
+  "files": [
+    {
+      "path": "scripts/test-browser-older-photo-page-continuity.mjs",
+      "beforeSha256": "1781407ce765bdc0f7e8deaa417ab08550f3ec4152517592e4a6e91896461f36",
+      "afterSha256": "3c19b210977d78fb6989ae04786f09780b8d686fe5fb7e713d392ad760bb0951"
+    }
+  ]
+}

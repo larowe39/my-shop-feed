@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Baseline actual older photo append cancellation
+          - group: Corrected baseline older photo append cancellation
             engine: chromium
             mode: worker
             suites: ""
@@ -34,11 +34,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Replay 485 exact pinned synthetic source verifications
+      - name: Replay 486 exact pinned synthetic source verifications
         shell: bash
         run: |
           printf '%s\n' '6d691c7a08dbb4a88dd00525985b5052997de333a1159f8401aeef066b3929ce  bbt-ci/replay/replay.py' | sha256sum -c -
-          python3 bbt-ci/replay/replay.py --sha256 305f3bca9dcd6eccaa1167bad2cdb2795c56ce9ee040374455116adc580f5a53 --count 485
+          python3 bbt-ci/replay/replay.py --sha256 86e92ae6f7421d8467dedfbc8db3ee200569d1e14908bee3f7c40b9efea7131d --count 486
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
