@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium price-free post rejection and private feedback
+          - group: Chromium Kennametal typed workshop creator and viewer
             engine: chromium
             mode: app
-            suites: "studioPriceFreeRejectionPrivateFeedback"
-          - group: WebKit price-free post rejection, draft and viewer
+            suites: "kennametalHarviTypedCreator"
+          - group: WebKit Kennametal typed workshop creator and viewer
             engine: webkit-container
             mode: app
-            suites: "webkitStudioPriceFreeRejectionPrivateFeedback"
-          - group: Price-free rejection policy and private operator triage
+            suites: "webkitParityKennametalHarviTypedCreator"
+          - group: Kennametal series parent catalog and typed policy
             engine: none
             mode: policy
             suites: ""
@@ -438,6 +438,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print('Verified exact price-free confirmed rejection recovery and private feedback overlay.')
           PYOVERLAY
+      - name: Verify Kennametal manual parent catalog exact source overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/kennametal-harvi-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b61c6892d40158706b193e8d510050a8607cde220b76f463a8cbc9e05cac2821'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert m["sourceCommit"]=='73ac1fc68f4fbe301eb2f54fe57258aef910388b' and m["baseSource"]=='9964bc426af8a6f4e6c41bea308a455835d6a279'
+          assert m["baseOverlaySha256"]=='6272450e398ce0f8f2e9f282c2d5b424a0edde3164e76c5be980f885483ef97b'
+          assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=='01263c0f69060ad86775f6977e3fa047f0b3a06af824d3509e346293de60c6f9'
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and f["path"] in ('catalog-data/automotive/kennametal.json', 'docs/reviewed-kennametal-harvi-parents.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-kennametal-harvi-parents.mjs')
+            assert (sha(path.read_bytes()) if path.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print('Verified exact Kennametal manual parent catalog and synthetic workshop creator journey source.')
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -463,7 +486,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-summarize-integrated-core-recheck.mjs scripts/test-listing-draft.mjs scripts/test-staging-price-free-post-schema-readiness.mjs scripts/test-interpret-staging-photo-readiness.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-db.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-kennametal-harvi-parents.mjs scripts/test-reviewed-brand-name-hints.mjs
           npx --no-install tsc --noEmit
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container'

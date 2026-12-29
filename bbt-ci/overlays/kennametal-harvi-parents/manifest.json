@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "73ac1fc68f4fbe301eb2f54fe57258aef910388b",
+  "baseSource": "9964bc426af8a6f4e6c41bea308a455835d6a279",
+  "baseOverlaySha256": "6272450e398ce0f8f2e9f282c2d5b424a0edde3164e76c5be980f885483ef97b",
+  "patchSha256": "01263c0f69060ad86775f6977e3fa047f0b3a06af824d3509e346293de60c6f9",
+  "files": [
+    {
+      "path": "catalog-data/automotive/kennametal.json",
+      "beforeSha256": null,
+      "afterSha256": "b8436da32234804745609ec4cb5765fb3fb049d9380a538af9665701b81d88dc"
+    },
+    {
+      "path": "docs/reviewed-kennametal-harvi-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "37f9c9e55ef91ed50a7849d5fa23540f8c3213fe204074b2fa799d2705ef557c"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "85f6144912ad11e774baad40092981fe8df25d81730f851412c2d9dbe79e3c6b",
+      "afterSha256": "e1b7b5926cf095791c13ac1cd5e24bdfc3dddd8d96cb7d65fcd472698aafb812"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b5a0cfff663191d9499c7c42166f5ca2c58bb3dba6644c27acd60edb203d3bf2",
+      "afterSha256": "f82479db4602c9fa067e824ec758f98da910af3a8473bb7e37b775c91fa09c2b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "e2fe41282c166c4b90c248fa7e2282b92fda1a61b1615b91afbe935c5b31fc33",
+      "afterSha256": "89a2dba7df346c43a8b10e018cd4208e452b5a791e2725e1a4b72dd8be07f677"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "8cc7c07289540a7d2b67f7c93c50edd52014f81a27380a2fb9436a915fb933da",
+      "afterSha256": "00e8493a18f7a92c02bd38467ffabe1b3fcd6007d971046e5f44a72f2011c821"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4a85bedf6e0615b725792af43b220c350b3ffb316cb82586fd3a37b8ab85934f",
+      "afterSha256": "d0b69e05319a07a92af68e943bde9f97092b15a5fbe68f4af296e92b1e85d4de"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "4dec31755ebd4c3d67e764f6ab4e536bc0d72e40e6d401da74da97ad8a9e7632",
+      "afterSha256": "0e753980452653062da76904c81acef0e2f8f5709a8f451c98ff484b8a8a4966"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "af1c477565f8941f699315e120ee6afa9a171dcc02d7e5439a448126902dcc38",
+      "afterSha256": "2d0030ec4f42b1599cc923cd66418b2bbbfc0d35176287f68ceb0580b6e70d9c"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "1b8f156dabfba3fd01556ba6f8c1a54197ed591334d9b1e1fc837a785c708399",
+      "afterSha256": "c99db93675e4f84d969c29ef9c75236374ba4f3c75300a44808fdb90da4c150e"
+    },
+    {
+      "path": "scripts/test-reviewed-kennametal-harvi-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b770f285c834364bca71b6cf426d7cee855db12fe469c9c61082e44bc6e8479c"
+    }
+  ]
+}
