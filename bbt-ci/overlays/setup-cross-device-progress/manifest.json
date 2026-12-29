@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "db0b87f45bc7eb5ca29841fdb9f13a54e077e35f",
+  "baseSource": "3ee0549b660e7c092c62571c63dad4b16dd5e664",
+  "baseOverlaySha256": "59d636484da02c0b673131a1bfcd532ed45db88371b682e30c811b82d3ad7052",
+  "patchSha256": "f4e271b8f448adc346ab70a50713f1a7ac7366d193b6ccdbc9fbe08d46f19459",
+  "files": [
+    {
+      "path": "hooks/TasteOnboardingContext.tsx",
+      "beforeSha256": "be886743419ca25fbd6e4dafae7bbf2045dd1e05da558f352ea4194ef0a5ddfc",
+      "afterSha256": "a3b57a0554b39a657160b7132c5330183a3ba512af154e177fe1b35417e89f42"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "55afec745b0b81454cff678a45f2cf97b05ec1285427e1a2c9c47cd76dbe2927",
+      "afterSha256": "639ba71f89ee3345b0e0863f7014f753d138905148bd279ded92524370a4caed"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4f0550e5d1b8656c13d515764058cd151552d5eac5e5712ad7ac2b7d43f90625",
+      "afterSha256": "a430b3f38950c722118211f7999581423bd96c9b23998ce39fb641280832d728"
+    }
+  ]
+}
