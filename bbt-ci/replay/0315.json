@@ -1,0 +1,9 @@
+[
+  {
+    "sequence": 478,
+    "name": "Reproduce progressive category visibility change on exact React hook",
+    "shell": "bash",
+    "scriptSha256": "284b7beace412a3d7af483287945d574789d7c4f5646a2c9947229f4dae18f76",
+    "script": "python3 - <<'PYOVERLAY'\nimport hashlib,json,pathlib,os,subprocess,gzip\nroot=pathlib.Path(os.environ[\"RUNNER_TEMP\"])/\"penchant-source\"\noverlay=pathlib.Path(\"bbt-ci/overlays/category-facet-visibility-fixture\")\nsha=lambda b:hashlib.sha256(b).hexdigest()\nm=json.loads((overlay/\"manifest.json\").read_text())\nassert sha((overlay/\"manifest.json\").read_bytes())==\"df5ad6ae53849b11e4e50fc82873744c2fbdb7ba96fc5df81b4245584dccba7d\"\npatch=(overlay/\"candidate.patch.gz\").read_bytes()\nassert m[\"sourceCommit\"]==\"e596f0d05f3cca91f6c3f397bbe748a73d132f36\" and m[\"baseSource\"]==\"2998da603deb3f09798bab96c9c8516f182325b1\"\nassert m[\"baseOverlaySha256\"]==\"21ac5fec8d6433a370b461eecec6618118a70d65c509ea608b635fa539a44f98\"\nassert len(m[\"files\"])==1 and sha(patch)==m[\"patchSha256\"]==\"d601faa5b10ea27de44b333cf66bc4b7c54725682a750b73727318818d6ac8a0\"\nfor f in m[\"files\"]:\n  path=root/f[\"path\"]\n  assert path.is_relative_to(root) and \"..\" not in pathlib.Path(f[\"path\"]).parts and (f[\"path\"].startswith((\"scripts/\",\"lib/\",\"components/\",\"app/\",\"catalog-data/home/\",\"catalog-data/food-drink/\")) or f[\"path\"]==\"package.json\")\n  assert (sha(path.read_bytes()) if path.exists() else None)==f[\"beforeSha256\"],f[\"path\"]\nsubprocess.run([\"git\",\"apply\",\"--check\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nsubprocess.run([\"git\",\"apply\",\"-\"],cwd=root,input=gzip.decompress(patch),check=True)\nfor f in m[\"files\"]:assert sha((root/f[\"path\"]).read_bytes())==f[\"afterSha256\"]\nprint(\"Verified exact overlay and source digests: Reproduce progressive category visibility change on exact React hook.\")\nPYOVERLAY\n\n"
+  }
+]
