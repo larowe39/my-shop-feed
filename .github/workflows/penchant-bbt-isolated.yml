@@ -34,6 +34,14 @@ jobs:
             engine: webkit-container
             mode: app
             suites: "webkitExactBrandDistinctMakerPrimary webkitCrowdedLocalLabelManualPublishViewer webkitLocalLabelVisibilityRetry"
+          - group: Chromium actual immutable public OCR static bytes
+            engine: chromium-container
+            mode: worker
+            suites: ""
+          - group: WebKit actual immutable public OCR static bytes
+            engine: webkit-container
+            mode: worker
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2314,6 +2322,34 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact explicitly selected brand and OCR terminal fixture files.")
           PYOVERLAY
+      - name: Verify exact immutable public OCR cache candidate and corrected account fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip,base64
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/versioned-public-ocr-cache')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='90c706d0b0f89089019837c811224d16995ac12489cbeb968024d7f626d2f214'
+          assert m["sourceCommit"]=='8e22eff027ab42626ab58b11fed5ed23c65512ea' and m["baseSource"]=='e68a81d886c22f1d75d5c47e6df34728e0344354'
+          assert m["baseOverlaySha256"]=='1d397378b189b50e26b6ea6b7e4e29e46750b8dc8a6c3cc087a1c52fe49432c2'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='1ec0acc740402a329c125ec6f5a0192d4caa60733f677b53b3e61e3243e27d8c'
+          assert [f["path"] for f in m["files"]]==['.gitignore', 'docs/local-label-versioned-cache-candidate.md', 'lib/readLocalWebLabel.ts', 'scripts/test-browser-versioned-label-cache.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-label-versioned-assets.mjs', 'tools/local-label-ocr/prepare-versioned-assets.mjs']
+          # A sanitized baseline may omit this exact non-secret ignore file.
+          ignored=root/".gitignore"
+          if not ignored.exists():
+            previous=base64.b64decode("IyBMZWFybiBtb3JlIGh0dHBzOi8vZG9jcy5naXRodWIuY29tL2VuL2dldC1zdGFydGVkL2dldHRpbmctc3RhcnRlZC13aXRoLWdpdC9pZ25vcmluZy1maWxlcwoKIyBkZXBlbmRlbmNpZXMKbm9kZV9tb2R1bGVzLwoKIyBFeHBvCi5leHBvLwpkaXN0Lwp3ZWItYnVpbGQvCmV4cG8tZW52LmQudHMKCiMgTmF0aXZlCi5rb3RsaW4vCioub3JpZy4qCiouamtzCioucDgKKi5wMTIKKi5rZXkKKi5tb2JpbGVwcm92aXNpb24KCiMgQ2F0YWxvZyBhY3F1aXNpdGlvbiBsb2NhbCBzdGFnaW5nIGxlZGdlciAobmV2ZXIgY29tbWl0dGVkOyBsb2NhbC1vbmx5IHByb29mIG9mIHdyaXRlcykKLmNhdGFsb2ctc3RhZ2luZy8KCiMgTWV0cm8KLm1ldHJvLWhlYWx0aC1jaGVjayoKCiMgZGVidWcKbnBtLWRlYnVnLioKeWFybi1kZWJ1Zy4qCnlhcm4tZXJyb3IuKgoKIyBtYWNPUwouRFNfU3RvcmUKKi5wZW0KCiMgbG9jYWwgZW52IGZpbGVzCi5lbnYqLmxvY2FsCgojIHR5cGVzY3JpcHQKKi50c2J1aWxkaW5mbwoKIyBzdXBhYmFzZSB0ZW1wCnN1cGFiYXNlLy50ZW1wLwoKYXBwLWV4YW1wbGUKCiMgZ2VuZXJhdGVkIG5hdGl2ZSBmb2xkZXJzCi9pb3MKL2FuZHJvaWQKCiMgT3B0aW9uYWwgbG9jYWwgbGFiZWwgT0NSIGFzc2V0cywgZ2VuZXJhdGVkIGZyb20gdGhlIGxvY2tlZCB0b29sIHBhY2thZ2VzCi9wdWJsaWMvcGVuY2hhbnQtbG9jYWwtbGFiZWwtdjEvCi90b29scy9sb2NhbC1sYWJlbC1vY3Ivbm9kZV9tb2R1bGVzCg==")
+            assert sha(previous)=="cd9d9b0cded5ca6a840907a0ea2f9fe49e6439fdb3983ae5b5c0f62a1a5014dd"
+            ignored.write_bytes(previous)
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact cache source and account-gate fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2348,6 +2384,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-local-label-versioned-assets.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2430,7 +2467,8 @@ jobs:
               test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
               export PENCHANT_CLASSICAL_WEBKIT_PATH="$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
             fi
-            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-crowded-worker-overflow.mjs
+            PENCHANT_TEST_STAGED_CACHE_ASSETS=1 node --test scripts/test-local-label-versioned-assets.mjs
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-versioned-label-cache.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container' && matrix.engine != 'chromium-container'
