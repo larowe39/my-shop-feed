@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Anker distinct 577 dock creator-viewer
+          - group: Chromium typed business part catalog boundary
             engine: chromium-container
             mode: app
-            suites: "ankerDockCreatorViewer"
-          - group: WebKit Anker Prime TB5 dock creator-viewer
+            suites: "logitechBusinessTypedPartCatalogBoundary"
+          - group: WebKit typed business part catalog boundary
             engine: webkit-container
             mode: app
-            suites: "webkitAnkerPrimeDockCreatorViewer"
+            suites: "webkitLogitechBusinessTypedPartCatalogBoundary"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -887,6 +887,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seventeen exact Anker dock and charging catalog and creator fixture files.")
+          PYOVERLAY
+      - name: Verify exact typed business part catalog error and live override fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-typed-part-catalog-boundary')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d95aca18cc7742998c802fb59376c3a14aae9a1d9b75f06686cda5a787fff044'
+          assert m["sourceCommit"]=='f5d26f66f4c0efc7b259f1d852b61203d1b86029' and m["baseSource"]=='96fd70e6e1d8a5e4c4e877d23910e90e5bb7d5dd'
+          assert m["baseOverlaySha256"]=='4a721b3fc6cdb7e51571e3ddd95190283b3393d92b4597fb22567a6283055abc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='900b48cc6c851000425d2eb0e10341973dfd99f339e7a927fc328de18920726c'
+          assert [f["path"] for f in m["files"]]==['scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact typed part catalog boundary fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
