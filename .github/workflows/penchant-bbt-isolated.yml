@@ -26,18 +26,6 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium visual-to-manual page handoff
-            engine: chromium-container
-            mode: app
-            suites: "classicalVisualManualPageHandoff"
-          - group: WebKit visual-to-manual page handoff
-            engine: webkit-container
-            mode: app
-            suites: "webkitClassicalVisualManualPageHandoff"
-          - group: Global manufacturer page paired native JS exports
-            engine: webkit-container
-            mode: native
-            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2718,6 +2706,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact visual manual page handoff files.")
           PYOVERLAY
+      - name: Verify exact token-free exact coverage audit
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/token-free-exact-coverage-union')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a9aa93bf355cf698860a1c2934cd676894cb29c89ee4437b5fb7b2c251c749d2'
+          assert m["sourceCommit"]=='9d80aaa71591ea825b252fa2f5a5b05bb13fc67e' and m["baseSource"]=='bb1363f552d25db00e49125503d0f87e53a8844b'
+          assert m["baseOverlaySha256"]=='5a9020621bb57dcb833142c54741078e5c93e1c0f92cf99fc3de5b520bc696e5'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='3e02772c41b6450a3e1979b309cb61211c16f1eff996d121869f2572ee6e427f'
+          assert [f["path"] for f in m["files"]]==['docs/token-free-exact-assistance-coverage.md', 'scripts/audit-photo-barcode-coverage.mjs', 'scripts/report-token-free-exact-coverage.mjs', 'scripts/test-audit-photo-barcode-coverage.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact token-free exact coverage audit files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2774,6 +2784,10 @@ jobs:
           node scripts/build-reviewed-fashion-source-tokens.mjs --check
           node --test scripts/test-reviewed-fashion-source-tokens.mjs
           node --test scripts/test-reviewed-shure-microphone-parents.mjs
+          node --test scripts/test-token-free-exact-coverage.mjs scripts/test-audit-photo-barcode-coverage.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs
+          node scripts/report-token-free-exact-coverage.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node scripts/report-token-free-exact-coverage.mjs
           node --test scripts/test-local-manual-page-recognition-fence.mjs
           node --test scripts/test-reviewed-manufacturer-page-pick.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs

@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "9d80aaa71591ea825b252fa2f5a5b05bb13fc67e",
+  "baseSource": "bb1363f552d25db00e49125503d0f87e53a8844b",
+  "baseOverlaySha256": "5a9020621bb57dcb833142c54741078e5c93e1c0f92cf99fc3de5b520bc696e5",
+  "patchSha256": "3e02772c41b6450a3e1979b309cb61211c16f1eff996d121869f2572ee6e427f",
+  "files": [
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": null,
+      "afterSha256": "88a9627712ed4733a3e825759455af84dc10708b0e8d3fa91c4a3de855b74120"
+    },
+    {
+      "path": "scripts/audit-photo-barcode-coverage.mjs",
+      "beforeSha256": "8c269aaabd43751a4785b9579c62073db79ee786a01f9cf1723d6df99a9a7496",
+      "afterSha256": "f239cde40ebadc0af4ec6439af1c81fdd0be82be3ae0cfe598df15941b378018"
+    },
+    {
+      "path": "scripts/report-token-free-exact-coverage.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1d230e5ee3ce527c3a91f8d20159edcdf45ee9fdafd35603b07b73698589f877"
+    },
+    {
+      "path": "scripts/test-audit-photo-barcode-coverage.mjs",
+      "beforeSha256": "e3123d6fb74084c407e9205572c24e2b8162b9d0802a2d3d969e412b5f99dfa2",
+      "afterSha256": "f8b2ad1587c9db50d83f0c21428184f4644e7cca22a229e543d2567d22d29e78"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": null,
+      "afterSha256": "40f9a0db428ea808be9be80b3fe3ef67a4554fe9501a3c1b30e15fc14a5f186b"
+    }
+  ]
+}
