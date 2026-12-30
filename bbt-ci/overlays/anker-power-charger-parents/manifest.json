@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "fc48f14ef7aac3a546c43db4fd4115f85ece0099",
+  "baseSource": "fd21dce6b2bf443a57a043a816f199d1a90b56d7",
+  "baseOverlaySha256": "3886af5d6cbe064382fd86d9ac5a01a4e4f4bbe61db7e8d9b44616775e17fa1a",
+  "patchSha256": "5cc1e9dd1b6bb53ea6874d9404e4881a3802e2e6d660c6d3a825fc3927b0c1e3",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/anker.json",
+      "beforeSha256": "487d190c7cbc970b2f244565eef52af0215bc7a5d5cf1035be602d9b89a59a36",
+      "afterSha256": "8ef1b6544440a8bb194bcdc4e2639d8d1762f99d3beec6d97c019e4c36289e8a"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "f9bc404c4196427275f67c80e2de976c3f1f5d4f25f36890f9b9487084e9530e",
+      "afterSha256": "d14cba06c3f5dd39fa18a72145dc9714967fbda5f6e5ba9dbca96c822606471f"
+    },
+    {
+      "path": "docs/anker-power-charger-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "c22d9ff5ba3191759903edbde58c83788697d3a6ec542c04b35ca20f8ec1709f"
+    },
+    {
+      "path": "docs/logitech-business-printed-part-candidate.md",
+      "beforeSha256": "aebf9c57ea5a5cfde759ea8c1d4b4269db3ec852eaa9f66bda222e7a35159470",
+      "afterSha256": "e63c8024d20cba0145123a795198293b0a902e342e4f94859a4b47c6f02ec9c7"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "1e3186d5981923aa6152d8679c5cf9421faf10a2e31e149d0ef6a1b2e4aa7241",
+      "afterSha256": "4a35b3c31e0e6ef2a2ec71b1b77369039360eaa8e875aa0872ffc75e49b9142a"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "a7c33193aac6d9eefc23b7ab9c05ebc65416936a752e6bacd47d53f2312504e1",
+      "afterSha256": "c5d8c1278e43d5cad877499aa3ae4dd70beadb16b8acd0764470af6664b78805"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "32ceccd3cb30121eb61e1c9678d493ceb86bc9b2f1daace77dc7b022b6a45729",
+      "afterSha256": "6438bf18f0e411585f846c5ae4912d3e25a28737869e19031732a645fa0a4d00"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a3d6869efe6bffac71ace3d5537c7058f83ee64e4f65e60cd93339de0fb8bb61",
+      "afterSha256": "47ef21d62c646a3f67e1b309a270fa68e2b934c0a2b25b6298e9be12cb952f2d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "3ee03ca736b7fc60047dee53b5c3d34731e48449137015095e00bc93702fc4ca",
+      "afterSha256": "60bfd8ed9411f37afc53e584a0146145d7281f1b9c13110cd5858078feecf2ba"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "159d82331d9a4018e808162d4052bac99a6742970f942fb96f7678dbaea3ecd7",
+      "afterSha256": "02005d7a68fffd6f835d5fe4a994779fe8aa55691783d5173b433c4ca8dd9460"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f06cc745402f492c99110f2c8c4f8aa0e5689a391d12a99bea3109924cb78305",
+      "afterSha256": "3574634b62a8f07979464809c509aa220a2acb443b1643573679bb3f7da99e9f"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "d2e5b91b2dc0d9b1cea41dc2ac234ea559fff66abde324082e1e98dab46f1392",
+      "afterSha256": "da50bb8f9512a6a4c5ab02ef42e7661a1f999194a2455655540193e87d6fb37e"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "83599268308aa3bbd9cae23980f70d9acb769d37fa3c875c9f57087149960978",
+      "afterSha256": "a903159340f92ce8200f7631f8226fe82c65dce8f769b5f153de099de1ecbf8e"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "3b3c2a0fa86ba3edb132d9b3a0021e6c0e894209569e0b5a262a3173626ca0e3",
+      "afterSha256": "d1e73fb3d39d32521d69853ba5b299b94559c7ea7ed455466003037736048ef6"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "8b57a2c89a8cfb37230e64f9e591e7c7f29be074251c0ab99c2908b285a0993d",
+      "afterSha256": "28785f26ec7404f1584420e9659d62b8dd626d7a98adc1ef28b07f72371bcc99"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1a58f11f4b438fc738480e3a4ccb4562fc11512b008aab5ca5b5ff608990211a",
+      "afterSha256": "040e47afa3c815fedc1db6f3283854e2da7d0f6028b734d4b77beafbf918495a"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "13ba109d9d9fdc1a78ce7b331eeaf9e5b037e1177b9d23211dd85ba8de78af30",
+      "afterSha256": "f5d57f9c9cdc716317499cbafc6c27e46b40422a22f47fdac965eb545c4a9cd4"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "e7bd300bb5346c75a6460e9b116bfe9f415a5fb0357b85cb7333ccb20cfcc480",
+      "afterSha256": "ed2c1d5051d2f0ad791737ed22ec11bdef5f5efa2d3ab618f00662aa92f4746d"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "747770fed3626a5e76f71b6ed8c90e10ebd01393e8f72c55cafcd619e3b67de3",
+      "afterSha256": "243055c6a90b4bfd7a694d102c8b50554726eab343d4c80fc8d144bab275332c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "e9b630f957b99391b7290603ec2cf0c5e3bb396a2572622cf98bdb5f5fcd472b",
+      "afterSha256": "80e22061bc7bf4d0876f7a558082561f916aa36f5588c31e50e59ebf89c8baad"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "b504ab8726b46948c19ad6e724eb5e9678e14085ff0fe4e4d2d794a04c7c938d",
+      "afterSha256": "a78508cd6b1f2912f805a3903e1fe648724e2de4e93f18b3588bea4f575e9be9"
+    },
+    {
+      "path": "scripts/test-reviewed-anker-power-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "41fbf3c69b3e36a83b5f393cec7a8999ba011dfe12bcf5593e75b4451024140d"
+    }
+  ]
+}
