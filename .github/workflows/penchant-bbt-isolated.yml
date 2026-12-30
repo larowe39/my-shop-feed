@@ -26,18 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact private page review on and off
+          - group: Chromium blank-maker private page plus maker-bound and off
             engine: chromium-container
             mode: app
-            suites: "localManufacturerPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
-          - group: WebKit exact private page review
+            suites: "globalManufacturerPageCreatorViewer localManufacturerPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
+          - group: WebKit blank-maker private page plus maker-bound
             engine: webkit-container
             mode: app
-            suites: "webkitLocalManufacturerPageCreatorViewer"
-          - group: Paired native exact private page profile
-            engine: chromium-container
-            mode: native
-            suites: ""
+            suites: "webkitGlobalManufacturerPageCreatorViewer webkitLocalManufacturerPageCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2586,6 +2582,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact private manufacturer page review profile files.")
           PYOVERLAY
+      - name: Verify exact blank-maker exact manufacturer page choice
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/manufacturer-page-global-confirmation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b37d2758d01d2b26b18cc24653a07a8bf5e3b252e8ad8bfdc446993b7eeadba9'
+          assert m["sourceCommit"]=='e70e2abf9b08735b12fbcae614e78c6f824ae814' and m["baseSource"]=='f5b86078c60793a5ec4df16a3baf890cdf400dfe'
+          assert m["baseOverlaySha256"]=='c3b7ef69a4845ea534e26aa691685beec2431ec3566ec33d12fd332160a761a7'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='73f7765645982d6b6cebd3ff260555c1d5ffdf3d3e85dad5b89f9125abfebe16'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'components/TaggedUploadFields.tsx', 'docs/local-manufacturer-page-picker.md', 'lib/localManualPageRecognitionFence.ts', 'lib/reviewedManufacturerPagePick.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-manual-page-recognition-fence.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact blank-maker exact manufacturer page choice files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2642,6 +2660,7 @@ jobs:
           node scripts/build-reviewed-fashion-source-tokens.mjs --check
           node --test scripts/test-reviewed-fashion-source-tokens.mjs
           node --test scripts/test-reviewed-shure-microphone-parents.mjs
+          node --test scripts/test-local-manual-page-recognition-fence.mjs
           node --test scripts/test-reviewed-manufacturer-page-pick.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs
           node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-eddie-bauer-fashion.mjs

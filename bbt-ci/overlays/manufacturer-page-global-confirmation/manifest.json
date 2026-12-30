@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "e70e2abf9b08735b12fbcae614e78c6f824ae814",
+  "baseSource": "f5b86078c60793a5ec4df16a3baf890cdf400dfe",
+  "baseOverlaySha256": "c3b7ef69a4845ea534e26aa691685beec2431ec3566ec33d12fd332160a761a7",
+  "patchSha256": "73f7765645982d6b6cebd3ff260555c1d5ffdf3d3e85dad5b89f9125abfebe16",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c",
+      "afterSha256": "7a4ddde0b869089e892188e36d71de78b30c6b3967bdd2964f500e200162b212"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "7d8d4634cbfd5a2a139b741b160b4b6b91a04a523dbeaa588ec2333df96ae425",
+      "afterSha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "e389283386ffcd436c38419e7c13efa2e5057e2ca5ca0327889e7206a9d25a88",
+      "afterSha256": "fd5e9cb5964931e2bc618e436594ae2c6fb0c8e9ce9c1ece3c387726a45e3d1d"
+    },
+    {
+      "path": "lib/localManualPageRecognitionFence.ts",
+      "beforeSha256": null,
+      "afterSha256": "3ee5ff8efc520143279a62eb2a405f6b46868311db4d4bdf87e41e9e03211224"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "beforeSha256": "2a864f52aa5a02728c59695a9c3ef635edc23c0a0811383d732fdf5adbe5294f",
+      "afterSha256": "66be63c42ae0b5f968228c7e1c317dd140781a2ed819af3cd1cb24eb926745b1"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "34d2ccac9fbb04a307e3b08109a629793f5c72556da12b2499337d1709e228da",
+      "afterSha256": "87ff29fcf80ca6ac18077dead7296da9374e17e9aecf20391a49be75d1bb18da"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f4fb23751d59f2133d805b00b8382ff18623a533ed1a828a8b38432ad9424df0",
+      "afterSha256": "af7940a6331667d7f097c058652ce45a98f8802d22ad026532ae2b81b65c2777"
+    },
+    {
+      "path": "scripts/test-local-manual-page-recognition-fence.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c54e099bf3bc0880f9bcbd1b760848020f56d8acb1a90fb36289c6e504fc3b11"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "39fdd8f1442e70f5a6a842596517751fb5bd87dd4d08d9fd5f03f400b85db4d5",
+      "afterSha256": "735a89ae959cac98745aa0151fc80df73d79a371be82aae5e04e65a09dfd73a5"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "f07479684d1b6cc5de342501bf57da283e0e7b4a110800e5f3bf2d02d52e4b48",
+      "afterSha256": "d1d5a1ea1277996a85b4f6cc4215c8d3a4c8f94b59569db0adddfd094a5731af"
+    }
+  ]
+}
