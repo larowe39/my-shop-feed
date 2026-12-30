@@ -756,6 +756,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact Logitech Business printed part review and photo fixture source files.")
           PYOVERLAY
+      - name: Verify exact business part policy audit and worker measurement
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-part-scope-audit')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3f25ae6913f3ace82675c63317eda4ae8f48eff6d8141196b31cf34891dce2ea'
+          assert m["sourceCommit"]=='fd21dce6b2bf443a57a043a816f199d1a90b56d7' and m["baseSource"]=='aaa061d30172689a126c09fca7c0c79eed0998c3'
+          assert m["baseOverlaySha256"]=='338fd54b502d981a3f1188a61ffc6e697affffe70471daddb46cdfbcd45d5712'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='3886af5d6cbe064382fd86d9ac5a01a4e4f4bbe61db7e8d9b44616775e17fa1a'
+          assert [f["path"] for f in m["files"]]==['scripts/report-local-recognition-scope.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-report-local-recognition-scope.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact marked part scope and worker observation fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
