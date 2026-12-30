@@ -26,10 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Full local recognition to viewer collection lifetime
+          - group: Unlisted photo-only post to viewer collection lifetime
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime"
+            suites: "cumulativeRootUnlistedCollectionLifetime"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -421,6 +421,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact recognized collection return origin fixture.")
+          PYOVERLAY
+      - name: Verify exact unlisted collection lifetime after return correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/cumulative-unlisted-collection-lifetime')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='34b1db7edce9acbc3067ef0e08114f89e082a0f0b5270a7b668a9d82b433c11f'
+          assert m["sourceCommit"]=='cf73570f68de4a452fef8060128d90dd7c75ca31' and m["baseSource"]=='35891057a98c6b0da659405d0d39b24bc3e410c0'
+          assert m["baseOverlaySha256"]=='7c73285d18a4f9d25fdeb96924273b8c5706a9e05771c5b6cd6d8c339fc25ddf'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='2345db82e34c319691c7c2cd3f0f36eb176b95838910ba415a5c4eebae62c3ce'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 3 exact unlisted collection lifetime fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
