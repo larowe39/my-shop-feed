@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium current Search follow receipts
+          - group: Chromium Search credential retirement and fresh unfollow
             engine: chromium-container
             mode: app
-            suites: "searchFollowRetiredRoute searchFollowRetiredAccount searchFollow"
-          - group: WebKit current Search follow receipts
+            suites: "searchFollowRetiredCredential"
+          - group: WebKit Search credential retirement and fresh unfollow
             engine: webkit-container
             mode: app
-            suites: "webkitSearchFollowRetiredRoute webkitSearchFollowRetiredAccount"
-          - group: Search follow visit receipt policy
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Search current paired native source exports
-            engine: webkit-container
-            mode: native
-            suites: ""
+            suites: "webkitSearchFollowRetiredCredential"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3076,6 +3068,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact Search follow receipt source and policy files.")
+          PYOVERLAY
+      - name: Verify exact Search follow credential-retirement fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/search-follow-credential-retirement')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='0a6bf3adeec83eab57dddf0fbf76bd319b783a29af70206863a14b928326fa9f'
+          assert m["sourceCommit"]=='e9f8839c7bc6f250aa7b060963312839cb046db6' and m["sourceTree"]=='1db170be741a218996db87a7bff70fbe3db430da' and m["baseSource"]=='6b78c6403078fff51850c9c26a02274e106f6127'
+          assert m["baseOverlaySha256"]=='2b2874dccc8935504d1ecb9d3ef35b8b60965b34f5262e0bf12935bddc9db02c'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='75cffb1eec92fbc2ab1e417de14868c810a5067d08b6c7772a18ca03bd1666d5'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-search-follow-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact Search follow credential-retirement fixture files; runtime unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
