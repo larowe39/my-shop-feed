@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "96fd70e6e1d8a5e4c4e877d23910e90e5bb7d5dd",
+  "baseSource": "4d2bc1173e7d82714b43456355ab5e50c2fa0f60",
+  "baseOverlaySha256": "febfcf3e4f697e46b140baa13e0d609fe467de3de379b1506a18ec48518ce425",
+  "patchSha256": "4a721b3fc6cdb7e51571e3ddd95190283b3393d92b4597fb22567a6283055abc",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/anker.json",
+      "beforeSha256": "8ef1b6544440a8bb194bcdc4e2639d8d1762f99d3beec6d97c019e4c36289e8a",
+      "afterSha256": "841dea7dcff1653616882063a0b0a3f18c1deb3442e18b5ec449ba98064ba040"
+    },
+    {
+      "path": "docs/anker-power-charger-parent-review.md",
+      "beforeSha256": "c22d9ff5ba3191759903edbde58c83788697d3a6ec542c04b35ca20f8ec1709f",
+      "afterSha256": "2a45a88a2aaaa6590225fab2ba13d3539716399baeed7dd4568ff36484983d01"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "4a35b3c31e0e6ef2a2ec71b1b77369039360eaa8e875aa0872ffc75e49b9142a",
+      "afterSha256": "f5ced62ccc0b215cd8e102613eaedc3f22de2379e935dba9181a152c7257852d"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "c5d8c1278e43d5cad877499aa3ae4dd70beadb16b8acd0764470af6664b78805",
+      "afterSha256": "c33073e6608d2ab87ec2d141b750efa4197d66ccf74e08982100a14e19f8ca6d"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "6438bf18f0e411585f846c5ae4912d3e25a28737869e19031732a645fa0a4d00",
+      "afterSha256": "0f5ec3d186e345417cd6caf06badb77a7ab4c6d2a9b157b2779a3bc5a5326db0"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "57db421350785fd06472abe755ee712b4428e8cf9b175596af277943d8d8cd6b",
+      "afterSha256": "a84ca4801b0f5f9a36d8424e18143a16fccc64794ca6e0c32cbc51b2a9304cae"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "60bfd8ed9411f37afc53e584a0146145d7281f1b9c13110cd5858078feecf2ba",
+      "afterSha256": "a08b82148a9bc4b35054a0078596b0cfd94f6f0f1ce6cd2f3d08e7e56e8afaf9"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5fb1f104759094a065a4ba0f60f5618cbb63126b635012540892af419953cd47",
+      "afterSha256": "fa627a878ee7914db5eefe0becd35630c20c0b5687d884c5f8a9fbaea9fe5c81"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "da50bb8f9512a6a4c5ab02ef42e7661a1f999194a2455655540193e87d6fb37e",
+      "afterSha256": "7c16898998257b42c4687fde38efa23702c8d3852ac3f3cf4794ea7b6b9f5d28"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f4e781dd5ac8e08f8397fca5ee460ea904dc7349c548981e1a61f04a3761fc1d",
+      "afterSha256": "4c5901dcc57efca60b2a074f6b9274dcfe8a2eef2a982e537c01b2d00f068fc1"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "28785f26ec7404f1584420e9659d62b8dd626d7a98adc1ef28b07f72371bcc99",
+      "afterSha256": "144c202fc43d574e4bc42b0faa5d6d04a0cab8418eac2fade25fd9dd55ab608d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "45b337277bf9c34dac91871d811d4cae4319673ea62e044b70f77b1c9e763538",
+      "afterSha256": "b01388ce4400cb45adeca5290fb0fa54dba198770a19978da7ae2e15eff86bcf"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "f5d57f9c9cdc716317499cbafc6c27e46b40422a22f47fdac965eb545c4a9cd4",
+      "afterSha256": "442b5cb21edaf485c3a5bb6385e7e11977cdf7271b194274945647cea895c5d4"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "ed2c1d5051d2f0ad791737ed22ec11bdef5f5efa2d3ab618f00662aa92f4746d",
+      "afterSha256": "8759c0164d72a6b2a8748adb714acd1912b4c7d6c50c33af9f95b4bd8d501320"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8fafee6ae2efabe9986052356e59c2f54e87bd349e63a901240abbeff367e85f",
+      "afterSha256": "d4c87629f736c051a5da84c29a99482b5b811899d1c20f97f471ecd129e88408"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "a78508cd6b1f2912f805a3903e1fe648724e2de4e93f18b3588bea4f575e9be9",
+      "afterSha256": "5c17ef0235acd5f61977e86ebb01b72e69a8312f6cb3fa4ac1533d319a9ef834"
+    },
+    {
+      "path": "scripts/test-reviewed-anker-power-parents.mjs",
+      "beforeSha256": "41fbf3c69b3e36a83b5f393cec7a8999ba011dfe12bcf5593e75b4451024140d",
+      "afterSha256": "bf057dd6a1a6fced1e4f5b77e9c6a7e427ebeffa6a5d0046f50961693244e27c"
+    }
+  ]
+}

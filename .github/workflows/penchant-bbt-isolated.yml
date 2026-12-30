@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium typed business part stale contact retirement
+          - group: Chromium Anker distinct 577 dock creator-viewer
             engine: chromium-container
             mode: app
-            suites: "typedBusinessPartChoiceRetiredContact"
-          - group: WebKit typed business part stale contact retirement
+            suites: "ankerDockCreatorViewer"
+          - group: WebKit Anker Prime TB5 dock creator-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitTypedBusinessPartChoiceRetiredContact"
+            suites: "webkitAnkerPrimeDockCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -865,6 +865,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact typed part contact retirement fixture files.")
+          PYOVERLAY
+      - name: Verify exact Anker dock generations and additional power parents
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/anker-dock-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c73c054b5e3dee604a5cb8efc0793553ce483aeb89d4fc360309921a23554f62'
+          assert m["sourceCommit"]=='96fd70e6e1d8a5e4c4e877d23910e90e5bb7d5dd' and m["baseSource"]=='4d2bc1173e7d82714b43456355ab5e50c2fa0f60'
+          assert m["baseOverlaySha256"]=='febfcf3e4f697e46b140baa13e0d609fe467de3de379b1506a18ec48518ce425'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==17 and sha(patch)==m["patchSha256"]=='4a721b3fc6cdb7e51571e3ddd95190283b3393d92b4597fb22567a6283055abc'
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/zz-batch-2/anker.json', 'docs/anker-power-charger-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-anker-power-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seventeen exact Anker dock and charging catalog and creator fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
