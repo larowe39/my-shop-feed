@@ -22,14 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Policy and exact cached asset pack
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Paired native public contact source maps
-            engine: none
-            mode: native
-            suites: ""
+          - group: Chromium public root and held detail credentials
+            engine: chromium-container
+            mode: app
+            suites: "organizerCredentialRotationAcrossSurfaces detailPhotoGestureCredentialRotation"
+          - group: Chromium detail gesture gates
+            engine: chromium-container
+            mode: app
+            suites: "detailPhotoGesturesOn detailPhotoGesturesOff"
+          - group: Chromium history gestures on and off
+            engine: chromium-container
+            mode: app
+            suites: "historyCollectionGesturesOn historyCollectionGesturesOff"
+          - group: WebKit root tabs credential and foreground contacts
+            engine: webkit-container
+            mode: app
+            suites: "webkitCollectionCredentialRootTabs"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
