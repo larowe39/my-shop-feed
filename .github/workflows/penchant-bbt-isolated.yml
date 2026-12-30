@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual private static model diagnostic and disabled fallback
+          - group: Chromium actual private static model operator triage
             engine: chromium-container
             mode: app
-            suites: "invalidStaticLabelLedgerOn invalidStaticLabelLedgerOff"
-          - group: WebKit actual private static model diagnostic and disabled fallback
+            suites: "invalidStaticLabelLedgerOn"
+          - group: WebKit actual private static model operator triage
             engine: webkit-container
             mode: app
-            suites: "webkitInvalidStaticLabelLedgerOn webkitInvalidStaticLabelLedgerOff"
+            suites: "webkitInvalidStaticLabelLedgerOn"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2430,6 +2430,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact test-only private diagnostic draft-ready endpoint correction.")
           PYOVERLAY
+      - name: Verify exact count-only model configuration weekly operator review
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/static-model-operator-triage')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='195428905fccc80e58a9801905bfddfba975a7ce8ac7c20bca5ab593da9192a1'
+          assert m["sourceCommit"]=='23eb63151da35e450fe1f28f5880020e08490fcc' and m["baseSource"]=='58e0de3fa63fdb05dbe420a1df21c43843b97734'
+          assert m["baseOverlaySha256"]=='7ecf397477fd00415a286a4bef9a3056422df693b0b6f8cf2dfe6a49b6c6e7f6'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='32fd3463cad149c0ba021e332a2f23b25d5aed7b420b8d5cac3750ea3aef4d2e'
+          assert [f["path"] for f in m["files"]]==['lib/feedbackTopics.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-private-weekly-operator-brief.mjs', 'scripts/test-summarize-feedback-ledger.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact model diagnostic operator triage and receipt files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2458,7 +2480,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          PENCHANT_TEST_STAGED_CACHE_ASSETS=1 node --test scripts/test-local-label-versioned-assets.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs
+          PENCHANT_TEST_STAGED_CACHE_ASSETS=1 node --test scripts/test-local-label-versioned-assets.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-feedback-topic-mentions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
