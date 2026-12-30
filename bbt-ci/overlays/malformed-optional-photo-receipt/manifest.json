@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "844443c4bf604406af3287fa48f99b7e76687bac",
+  "baseSource": "2296879e949893b883f59336391e49da8ef7587b",
+  "baseOverlaySha256": "017961734d4bd9891fac2a076523aa8d77a207142ec0e25243a61d24a35eee0c",
+  "patchSha256": "89b507c5f4f43c503068a52011b2832ac58b9aa5b7fddc3ed0b569423964f601",
+  "files": [
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "beforeSha256": "7f1e17863b626d87647701d3396f83aee240e55b7e7f17691540fdc969c6025a",
+      "afterSha256": "1db44b6e5b71c98054caa34790f0aa1b8b3342ac6e5e2d894a8b2b35aa22e287"
+    },
+    {
+      "path": "lib/photoPostCaption.ts",
+      "beforeSha256": "5a877d3421baec3c5fcd07ce49ced175f47e9c1e4dd71a2aa8553ebf67c8ca39",
+      "afterSha256": "459da30e5dd4189ab20780019057692b73c4d9de8c67be56bd7b48cb7dc8ba95"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "beforeSha256": "73ea18a056543f9b870faeec14538692bd8b85bd6916d1a61cee74e05f070245",
+      "afterSha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8"
+    },
+    {
+      "path": "lib/publicListingPhotoUri.ts",
+      "beforeSha256": "228dd79cfd41fe560c000dbd3fa79d0d5c85afa2efdffaffcf06c54069812424",
+      "afterSha256": "050ddc0c197686385e1df59f65bc56bfafceb208480b3cbbc08540efe6e57f85"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "cbb180d3b14e042e5703949bd57eda4a357276c6f9bd898243aaa4bc6de7315b",
+      "afterSha256": "5fc6a271cc72bc653379482ef98215110dcf41d64fbd7e91cc7d66d5352de4ad"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "aba282db38b47e0921c16924199ecab5375f26d8b6228c2d3dc9c16269f15471",
+      "afterSha256": "a0b4e29fdf09f89171018ae95f05b53d4b1c6a4e301a054188bce78298c61eaf"
+    },
+    {
+      "path": "scripts/test-photo-product-label.mjs",
+      "beforeSha256": "bc6a828eb2afa6b1fe377e91c6d696878bd502b53b50f8c386ffd29e1de18770",
+      "afterSha256": "555af4bfcd1f629510758a37c59b32849157599318372649c099ebedf5e1b21c"
+    },
+    {
+      "path": "scripts/test-public-listing-photo-uri.mjs",
+      "beforeSha256": "267e545e12b20a0c3311b247693a624374a36c4e10c0b6f063bc88dcdd11843c",
+      "afterSha256": "422bfee760e0c25522091987dcc270c42d1ae7d5189b50c95e6cf44e106a7015"
+    },
+    {
+      "path": "scripts/test-related-listings.mjs",
+      "beforeSha256": "67aa583561fa209320cdaa41fdceb457c4f9fea9f01a6656876cad84544704d7",
+      "afterSha256": "d77aae41c30397191d83d3f5437d815dfa53a59f7cb42279afee871f2b0a6ac7"
+    },
+    {
+      "path": "scripts/test-reviewed-private-story.mjs",
+      "beforeSha256": "bda277bd2357ba70875cca6f0e8400c39b2c89185c297534a3a1b71a959a6143",
+      "afterSha256": "d24aff74bb69fa59a401abb1d75334a4a851afca8154fbedeb38ac6f25d86db5"
+    }
+  ]
+}
