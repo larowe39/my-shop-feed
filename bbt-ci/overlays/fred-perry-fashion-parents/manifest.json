@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "f0774ca00eec6dc0018e16d1daaadc7868f77782",
+  "baseSource": "67a47173d4640e5c508c30385b4596dea2fd144d",
+  "baseOverlaySha256": "f932df852ce0826ade63dde0eee72b5c5f39c7d655c0b1771d3fda545cb20c9d",
+  "patchSha256": "bf713fa101dce70a2d2514ecf2a96b84602560722b167080c0950292287ae1a7",
+  "files": [
+    {
+      "path": "catalog-data/fashion/fred-perry.json",
+      "beforeSha256": null,
+      "afterSha256": "eb06938451cc2616571869b77fc4168e92d1c10880f524f3cb30f8c9dc3e34e6"
+    },
+    {
+      "path": "docs/fred-perry-fashion-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "f05f1fc9ceac4c237cd83065238ab16214771c9d599f2204cc4e604d3f38ac29"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "cea190443657cb1d594361361094787f0ef398576a1c1f6f161a7cd0aaba3be4",
+      "afterSha256": "af16ab5d14d9d19fd50c5d5da8441eb81e4068eb2f36bce01b50c2d166010948"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "865b26bfbf43a35ea3401eb8767038ebfe911f5c1e7610eab8e9f2dd40a45b13",
+      "afterSha256": "951adf9345e4b8bfb201717e553cf26c18fbdafbd3c0b3ead7a5af5921a80ffa"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "d9cf6dd47636218f05fa2628ae56b063edc50033e73a2f44d5048370f01447e8",
+      "afterSha256": "3a71ebe4612f022eb82e4094d6fd120dc66e391a9fe1dd89d760779b534c6565"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "694968a996a925203118e832d1eeba263fdfbaa3d8bdc1d7ca23043c84ca9099",
+      "afterSha256": "a66a0b98433916f8e2111cbcf3ef5390529f41a4daecd412c752b8e8e6ed3efc"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "c70777d663c42bee787c7cb20cc8d010e7ada8ea7d05ef2dadd2843ba4aff6c2",
+      "afterSha256": "6993cdb2096641a38e6179f45cd5127b7b0d6b56b2cc5372ab925c2c8476507d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "e3a0c5a9d6891bc53702387a8865fd2acd3feab7a589e8c713bb1e501ee66abe",
+      "afterSha256": "2500fb0726ad554dcd788c81b20c4b29577f99d27b126063782774a0c2b87617"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "2af177b97b6382ed5c36b64ec7ad29f4a07e2f4fb5df0d2cdd8c59affafbc80d",
+      "afterSha256": "6b660dc320ce970748fe8cdec7c07678782f021d718cb35163fbf909bf338bc6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f2ddabf36a122778d96b79508059932e3fd22ec68fe4274d3f2b03f285cc074b",
+      "afterSha256": "16f306a510a5f37a70c2a6cbaf7cba1894f6c4fbcdf4bc55d272b86c2eb4ab70"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "eae3170351d524b1de1385bf7c0588384f3525964d9e11e2c240456f6b26f5b2",
+      "afterSha256": "acc8a4f70386f78cdb788bc1c2e2f1cfe3032f51ebf4150603b89fdf9bc124fb"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "40e367d9fd510018247e5a14e0b2d559c87ca1cd2f6ddfbc5015edf87778ee48",
+      "afterSha256": "2585144e3f26b72e1be42d0cbbd32232bee233e19661ae1106df3fa6d11122bf"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "292925ea4f402669537bccd2e6c8fb798e9a932fa644fbc0ccca660b2a802504",
+      "afterSha256": "6eb9dea1050c4024345260e3092edf039a899ef4dc106a2ce83f0307e03b1b47"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9e253e1c8b5946f233f91a2762b6d4f2086ad680a431b8f841cb4462c72142be",
+      "afterSha256": "b6765f535b6182cd76c8dde6ec7af6371299deb9fda72ce1d5810a88b63cc037"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "f34fcf73409d6f64a115a2cefc1efb3c746d0286da07f4abb6a0b12ec5e01a9f",
+      "afterSha256": "dbda7740888d0147228c6f0806c54d28cfd619c245118b1af9fa6ecf964d838b"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "25f7b1d86d92cc624b49cb24e160e8f1390a065078e6f277124837a10e378d60",
+      "afterSha256": "52c2865cd218d9e4c12337e5ca11ba1f1e66339a66ba2d0b8048d02175d006e4"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "3f966649542b967ea96b0beb89aaaa1a98c0dbd2e03d92f4553a762837f95457",
+      "afterSha256": "6c2a0c103556befa7aeaa8b676502dde3d3b9182b9328cedea35b0f42151ee3e"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "67a36f144d53ac88b68ceacdd4e4bf71365a133b45814ddc3da5354ca0b963e2",
+      "afterSha256": "a3f5a89a3e55e1f9e010c8999329e3bc45b403dedf7d04bf81ec0773af09e91f"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "32535f30c6fcb44218accb7a42c93c33e75cc01dff3b5fb7934e7da94a68a0b7",
+      "afterSha256": "015815f07407129205b93b89fab58825a1dcdfb30d6cfec56dafc943f80fe0cd"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "db50edbf730dba8047e17fc9ea2a531a90fb998d9bc0f48c67871d566039a2dc",
+      "afterSha256": "2a2679ba40a73df716061fc36bf63220498444a56d6e2bf6a242c9034eb2f5ee"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "a31a027c2370966f0df80f984ad46833a59f017cc92b8eeeb44e261ae92eb3f8",
+      "afterSha256": "3ce21a274ca0ec27c64ca6364538d52a9102362c01ecec28489d080918d24a0f"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "ef1c0ec83d531d48333a529fee00143b720b8986ac72749132568277e8574667",
+      "afterSha256": "f36bbbf027ecf0a9b092642f6128022e49fced86709a4ba155e35bcfbd520477"
+    },
+    {
+      "path": "scripts/test-reviewed-fred-perry-fashion.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a83b8808c53b0c85a6acf64fa7ba772bbc733187460b7107559bdf484ad700d3"
+    }
+  ]
+}
