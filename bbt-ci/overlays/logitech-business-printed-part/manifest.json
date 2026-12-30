@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "aaa061d30172689a126c09fca7c0c79eed0998c3",
+  "baseSource": "e698d525141449d4474dd75b4ad4ea629d85f62e",
+  "baseOverlaySha256": "bc4b376a4a2ba9cc3fdf88f3b972fbad53f0a7f65c8d07e5827cf889b2303387",
+  "patchSha256": "338fd54b502d981a3f1188a61ffc6e697affffe70471daddb46cdfbcd45d5712",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "42262e60c88c752d402cd1e7555148e9e86626638a5217ec859d1b6fe3c12976",
+      "afterSha256": "1066045b17c030bf4c89ef0f44d7a7b270ef5a52832592a68ddfdb404ab8ed5c"
+    },
+    {
+      "path": "docs/logitech-business-printed-part-candidate.md",
+      "beforeSha256": null,
+      "afterSha256": "aebf9c57ea5a5cfde759ea8c1d4b4269db3ec852eaa9f66bda222e7a35159470"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "608235c3e4d343908bef791c9d0add2a13c29e43389783911a467a783691fd61",
+      "afterSha256": "646846eeeaf11af3a47e143664c4cc0c0926bb18b51d84717324849451f41a8a"
+    },
+    {
+      "path": "lib/reviewedLogitechBusinessPrintedPart.ts",
+      "beforeSha256": null,
+      "afterSha256": "95db2b4d325f291317316f02826abf90b3947cf51ebdc91096950133ef516380"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "78cc45474773ec22ec9c512962fe34ab62245cd6b6bf536bf1103568ec74bd46",
+      "afterSha256": "a3d6869efe6bffac71ace3d5537c7058f83ee64e4f65e60cd93339de0fb8bb61"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a480bfb9809e068a70778bc36e962e81167341cfef4b92255f250c85d6fff5cf",
+      "afterSha256": "f06cc745402f492c99110f2c8c4f8aa0e5689a391d12a99bea3109924cb78305"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "23af05afeac88891d714c9d50c1e764cac59bca2ca60fa8f4b5f0cdc714f3064",
+      "afterSha256": "3b3c2a0fa86ba3edb132d9b3a0021e6c0e894209569e0b5a262a3173626ca0e3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8254f0e503d1ae51549899a4f623660bb1a2fc4067431c131efa50308fd09cbe",
+      "afterSha256": "a4709fcd223078775ec7bf68981bdd52f44cd4a2b80634c935513f15aaf5e318"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f5ef3b709febd9a9ccc234a25f7932a3d69db231ca4fb500cb0e671e981b4a7d",
+      "afterSha256": "e9b630f957b99391b7290603ec2cf0c5e3bb396a2572622cf98bdb5f5fcd472b"
+    },
+    {
+      "path": "scripts/test-reviewed-logitech-business-printed-part.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4da7648bd8159ff88a7aa82399eb61a4e118a39b1e25637c0b6888391051bc15"
+    }
+  ]
+}

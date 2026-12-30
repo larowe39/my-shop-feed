@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Logitech business related exact and category-off
+          - group: Chromium Logitech business printed part review on
             engine: chromium-container
             mode: app
-            suites: "logitechBusinessExactRelatedPhotos logitechBusinessRelatedNoCategory"
-          - group: WebKit Logitech business combo exact related
+            suites: "logitechBusinessMarkedPartOn"
+          - group: WebKit Logitech business combo printed part review on/off
             engine: webkit-container
             mode: app
-            suites: "webkitLogitechBusinessComboRelatedPhotos"
+            suites: "webkitLogitechBusinessMarkedComboOn webkitLogitechBusinessMarkedPartOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -734,6 +734,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact Logitech Business related photo and category-off synthetic fixture files.")
           PYOVERLAY
+      - name: Verify exact Logitech Business printed manufacturer part review
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-printed-part')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='0f39accbe31f0a04dfb2ae0c3b2ac3d48047732dd7fbad7a1b376e21cf3f6000'
+          assert m["sourceCommit"]=='aaa061d30172689a126c09fca7c0c79eed0998c3' and m["baseSource"]=='e698d525141449d4474dd75b4ad4ea629d85f62e'
+          assert m["baseOverlaySha256"]=='bc4b376a4a2ba9cc3fdf88f3b972fbad53f0a7f65c8d07e5827cf889b2303387'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='338fd54b502d981a3f1188a61ffc6e697affffe70471daddb46cdfbcd45d5712'
+          assert [f["path"] for f in m["files"]]==['components/LocalWebLabelReview.web.tsx', 'docs/logitech-business-printed-part-candidate.md', 'lib/localWebLabelSuggestion.ts', 'lib/reviewedLogitechBusinessPrintedPart.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-logitech-business-printed-part.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified ten exact Logitech Business printed part review and photo fixture source files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -773,6 +795,7 @@ jobs:
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
+          node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
           node scripts/sync-reviewed-electronics-barcode-starter.mjs --check
           node scripts/build-reviewed-full-code-readiness.mjs --check
