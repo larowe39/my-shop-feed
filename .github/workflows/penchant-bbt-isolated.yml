@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Gibson typed guitar parents
+          - group: Chromium Gibson creator and related photos
             engine: chromium-container
             mode: app
-            suites: "guitarGibsonHeldSourceCreatorViewer"
-          - group: WebKit Gibson typed guitar parents
+            suites: "guitarGibsonHeldSourceCreatorViewer gibson50sExactRelatedPhotos"
+          - group: WebKit Gibson creator and related photos
             engine: webkit-container
             mode: app
-            suites: "webkitGuitarGibsonHeldSourceCreatorViewer"
+            suites: "webkitGuitarGibsonHeldSourceCreatorViewer webkitGibson60sExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1525,6 +1525,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Gibson typed guitar parents files.")
+          PYOVERLAY
+      - name: Verify exact Gibson related photo and corrected name hint
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/gibson-related-corrected')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5774351240b108b244c6d5328418dd82a3ef9ef2db2f390c7fc79069c93e3f26'
+          assert m["sourceCommit"]=='cbbc913692ffb5e6518d57ea04335bf6866876e8' and m["baseSource"]=='8df65897924b6108ddff732a18f92437d20c44a1'
+          assert m["baseOverlaySha256"]=='1dd5e83722c7eacd8f1ad769393c38db3a5a5fac8fc320321cb5cfa2177566e4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='6be4fc4ea8bbd97e2be6cba294f0681b6f6bcddff9ce4da1717147362b1555c3'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-electric-guitar-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact Gibson related photo and corrected name hint files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
