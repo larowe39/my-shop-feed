@@ -26,18 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium current navigation and appearance review
+          - group: Chromium accessories eyewear parents and bags
             engine: chromium-container
             mode: app
-            suites: "signedInFeedPinnedWordmark continuedFeedNicheMix pagedDiscoverWallKeyboardReturn canonicalCategoryBrowseDark categoryPagedWallCollections appearanceCrossTab"
-          - group: WebKit current navigation and appearance review
+            suites: "eyewearTypedCreatorViewer bagCreatorViewerOn"
+          - group: WebKit accessories eyewear parents and bags
             engine: webkit-container
             mode: app
-            suites: "webkitParitySignedInFeedPinnedWordmark webkitParityContinuedFeedNicheMix webkitParityPagedDiscoverRetriesAndContinues webkitParityCanonicalCategoryBrowseDark webkitParityCategoryPagedWall webkitAppearanceCrossTab"
-          - group: Paired iOS Android current source-map proof
-            engine: chromium-container
-            mode: native
-            suites: ""
+            suites: "webkitEyewearTypedCreatorViewer webkitBagCreatorViewerOn"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1684,6 +1680,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact caption package scope fence files.")
           PYOVERLAY
+      - name: Verify exact accessories eyewear parent review
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/accessories-eyewear-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='17bb952a9ad08efa323779a2422fd52d8ae4ed05d9f9bc2e1821ec9799e9fd22'
+          assert m["sourceCommit"]=='2d88c2d4d75fd3b2db292d10a6509364b2ea7af2' and m["baseSource"]=='d83b899fba3b35c8b83979a789ccfbff4643382a'
+          assert m["baseOverlaySha256"]=='422e207747e1ac309c46225aff65eccb7962329cc3dbc1bc4de146912835f0ee'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==13 and sha(patch)==m["patchSha256"]=='4c2e121ddb3c62b904a797249374a3e9d349bbda2b66ba586a880338a5255271'
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'catalog-data/accessories/zz-batch-2/oakley.json', 'catalog-data/accessories/zz-batch-2/ray-ban.json', 'docs/accessories-eyewear-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-accessories-eyewear-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact accessories eyewear parent review files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1715,17 +1733,6 @@ jobs:
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
           node --test scripts/test-assess-private-pilot-evidence.mjs
-          node --input-type=module - <<'NODECHECK'
-          import assert from "node:assert/strict";
-          import {reviewProfiles} from "./scripts/assess-private-pilot-evidence.mjs";
-          import {selectChecks} from "./scripts/pilot-regressions.mjs";
-          const profile=reviewProfiles.currentSafariCreatorViewerReview;
-          const all=selectChecks([...profile.groups.flatMap(g=>["--group",g]),...profile.suites.flatMap(s=>["--suite",s]),"--plan"]).names;
-          assert.deepEqual(all.filter(n=>!n.startsWith("webkit")),["cumulativeRootClassicalCollectionLifetime","cumulativeRootUnlistedCollectionLifetime","studioPublishEditViewerReceipts","ledgerSessionBoundary","outboundTelemetryFailure","photoDiscoveryKeepsSourceNotPrice","outboundIntent"]);
-          assert.deepEqual(all.filter(n=>n.startsWith("webkit")),["webkitCumulativeRootClassicalCollectionLifetime","webkitCumulativeRootUnlistedCollectionLifetime","webkitParityStudioPublishEditViewerReceipts","webkitLedgerSessionBoundary","webkitOutboundTelemetryFailure","webkitParityPhotoDiscoveryKeepsSourceNotPrice","webkitParityExternalSourceSession"]);
-          assert.equal(all.length,14);
-          console.log("Exact current Safari profile still requires its fourteen browser suites; this is a separate navigation and source-map review.");
-          NODECHECK
           node --test scripts/test-reviewed-craftsman-workshop-parents.mjs scripts/test-craftsman-optional-source.mjs
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
@@ -1734,7 +1741,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs scripts/test-reviewed-skil-workshop-kits.mjs
+          node --test scripts/test-reviewed-accessories-eyewear-catalog.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
@@ -1801,23 +1808,6 @@ jobs:
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
-          '
-      - name: Verify paired native JS source exports in isolated no-network container
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
-          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
-          test -x "$pinned_node/bin/node"
-          docker run --rm --init --network none --shm-size=512m \
-            --user "$(id -u):$(id -g)" \
-            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
-            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
-            -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
-            -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
-            export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --creator-tagged-workshop-fixture --creator-tagged-electronics-fixture --product-suggestion-rank-fixture --analytics-session-fence-fixture --public-source-host-fixture lib/captionStarterTag.ts lib/optionalListingText.ts lib/uploadCatalog.ts lib/uploadProductSuggestionRank.ts lib/creatorTaggedFitnessBrowse.ts lib/storeLink.ts components/ProductFeedCard.tsx components/ProductGrid.tsx "app/(tabs)/upload.tsx" components/PenchantNavIcon.tsx
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

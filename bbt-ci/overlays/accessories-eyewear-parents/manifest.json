@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "2d88c2d4d75fd3b2db292d10a6509364b2ea7af2",
+  "baseSource": "d83b899fba3b35c8b83979a789ccfbff4643382a",
+  "baseOverlaySha256": "422e207747e1ac309c46225aff65eccb7962329cc3dbc1bc4de146912835f0ee",
+  "patchSha256": "4c2e121ddb3c62b904a797249374a3e9d349bbda2b66ba586a880338a5255271",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "d6432dbb6a3ab33956fcbc1dcd8f584cb180fc396e18f673a2dff7fabd96de75",
+      "afterSha256": "11c844d2d2430d68e44bf5cf008e9495ffc3d4056bc0835e534bb8f63281168e"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/oakley.json",
+      "beforeSha256": "2083c5542a8959c9dfc64e3d7e7a4ceded39bfaa066bee39a150bd29ce9f6aca",
+      "afterSha256": "bd492262e32172ac3309e38011963ce71875bdced0b15c78c9512b8662014bc9"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/ray-ban.json",
+      "beforeSha256": "24b9d1df661e0b0d6f299acf8b6a67fd2fcf1e7a2f6e3e94adfd4715f4342942",
+      "afterSha256": "b6e030605bd7b9b8efeb34b5eadddf1a3cff7057058c04a6f7257ebfa1bb970d"
+    },
+    {
+      "path": "docs/accessories-eyewear-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "4d551c047f9037760ad3e709ba702d430e392076d8167fade6e4d32d890e9786"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d010ec0b5188754cee0816796f7fb72deaf508a51cc325a627cef3525b8ff5cf",
+      "afterSha256": "3aff8abbbf9b6cab0fd4f8d2445596e3d96ceb3c0194adc0fdf9d96c2e0438b0"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "58337fc6106fe784570bc7a02f94ec4adc7f5653a168d6e61a2c1940761ceb83",
+      "afterSha256": "1a597c3ac8ded985f991733a8f0fc138d84dd63fe4d6c5a07910586bd05784e5"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "51e07f8b22263e133d9d81ea9ec0bd85d322ece1ebc8b18a86f7c151d5cec31c",
+      "afterSha256": "09f8be6e945ab8391ee1ff35bca55369079a5726bb0bf624f391271b67e8b83e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ffad86fec0400a2a452ded6fd63fea27f402dc5eaddcdf70ab8cfd6c99f7cc00",
+      "afterSha256": "926f7ff78c9e004ca732d0788ceec4f7d1822cb17f1993d4dc034460d5233da2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ad1318362ee897abc5385e9d4ade5a694ff7f88923a25f3624baafc1a5fc2a01",
+      "afterSha256": "18d152f079866a656b2e26d322eeef83a4cc00d273418226cf58cb4908267041"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "ae237d7b08d41d773f4dddfbe50d354f570054faa6324e3a54df5ed3a2da7d69",
+      "afterSha256": "d9d11ed556365229e5b172964c76b1b250d9f8a1f5044f89c3b309e433c7a1eb"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "190dafea341c514e4aaba9a3c389912b2789cebc89a440195b948cf4f8be1d99",
+      "afterSha256": "26b0f1dd7dfd40707c75bb922f22f9486ed7404f24b5a587eb848775849c47ae"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "01f80795866afac61f3af628a5c34937e32fa00b9e96a8e68903576af9e5d675",
+      "afterSha256": "51e811bc9983c15e736c6b822b0e68ce0d2bf413d6e673ffeb255c6680fcc5e9"
+    },
+    {
+      "path": "scripts/test-reviewed-accessories-eyewear-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3e07381f9830dab287341a22563aba48f711fc2d27db510616f319abb3c02e77"
+    }
+  ]
+}
