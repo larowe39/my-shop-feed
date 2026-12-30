@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium History collection gestures
+          - group: Chromium cross-surface and legacy detail foreground
             engine: chromium-container
             mode: app
-            suites: "historyCollectionGesturesOn historyCollectionGesturesOff"
-          - group: Chromium Saved photo gestures
-            engine: chromium-container
+            suites: "organizerCredentialRotationAcrossSurfaces savedPhotoDetailCredentialRotation savedPhotoDetailCreatePrivateList"
+          - group: WebKit cross-surface and practice continuity
+            engine: webkit-container
             mode: app
-            suites: "savedPhotoGesturesOn savedPhotoGesturesOff"
+            suites: "webkitCollectionCredentialRootTabs webkitDiscoveryPracticeKeyboard"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -227,6 +227,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 2 exact History stable return control files.")
+          PYOVERLAY
+      - name: Verify exact picker immediate foreground retirement
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/picker-immediate-foreground')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='209c7140db19baf28273790142e7e3df48e419941c8e0e6fbe7e0ce8969fb5e7'
+          assert m["sourceCommit"]=='fbfeeba8a2763a803b9bd960e5dba2d974554514' and m["baseSource"]=='50103e492741ec658a1b4194482ed28f4ac247b9'
+          assert m["baseOverlaySha256"]=='fe75d290e8134dd8b9172cb4465fb077ce505ea2584c9c43e382d3c5c378fe74'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='79f8916e5f529e8e2b1e51815266340e9e120acbbfeabc30fd41d7c1828dfd1a'
+          assert [f["path"] for f in m["files"]]==['components/SavedListControls.tsx', 'components/SavedPhotoDetailOrganizer.tsx', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 3 exact picker immediate foreground retirement files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
