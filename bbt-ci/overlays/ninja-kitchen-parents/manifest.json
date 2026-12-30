@@ -1,0 +1,113 @@
+{
+  "sourceCommit": "fb12288b9c81e81e3659f2adb44026c29350ab39",
+  "baseSource": "f5d26f66f4c0efc7b259f1d852b61203d1b86029",
+  "baseOverlaySha256": "900b48cc6c851000425d2eb0e10341973dfd99f339e7a927fc328de18920726c",
+  "patchSha256": "2cc04e72525ed4bc911304a095d6c47f68dff7bbe49ef28008e82bcaf134bb90",
+  "files": [
+    {
+      "path": "catalog-data/home/zz-batch-2/ninja.json",
+      "beforeSha256": "9ea1cc7ad6f20eb0482e10c37bcfcc832ff27060ff8f78900f2ca043c564f0a3",
+      "afterSha256": "b4c16ef5295e65272f2c4281c814c92fb1ae6f8223c6390d0ac8202240546dc4"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "d14cba06c3f5dd39fa18a72145dc9714967fbda5f6e5ba9dbca96c822606471f",
+      "afterSha256": "ac9fef7e760b82b8b575f3e4ec8894d9a83b4a5cd59a688c2780531115fd7a45"
+    },
+    {
+      "path": "docs/ninja-kitchen-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "f0e15b9eda9789e77962a9e07f781abcfa626c9f65612f6d8c461a43621d4e31"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "f5ced62ccc0b215cd8e102613eaedc3f22de2379e935dba9181a152c7257852d",
+      "afterSha256": "06223fb2eddd3c2bb930f54bf44f22b8c99dc45bf4b8abf7854d172541634657"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "c33073e6608d2ab87ec2d141b750efa4197d66ccf74e08982100a14e19f8ca6d",
+      "afterSha256": "865b26bfbf43a35ea3401eb8767038ebfe911f5c1e7610eab8e9f2dd40a45b13"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "0f5ec3d186e345417cd6caf06badb77a7ab4c6d2a9b157b2779a3bc5a5326db0",
+      "afterSha256": "694968a996a925203118e832d1eeba263fdfbaa3d8bdc1d7ca23043c84ca9099"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "5e327027491dc748d077bbdfac768851f9f0ce7c71ab74ee5eef7fc09994c2fd",
+      "afterSha256": "1be61bd6d2fa6379263cd0a7f484fdf8fd972a1dfd6feafc001cc4d64b4bd79f"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "1f5729967dcf212ce00dcabe21ecf6fb4b200171790a7b5e59c001bff69a60a0",
+      "afterSha256": "95bd3343bb9a255d3f6725af9ebdb4f95da3b6bbe662ab63b29cd2e013147594"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "a08b82148a9bc4b35054a0078596b0cfd94f6f0f1ce6cd2f3d08e7e56e8afaf9",
+      "afterSha256": "e3a0c5a9d6891bc53702387a8865fd2acd3feab7a589e8c713bb1e501ee66abe"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "02005d7a68fffd6f835d5fe4a994779fe8aa55691783d5173b433c4ca8dd9460",
+      "afterSha256": "2af177b97b6382ed5c36b64ec7ad29f4a07e2f4fb5df0d2cdd8c59affafbc80d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "dd4fd593618e961ad090f502ed122964e9749229a8f321d5fd5d9a6d66bd3e6b",
+      "afterSha256": "c66254b75bd6a01b35539c11e5a199bd189b2a46c3e804afb8401d9263f57474"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "7c16898998257b42c4687fde38efa23702c8d3852ac3f3cf4794ea7b6b9f5d28",
+      "afterSha256": "eae3170351d524b1de1385bf7c0588384f3525964d9e11e2c240456f6b26f5b2"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "a903159340f92ce8200f7631f8226fe82c65dce8f769b5f153de099de1ecbf8e",
+      "afterSha256": "40e367d9fd510018247e5a14e0b2d559c87ca1cd2f6ddfbc5015edf87778ee48"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "1d4e343419ed182d8cc25133713cb88199e09d3d28f8f1238ab6704d49c9d0cc",
+      "afterSha256": "b1a06dba456cd9228639927d279212ca8b920c53eb9875369e8339d4f50c0913"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "144c202fc43d574e4bc42b0faa5d6d04a0cab8418eac2fade25fd9dd55ab608d",
+      "afterSha256": "ba15950d274854425eeaac834fc4f41f038c5214a8f44ef2d58085527734eed6"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ac6f772b28d7d20bb853cf3475eb99238104ea65970a2136e8b0761ec94f0782",
+      "afterSha256": "ef74c10f4b72a5d1bc14170d0c7c087c6a9dee2f645b583af57f812770432e51"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "442b5cb21edaf485c3a5bb6385e7e11977cdf7271b194274945647cea895c5d4",
+      "afterSha256": "f34fcf73409d6f64a115a2cefc1efb3c746d0286da07f4abb6a0b12ec5e01a9f"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "8759c0164d72a6b2a8748adb714acd1912b4c7d6c50c33af9f95b4bd8d501320",
+      "afterSha256": "25f7b1d86d92cc624b49cb24e160e8f1390a065078e6f277124837a10e378d60"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "243055c6a90b4bfd7a694d102c8b50554726eab343d4c80fc8d144bab275332c",
+      "afterSha256": "049392e13615512d6c59e805b0db4c86cfd6d4b5e817fffcfd19620ba3bb5c8b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "264f82a0197e95f79b01e7579e6432ad8a8952b9ba0650f160228b6546bb3731",
+      "afterSha256": "e9f40d2178c9a31e4204e45aaa8f7934b4ef186e368def066d41e0ccbeb65020"
+    },
+    {
+      "path": "scripts/test-reviewed-ninja-kitchen-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bdc6cfd3c7f3bd58e8fe7b0daa730620390586ddef4272d773d04cd514db66ac"
+    }
+  ]
+}

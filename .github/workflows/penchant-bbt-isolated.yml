@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium typed business part catalog boundary
+          - group: Chromium Ninja non-pressure multicooker creator-viewer
             engine: chromium-container
             mode: app
-            suites: "logitechBusinessTypedPartCatalogBoundary"
-          - group: WebKit typed business part catalog boundary
+            suites: "ninjaMulticookerCreatorViewer"
+          - group: WebKit Ninja pressure cooker creator-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitLogitechBusinessTypedPartCatalogBoundary"
+            suites: "webkitNinjaPressureCookerCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -910,6 +910,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact typed part catalog boundary fixture files.")
           PYOVERLAY
+      - name: Verify exact Ninja kitchen parents and taxonomy fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ninja-kitchen-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='aedbfb51e5397d4fd7c83781cb0047cfbfdb75cbfb562087ec17cc8591d2c875'
+          assert m["sourceCommit"]=='fb12288b9c81e81e3659f2adb44026c29350ab39' and m["baseSource"]=='f5d26f66f4c0efc7b259f1d852b61203d1b86029'
+          assert m["baseOverlaySha256"]=='900b48cc6c851000425d2eb0e10341973dfd99f339e7a927fc328de18920726c'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==21 and sha(patch)==m["patchSha256"]=='2cc04e72525ed4bc911304a095d6c47f68dff7bbe49ef28008e82bcaf134bb90'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/zz-batch-2/ninja.json', 'catalog-data/taxonomy.json', 'docs/ninja-kitchen-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-ninja-kitchen-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twenty-one exact Ninja kitchen parent and taxonomy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -949,7 +971,7 @@ jobs:
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
-          node --test scripts/test-reviewed-anker-power-parents.mjs
+          node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
           node scripts/sync-reviewed-electronics-barcode-starter.mjs --check
