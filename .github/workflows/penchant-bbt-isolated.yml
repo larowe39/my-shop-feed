@@ -22,13 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact blocked later-page niche device review gate
+          - group: Exact immutable visual reference receipt policies
             engine: none
             mode: policy
             suites: ""
-          - group: Paired later-page niche source maps at review candidate revision
-            engine: none
-            mode: native
+          - group: Chromium immutable static reference and cached scan
+            engine: chromium
+            mode: worker
+            suites: ""
+          - group: WebKit immutable static reference and cached scan
+            engine: webkit-container
+            mode: worker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1574,6 +1578,49 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact later-page niche physical review gate files.")
           PYOVERLAY
+      - name: Restore exact absent immutable visual reference fixture baseline files
+        shell: bash
+        run: |
+          python3 - <<'PYRESTORE'
+          import base64,gzip,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          packed=pathlib.Path("bbt-ci/overlays/static-visual-reference-receipt/exact-sparse-base-receipts.json.gz").read_bytes()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(packed)=="1b134666e0c70be9f3ae8351553a8540900cf65aff8db66f21c95ec85ff1671a"
+          items=json.loads(gzip.decompress(packed))
+          assert [x["path"] for x in items]==['lib/browserLabelBitmap.ts', 'lib/browserReferenceSnapshot.ts', 'lib/browserStaticVisualPackage.ts', 'lib/browserVisualReference.ts', 'lib/catalogReadDeadline.ts', 'lib/listingMediaPolicy.ts', 'lib/localVisualDetailGate.ts', 'lib/localVisualReference.ts', 'lib/packedVisualReference.ts', 'lib/pagedVisualReference.ts', 'lib/photoPostCaption.ts', 'lib/photoSuggestionReview.ts', 'lib/readLocalWebLabel.ts', 'lib/shardedVisualReference.ts', 'lib/stagingListingPhotos.ts', 'lib/syntheticVisualReferenceFixture.ts', 'scripts/build-reviewed-paged-visual-package.mjs', 'scripts/test-browser-static-visual-package.mjs', 'scripts/test-local-visual-reference.mjs', 'scripts/test-paged-visual-reference.mjs', 'scripts/test-sharded-visual-reference.mjs']
+          for item in items:
+            p=root/item["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(item["path"]).parts
+            b=base64.b64decode(item["base64"],validate=True);assert sha(b)==item["sha256"]
+            if p.exists():
+              assert sha(p.read_bytes())==item["sha256"],item["path"]
+            else:
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+            assert sha(p.read_bytes())==item["sha256"]
+          print("Restored or checked 21 exact immutable visual reference fixture baseline files.")
+          PYRESTORE
+      - name: Verify exact immutable visual reference receipt
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/static-visual-reference-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f9f3d8030c73b024f77809ba87f6baab8cb8cb26b513071234880f0d656b2f8c'
+          assert m["sourceCommit"]=='2332606b468e1c3abc8eca025d64a8cc34d05d02' and m["baseSource"]=='1f318018cbe7647f45a166759b78e2b54394a863'
+          assert m["baseOverlaySha256"]=='7d07c57334549518ce5e61ea07707a5c4ca976b0edb6c36be944e010f50d84ec'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='648fb07b3a63d21648e60aa9120c71c6a3dcf2e6f3941eb5cd7739a6b92d00f6'
+          assert [f["path"] for f in m["files"]]==['lib/browserStaticVisualPackage.ts', 'scripts/test-browser-static-visual-package.mjs', 'scripts/test-static-reference-response-integrity.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact immutable visual reference receipt and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1599,7 +1646,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
@@ -1666,7 +1713,7 @@ jobs:
             test "$(node -p '\''require("playwright-core/package.json").version'\'')" = "1.66.1"
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
             test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
-            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-picked-photo-transport.mjs
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-static-visual-package.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container'
@@ -1689,7 +1736,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-picked-photo-transport.mjs
+          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-static-visual-package.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5

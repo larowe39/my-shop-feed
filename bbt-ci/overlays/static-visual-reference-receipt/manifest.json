@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "2332606b468e1c3abc8eca025d64a8cc34d05d02",
+  "baseSource": "1f318018cbe7647f45a166759b78e2b54394a863",
+  "baseOverlaySha256": "7d07c57334549518ce5e61ea07707a5c4ca976b0edb6c36be944e010f50d84ec",
+  "patchSha256": "648fb07b3a63d21648e60aa9120c71c6a3dcf2e6f3941eb5cd7739a6b92d00f6",
+  "files": [
+    {
+      "path": "lib/browserStaticVisualPackage.ts",
+      "beforeSha256": "521e37e65828c2a438cfc0f2d3958a9c4d72e0ca4d7e6b3ae7be492fb733015a",
+      "afterSha256": "ee3dbe877b4011b5a12f0ee74b8a4f57adddeb5893ab3dcad35df15b6c9201f8"
+    },
+    {
+      "path": "scripts/test-browser-static-visual-package.mjs",
+      "beforeSha256": "ec220f9f43ac4ff6aebca1af5d66b8245deba808870c253d069c21279fd2401c",
+      "afterSha256": "a61302d262467c3e9685c6d372562ba936b69d6daa84bf76700adff4a9650e49"
+    },
+    {
+      "path": "scripts/test-static-reference-response-integrity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "97db4aef65176bd4f1782fb8862b651a1b63d29262c64a3458f6803c7a4d0ff2"
+    }
+  ]
+}
