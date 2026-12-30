@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium current guarded core creator and collections
+          - group: Chromium held touch Publish credential retirement
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact"
-          - group: Chromium current guarded source and discovery
+            suites: "touchStudioPublishRetiredCredentialContact"
+          - group: Chromium held touch Publish draft retirement
             engine: chromium-container
             mode: app
-            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
-          - group: WebKit current guarded core creator and collections
-            engine: webkit-container
-            mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact"
-          - group: WebKit current guarded source and discovery
-            engine: webkit-container
-            mode: app
-            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
-          - group: Current guarded Studio private review and policy
+            suites: "touchStudioPublishRetiredEditedDraftContact"
+          - group: Studio touch review profile and policy
             engine: none
             mode: policy
             suites: ""
@@ -2888,6 +2880,28 @@ jobs:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
           print("Verified 61 exact current guarded core source inputs and 18 suite selection.")
           PYCORE
+      - name: Verify exact Studio held touch Publish fixture and review
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-publish-retired-touch')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='615f3868ba1c4dd5ac1f683987484a20e0b6e8622afafc500a27d99fdbb14bc6'
+          assert m["sourceCommit"]=='fe94de1ec36c2005ff173cf5ef86d1df416c6125' and m["sourceTree"]=='49e09a57904eab0aa2a0c1dd0bd76cca05e814ab' and m["baseSource"]=='1899ba815c2be09b85c766dd3fcd216ba34f0023'
+          assert m["baseOverlaySha256"]=='dafe5900d0751435509c99145e5eeca155b7a63e993b6a9ba910e86bf2a93275'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='f4b270348b66c2719bc43c37908749f3812b29506a43039a491294b88f3b2072'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-studio-publish-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact held touch Publish test and private review files; runtime unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
