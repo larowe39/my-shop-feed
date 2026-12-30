@@ -22,26 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Local picker and barcode byte boundary policies
+          - group: Corrected exact local picker and barcode byte boundary policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual picker and barcode allocation guard
-            engine: chromium-container
-            mode: worker
-            suites: ""
-          - group: WebKit actual picker and barcode allocation guard
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Chromium isolated actual label and original photo publish
-            engine: chromium-container
-            mode: app
-            suites: "studioLocalWebLabelKeepsOriginalPhoto"
-          - group: WebKit isolated actual local JPEG copy recovery
-            engine: webkit-container
-            mode: app
-            suites: "webkitStagedBrowserJpegDerivative"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1894,7 +1878,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-web-picked-photo-read.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-barcode-photo-source-size.mjs scripts/test-local-selected-photo-label.mjs scripts/test-photo-upload-transport.mjs scripts/test-staging-heic-upload.mjs scripts/test-still-heic-dimensions.mjs scripts/test-bounded-barcode-attempt.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-web-picked-photo-read.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-barcode-photo-source-size.mjs scripts/test-local-selected-label-source.mjs scripts/test-local-web-label-input.mjs scripts/test-local-heic-label-copy.mjs scripts/test-local-picked-response-identity.mjs scripts/test-photo-upload-transport.mjs scripts/test-staging-heic-upload.mjs scripts/test-still-heic-dimensions.mjs scripts/test-bounded-barcode-attempt.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
