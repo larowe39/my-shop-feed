@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "4f1aea5926ab4f2e77fe74fc3e8dc7e6b42518a0",
+  "baseSource": "38bc80304ee38f13608390382d2133b0f91a88c7",
+  "baseOverlaySha256": "2f6bf6171a854dfe8ebc7c3fa5d5c439454cedf2d653f454c5d66f41dd5a7529",
+  "patchSha256": "2686963fee171085384ed5e1e837f9cefab1f9bc547847edf3a09c3c53b08401",
+  "files": [
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "beforeSha256": "da9eb4a9484c9a75fb23584fd1bf2106c737ad94ed3fffa7f7b2c22c2289100e",
+      "afterSha256": "50909b34d37f0bbd70591e4ea3ae4b3b1941f42432236db8a03b51c0d64035f8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1cb1b9354b626a695972e958e67778d2269471c7d478c48dc4fa57e681db00a0",
+      "afterSha256": "4c840edf7a1664a779c4dca4d386449bfef18358931e614778dfbe1d1e3ef55a"
+    },
+    {
+      "path": "scripts/test-older-public-photo-label-hydration.mjs",
+      "beforeSha256": "b11f396b22ccb625d656080410197dc9411b47731a0693fd3a1a32bbb154cb26",
+      "afterSha256": "84e5c40189e20fd6edbd266c096fc51fc3eeaab200932f4f8c4c904e37d96b03"
+    }
+  ]
+}
