@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "b7698f31c06989203180006a82cdd0bfd28eb5d9",
+  "sourceTree": "d20cdccf0b7cc37cb0f3c6c856775e7fca74490f",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "cd6417906b898d6911f6adba5a8838bcd2bd9898e84d06b6d044d3096cc23e47"
+    },
+    {
+      "path": "components/CreatorFashionDetailsFields.tsx",
+      "sha256": "6e19b6610c9891ca865a6998854e7125dfb2705fa055885564b330fe3087a4b6"
+    },
+    {
+      "path": "lib/reviewedFashionSourceToken.ts",
+      "sha256": "65da1efe27f9c15d13fa30217f526ad81d0ce1a97dd9e0bb8ea6bcf8250a917a"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.ts",
+      "sha256": "cf23834b4e8d7faea4c365e9a1eb9cb52dd1c37ef236ef5427aea1675b0f22ba"
+    },
+    {
+      "path": "lib/creatorFashionDetails.ts",
+      "sha256": "043a5a9b14072f7ac1401aeb865e74955492393d505a55a3b545eb86d791071e"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "66f43997a06daad1e23a16c7221d1fa4b28c323c4e4cb1f146c7e944425203cd"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    },
+    {
+      "path": "lib/catalogTradeItemCode.ts",
+      "sha256": "e711f13192079a2c8a0551a020a37f6972ad0fecab0bd97f69df830f8ca404ab"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "sha256": "9654f3a359577d5b321d06850c44395a567de8c7823202fffbc13e7e769409fd"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedFashionSourceTokens.json",
+      "sha256": "c72d866b524d9a9d971c616c71469c7e7f1d33b4a156aee49fe54bbd8c696356"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "sha256": "15141bcd54a74efcae6b938e7157057a3067587f6c12794dcaaa03a539d2dba1"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "36ba1e872d3cacefed37998cf69a10343768e50457743bf2bda5d093171c391b"
+    }
+  ]
+}
