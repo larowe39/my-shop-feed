@@ -800,6 +800,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 22 exact Anker parent, taxonomy, creator fixture and readiness files; measured recognition stays off.")
           PYOVERLAY
+      - name: Verify exact taxonomy documentation count
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/anker-taxonomy-documentation-scope')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='309d2d9457003ebcc565e4c0f4d652780335b601c18903e2813d77aca57ab109'
+          assert m["sourceCommit"]=='62c986ffefdd63ed65e77b5a881fb09ee988618e' and m["baseSource"]=='fc48f14ef7aac3a546c43db4fd4115f85ece0099'
+          assert m["baseOverlaySha256"]=='5cc1e9dd1b6bb53ea6874d9404e4881a3802e2e6d660c6d3a825fc3927b0c1e3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='c025ff5d4f8f8c01cebbdd38cdc77015e70f738dcdac6cdd1caf0605311ac86d'
+          assert [f["path"] for f in m["files"]]==['scripts/README-photo-led-core-review.md']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact expanded taxonomy documentation correction.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
