@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "f41574d82b04a3b818924ff97a9e41a0605a7d77",
+  "baseSource": "8f2c90752234a30c09b8a9cf940b20f208f33b0d",
+  "baseOverlaySha256": "e6e10d90c6fc912d679c3019833e0a82c30c535c300a5151281bb5b775eb61d7",
+  "patchSha256": "f8b4ad57f9ac9580e632db072eb740db45ce6a545ff6bc1b23bfde4f27ea3b3d",
+  "files": [
+    {
+      "path": "docs/catalog-candidate-local-preflight.md",
+      "beforeSha256": null,
+      "afterSha256": "43176b15754cec2977d7bc3d8ce692352870105d4641c732442a4f0749846e3a"
+    },
+    {
+      "path": "package.json",
+      "beforeSha256": "4108520d957481252fa7e00e5755ca5851dbe1b86802f58661a460cc5b308568",
+      "afterSha256": "46145dbcc48edeea4ceca5dd2ef8cf40bf7e82944b79261ef2afb752c4529cfb"
+    },
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8c8f3ec9674a712c9a688b5b0500e8d7a4383917fe4772008b6a22ac58f7ca5e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "49030a166638f3fb7c4ff4af4783e700b9266d6094ac90d93ddaa856a737b27c",
+      "afterSha256": "64cec0052ff57ac5a9bff817b3f14f5bbe8c242c80b1dcee327fd5e8fee3c710"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3775793d22201a27722d5ff079cbe79256707851a90d3a0da30c9a122fd1d34f"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "ecf2cfdc2610e889950e29ade4258fddc6184d4d9b11a1ef1885a086bf83594a",
+      "afterSha256": "e259267adb63ffc04bef10cf31f64fb1db1ce86bd325ad86631695a3b136e9e1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "486da4f38dfecd4f0ee847533b043c1e5824e8a5830f02574946c3789506af87",
+      "afterSha256": "bb2529e39edba43c6fb9440ee65f56cf8296985862f624b426278632e866ff0d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "9313832189ed20a428993fb95b7cf1f5958af3b7ddfa5c38dac69cfa745363e3",
+      "afterSha256": "009820464b356aeec67b0e5cb4642e8cf331b8f4175b1107330758e1043f4576"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "b294aebef4a47b322f0cf5bbbb990cba9da8a4f3dd0d7d251174c80ff5f8bd6f",
+      "afterSha256": "510a0daf7c27f25a2a1080a76e81b4c5c28e5e58a5c1c00501eb473c00baa116"
+    }
+  ]
+}

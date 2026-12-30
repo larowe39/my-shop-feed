@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Fred Perry typed style creator viewer
+          - group: Chromium Fred Perry G3600 exact related photos
             engine: chromium-container
             mode: app
-            suites: "fredPerryTypedStyleCreatorViewer"
-          - group: WebKit Fred Perry typed style creator viewer
+            suites: "fredPerryWomenExactRelatedPhotos"
+          - group: WebKit Fred Perry M3600 exact related photos
             engine: webkit-container
             mode: app
-            suites: "webkitFredPerryTypedStyleCreatorViewer"
+            suites: "webkitFredPerryMenExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1108,6 +1108,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact Fred Perry creator and expanded Fashion receipt files.")
           PYOVERLAY
+      - name: Verify Fred Perry related style and fixed local catalog source preflight
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/fred-perry-related-preflight')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='fae06fd115aed72a49e7fb14a823584a41bac352bd696ac1330c1d03af010ad8'
+          assert m["sourceCommit"]=='f41574d82b04a3b818924ff97a9e41a0605a7d77' and m["baseSource"]=='8f2c90752234a30c09b8a9cf940b20f208f33b0d'
+          assert m["baseOverlaySha256"]=='e6e10d90c6fc912d679c3019833e0a82c30c535c300a5151281bb5b775eb61d7'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='f8b4ad57f9ac9580e632db072eb740db45ce6a545ff6bc1b23bfde4f27ea3b3d'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-candidate-local-preflight.md', 'package.json', 'scripts/check-catalog-candidate-local.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-creator-label-related-photos.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-review-parent-catalog-metadata.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified nine exact Fred Perry related declaration and local catalog preflight files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1148,6 +1170,7 @@ jobs:
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
           node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-typed-only-contained-maker.mjs
+          node --test scripts/test-check-catalog-candidate-local.mjs
           node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
