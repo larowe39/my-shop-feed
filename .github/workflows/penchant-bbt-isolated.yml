@@ -22,29 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact canonical photo identity and organizer contact policies
+          - group: Exact count-only robot vacuum scope and held-photo Ledger policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Chromium actual photo held identity
-            engine: chromium-container
-            mode: worker
-            suites: ""
-          - group: WebKit actual photo held identity
-            engine: webkit-container
-            mode: worker
-            suites: ""
-          - group: Chromium organizer and retired credential across photo surfaces
-            engine: chromium-container
-            mode: app
-            suites: "keyboardPhotoOrganizerAcrossSurfaces organizerCredentialRotationAcrossSurfaces"
-          - group: WebKit organizer and retired credential across photo surfaces
-            engine: webkit-container
-            mode: app
-            suites: "webkitKeyboardCollections webkitCollectionCredentialRootTabs"
-          - group: Paired native organizer and grid contact source maps
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1895,6 +1875,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact canonical held photo and pending grid identity source and fixture files.")
           PYOVERLAY
+      - name: Verify exact private robot vacuum and held-photo feedback triage
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/robot-vacuum-held-photo-ledger')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f7f2d08b82ebb102b9bb66ed2640aa95f9d3edbf741f90b4ed8c17f389dc7b9a'
+          assert m["sourceCommit"]=='db9f42571d80223cfac3e1c9f0cc984f230e9320' and m["baseSource"]=='2779b635735027326d4f9be38bb8a0de19afd2f2'
+          assert m["baseOverlaySha256"]=='8b656b6bd0a58d61896833c77282df7c6d0600157628cf81a537dab3493e0dda'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='20a866a53e3bea8eed7cc3a2b93014834d0d56dba3f8c023197c801d923ff488'
+          assert [f["path"] for f in m["files"]]==['lib/feedbackTopics.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-compare-separate-ledger-exports.mjs', 'scripts/test-feedback-topic-mentions.mjs', 'scripts/test-summarize-feedback-ledger.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact private count-only feedback topic, operator report and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1920,7 +1922,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-photo-organizer-selection.mjs scripts/test-root-grid-contact.mjs scripts/test-root-category-photo-wall.mjs scripts/test-brand-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-collection-member-identity.mjs scripts/test-native-collection-drag.mjs scripts/test-collection-picker-focus.mjs scripts/test-collection-confirmation-policy.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-operator-input-integrity.mjs scripts/test-private-ledger-window-snapshot.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
