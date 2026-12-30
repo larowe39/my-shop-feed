@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "4352d21ee843828fb8d731248ccd032caebcedc6",
+  "baseSource": "27d2eecdde71e9a764337d4a2be1f85a80e9d2ae",
+  "baseOverlaySha256": "44f74e15cd78bd0e63c074c688a6a507671d28609bf9b456ad10ca2543616d73",
+  "patchSha256": "1911e428c18a6444804714b2bceb091df6754241c4eddd4271509272edd30103",
+  "files": [
+    {
+      "path": "catalog-data/automotive/skil.json",
+      "beforeSha256": null,
+      "afterSha256": "9b822228e59fbdd4574f5986b9ea7cac9107ac509944117e6345888c64b4b744"
+    },
+    {
+      "path": "docs/skil-workshop-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "cb746c75c7e48d712d48329048ca5068150a9e744a5ed9152e381e1433f9248e"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "1ec39e8391256ad03300efb6652bb9a963ab7e057d39f728f258d07a45bc5888",
+      "afterSha256": "fa25467ecee2fe22871f96bd67841c6700f8d6fe9b6d536896aeb0b12d851cce"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "18bf413253a543ec9333312f18295f65e07b7ae0ca7ccc1b1b510486f2045e9a",
+      "afterSha256": "3355885cfa238a80d7994394ecc69b5ff8b3becbe2eb2a1cd0a63ce8ebd0da58"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "88033d059a4b86907d94e21fd67b78237dc9e757b767bc054619661132026cb8",
+      "afterSha256": "c22609ac726f2c87846f1261d75964f6d7ab5dde4bfe4831ec39682f7577534a"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "43bfce5c4ee1498d8e7f32b540d754b10bab8ad2d01d293fa3684b6bae5ead27",
+      "afterSha256": "2a502a69cb416b09e8d337a7749e7a1cd97e594a3b7dfd18d1bbfed4edd6dd43"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "19b1417dc9d3d4bbaad739159ab369b49e32e43f5145f5940c0ad7b69473955f",
+      "afterSha256": "2926007286cf95b39e66353f3b7f85209dd25a133d7ad4ca22faf5ae709500a4"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "80da1566dc3b5c2095be2da7645b15cc949034f156820788b45fd204d2010604",
+      "afterSha256": "4693aa21c78e79081c5667acf73320b3ed82640f93a42c5c35f24476fd19e57c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "4d944113a9858cf8d7e3cac62d4a80bbe08a0d088814594d5b29060ef814bc44",
+      "afterSha256": "6f766a1331592b2d51d277eaa66b6c1952bd902746a719a5d8585f941a6e235f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "99f11bd117a543cc5c5f87154690f65ae786db197b097a9c86fb7787ba10092a",
+      "afterSha256": "f65baf85972f5dbb5e9195e2925d80945993ca28d5b81cec1fce789e5605b3aa"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "d41a6994e2e853bb8e2ecadef61159a74cd490ff9f70fb5624485f59589cc9d2",
+      "afterSha256": "c2ab894e890ea74a5ee9c42a581185949f3a33214cdbe60e7051edf67aa77f4f"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "11a7289434d36b5f95c8c3aada3ff4416e96088185490ee433498e34b2315824",
+      "afterSha256": "c2956c7c3dac2def5e1fb7aac5d870ba666c3507e85524031150f7db1ad63ca4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5c75e875d4823d3f61442b9e0751cba90029ce70f7977b926c59a1d9beb16869",
+      "afterSha256": "a0e9921253e41d1391c8e4aa9206d007c3a8b94fd8fe7be7853a8a682cd5a719"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "707a89f96eb1a983cb84e563aff0d8013720b7eafc5d7dc7af3426bbaf4ac230",
+      "afterSha256": "6521957ae7807a47ff2b5f7d6650d1814a3ef774c62d2782de4b48fb3f1b5403"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "82a84ca1cb3dd0f050b305595a87fa450c42f790375bba9a2d0873fdbadf7e43",
+      "afterSha256": "fb3a21dac57a527e96c62ad1292ee91c4a88685975a003ce5cdd591e5fb7dfe7"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "d08f5fcaef4070cb207d48ae4b7d9eabdb6d9cffc965a70422d7fbc96a049829",
+      "afterSha256": "268aa922740e470698373e3335665d5925624c770f4ae8d71b5e64101270ddd4"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "767f3e8176040747a46346a11331626a9029d0549934fbdca8cd73e9f27a4c16",
+      "afterSha256": "eac1aba333bb3ebc7adb02bedc67ffc3474f2faef1b9ef2442da86a639ff0b40"
+    },
+    {
+      "path": "scripts/test-reviewed-skil-workshop-kits.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2d45c9502d7a71d5f81086a6b68502cf4d10196cbf5fdf38235292d721f42f06"
+    }
+  ]
+}
