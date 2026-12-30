@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "d0315a983128176d764274b7fa56e54f869ef0e9",
+  "baseSource": "bb8e31077283ec3e6bf7408b957a7d2b66a1b596",
+  "baseOverlaySha256": "98f83ee28f4e8f5056622cdbd05c58a2ab61489ef5b7118e9b3df986efbaea86",
+  "patchSha256": "d010567b0b91ce8e6747827539388f5d22a4d436c7f30397ccfff9d9f6d6ddf7",
+  "files": [
+    {
+      "path": "docs/catalog-craftsman-optional-source-review.md",
+      "beforeSha256": null,
+      "afterSha256": "b0bffb94f545447d250fda73fcc34416cd3722b38ae63117e2c9a7b0a9240c40"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "23ba5403d4525d8475906193c49c7c0474f35fe50c3a50e9f6d40059472021ae",
+      "afterSha256": "0f94fc2e29d834b2cac565aff03fbc0e3c85020cab209f0c3cc99ed783786ba8"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "5e3cb3c0dae14262a3c0a130b7a34262770ee74da818bffdaf188f62a8d6d5b8",
+      "afterSha256": "77ab603328e64216fd553347e87a4b5a75b4bdf92fd4e15d65680cf064eb467b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9ec5174ca90a1740b44d632ce2505fce5fbe9ddcaa7939386fa9d3aaf6d4798f",
+      "afterSha256": "a2b8776f9da53404c8dbb3a892992fa9d0fa434dfe0cb8f5afd5b24160507861"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "874f6ad94d2cfd68af36952c2941f9828e6b8875b9255f589c80d943c495769b",
+      "afterSha256": "5b1375462a45ae45fabcd317361de7c8dc2fe65d02c0753383ec8ba7486677b6"
+    },
+    {
+      "path": "scripts/test-craftsman-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f94a2156f1b0a60ff6ca0b732f915510872358bf9731ca94701e85a1e047f490"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "20d32931e767b87d439177dc0b6edfca6d657e69a2b997692bf466a138d574d6",
+      "afterSha256": "3f6b9f9490c737457fe324806b12d138636500183d6ff48560d67da66ab1c931"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "6c114a418bf384c12b38e15ca68fbfff00a6a4a0fc8d17263be12f2bc1b7da05",
+      "afterSha256": "e8b6f3a5482732ea727d87d853189b2a22c984ac45a235dada411351f659d2e0"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "451360a04bc723912d71a6215bf8706ce24eb70ff4c557b9c3fac389686f76b6",
+      "afterSha256": "11d9586b7115f174ea10a0e90802aef5c60d784a9d67e111a74dee8bb5dedecb"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8c046a57bba60a0a11c46cbefd45cdfea972f38218da2088b591e3b4ec750d0e",
+      "afterSha256": "b31d697aba57d9a2b4e0375e91c7572689f20e6413c61acd2599cdbd67f27d3e"
+    }
+  ]
+}

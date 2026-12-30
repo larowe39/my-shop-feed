@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium typed CRAFTSMAN creator-to-viewer
+          - group: Chromium CRAFTSMAN explicit optional source on and off
             engine: chromium-container
             mode: app
-            suites: "craftsmanTypedWorkshopCreator"
-          - group: WebKit typed CRAFTSMAN creator-to-viewer
+            suites: "craftsmanSourceOn craftsmanSourceOff"
+          - group: WebKit CRAFTSMAN explicit optional source on and off
             engine: webkit-container
             mode: app
-            suites: "webkitParityCraftsmanTypedWorkshopCreator"
+            suites: "webkitCraftsmanSourceOn webkitCraftsmanSourceOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -470,6 +470,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 16 exact CRAFTSMAN typed catalog and creator fixture files.")
           PYOVERLAY
+      - name: Verify exact CRAFTSMAN independently gated optional source fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/craftsman-optional-source')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='7205b607bb5069d722e4a84f8dab68b1ba596fb639c7d9977ba85fab9f51011c'
+          assert m["sourceCommit"]=='d0315a983128176d764274b7fa56e54f869ef0e9' and m["baseSource"]=='bb8e31077283ec3e6bf7408b957a7d2b66a1b596'
+          assert m["baseOverlaySha256"]=='98f83ee28f4e8f5056622cdbd05c58a2ab61489ef5b7118e9b3df986efbaea86'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='d010567b0b91ce8e6747827539388f5d22a4d436c7f30397ccfff9d9f6d6ddf7'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-craftsman-optional-source-review.md', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/test-craftsman-optional-source.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 10 exact CRAFTSMAN optional source and creator fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -501,7 +523,7 @@ jobs:
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
           node --test scripts/test-assess-private-pilot-evidence.mjs
-          node --test scripts/test-reviewed-craftsman-workshop-parents.mjs
+          node --test scripts/test-reviewed-craftsman-workshop-parents.mjs scripts/test-craftsman-optional-source.mjs
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           node scripts/build-reviewed-home-gym-readiness.mjs --check
