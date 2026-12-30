@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "9213013d1c9dca350d8a07601f52e147e2e07db7",
+  "baseSource": "f4c499af1af1cc3e9c31cde6160943b1515770f5",
+  "baseOverlaySha256": "e43b0c88be220d0b3474df3ea1dae75d766e5c0946a4f55d11732b08d7b33cc6",
+  "patchSha256": "dadd0baf69a30a67dab8d4452a74248064e6acbcdf1aad4aef38b102fde7de3f",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "da0621012d9af28ba6dc43b209d3b192443667617ae22ca13e55da89cb0bf5c6",
+      "afterSha256": "dff34902c8e0e6ab1eab5a4505edac2dd99011878140649d9691e87287381e27"
+    },
+    {
+      "path": "docs/reviewed-travelpro-maxlite-luggage.md",
+      "beforeSha256": "fa7fa3e8772410cab870d41a16be845e15ac9ed93954eb12e38e06896ec18837",
+      "afterSha256": "92a5a941657a28c9fe7a14beb03c0ff9634b520d7424951ba37897fbb83a069c"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "a5d65564d5f748ab8bde28cf209dd2ad467123f4ad7a943f6209bdd6bab7a2fd",
+      "afterSha256": "555816499e5593f28db11eddd2a97b6c77ed347070cb36137c72eefdee161332"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "75af3f36b3785f9f0166f13a4e80447d902de6446f1076315acc5859a66f59d5",
+      "afterSha256": "cec607afbc8bf47cb78c70afa14050c8c05c7e951c6e8365698455a961db2ff7"
+    },
+    {
+      "path": "scripts/test-reviewed-travelpro-luggage.mjs",
+      "beforeSha256": "784f4cc848c609918bcb540c907c929b2f2fd58e47c35ccf355a02144befe7f7",
+      "afterSha256": "a081a9227e5704546a3ef0446fc6e68737f4a765df4fc9f7db7916d5148b978d"
+    }
+  ]
+}

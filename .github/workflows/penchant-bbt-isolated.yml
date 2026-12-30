@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Travelpro typed creator viewer
+          - group: Chromium exact bag scope and Travelpro creator viewer
             engine: chromium-container
             mode: app
-            suites: "travelproTypedCreatorViewer"
-          - group: WebKit Travelpro typed creator viewer
+            suites: "travelproTypedCreatorViewer duffelTypedCreatorViewer"
+          - group: WebKit exact bag scope and Travelpro creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitTravelproTypedCreatorViewer"
+            suites: "webkitTravelproTypedCreatorViewer webkitDuffelTypedCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1921,6 +1921,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Travelpro exact named luggage files.")
+          PYOVERLAY
+      - name: Verify exact bag source scope notes
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/bag-source-scope-note')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b1349cb307571edb1ecfc02809591248eedd6881c3e134490a31d0328ac9cf5b'
+          assert m["sourceCommit"]=='9213013d1c9dca350d8a07601f52e147e2e07db7' and m["baseSource"]=='f4c499af1af1cc3e9c31cde6160943b1515770f5'
+          assert m["baseOverlaySha256"]=='e43b0c88be220d0b3474df3ea1dae75d766e5c0946a4f55d11732b08d7b33cc6'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='dadd0baf69a30a67dab8d4452a74248064e6acbcdf1aad4aef38b102fde7de3f'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'docs/reviewed-travelpro-maxlite-luggage.md', 'lib/officialProductSource.ts', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-travelpro-luggage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact bag source scope notes files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
