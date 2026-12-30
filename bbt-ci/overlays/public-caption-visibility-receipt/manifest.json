@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "fe2c8abd5ffa9335c002fe9123ad00a6abd1eb21",
+  "baseSource": "825ab95292a0e4575ddf72c5204bcafa24a5d102",
+  "baseOverlaySha256": "78e0c8b9f73b661e9ce46ec75306e1c172381356feec3561c663a90ade9e0124",
+  "patchSha256": "d409f4f2cfa61a43450f54ec80e4da0067b8de8f2b1d6dea746d4aaa2a693d02",
+  "files": [
+    {
+      "path": "lib/photoPostCaption.ts",
+      "beforeSha256": "9126474b2a340d312b323887bbe27f6f966e215a028a279f7e9bcdc511872173",
+      "afterSha256": "8919778951d883f6b9d6427a3b679c10d904169901bb9a0f11024029711836e3"
+    },
+    {
+      "path": "lib/relatedListings.ts",
+      "beforeSha256": "348445e95622a230d68fe069da42a9690926a47fe4076c808b830c4d380914b7",
+      "afterSha256": "fb563ce03462915f2c242fb784e74980dd068d2d675b0651c455a8d2920c9aee"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "64cec0052ff57ac5a9bff817b3f14f5bbe8c242c80b1dcee327fd5e8fee3c710",
+      "afterSha256": "cc5b40a70b52dc6139f60c592eb8b70e4a20b24a25219a2ef4d6b022d23cd027"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ade905fdeebb75e14a78f994dd38ba1dbc88a01097cfe0291db59dc9939bca68",
+      "afterSha256": "b7dc616c7f223e0501b3ce5ef75d129e0a7aafe3a538f3dab1d7ad1e95bc1659"
+    },
+    {
+      "path": "scripts/test-related-listings.mjs",
+      "beforeSha256": "5fca68a4742e1c2981659f9dc0565bcdda44dab889e8a9f7a72f01b81c18dc44",
+      "afterSha256": "67aa583561fa209320cdaa41fdceb457c4f9fea9f01a6656876cad84544704d7"
+    },
+    {
+      "path": "scripts/test-reviewed-private-story.mjs",
+      "beforeSha256": "9b4a497a813a54f0d27b5f6b4e0dc38719f80ccca60c76b3a2577060907d049d",
+      "afterSha256": "bda277bd2357ba70875cca6f0e8400c39b2c89185c297534a3a1b71a959a6143"
+    },
+    {
+      "path": "scripts/test-saved-collection.mjs",
+      "beforeSha256": "1f48524483749490ce5afdc462dc34d5f177269d3a6866ac04f9a0dd044c7635",
+      "afterSha256": "968c002f4a9f485d89b66fa5027ab35607476c8acd43e3d637b427e5c1aa6d68"
+    },
+    {
+      "path": "scripts/test-search-ranking.mjs",
+      "beforeSha256": "4b25607b7c2beb848561f1cf4460f3483dd102532bc7f03461db6906ddb10655",
+      "afterSha256": "0abbc7022c7fbb258edae4f4aad65c1a1c93c94913797f1aefb31e5623f18c78"
+    }
+  ]
+}
