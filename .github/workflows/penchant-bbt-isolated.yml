@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Logitech exact typed part lookup mouse
+          - group: Chromium typed business part stale contact retirement
             engine: chromium-container
             mode: app
-            suites: "logitechBusinessTypedPartMouse"
-          - group: WebKit Logitech exact typed part lookup combo and off
+            suites: "typedBusinessPartChoiceRetiredContact"
+          - group: WebKit typed business part stale contact retirement
             engine: webkit-container
             mode: app
-            suites: "webkitLogitechBusinessTypedPartCombo webkitLogitechBusinessTypedPartOff"
+            suites: "webkitTypedBusinessPartChoiceRetiredContact"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -843,6 +843,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact typed part lookup source and synthetic fixture files.")
+          PYOVERLAY
+      - name: Verify exact typed business part contact retirement fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-typed-part-contact')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b585761b4ef861849355b30c4d4de893d340cdcf9a823bd9a379c2eb9e82febb'
+          assert m["sourceCommit"]=='4d2bc1173e7d82714b43456355ab5e50c2fa0f60' and m["baseSource"]=='26ea8fee91d8a5b77d6dddce5e4a4c57c493a704'
+          assert m["baseOverlaySha256"]=='f83bbfc30e4ca3a8e64e8c7dbe87df31d144549af41ba6d9be5fd19d879b47cc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='febfcf3e4f697e46b140baa13e0d609fe467de3de379b1506a18ec48518ce425'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact typed part contact retirement fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
