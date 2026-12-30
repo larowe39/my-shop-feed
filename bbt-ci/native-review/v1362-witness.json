@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "793bef30a33eb5d67e16e83a2a98e1857dabc6f4",
+  "sourceTree": "9557f218a39fadaba0c7ffa4d7982eed71ee43d4",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "sha256": "e3b275184b3da03bab6b7882c323e64515c1782a27a5e167c06c128c096c4d64"
+    },
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "sha256": "5ef909ca51a153db19fff1ef15fe5e8f0eb564a7b1de91160b05b43801ce9bb8"
+    },
+    {
+      "path": "lib/categoryPhotoSearch.ts",
+      "sha256": "1014e2c6bf129b0b44b68bffcc879b8abeddef88ba245908ee4baff09f91d451"
+    },
+    {
+      "path": "lib/measuredStandMixerName.ts",
+      "sha256": "1b8b83f2738394ac016e439c17a06deedd0bfbd478a8c559ca960066129d5f6a"
+    },
+    {
+      "path": "lib/recentSearchStore.ts",
+      "sha256": "f5eb4c830243c398b778b0790a52b05c73fd3f4d116826345b6639fcd4c6b473"
+    },
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "sha256": "01a747e32a4d1a54eb8eb38796776510c8c2452f93ec5c12f4fa8297ca15d3be"
+    },
+    {
+      "path": "components/PenchantNavIcon.tsx",
+      "sha256": "f57c8c672f012bdec014bdce501e7a7b5e5ed42abf3ec00e31c8f755f15c0dd4"
+    },
+    {
+      "path": "components/SavedListControls.tsx",
+      "sha256": "5579da2fb9cdb4e153f61036a6f0d76237f1ddc46b2056a6dcf204674c11a171"
+    },
+    {
+      "path": "components/CollectionNativeDrag.tsx",
+      "sha256": "7bdba93a2d1feb7f904baaca6884394d13de7ce0b7776ef587a15932d69163f3"
+    },
+    {
+      "path": "lib/nativeCollectionDrag.ts",
+      "sha256": "f2a22cfb373264148a8ea71bccb1241b01e31d7b1dd89d3e69c347632d5b73f4"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "sha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2"
+    },
+    {
+      "path": "app/brand/[brand].tsx",
+      "sha256": "6d3c2c441c64e40d003a6ab8734e218da4d750f2d48595976b4c512ea7a39288"
+    },
+    {
+      "path": "app/seller/[userId].tsx",
+      "sha256": "a5f4f77073fef7e117ff4eda396ee7bb3d43cc6df870ca39debb97fedd039938"
+    },
+    {
+      "path": "components/ProfileCollections.tsx",
+      "sha256": "8661311de615e9ebe8a59edbc13a070db7f37fe54f161d1a5dd14a967678e365"
+    },
+    {
+      "path": "lib/brandPostSearch.ts",
+      "sha256": "a6811ca0cff73a4af3b9a5128365b22bdf06340dd34e7bab1adc4766ce2a29dd"
+    },
+    {
+      "path": "lib/creatorPostSearch.ts",
+      "sha256": "19d5d19ab9a9472f210e7ea0130d93679b179b535ba996f9345215e900070ed9"
+    },
+    {
+      "path": "lib/savedCollection.ts",
+      "sha256": "dee7e74e64e8ff333b608c5a0357069060233ef24ada04d7d445c366577a2d80"
+    },
+    {
+      "path": "components/DiscoveryPracticePanel.tsx",
+      "sha256": "fc6cb386bcb303abc6ef1055d5121f84108583b4eaa855fe542d9d05c192d571"
+    },
+    {
+      "path": "components/ProductGrid.tsx",
+      "sha256": "15c1912874a5c72cab83bfb873bd06e46e66ddf723d324c2ba60e8bbd3aac8c8"
+    },
+    {
+      "path": "app/(tabs)/_layout.tsx",
+      "sha256": "a34037be850a930f9c7fb2c2a8a262673a88614f2876daa0d15cc9261de5a1cc"
+    },
+    {
+      "path": "app/sign-in.tsx",
+      "sha256": "2de11526a2a4166e75d094598be7c2a43f1bf4cee2f9011d43cdfb5e4f5af544"
+    },
+    {
+      "path": "app/onboarding.tsx",
+      "sha256": "2cd62e070e297d86a12d3f9a56b9973f98e54f4028b2eafda1a5cc1db19dfb86"
+    },
+    {
+      "path": "app/practice-discover.tsx",
+      "sha256": "65d171582f1d8a5a7c7a6c8b894c388f97d3190e2e003628b71ad8e473889577"
+    },
+    {
+      "path": "lib/browserAuthAttemptDeadline.ts",
+      "sha256": "99cbdb4e13708e926c387c0e5954e538db728e44b3e9ba7f5d53832877d50154"
+    }
+  ]
+}

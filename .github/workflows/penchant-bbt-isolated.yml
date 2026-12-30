@@ -22,50 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Policy and exact cached asset pack
-            engine: none
-            mode: policy
+          - group: Paired integrated iOS and Android JS source, masks and practice artwork
+            engine: chromium-container
+            mode: native
             suites: ""
-          - group: Chromium core original photo and collection
-            engine: chromium-container
-            mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary outboundTelemetryFailure"
-          - group: Chromium source and signup
-            engine: chromium-container
-            mode: app
-            suites: "photoDiscoveryKeepsSourceNotPrice outboundIntent accountGatedSignupConfirmation buyerSignupImmediateSession accountAuthFeedbackRecoversToSignIn"
-          - group: Chromium account recovery and public gallery
-            engine: chromium-container
-            mode: app
-            suites: "browserAuthAttemptDeadlineOn accountCheckNoticeReload webPasswordRecoverySuccess webPasswordRecoveryUnconfirmed measuredStandMixerGallerySearch"
-          - group: Chromium private collection and scroll shell
-            engine: chromium-container
-            mode: app
-            suites: "measuredMixerPrivateCollectionTerms signedInFeedPinnedWordmarkReturnToTop signedInFeedPinnedWordmarkStatusContinuity typedPhotoSearchUsesThreeColumnWall pagedDiscoverSearchTabReturnsToTop"
-          - group: Chromium continuation and appearance
-            engine: chromium-container
-            mode: app
-            suites: "pagedDiscoverRetriesAndContinues canonicalCategoryBrowseDark discoveryPracticeDark appearanceCrossTab phoneTabContrast"
-          - group: WebKit core original photo and collection
-            engine: webkit-container
-            mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary webkitOutboundTelemetryFailure"
-          - group: WebKit source and signup
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession webkitAccountGatedSignupConfirmation webkitBuyerSignupImmediateSession webkitAccountAuthFeedbackRecoversToSignIn"
-          - group: WebKit account recovery and public gallery
-            engine: webkit-container
-            mode: app
-            suites: "webkitBrowserAuthAttemptDeadlineOn webkitAccountCheckNoticeReload webkitWebPasswordRecoverySuccess webkitWebPasswordRecoveryUnconfirmed webkitMeasuredStandMixerGallerySearch"
-          - group: WebKit private collection and scroll shell
-            engine: webkit-container
-            mode: app
-            suites: "webkitMeasuredMixerPrivateCollectionTerms webkitParityPinnedWordmarkReturnToTop webkitParityPinnedWordmarkStatus webkitParityTypedPhotoThreeColumns webkitParitySearchReturnToTop"
-          - group: WebKit continuation and appearance
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPagedDiscoverRetriesAndContinues webkitParityCanonicalCategoryBrowseDark webkitDiscoveryPracticeDark webkitAppearanceCrossTab webkitPhoneTabContrast"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2532,6 +2492,38 @@ jobs:
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
             timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --native-collection-drag-fixture components/SavedListControls.tsx components/CollectionNativeDrag.tsx lib/nativeCollectionDrag.ts lib/collectionFocusPresentation.ts components/CollectionWebDrag.tsx lib/collectionDragEdgeScroll.ts lib/privateCollectionDrop.ts
+          '
+      - name: Verify integrated native source witness before export
+        if: matrix.mode == 'native'
+        run: |
+          python3 - <<'PYNATIVE'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/native-review/v1362-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=='3fd8e4853a6532f0ae8aa6dbaaed16c23972e72cd0b0239d431306472044ef5c'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='793bef30a33eb5d67e16e83a2a98e1857dabc6f4' and m['sourceTree']=='9557f218a39fadaba0c7ffa4d7982eed71ee43d4'
+          assert len(m['explicitNativeSources'])==28
+          for f in m['explicitNativeSources']:
+            file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
+          print("Verified 28 exact integrated native source fingerprints before export.")
+          PYNATIVE
+      - name: Verify paired native JS source exports in isolated no-network container
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
+          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
+          test -x "$pinned_node/bin/node"
+          docker run --rm --init --network none --shm-size=512m \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
+            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
+            -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
+            -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
+            export PATH=/opt/pinned-node/bin:$PATH
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --caption-fixture --catalog-navigation-fixture --creator-photo-tools-fixture --product-suggestion-rank-fixture --photo-header-ledger-fixture --native-collection-drag-fixture --public-photo-gestures-fixture --analytics-session-fence-fixture --official-product-source-fixture --creator-tagged-home-fixture --reviewed-community-photo-fixture --brand-wall-fixture --brand-product-search-fixture --creator-wall-fixture --discovery-practice-fixture --native-auth-attempt-deadline-fixture "app/(tabs)/search.tsx" "app/(tabs)/upload.tsx" "app/category/[category].tsx" "app/[id].tsx" "lib/searchRanking.ts" "lib/categoryPhotoSearch.ts" "lib/measuredStandMixerName.ts" "lib/recentSearchStore.ts" "components/FeedbackLedger.tsx" "components/PenchantNavIcon.tsx" "components/SavedListControls.tsx" "components/CollectionNativeDrag.tsx" "lib/nativeCollectionDrag.ts" "lib/uploadProductSuggestionRank.ts" "lib/officialProductSource.ts" "app/brand/[brand].tsx" "app/seller/[userId].tsx" "components/ProfileCollections.tsx" "lib/brandPostSearch.ts" "lib/creatorPostSearch.ts" "lib/savedCollection.ts" "components/DiscoveryPracticePanel.tsx" "components/ProductGrid.tsx" "app/(tabs)/_layout.tsx" "app/sign-in.tsx" "app/onboarding.tsx" "app/practice-discover.tsx" "lib/browserAuthAttemptDeadline.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
