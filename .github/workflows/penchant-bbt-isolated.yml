@@ -26,14 +26,18 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium local page paste foreground retirement
+          - group: Chromium exact private page review on and off
             engine: chromium-container
             mode: app
-            suites: "localManufacturerPageCreatorViewer"
-          - group: WebKit local page paste foreground retirement
+            suites: "localManufacturerPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
+          - group: WebKit exact private page review
             engine: webkit-container
             mode: app
             suites: "webkitLocalManufacturerPageCreatorViewer"
+          - group: Paired native exact private page profile
+            engine: chromium-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2560,6 +2564,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact local manufacturer page foreground retirement files.")
           PYOVERLAY
+      - name: Verify exact private manufacturer page review profile
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/manufacturer-page-private-review-profile')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='147f8c7306dd66dea19c3d4e19a67c6f112ada921a58ba765f7a7f23353b52cb'
+          assert m["sourceCommit"]=='f5b86078c60793a5ec4df16a3baf890cdf400dfe' and m["baseSource"]=='cab8fd9d3a0f59958c9af4524d975107a664cbdf'
+          assert m["baseOverlaySha256"]=='98438268d280708552a55d75df96abdd7f8f1612a5075eb27d760c5d3b233644'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='c3b7ef69a4845ea534e26aa691685beec2431ec3566ec33d12fd332160a761a7'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact private manufacturer page review profile files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2699,10 +2725,10 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1371-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1373-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='a9cfc85435ebf4a162632f30bc272bedbafa0a7f07ab49ee9ead2152fcac8f4f'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc' and m['sourceTree']=='fdc079e0f4b68c30a89115af80ad420acbe3975f'
+          assert sha(p.read_bytes())=='af45be90718a13e5b779fe3ab53d5c0b445984c11241dae27b06dbfa7217767d'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='f5b86078c60793a5ec4df16a3baf890cdf400dfe' and m['sourceTree']=='d3cfc3b76af562175f52abe36aba36084c7a21d6'
           assert len(m['explicitNativeSources'])==14 and len(m['exactDataInputs'])==8
           for f in m['explicitNativeSources']+m['exactDataInputs']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
