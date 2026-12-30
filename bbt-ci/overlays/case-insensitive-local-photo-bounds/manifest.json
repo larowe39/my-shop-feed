@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "960e67788974d3b5ecdfb50a522729a56d33ff37",
+  "baseSource": "ec481829970a8441b62d061ebe51cb711ee3ef36",
+  "baseOverlaySha256": "a7ca6be41e5d9030ca77e9b5efc616da79e59e7a5dee43f285e0f67a18fe28f0",
+  "patchSha256": "c43006b2c1b69150ed130fc5b4c131e97a2bdcce5618b0b2c8c31022c7a6b57b",
+  "files": [
+    {
+      "path": "lib/boundedLocalPhotoResponse.ts",
+      "beforeSha256": "88d7cac7b2b77517d04c8a61038b39a3888b5172b8e00bf986f15ced087d4ac7",
+      "afterSha256": "c600da80c851b1a998848a91d88b5192a0c3bdf82c3d1014a1dc2c002a131ad3"
+    },
+    {
+      "path": "lib/browserRetailBarcodeReader.web.ts",
+      "beforeSha256": "9ed9d5fe2d485125b47ec00a6a3f3af7be00178e84dcfbe6bd11fdd7c67d104c",
+      "afterSha256": "2f620923023880b1684387f868e5bbb7e56a81f1d1731628e6336bd90ce911d1"
+    },
+    {
+      "path": "lib/pickedPhotoBarcode.ts",
+      "beforeSha256": "09b82facfd696cdaaa904fa1e9eba780a02d628b8047bdedd461058ed2936437",
+      "afterSha256": "7053acbcfa9c41e8ab0dfbc57467631a4b5d2e2748d61f1eefa32364e6e4da88"
+    },
+    {
+      "path": "lib/webPickedPhotoRead.ts",
+      "beforeSha256": "4cfde4f63a631abb7366d20aadb819b26e0774747af715ee84f4a9b0ac44d61d",
+      "afterSha256": "3214dddfb2eb56569b195e57256f72cc18d6e850417143bdeebf35affea01473"
+    },
+    {
+      "path": "lib/webRetailBarcodePolicy.ts",
+      "beforeSha256": "11da576c5599860f9e02773deb2101e0954e7276f8a6afa385443ddd0251af1a",
+      "afterSha256": "8d1bda0b2a9755a227ae249760bc95277d005158a36561f6fb01de579f9c5dae"
+    },
+    {
+      "path": "scripts/test-browser-classical-corroboration.mjs",
+      "beforeSha256": "eed00a384f09f7c9f649887c359e458a412359ca2615973419202f683cc663d5",
+      "afterSha256": "431b73aab3ac5103d1035e63d1dec0c883694975507128c56c1cb71ce71fc34d"
+    },
+    {
+      "path": "scripts/test-browser-picked-photo-transport.mjs",
+      "beforeSha256": "088c613fb20145f2c21120a7202ab5967dbb74a84c37ea4ddca2d088996701b7",
+      "afterSha256": "217c8c34554a787cd99491d8ffaf89164c492d49e0026f22705761132051b242"
+    },
+    {
+      "path": "scripts/test-web-picked-photo-read.mjs",
+      "beforeSha256": "c7db4fd3f345434e262036109817afccc5f9d993e31a8522af669918d3853631",
+      "afterSha256": "10877988c68bc33b2ec1fff1cbdae9b5ac44795bc5430423a0c3a8c2f739c3ed"
+    },
+    {
+      "path": "scripts/test-web-retail-barcode-policy.mjs",
+      "beforeSha256": "4c14b4732216ecb2a9bc04daf41da3d601f146b6b590255e134afab9eddb62e3",
+      "afterSha256": "8671f595bdca92e139a36a4b600e3fadfc83369d2bfb95cca496f81011b0471a"
+    }
+  ]
+}
