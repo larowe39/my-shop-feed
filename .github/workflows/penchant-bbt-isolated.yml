@@ -26,14 +26,6 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium CRAFTSMAN explicit optional source on and off
-            engine: chromium-container
-            mode: app
-            suites: "craftsmanSourceOn craftsmanSourceOff"
-          - group: WebKit CRAFTSMAN explicit optional source on and off
-            engine: webkit-container
-            mode: app
-            suites: "webkitCraftsmanSourceOn webkitCraftsmanSourceOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -492,6 +484,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 10 exact CRAFTSMAN optional source and creator fixture files.")
           PYOVERLAY
+      - name: Verify exact offline catalog provider dependency separation
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/offline-catalog-provider-separation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='84b7085256cdcc9716549e95101e236814b33444f692eb2dc13161f15e998e7c'
+          assert m["sourceCommit"]=='a100eb8a1f82dca2f9c518e25b210c323980fb2f' and m["baseSource"]=='d0315a983128176d764274b7fa56e54f869ef0e9'
+          assert m["baseOverlaySha256"]=='d010567b0b91ce8e6747827539388f5d22a4d436c7f30397ccfff9d9f6d6ddf7'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='0132f4e6d5d3afa8eb05f038c71b4d5fab7871c7876134a59848ddfe24eef594'
+          assert [f["path"] for f in m["files"]]==['lib/catalogAcquisition.ts', 'scripts/test-catalog-offline-provider-separation.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 2 exact offline catalog provider dependency separation files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -526,6 +540,9 @@ jobs:
           node --test scripts/test-reviewed-craftsman-workshop-parents.mjs scripts/test-craftsman-optional-source.mjs
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js

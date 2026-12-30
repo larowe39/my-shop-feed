@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "a100eb8a1f82dca2f9c518e25b210c323980fb2f",
+  "baseSource": "d0315a983128176d764274b7fa56e54f869ef0e9",
+  "baseOverlaySha256": "d010567b0b91ce8e6747827539388f5d22a4d436c7f30397ccfff9d9f6d6ddf7",
+  "patchSha256": "0132f4e6d5d3afa8eb05f038c71b4d5fab7871c7876134a59848ddfe24eef594",
+  "files": [
+    {
+      "path": "lib/catalogAcquisition.ts",
+      "beforeSha256": "3b818c4d92b09be8d9ac0889176c5656d3b5f7e9a30d6e37162cc68f30887eba",
+      "afterSha256": "639616289ca26368139b30ac0dc5b39f03da5919df2d26d2404ded5e96221523"
+    },
+    {
+      "path": "scripts/test-catalog-offline-provider-separation.mjs",
+      "beforeSha256": null,
+      "afterSha256": "95b46b4cbb2c611111e751811afbc181aee84e9962c66863215493a44b421e21"
+    }
+  ]
+}
