@@ -22,22 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Policy and exact cached asset pack
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Chromium Red Wing marked style review
+          - group: Chromium current Safari review creator and collections
             engine: chromium-container
             mode: app
-            suites: "redWingGlobalIdentityPageCreatorViewer redWingBlacksmithPrintedStyleOn reviewedLLBeanCreatorJourneyOn"
-          - group: WebKit Red Wing marked style on and off
+            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary"
+          - group: Chromium current Safari review source and discovery
+            engine: chromium-container
+            mode: app
+            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
+          - group: WebKit current Safari review creator and collections
             engine: webkit-container
             mode: app
-            suites: "webkitRedWingBoundIdentityPageCreatorViewer webkitRedWingBeckmanPrintedStyleOn webkitRedWingSuperSolePrintedStyleOff"
-          - group: Exact footwear marked-style paired native JS exports
+            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary"
+          - group: WebKit current Safari review source and discovery
             engine: webkit-container
-            mode: native
-            suites: ""
+            mode: app
+            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2784,6 +2784,23 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Red Wing marked style and private browse review files.")
           PYOVERLAY
+      - name: Verify current core Safari rehearsal source-input witness
+        shell: bash
+        run: |
+          python3 - <<'PYCORE'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/native-review/v1384-current-safari-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=='9b38d4bb7e5c30cdc0bdca2a01ae00c58ae3a982d8cb7f0e6f1e9ef6b957c8d6'
+          m=json.loads(p.read_bytes())
+          assert m["sourceCommit"]=='65dc0775b2b16b90d98b5795047bc9d1d02e55c3' and m["sourceTree"]=='939d8ae163fd0f191ddcefe5b6aa4e3324ba2287' and len(m["sourceInputs"])==52
+          assert len(m["groups"])==4 and sum(len(x["suites"]) for x in m["groups"])==14
+          assert not m["deploymentAuthorized"] and not m["physicalDeviceVerified"]
+          for row in m["sourceInputs"]:
+            q=root/row["path"];assert q.is_relative_to(root) and sha(q.read_bytes())==row["sha256"],row["path"]
+          print("Verified 52 exact source inputs before current 14 browser-suite rehearsal; this is sanitized projection evidence, not physical Safari.")
+          PYCORE
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
