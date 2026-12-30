@@ -26,14 +26,18 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium collection photo focus and drag
+          - group: Chromium collection edge scroll and retired contact
             engine: chromium-container
             mode: app
-            suites: "collectionFocusKeyboardAcrossSurfaces touchFeedCollectionDrop"
-          - group: WebKit collection photo focus
+            suites: "touchFeedCollectionEdgeScroll touchDiscoverCollectionRawContact"
+          - group: WebKit collection focus regression
             engine: webkit-container
             mode: app
             suites: "webkitCollectionFocusKeyboardAcrossSurfaces"
+          - group: Paired iOS Android current collection source exports
+            engine: chromium-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1746,6 +1750,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact collection focus native style correction files.")
           PYOVERLAY
+      - name: Verify exact collection drag edge scroll
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/collection-drag-edge-scroll')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3eea6115066cacf2a45c6eb96c0d9df4d108b80923f1f2c87e8edcedbe7b1d09'
+          assert m["sourceCommit"]=='35c7e8313a0a5c6826f43ad76f91f2f2a2de6022' and m["baseSource"]=='ca2d1b6118092da94f5da0d19faa9533cf28dafe'
+          assert m["baseOverlaySha256"]=='8a2c4d51c7c04d5f935881ce96f23291680074966cbd5de3c136e290095d00b9'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='ad667845fbf83fa92e3c166b1edd82b6b935f0440c01edf5f3188b81875ea8d5'
+          assert [f["path"] for f in m["files"]]==['components/CollectionWebDrag.tsx', 'components/SavedListControls.tsx', 'docs/collection-drag-edge-scroll.md', 'lib/collectionDragEdgeScroll.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-collection-drag-edge-scroll.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact collection drag edge scroll files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1785,7 +1811,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-collection-focus-presentation.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-public-collection-receipt.mjs scripts/test-collection-picker-focus.mjs scripts/test-native-pilot-receipt.mjs
+          node --test scripts/test-collection-drag-edge-scroll.mjs scripts/test-collection-focus-presentation.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-collection-confirmation-policy.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
@@ -1852,6 +1878,23 @@ jobs:
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+          '
+      - name: Verify paired native JS source exports in isolated no-network container
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
+          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
+          test -x "$pinned_node/bin/node"
+          docker run --rm --init --network none --shm-size=512m \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
+            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
+            -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
+            -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
+            export PATH=/opt/pinned-node/bin:$PATH
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --native-collection-drag-fixture components/SavedListControls.tsx components/CollectionNativeDrag.tsx lib/nativeCollectionDrag.ts lib/collectionFocusPresentation.ts components/CollectionWebDrag.tsx lib/collectionDragEdgeScroll.ts lib/privateCollectionDrop.ts
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
@@ -1921,9 +1964,3 @@ jobs:
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
           node --test scripts/test-browser-private-collection-unicode.mjs
-      - name: Verify exact photo wall private review source list in both offline native exports
-        if: matrix.mode == 'native'
-        timeout-minutes: 12
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --public-photo-gestures-fixture --native-collection-drag-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/category/[category].tsx" "app/[id].tsx" "app/recently-viewed.tsx" "components/DetailPhotoGestures.tsx" "components/ProductGrid.tsx" "components/FeedSavedPhotoOrganizer.tsx" "hooks/AuthContext.tsx" "hooks/usePhotoOrganizerScope.ts" "hooks/use-public-wall-gestures.ts" "hooks/use-gesture-epoch.ts" "hooks/foregroundVisibility.ts" "lib/photoOrganizerCredentialReceipt.ts" "lib/photoOrganizerForegroundReceipt.ts" "lib/retiredCollectionWebContact.ts"

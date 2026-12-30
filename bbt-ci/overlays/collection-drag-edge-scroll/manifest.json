@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "35c7e8313a0a5c6826f43ad76f91f2f2a2de6022",
+  "baseSource": "ca2d1b6118092da94f5da0d19faa9533cf28dafe",
+  "baseOverlaySha256": "8a2c4d51c7c04d5f935881ce96f23291680074966cbd5de3c136e290095d00b9",
+  "patchSha256": "ad667845fbf83fa92e3c166b1edd82b6b935f0440c01edf5f3188b81875ea8d5",
+  "files": [
+    {
+      "path": "components/CollectionWebDrag.tsx",
+      "beforeSha256": "c8e2239dc3de76d467b5207ab0ed9033641d845d89e081e487074cf601924f84",
+      "afterSha256": "8eccb40b576cc641108d1ef0be5dcb5197a2c9fbfc2cfd4f9deafa23abfacd0d"
+    },
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "81bee38c67324aae1d9c521c7e65cf22358dbb66eac313978dc4622a41500715",
+      "afterSha256": "5579da2fb9cdb4e153f61036a6f0d76237f1ddc46b2056a6dcf204674c11a171"
+    },
+    {
+      "path": "docs/collection-drag-edge-scroll.md",
+      "beforeSha256": null,
+      "afterSha256": "266a19ac5579ca6de13e094d3ec6e6f13fcc67ee636c44412bbec82db1ac2b40"
+    },
+    {
+      "path": "lib/collectionDragEdgeScroll.ts",
+      "beforeSha256": null,
+      "afterSha256": "900d37ab9405b433da42678adc63442c3db85486f3ab3083f236b6da1b277745"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "64af89e5e53067c4ad04da027f80c9cd79579630234531eacb622b230e19a751",
+      "afterSha256": "da4f99102f463286d8571f20e48b6a1e0cc27ccfbdeef54ed242f70d37ae50f1"
+    },
+    {
+      "path": "scripts/test-collection-drag-edge-scroll.mjs",
+      "beforeSha256": null,
+      "afterSha256": "113adbcf22b9acdae045b315f979fb41bffcc310372e83c4f68f1f91e81411e9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "98b015e54ed4bd79ec668544690049e6391328fdfb2a2355d7debb3d80d99acc",
+      "afterSha256": "841bb830eb5ed2d7f4686aa0b7fc47f397a4aeb0588a12acb6466755b6fa93bc"
+    }
+  ]
+}
