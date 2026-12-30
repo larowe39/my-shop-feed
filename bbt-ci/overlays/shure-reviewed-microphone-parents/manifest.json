@@ -1,0 +1,113 @@
+{
+  "sourceCommit": "6c3d9b678f03cff44ef94be6c3e33af5c03671e2",
+  "baseSource": "5bd94683e530d3a268d6765f3b339eea8617e5fd",
+  "baseOverlaySha256": "b71a9a4607394272dc29ae19aa78cd30f84365533bf2d51d78459d5d4398496f",
+  "patchSha256": "fc13d1f02008dc6a42dc28d0a0f0e12ba89ad457d8971e60bc9293db1b427f13",
+  "files": [
+    {
+      "path": "catalog-data/electronics/zz-batch-2/shure.json",
+      "beforeSha256": "52939543550c06698bcc63fe09162945ca7e48f8a8895de0f6c127c83f1e8d0b",
+      "afterSha256": "18a269b4699c5eb8b9b2d53f10d7140b6d4a12097aa477115553638e467a79c5"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "9d06129d79c1b2332ada073a72fcf0f5bc91bc36898d25159632c2c0747d97b2",
+      "afterSha256": "2f0c2da1d7c9dee1a36fd4869c4b5bbe177c94bc23ed40aa1d52567d379bc50b"
+    },
+    {
+      "path": "docs/shure-microphone-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "1929ee4a181e5a852505ab7ae392287aee44361aaeb8558c653a49855070f4f4"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "9654f3a359577d5b321d06850c44395a567de8c7823202fffbc13e7e769409fd",
+      "afterSha256": "a50d4b34146802cba3068ac25173928d69f9aaa5fa9317307aaa1d95c2477647"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "43eb9fa85ada5d39305400842b1db244ea0fdd102cb4e5dc21421bd17c2cde59",
+      "afterSha256": "3488b06c89a7070431f74de45d534ab24313b450a1d9282ff369b3885cec5dbc"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "a9a5203107f9f59891aba32754c828fa96499c62330a6b7d2682da4ed08f4a40",
+      "afterSha256": "a3a197221f053177e53a4f59ff9613e86cbdfd42fad34db946f26887fb729d21"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "36ba1e872d3cacefed37998cf69a10343768e50457743bf2bda5d093171c391b",
+      "afterSha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "baf1fedccb796708b8fb26960048741d1206e93911dbe16b89b302eda236552b",
+      "afterSha256": "cfd1186eb58c0afd61896f55413d76635c99feade4f3f33416db167f07a9e233"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "2926007286cf95b39e66353f3b7f85209dd25a133d7ad4ca22faf5ae709500a4",
+      "afterSha256": "d270fb85b73d5598fd5253d8a2c49b59efbbc1a13011a6403c87a09da1ff15de"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b4454fbe720524d2e770b48cdcb2c43480b3ca688894751550c6a8a9fdeb318b",
+      "afterSha256": "686149072e6073c0613dacd27cf9f43dfc55f3ae53ca09156b2ba53050e0c007"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f7b566e1e3e8c16fb5ee0592055bf585477b9a34f4ae537ea96891ccd574211b",
+      "afterSha256": "c0220c489783e2662d66982d31e84ffec6c8f013fc7a316f83e460a6095a4f2e"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "b80cb85bc15fcb8702d6033f8650fddfc77080665c506f9cfa6c62ba9cc0835d",
+      "afterSha256": "26f86416cdddea05dc23ff13b0aaa4be1900789b28ef68a39462a83a802723d0"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "66b12169cc278fcf77fa446b671c28bec1db40e0549c974a413be26556381fde",
+      "afterSha256": "34d2ccac9fbb04a307e3b08109a629793f5c72556da12b2499337d1709e228da"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "e921167869a4028f500ca210e3a4eac4fc8f11952cfb3028a247afbec74156a5",
+      "afterSha256": "2d0b854438388e65357d4feccea8412ffe2be7fcff50848a9a8ef6b07844075e"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "cb879e416cad081897d8c0087ee7a19d3a8894d7eb926ccff054266a765724d4",
+      "afterSha256": "4f95984fe7f18f3b85663837b00537ca9e50b4eee2868a3d5aa80fb84cb4b2a9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "db15ed1a224ab98d6b2a3e3572dfb243eac5be94c6fab90e7e2dcebb08f5b695",
+      "afterSha256": "8b945b7531c060c1e46253876f0c027cd67f10ab9d0944613047f841718ffa15"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "602763d4b0bac87ed16a031f6736ba7a0dd11daa6107601a30f46395f57bba19",
+      "afterSha256": "bf478188ce8fe44765f854c4f5dabf3c1cdcd982f8cfefccf5d14fa2dfcf4940"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "9999fff52b5335e2529a9495059ae4df8296d76ee1f3026b222a48c96a7ce7ce",
+      "afterSha256": "9335f000907218465d527dba717dac24237e3f8f0af301e8a401b869ce1ad3a2"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "cf5a7df71d31fb4e56ca294aab47de3e9e85f733b06666d402598e7a62089980",
+      "afterSha256": "9ac92efe35c11f92aadae3365b50875a4a839c7cb48cfdd1af313409530abd89"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "8669c2929b62fb24537ae7f3ba300d2522397c72454770f01b9e29b77e29df8f",
+      "afterSha256": "2ce748eaebe5fd27c08c0ab5edf1f38ff4fbe60c56a4e9756eb24c104cf2f6ff"
+    },
+    {
+      "path": "scripts/test-reviewed-shure-microphone-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b883534e2aa4d21826e5260fc90898b4d4f6a3812d711201b6e43f61590f6b1b"
+    }
+  ]
+}

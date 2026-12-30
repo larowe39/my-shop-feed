@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium private manufacturer page and default-off name search
+          - group: Chromium exact Shure microphone creator-viewer
             engine: chromium-container
             mode: app
-            suites: "localManufacturerPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
-          - group: WebKit private manufacturer page
+            suites: "shureMicrophoneCreatorViewer"
+          - group: WebKit exact Shure microphone creator-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitLocalManufacturerPageCreatorViewer"
+            suites: "webkitShureMicrophoneCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2494,6 +2494,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact local-only manufacturer product page picker files.")
           PYOVERLAY
+      - name: Verify exact reviewed Shure microphone parents and exact audio taxonomy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/shure-reviewed-microphone-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3665b705de1131a34864bdfcec69a4fc992094bb07d98bd3e850f76060ddbad9'
+          assert m["sourceCommit"]=='6c3d9b678f03cff44ef94be6c3e33af5c03671e2' and m["baseSource"]=='5bd94683e530d3a268d6765f3b339eea8617e5fd'
+          assert m["baseOverlaySha256"]=='b71a9a4607394272dc29ae19aa78cd30f84365533bf2d51d78459d5d4398496f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==21 and sha(patch)==m["patchSha256"]=='fc13d1f02008dc6a42dc28d0a0f0e12ba89ad457d8971e60bc9293db1b427f13'
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/zz-batch-2/shure.json', 'catalog-data/taxonomy.json', 'docs/shure-microphone-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/localKnownPrintedBrand.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-shure-microphone-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact reviewed Shure microphone parents and exact audio taxonomy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2548,6 +2570,7 @@ jobs:
           node --test scripts/test-check-catalog-candidate-local.mjs
           node scripts/build-reviewed-fashion-source-tokens.mjs --check
           node --test scripts/test-reviewed-fashion-source-tokens.mjs
+          node --test scripts/test-reviewed-shure-microphone-parents.mjs
           node --test scripts/test-reviewed-manufacturer-page-pick.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs
           node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-eddie-bauer-fashion.mjs
