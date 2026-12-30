@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "8214699cf2c2f2744892d4aa580a13d55ac651c7",
+  "baseSource": "e70e2abf9b08735b12fbcae614e78c6f824ae814",
+  "baseOverlaySha256": "73f7765645982d6b6cebd3ff260555c1d5ffdf3d3e85dad5b89f9125abfebe16",
+  "patchSha256": "33e2c2769f08965d36ea5e5eb7e3166fd8bd65b0814cae49620ad04e06365e6a",
+  "files": [
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "fd5e9cb5964931e2bc618e436594ae2c6fb0c8e9ce9c1ece3c387726a45e3d1d",
+      "afterSha256": "a15229de3fd6de356f422166eec646c043d866cc789f843185aa66f57362d4f1"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7c116a91f8d3bc117d304d867ef732effe514745213ff5dd5b6e88f10c60189a",
+      "afterSha256": "44498c2d6b4318162f8bd4f4b0e2e01d6d73856acf5097f87a89c51c0a165ce5"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "deb81a209f0d87254151c4bcd4043e1cd619eb96024eceedf816f5eb663175fe",
+      "afterSha256": "e1261c2eaeb2769f650a99d108e14308bc31c3236e045aa2aaa879cabf18c2eb"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "dcb16581be5a92db122a2d79023ce2ab859eb06bc79170b96fe953ce684f9657",
+      "afterSha256": "1f948dfaf87c12e4ba3ea7edf7e652b86d31708db68eba9d04794bce555fdaab"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "1dc8f3f69526ef6574cc7d83d92dd795110a3854267300cbe4db2a4ee192fb34",
+      "afterSha256": "a806bbfab8a3ac3247640760683cc9d452f09e62da3000cf262f33aa7f36e5ed"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "e8a5b3b381da800c1c1ef5339fe12b0b14fd1bd62238613368a880cfab4e01db",
+      "afterSha256": "60810312da5218dc43a4df0663df31fa45a0d849052592be8454747580501976"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "181f446f1ff8855a48b8c14e133b121801653c72981d481aa604a3bd3e1fa9f4",
+      "afterSha256": "5019cb8e2ff71c90ec9ccb688e272b8ee482349ae7217680cc023d742a4da22c"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "a6214af6c776743eeef06e1c8f944c871d7362be9c9990555b9d712555cf578a",
+      "afterSha256": "78f2e8562676f51d66fadc82402baac30def4afa9cff2d3f45314d55771717bc"
+    }
+  ]
+}

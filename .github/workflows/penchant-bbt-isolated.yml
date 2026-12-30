@@ -34,6 +34,10 @@ jobs:
             engine: webkit-container
             mode: app
             suites: "webkitGlobalManufacturerPageCreatorViewer webkitLocalManufacturerPageCreatorViewer"
+          - group: Global manufacturer page paired native JS exports
+            engine: webkit-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2604,6 +2608,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact blank-maker exact manufacturer page choice files.")
           PYOVERLAY
+      - name: Verify exact global manufacturer page native review profile
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/manufacturer-page-global-native-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='1abb6252d6a29748e8165f9a3633cd7f84566e90ebe1e4ccdcdddfbcbad0082b'
+          assert m["sourceCommit"]=='8214699cf2c2f2744892d4aa580a13d55ac651c7' and m["baseSource"]=='e70e2abf9b08735b12fbcae614e78c6f824ae814'
+          assert m["baseOverlaySha256"]=='73f7765645982d6b6cebd3ff260555c1d5ffdf3d3e85dad5b89f9125abfebe16'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='33e2c2769f08965d36ea5e5eb7e3166fd8bd65b0814cae49620ad04e06365e6a'
+          assert [f["path"] for f in m["files"]]==['docs/local-manufacturer-page-picker.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact global manufacturer page native review profile files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2744,14 +2770,14 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1373-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1375-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='af45be90718a13e5b779fe3ab53d5c0b445984c11241dae27b06dbfa7217767d'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='f5b86078c60793a5ec4df16a3baf890cdf400dfe' and m['sourceTree']=='d3cfc3b76af562175f52abe36aba36084c7a21d6'
-          assert len(m['explicitNativeSources'])==14 and len(m['exactDataInputs'])==8
+          assert sha(p.read_bytes())=='8ac6db07a9b41e48b3d94573a15872a0affd301cc99c051cee228c0c6e544577'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='8214699cf2c2f2744892d4aa580a13d55ac651c7' and m['sourceTree']=='4db243be2d9315c18149d1e07ae3c951052f14b5'
+          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==8
           for f in m['explicitNativeSources']+m['exactDataInputs']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
-          print("Verified 14 exact native manufacturer-page and microphone source fingerprints and 8 exact local data inputs before export.")
+          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 8 exact local data inputs before export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -2768,7 +2794,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
