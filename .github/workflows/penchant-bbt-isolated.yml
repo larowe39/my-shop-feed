@@ -2771,12 +2771,12 @@ jobs:
           overlay=pathlib.Path('bbt-ci/overlays/red-wing-marked-style-private-review')
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='3350ec84c8d7f050e9e8618c4960109fdd9ce68233590d1b6248b7e5713b7fd5'
+          assert sha((overlay/"manifest.json").read_bytes())=='20fe1471b149301a243ecc3f2c089d7dda5ad6351bd26f429a72ebdc3418e0b9'
           assert m["sourceCommit"]=='65dc0775b2b16b90d98b5795047bc9d1d02e55c3' and m["baseSource"]=='504adff82875446bbbe74d8316b4e87588341652'
           assert m["baseOverlaySha256"]=='270ae221e0f1158c65e157052c4ad0827050b14e5e83fd860a543317652c2d95'
           patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=='12687edf15c5bcd58f48d5082b10dcba3e5f0c1f4b44f8a626a6afd033285654'
-          assert [f["path"] for f in m["files"]]==['docs/local-printed-product-review-candidate.md', 'docs/red-wing-local-identity-style-review.md', 'lib/reviewedManufacturerModelRoster.json', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-model-text.mjs']
+          assert len(m["files"])==14 and sha(patch)==m["patchSha256"]=='bb3aa49a947ea62c4370883f92983c18d995c28b642991e893a0ddf48a49aa54'
+          assert [f["path"] for f in m["files"]]==['docs/red-wing-local-identity-style-review.md', 'lib/reviewedManufacturerModelRoster.json', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-model-text.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
