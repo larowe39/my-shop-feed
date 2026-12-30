@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "bae4e17fe224521b799b49ec2a805e4092b1c6e3",
+  "baseSource": "c5d1a007195c0a944372f5d181c365fd8a9062e9",
+  "baseOverlaySha256": "79127cf0135dd9c413950d8657f4b1d139b321cd20d74df53b38bfee1a2667c2",
+  "patchSha256": "84a2a872b0a189dbdd760cfd6c1951660d4d30822fa48cb847a0d1fb6b9fc1a0",
+  "files": [
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "5d4ca9bfa7ed478f4047d7e093b2f8ab5206a4d086885e52e8cfeeebfb15e798",
+      "afterSha256": "346edabff1bbad94c45f9f1a03abe4fc368ba611764905e077865d210b15acbf"
+    },
+    {
+      "path": "docs/shure-microphone-parent-review.md",
+      "beforeSha256": "1929ee4a181e5a852505ab7ae392287aee44361aaeb8558c653a49855070f4f4",
+      "afterSha256": "3335f8feadc05dc1445829fe404ecbc20c52a597c3b16fcd0e561dd8288913c2"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "347b5912d2ea9ba922e9c2b680d708682ebb082fbf48ad8c7b682397fad34876",
+      "afterSha256": "96c46cab6b92ac0718a378d4a15b35bc6b4d1d65b4fd2e167966bb6e015487c4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "c68766d5d3e5d543a8632f7793cb8475e82fbd0ad2c2ea61b5263f270eb1bd0e",
+      "afterSha256": "39273e87b60400b69fa6d740f2dc889210c919da76b8124edbb51901898b45a9"
+    },
+    {
+      "path": "scripts/report-local-identity-page-coverage.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9f2ecfbfed05ddafc73213337bb26c501ea8ddd42d293c277abb94b46311a86d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "384501af70cfeab3c2bff2e47e414ff93d0405aa7f576574af2e06d1c53c3905",
+      "afterSha256": "d2937de19c3ac6a775114dc3596a389d48417f328c5d7ef3405b0001c05c563b"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "bf478188ce8fe44765f854c4f5dabf3c1cdcd982f8cfefccf5d14fa2dfcf4940",
+      "afterSha256": "bb050f0d440af58ed666ff9aac209d8d83e903239fb3441955e0b5c75c5bf17f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "bf19ad01bafcadc7c4dadd45ab4dd01c043d18565f4b60a731ea1c596fc9f2cb",
+      "afterSha256": "e7552292918b3889fe94d5cbefef51f73f136323ac768ce85518539d90f28f97"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "784fdfcef5bdf4214095fccae108a8bfd6a109ad59764837ebf6326b90b11c4a",
+      "afterSha256": "b75374b830aa5f38021dc83a203641adedc2eebaa4055eb25db80e22913baf05"
+    }
+  ]
+}
