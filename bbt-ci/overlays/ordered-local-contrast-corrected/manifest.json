@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "b1f4bddbeffa4ac39404771675ac578b5c173429",
+  "baseSource": "9213013d1c9dca350d8a07601f52e147e2e07db7",
+  "baseOverlaySha256": "dadd0baf69a30a67dab8d4452a74248064e6acbcdf1aad4aef38b102fde7de3f",
+  "patchSha256": "0ff93be12c9966cafa3ca78ec7766fac17f35f332ad7a0550fdb55408cd001d4",
+  "files": [
+    {
+      "path": "docs/ordered-contrast-label-review.md",
+      "beforeSha256": null,
+      "afterSha256": "85398b608652228cea47c7404cf7be7050fe1f7572fcc368e4c5c8e800877eb7"
+    },
+    {
+      "path": "lib/explicitColorContrastReview.ts",
+      "beforeSha256": "f69c49748d940722f79d6ee30e7cd0730b5a0757330dcc1692d90038bb307548",
+      "afterSha256": "165583a1ae2127a059ef8ec93e6d0a04e938f04799f061bc3baa7360f3b7b0fa"
+    },
+    {
+      "path": "lib/localRedPrintedContrast.ts",
+      "beforeSha256": "6046f467b7bb5e0837f0c53f6856256c9ff202543db458dfedb56c5c3b73c427",
+      "afterSha256": "b1c9f4b494ea82c88583e4c6363e4a4583932b8ab38db56d7910bc2c2e010c6a"
+    },
+    {
+      "path": "lib/redPrintedPairPolicy.ts",
+      "beforeSha256": "b0c041b128992eec70a5eb7a937b42731a95895e2461410055653de3a7ea256d",
+      "afterSha256": "d2a21088f46f8e747d0095b71f9d4c233e67deb342bd3cab476e9d0befb4354c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9ae45fe2bf633f9dc3d420bdbb202dd9300c1443a17ab19134648d7ff05b8eaf",
+      "afterSha256": "53bab16f304229c46e4150b7668c359e24e409e684e7d588e1aa841fe22bc35f"
+    },
+    {
+      "path": "scripts/test-explicit-color-contrast-review.mjs",
+      "beforeSha256": "5300ec7847d54c3f36a00ed8bfbacb12b3efd8077152c356a0601977aa1ef263",
+      "afterSha256": "4fb178009c346ca54440730bf388f7b4341a9a7df076e3e84cde7ee2d1d32059"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cec607afbc8bf47cb78c70afa14050c8c05c7e951c6e8365698455a961db2ff7",
+      "afterSha256": "896a5e633f36c5df1f539d38bd0296439583e7bdf6780ffb8c1939e672ca29bc"
+    },
+    {
+      "path": "scripts/test-local-red-printed-contrast-ocr.mjs",
+      "beforeSha256": "39c40265ece528e7a9e37f64801cbe5405392520cf71ef5bd21a9947ce9906ab",
+      "afterSha256": "194499871e4f63e73901749136c8ce3427ccd307e7444fa6becae93c73a7b5fa"
+    },
+    {
+      "path": "scripts/test-local-red-printed-contrast.mjs",
+      "beforeSha256": "a3aa48873cdc92334a30355eada9fcc7dc6082bc39054fd587bdf8736eb43682",
+      "afterSha256": "1c213820a483ad9448cab24db9484e1cf599e9dc6bb2c3743741603dd8ae9c5b"
+    }
+  ]
+}

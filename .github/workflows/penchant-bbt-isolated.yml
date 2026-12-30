@@ -1950,15 +1950,15 @@ jobs:
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path('bbt-ci/overlays/ordered-local-contrast')
+          overlay=pathlib.Path('bbt-ci/overlays/ordered-local-contrast-corrected')
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='6712bf368009418d914e14c8acd6f57b4877223a6c7c39f5938022aefada9132'
-          assert m["sourceCommit"]=='2a4cbf6db1a690c0c200786e942cb646c2542c04' and m["baseSource"]=='9213013d1c9dca350d8a07601f52e147e2e07db7'
+          assert sha((overlay/"manifest.json").read_bytes())=='36fa835df699cbca42ffc3e345d08322b51c3acfe06850f392e659d182f03fa3'
+          assert m["sourceCommit"]=='b1f4bddbeffa4ac39404771675ac578b5c173429' and m["baseSource"]=='9213013d1c9dca350d8a07601f52e147e2e07db7'
           assert m["baseOverlaySha256"]=='dadd0baf69a30a67dab8d4452a74248064e6acbcdf1aad4aef38b102fde7de3f'
           patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='e5fd74757c40663aa34488d8a72c0610e40307839b402facc2df496fa3755a17'
-          assert [f["path"] for f in m["files"]]==['docs/ordered-web-photo-recognition-pilot.md', 'lib/explicitColorContrastReview.ts', 'lib/localRedPrintedContrast.ts', 'lib/redPrintedPairPolicy.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-explicit-color-contrast-review.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-red-printed-contrast-ocr.mjs', 'scripts/test-local-red-printed-contrast.mjs']
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='0ff93be12c9966cafa3ca78ec7766fac17f35f332ad7a0550fdb55408cd001d4'
+          assert [f["path"] for f in m["files"]]==['docs/ordered-contrast-label-review.md', 'lib/explicitColorContrastReview.ts', 'lib/localRedPrintedContrast.ts', 'lib/redPrintedPairPolicy.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-explicit-color-contrast-review.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-red-printed-contrast-ocr.mjs', 'scripts/test-local-red-printed-contrast.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
