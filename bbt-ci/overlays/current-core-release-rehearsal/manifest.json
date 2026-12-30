@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "609da3d7798b4c6e2a04937bf2da5b050d45e58f",
+  "baseSource": "8496758374c3c52fbcae17b2d5bf3aab8ab3d440",
+  "baseOverlaySha256": "268c6e58062ea850edd9bcf8bb3f81eb9305dbe777d86da459061bb89c521c24",
+  "patchSha256": "300aa38e58beb02b3d69211ba9a732715983f758f093be745760721102300a10",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a915ace7c9e4197eefe0d4896beb182d44cec0a77c64eea10f654d5427b1c1df",
+      "afterSha256": "cbb180d3b14e042e5703949bd57eda4a357276c6f9bd898243aaa4bc6de7315b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "009820464b356aeec67b0e5cb4642e8cf331b8f4175b1107330758e1043f4576",
+      "afterSha256": "0d8029c04b1f97de760a5554f8733ed670872d4e8dd36f860395a1c59d011c6b"
+    }
+  ]
+}
