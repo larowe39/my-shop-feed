@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "94dffa33ba655474c4c3b9361c7b3ac5341693bb",
+  "baseSource": "0ad48630230989e027286ece711143fe9c8cb36a",
+  "baseOverlaySha256": "05ed1522e98c8674bea85c5011168b40299dc19b0e9dfd1bd4aea9f88e8b7fe1",
+  "patchSha256": "22b6484ad9c1fc7917baf99363e93277df4bf9577925677c29ca14a3c5ecd3d7",
+  "files": [
+    {
+      "path": "hooks/use-public-wall-gestures.ts",
+      "beforeSha256": "9346e0d587a573647d8534ea42f4a524b027d549afd0b16dd391f5c1e0e49d78",
+      "afterSha256": "c3aa973958305c1d92400219427d66140231cd2148c6e197f3476f067d0a19e0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cb1ba573cd6cb7214255cea6cba3b1f4434a3b919bcefdc4227a7d794bcb3687",
+      "afterSha256": "ddfd6070712c8f4519791647b9755f7074a7998b2ffd83173088dc056a9b314e"
+    }
+  ]
+}

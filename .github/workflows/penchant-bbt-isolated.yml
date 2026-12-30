@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium private Saved and tagged photo organizer
+          - group: Chromium History collection gestures
             engine: chromium-container
             mode: app
-            suites: "savedExplicitOrganizerCredentialRotation taggedPhotoGalleryGesturesOn taggedPhotoGalleryGesturesOff"
-          - group: WebKit private Saved scope and visibility
-            engine: webkit-container
+            suites: "historyCollectionGesturesOn historyCollectionGesturesOff"
+          - group: Chromium Saved photo gestures
+            engine: chromium-container
             mode: app
-            suites: "webkitSavedExplicitOrganizerCredentialRotation webkitCollectionNameFilterOn"
+            suites: "savedPhotoGesturesOn savedPhotoGesturesOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -161,6 +161,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 4 exact legacy Saved missing media and receipt action files.")
+          PYOVERLAY
+      - name: Verify exact History and Saved common foreground epoch
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/history-collection-epoch')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d41407f6090deb61a90736b5ede4a8302591001a16ae20b2b5b6409dbbefe5a1'
+          assert m["sourceCommit"]=='94dffa33ba655474c4c3b9361c7b3ac5341693bb' and m["baseSource"]=='0ad48630230989e027286ece711143fe9c8cb36a'
+          assert m["baseOverlaySha256"]=='05ed1522e98c8674bea85c5011168b40299dc19b0e9dfd1bd4aea9f88e8b7fe1'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='22b6484ad9c1fc7917baf99363e93277df4bf9577925677c29ca14a3c5ecd3d7'
+          assert [f["path"] for f in m["files"]]==['hooks/use-public-wall-gestures.ts', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 2 exact History and Saved common foreground epoch files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
