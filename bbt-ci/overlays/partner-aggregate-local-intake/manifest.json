@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "f662bc3f2180bcd5a94a689d2a6733df37f21bf0",
+  "baseSource": "549e743bc13be3a5e72d10973c72addb31eafd71",
+  "baseOverlaySha256": "4463b1970f9215af9245b7391b9fe259623083ca7e21e9dfe948e111b1c73376",
+  "patchSha256": "dd21998188d665e3ddcc3e7c36402848878314c7c8effa38f61f97955294ebb8",
+  "files": [
+    {
+      "path": "docs/outbound-traffic-evidence.md",
+      "beforeSha256": "1e3ec10f322b3cb050122b649737c77ae3ec7122e5b5589ed9970bd9e1207be6",
+      "afterSha256": "76de0d706dd485495f2647e84608f62cd6c56e35b3b52e6f54c2f1af9006c339"
+    },
+    {
+      "path": "scripts/catalog-reviewed-file-intake.mjs",
+      "beforeSha256": "7d8113123af9af1c6da0a44af379d94f3c10bc5555e125ea6e5c626d3f4a5dfc",
+      "afterSha256": "3b872390727d28dedd71b74309d86b9afa75020a486ba2ae9786644e2bc7fffa"
+    },
+    {
+      "path": "scripts/reconcile-partner-traffic.mjs",
+      "beforeSha256": "1fd7e74c72033fdc1da8e98312c2202c87d751aeb9934f2d163444dd652e420a",
+      "afterSha256": "4d998eafc80537e2cade2338f844cbbc6762946b730ba31f6208edc7a9e3c5a0"
+    },
+    {
+      "path": "scripts/strict-local-json.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e5cc2a9ca4c596a1307147ca2fa542806c844b7a3dd64d8513b2895018d9f93c"
+    },
+    {
+      "path": "scripts/test-plan-open-food-front-reference-review.mjs",
+      "beforeSha256": "bafda81c36066cd5ef4d8a01777ea0c5e3946bd90fc8a02b4e8ad6ec6530825a",
+      "afterSha256": "0ced0b7bda696098935dd0852add748600b4e3acc2e7cc7d1d8bb847d0b4b2c6"
+    },
+    {
+      "path": "scripts/test-reconcile-partner-traffic.mjs",
+      "beforeSha256": "2ff17fa3387d92e5431fa40239eacbdeca436f90f24fe1be08383bd1e28ce2dd",
+      "afterSha256": "b3e6490a56de463681ff3c62a25db038fb346da7a6406c38b610e5eee2865c4b"
+    }
+  ]
+}
