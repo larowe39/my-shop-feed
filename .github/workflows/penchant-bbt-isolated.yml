@@ -26,22 +26,6 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium pinned Feed and Discover wall
-            engine: chromium-container
-            mode: app
-            suites: "signedInFeedPinnedWordmarkReturnToTop signedInFeedPinnedWordmarkStatusContinuity typedPhotoSearchUsesThreeColumnWall pagedDiscoverSearchTabReturnsToTop pagedDiscoverRetriesAndContinues"
-          - group: Chromium dark category and practice shell
-            engine: chromium-container
-            mode: app
-            suites: "canonicalCategoryBrowseDark discoveryPracticeDark appearanceCrossTab phoneTabContrast"
-          - group: WebKit pinned Feed and Discover wall
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPinnedWordmarkReturnToTop webkitParityPinnedWordmarkStatus webkitParityTypedPhotoThreeColumns webkitParitySearchReturnToTop webkitParityPagedDiscoverRetriesAndContinues"
-          - group: WebKit dark category and practice shell
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityCanonicalCategoryBrowseDark webkitDiscoveryPracticeDark webkitAppearanceCrossTab webkitPhoneTabContrast"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2260,71 +2244,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact stand mixer exact raw Discover intent files.")
           PYOVERLAY
-      - name: Verify exact current private account lifecycle parity
+      - name: Verify exact catalog acquisition brand-pool threshold
         shell: bash
         run: |
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path('bbt-ci/overlays/current-account-lifecycle-independent')
+          overlay=pathlib.Path('bbt-ci/overlays/catalog-acquisition-brand-pool')
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='309caea3d9181995e487ee9b1ddde9eee49578559da445831d4ecb5dd4695d48'
-          assert m["sourceCommit"]=='b6a0559a0683cc0b531bda27aca1c2a073447537' and m["baseSource"]=='3c576b9b90ff376b18a2d6af9b90b338ae7a5357'
+          assert sha((overlay/"manifest.json").read_bytes())=='154f205d30b2f692955846e0ee697294645dfc833c51510040016501a02b9fab'
+          assert m["sourceCommit"]=='6b963582eac081dab2f3b7da8aee005e63d2fb3d' and m["baseSource"]=='3c576b9b90ff376b18a2d6af9b90b338ae7a5357'
           assert m["baseOverlaySha256"]=='9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04'
           patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='f3625c0dd4d08fd3c182ebb239494293da54e25c9a702376678a3ab56bd10252'
-          assert [f["path"] for f in m["files"]]==['docs/current-private-account-lifecycle-rehearsal.md', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='c5827dc70a62f343ff88b11b045db43bccab208c58e94864721a8762dc814f8f'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-acquisition-brand-pool.md', 'lib/catalogAcquisition.ts', 'lib/catalogMatching.ts', 'scripts/test-catalog-acquisition-brand-pool.mjs', 'scripts/test-catalog-matcher-differential.js', 'scripts/test-catalog-possible-threshold-scale.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact current private account lifecycle parity files.")
-          PYOVERLAY
-      - name: Verify exact current private signup settled setup reload
-        shell: bash
-        run: |
-          python3 - <<'PYOVERLAY'
-          import hashlib,json,pathlib,os,subprocess,gzip
-          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path('bbt-ci/overlays/current-account-lifecycle-settled-setup')
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='884398ec371b1ca1bd6ac3c1e8d03a00dff9153135928403f185c83aaa5b1ad6'
-          assert m["sourceCommit"]=='347821f3ad7f339b366ee486e42dd140a8f5defe' and m["baseSource"]=='b6a0559a0683cc0b531bda27aca1c2a073447537'
-          assert m["baseOverlaySha256"]=='f3625c0dd4d08fd3c182ebb239494293da54e25c9a702376678a3ab56bd10252'
-          patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='03354761ead416e7ad2abd722f679c27d4532c6677c140eccdb2a6e518d61af9'
-          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
-          for f in m["files"]:
-            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
-          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
-          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
-          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact current private signup settled setup reload files.")
-          PYOVERLAY
-      - name: Verify exact current photo-led mobile shell on settled auth
-        shell: bash
-        run: |
-          python3 - <<'PYOVERLAY'
-          import hashlib,json,pathlib,os,subprocess,gzip
-          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path('bbt-ci/overlays/current-photo-led-mobile-shell-on-settled-auth')
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='75753cb069bff17de6c217802a1502061eb51c16167dbb3178a4ad5deae26e5c'
-          assert m["sourceCommit"]=='8c7ae537a6dcdc022029099b7db7dcea7d2ecd5b' and m["baseSource"]=='347821f3ad7f339b366ee486e42dd140a8f5defe'
-          assert m["baseOverlaySha256"]=='03354761ead416e7ad2abd722f679c27d4532c6677c140eccdb2a6e518d61af9'
-          patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='645410107c6756fb262eb0c3a05db57920d233ef3ae60141f364c0ab9f7a421d'
-          assert [f["path"] for f in m["files"]]==['docs/current-photo-led-mobile-shell-rehearsal.md', 'scripts/pilot-regressions.mjs', 'scripts/test-pilot-regressions.mjs']
-          for f in m["files"]:
-            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
-          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
-          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
-          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact current photo-led mobile shell on settled auth files.")
+          print("Verified exact catalog acquisition brand-pool threshold files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
@@ -2389,6 +2329,12 @@ jobs:
           node --test scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-related-photo-wall.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
+          node --test scripts/test-catalog-possible-threshold-scale.mjs
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition-brand-pool.mjs");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic matcher tests");}; await import("./scripts/test-catalog-matcher-equivalence.js");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic matcher tests");}; await import("./scripts/test-catalog-matcher-differential.js");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic scale tests");}; await import("./scripts/test-catalog-scale.js");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic scale benchmark");}; await import("./scripts/benchmark-catalog-scale-readiness.js");'
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js
@@ -2439,7 +2385,7 @@ jobs:
             fi
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
           '
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'

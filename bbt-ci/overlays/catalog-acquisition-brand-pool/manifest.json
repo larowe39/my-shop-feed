@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "6b963582eac081dab2f3b7da8aee005e63d2fb3d",
+  "baseSource": "3c576b9b90ff376b18a2d6af9b90b338ae7a5357",
+  "baseOverlaySha256": "9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04",
+  "patchSha256": "c5827dc70a62f343ff88b11b045db43bccab208c58e94864721a8762dc814f8f",
+  "files": [
+    {
+      "path": "docs/catalog-acquisition-brand-pool.md",
+      "beforeSha256": null,
+      "afterSha256": "5a07129a8baccedbefa34c5b10b5d6bb6c35766190447a957f93a1af37fafd26"
+    },
+    {
+      "path": "lib/catalogAcquisition.ts",
+      "beforeSha256": "639616289ca26368139b30ac0dc5b39f03da5919df2d26d2404ded5e96221523",
+      "afterSha256": "5a648e041583c2c88be12df511682b4997d8ba9663109da7c79fcc7ca09abb9c"
+    },
+    {
+      "path": "lib/catalogMatching.ts",
+      "beforeSha256": "e9ea07c7c346df7c8568621af31ea74aa58ddb79dbfc6460421508a07164f732",
+      "afterSha256": "165fccea7b3ae0364b0bf79a78d7dab9366615766e82b677ab6e333c785b1fb9"
+    },
+    {
+      "path": "scripts/test-catalog-acquisition-brand-pool.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3ade3876ee8bf2414429c364be75866a415f7760c427057c6d7a54d2bc1556c7"
+    },
+    {
+      "path": "scripts/test-catalog-matcher-differential.js",
+      "beforeSha256": "8ea254608b30ee2994223137045dfaff07b4926a07c33ea4be2ce1867851366c",
+      "afterSha256": "9846ed5d6788499b3a5f2f2e611cbf70894808886c0cccda0e0b649429b783e4"
+    },
+    {
+      "path": "scripts/test-catalog-possible-threshold-scale.mjs",
+      "beforeSha256": null,
+      "afterSha256": "30d236be582a0a091f85b37d8f67ec08ee497992b3dee6e39d66c6d5a3c20839"
+    }
+  ]
+}
