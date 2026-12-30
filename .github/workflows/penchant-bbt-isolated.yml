@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Shure identity-only global creator viewer
+          - group: Chromium identity-only private review three journeys
             engine: chromium-container
             mode: app
-            suites: "shureGlobalIdentityPageCreatorViewer"
-          - group: WebKit Shure identity-only maker-bound creator viewer
+            suites: "ankerGlobalIdentityPageCreatorViewer shureGlobalIdentityPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
+          - group: WebKit identity-only private review two journeys
             engine: webkit-container
             mode: app
-            suites: "webkitShureBoundIdentityPageCreatorViewer"
+            suites: "webkitAnkerBoundIdentityPageCreatorViewer webkitShureBoundIdentityPageCreatorViewer"
           - group: Global manufacturer page paired native JS exports
             engine: webkit-container
             mode: native
@@ -2674,6 +2674,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact identity-only Shure pages and audit files.")
           PYOVERLAY
+      - name: Verify exact identity-only private review profile
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/identity-only-private-review-profile')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3c1fd02b36e820b100ed48712c58d7750b6c8d6f1796b2cbfaacd6e87f3836ef'
+          assert m["sourceCommit"]=='b72d663e7f56190d8a1b6bf134a085913922ca42' and m["baseSource"]=='bae4e17fe224521b799b49ec2a805e4092b1c6e3'
+          assert m["baseOverlaySha256"]=='84a2a872b0a189dbdd760cfd6c1951660d4d30822fa48cb847a0d1fb6b9fc1a0'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='abdfd5611439e4190adb0820fe70dea4c1c0d4b1ebf0d1b3510793f05d77d106'
+          assert [f["path"] for f in m["files"]]==['docs/local-manufacturer-page-picker.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact identity-only private review profile files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2814,10 +2836,10 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1378-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1379-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='f1e8732256bb672f4f8da013a533296b424c1c1eb86c3f57041f8e2afc2fd37a'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='bae4e17fe224521b799b49ec2a805e4092b1c6e3' and m['sourceTree']=='9f0a2b5ac545c3012a7ca2220fdc0d825908cd2e'
+          assert sha(p.read_bytes())=='b2800308a900807ae8f4862ea83f4b1671603080b50e3338f8c8137571cee340'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='b72d663e7f56190d8a1b6bf134a085913922ca42' and m['sourceTree']=='a28bbe8492337d3501d274c29174f0ba4c33252a'
           assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==9
           for f in m['explicitNativeSources']+m['exactDataInputs']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
