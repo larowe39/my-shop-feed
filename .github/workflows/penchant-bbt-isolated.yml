@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact curated photo discovery
+          - group: Chromium exact optional source handoff
             engine: chromium-container
             mode: app
-            suites: "fallbackDiscoveryNiches pagedNicheApprovalFenceOn pagedDiscoverApprovalNicheOn fallbackCanonicalAffinity"
-          - group: WebKit exact curated photo discovery
+            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
+          - group: WebKit exact optional source handoff
             engine: webkit-container
             mode: app
-            suites: "webkitPersistedDiscoveryNiches webkitPagedNicheApprovalFenceOn webkitPagedDiscoverApprovalNicheOff webkitFallbackCanonicalAffinity"
+            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1306,6 +1306,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact older Feed moderation fixture files.")
           PYOVERLAY
+      - name: Verify exact optional source analytics isolation
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/optional-source-analytics-isolation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='1b084f62c7d21a2d64758dccf423a58b7f879f92034ec412c76ca3adfaa0e0af'
+          assert m["sourceCommit"]=='8496758374c3c52fbcae17b2d5bf3aab8ab3d440' and m["baseSource"]=='a44d647d034785349435d2b3f860244dcecace21'
+          assert m["baseOverlaySha256"]=='7f321d6b82a2d5182665b24932ee65bb5521355fb3b1527d008d699995de8eb5'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='268c6e58062ea850edd9bcf8bb3f81eb9305dbe777d86da459061bb89c521c24'
+          assert [f["path"] for f in m["files"]]==['hooks/use-listing-store-launch.ts', 'lib/storeLaunchGuard.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-store-launch-guard.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact optional source analytics isolation files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1343,6 +1365,7 @@ jobs:
           node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --test scripts/test-older-public-photo-label-hydration.mjs
+          node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
           node --test scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs
