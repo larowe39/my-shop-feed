@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium malformed optional source and price
+          - group: Chromium malformed maker department discovery
             engine: chromium-container
             mode: app
-            suites: "publicSourceHostReviewOn publicSourceHostReviewOff publicSourceHostOwnerRecovery photoDiscoveryKeepsSourceNotPrice"
-          - group: WebKit malformed optional source and price
+            suites: "approvedPhotoCaptionSearch feedPhotoCaption collectionCaptionSearch"
+          - group: WebKit malformed maker department discovery
             engine: webkit-container
             mode: app
-            suites: "webkitPublicSourceHostReviewOn webkitPublicSourceHostReviewOff webkitPublicSourceHostOwnerRecovery webkitParityPhotoDiscoveryKeepsSourceNotPrice"
+            suites: "webkitApprovedPhotoCaptionSearch webkitFeedPhotoCaption webkitCollectionCaptionSearch"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1482,6 +1482,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact malformed optional source and price files.")
           PYOVERLAY
+      - name: Verify exact malformed maker department discovery
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/malformed-maker-department-discovery')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='63d798b3c41721503e9eddcde9e592f6205312c9ea88e975dbb6dac60ca921ef'
+          assert m["sourceCommit"]=='e7432c191cdbf4a4863660d3d916a61aaa991372' and m["baseSource"]=='5f6f16699043adcaebc19053c4e919d58e6ebcc3'
+          assert m["baseOverlaySha256"]=='a44815f517b16fbe0d5178ac78a992fff7b11266e9022b36a209516e925cdd63'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==20 and sha(patch)==m["patchSha256"]=='3deeb15537b7998fac265472dea53a9463b016782197d69374480db747a3c66a'
+          assert [f["path"] for f in m["files"]]==['app/[id].tsx', 'app/brand/[brand].tsx', 'app/category/[category].tsx', 'app/onboarding.tsx', 'components/ProductFeedCard.tsx', 'components/ProductGrid.tsx', 'constants/categories.ts', 'hooks/ProductsContext.tsx', 'lib/categoryPhotoSearch.ts', 'lib/fashionCatalogFunnel.ts', 'lib/feedRanking.ts', 'lib/forYouV2.ts', 'lib/optionalListingText.ts', 'lib/searchRanking.ts', 'lib/tasteOnboarding.ts', 'scripts/test-category-matching.mjs', 'scripts/test-category-photo-search.mjs', 'scripts/test-for-you-v2.js', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-search-ranking.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact malformed maker department discovery files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1521,7 +1543,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
+          node --test scripts/test-category-matching.mjs scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
