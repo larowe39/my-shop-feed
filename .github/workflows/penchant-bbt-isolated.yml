@@ -1284,6 +1284,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact curated photo approval and affinity files.")
           PYOVERLAY
+      - name: Verify exact older Feed moderation fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/curated-older-feed-fixture')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a5ff436f0a1f0fd216c6a215817f680a04436bab1d4dd361f92f54ed3c639b44'
+          assert m["sourceCommit"]=='a44d647d034785349435d2b3f860244dcecace21' and m["baseSource"]=='c27a5b3c6419f3d5963895683dcf0679f3663284'
+          assert m["baseOverlaySha256"]=='d879c27036ac9927c018b70e84db22f4f58581b88fad8da7ad23922eeb2360ea'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='7f321d6b82a2d5182665b24932ee65bb5521355fb3b1527d008d699995de8eb5'
+          assert [f["path"] for f in m["files"]]==['scripts/test-feed-page-presentation.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact older Feed moderation fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
