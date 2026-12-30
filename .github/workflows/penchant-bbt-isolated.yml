@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact AeroPress and ESPRO typed parents, source and private gate
+          - group: Exact category combined public label and private boundary policies
             engine: none
             mode: policy
             suites: ""
-          - group: chromium-container AeroPress source on and ESPRO off
+          - group: Chromium category combined exact maker and product under source off
             engine: chromium-container
             mode: app
-            suites: "aeropressManualCoffeeSourceCreatorViewer esproTypedManualCoffeeCreatorViewer"
-          - group: chromium-container ESPRO source on and AeroPress off
+            suites: "categoryCombinedAeroPress"
+          - group: Chromium category combined exact maker and product under source on
             engine: chromium-container
             mode: app
-            suites: "esproManualCoffeeSourceCreatorViewer aeropressTypedManualCoffeeCreatorViewer"
-          - group: webkit-container AeroPress source on and ESPRO off
+            suites: "categoryCombinedEspro"
+          - group: WebKit category combined exact maker and product under source off
             engine: webkit-container
             mode: app
-            suites: "webkitAeroPressManualCoffeeSourceCreatorViewer webkitEsproTypedManualCoffeeCreatorViewer"
-          - group: webkit-container ESPRO source on and AeroPress off
+            suites: "webkitCategoryCombinedAeroPress"
+          - group: WebKit category combined exact maker and product under source on
             engine: webkit-container
             mode: app
-            suites: "webkitEsproManualCoffeeSourceCreatorViewer webkitAeroPressTypedManualCoffeeCreatorViewer"
-          - group: Paired native manual coffee picker and funnel maps
+            suites: "webkitCategoryCombinedEspro"
+          - group: Paired native category exact combined search maps
             engine: none
             mode: native
             suites: ""
@@ -1939,6 +1939,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified twenty-four exact AeroPress and ESPRO typed parents, source, taxonomy and private gate files.")
           PYOVERLAY
+      - name: Verify exact combined category search and creator label boundaries
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/category-exact-combined-search')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a1fddcd28a30ffe580c103f2bcd7d412b836734ccfee3a3f10ba26dc8bafdad8'
+          assert m["sourceCommit"]=='ed48fb30c62b84f64376865c1da86fe14c64ba57' and m["baseSource"]=='c40f367f19cda3a9387fdd4b3835683250741847'
+          assert m["baseOverlaySha256"]=='69281bddb215caa4fadb04b5f68efc4c9c7cac0155db8f5b29b761c173e09940'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='7bd4af625731d8a8fa2c15ac9b67cb87c9d6548c0be753dd59fac12174e67664'
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'lib/categoryPhotoSearch.ts', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-category-photo-search.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified nine exact category combined search and creator label boundary files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1964,8 +1986,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-manual-coffee-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-local-known-printed-brand.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs
-          EXPO_PUBLIC_PENCHANT_MANUAL_COFFEE_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manual-coffee-parents.mjs scripts/test-official-product-source.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-category-photo-search.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2086,4 +2107,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/officialProductSource.ts" "lib/uploadCatalog.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/searchRanking.ts"
