@@ -96,6 +96,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact retired collection physical release fence files.")
           PYOVERLAY
+      - name: Verify exact held grid origin and disconnected release
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/origin-held-release')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a824d2a4f929760b3845bd6d8f76ea17f84ee2395c483b6726a34fb0d5bb51db'
+          assert m["sourceCommit"]=='11bb4d21a015cf47402d65a48651b74642d967e9' and m["baseSource"]=='1201b866720999f249f3ddb8f3cf689d96dc9b8d'
+          assert m["baseOverlaySha256"]=='de95af368ecdbbec7131381344ebe5a460bfd1e0ec004466c35f13cbd6b7059c'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='7a69b1b2dec7b1de0f357dd02bb6c9a737cbc4ca37340f956d6a6cdacc6ff439'
+          assert [f["path"] for f in m["files"]]==['components/ProductGrid.tsx', 'lib/retiredCollectionWebContact.ts', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-retired-collection-web-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact held grid origin and disconnected release files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"

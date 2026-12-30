@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "11bb4d21a015cf47402d65a48651b74642d967e9",
+  "baseSource": "1201b866720999f249f3ddb8f3cf689d96dc9b8d",
+  "baseOverlaySha256": "de95af368ecdbbec7131381344ebe5a460bfd1e0ec004466c35f13cbd6b7059c",
+  "patchSha256": "7a69b1b2dec7b1de0f357dd02bb6c9a737cbc4ca37340f956d6a6cdacc6ff439",
+  "files": [
+    {
+      "path": "components/ProductGrid.tsx",
+      "beforeSha256": "919074d67bff41254a472bb9a30237fe1a0ce9478afa6dbd4f35e20c5dd401d6",
+      "afterSha256": "41a8bdae5361131c10ed03fffbcf717f15c8adb0520cb2042b5372608aca5ff7"
+    },
+    {
+      "path": "lib/retiredCollectionWebContact.ts",
+      "beforeSha256": "9e8de36c96dfad2595f4c42d9da447fd655ba6873c559d0ef08b0bd474596aed",
+      "afterSha256": "5e6a213ad9f4c3b9925ea593dbdd7f976d3c612381b1254dc2787cc40fc43f39"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "73b52fb9a5966062d696dcd27470f6de841d7f2fee28362ad8dea634bbffb976",
+      "afterSha256": "cba0956a7ed4671ce7192a395b2375f7028307d0a0376a1afcbce86a79feb0be"
+    },
+    {
+      "path": "scripts/test-retired-collection-web-contact.mjs",
+      "beforeSha256": "4001ca01443f7ac9357b60850ffc30b3e6a62f0270be0d1f8a10ae6981e4c738",
+      "afterSha256": "b0a16aa4c4c4a657eed73a6a910a5c38c6d29c2b1cf4fed4149ac4516ab1a08d"
+    }
+  ]
+}
