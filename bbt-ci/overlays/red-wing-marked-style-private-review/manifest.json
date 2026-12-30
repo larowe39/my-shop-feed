@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "65dc0775b2b16b90d98b5795047bc9d1d02e55c3",
+  "baseSource": "504adff82875446bbbe74d8316b4e87588341652",
+  "baseOverlaySha256": "270ae221e0f1158c65e157052c4ad0827050b14e5e83fd860a543317652c2d95",
+  "patchSha256": "12687edf15c5bcd58f48d5082b10dcba3e5f0c1f4b44f8a626a6afd033285654",
+  "files": [
+    {
+      "path": "docs/local-printed-product-review-candidate.md",
+      "beforeSha256": "52c1be3b94af8d3de4c56b677133b57bd4f47bcb6b87d8a9c6aabaf246b37a4a",
+      "afterSha256": "f74f47908dd4202b5286cbc8b46d65d5b36423d39327a666f515af3b2d995765"
+    },
+    {
+      "path": "docs/red-wing-local-identity-style-review.md",
+      "beforeSha256": "ede2b8e564dd887aa80572b436881c207b5fccf40ba949027db4057ef5140b6f",
+      "afterSha256": "20b61e519b870178483bc6f24614c42d013e8999da6217cd4b69debf660732a2"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "0be6889b07acd455139aec2d0c3d72ea90ab1835ed47dd68429ccace155c9283",
+      "afterSha256": "c32f68ee78bd0142603bae754f533de26bb75a6b78a7a7b78e4a1a0bc3549d6c"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "5e42e42c0b86fec21e783fcc6e7d155580c96c4b7378b03d7dc9f7137f405d07",
+      "afterSha256": "7056bd964b2b277373235e21b7ebc4c59328162840f6c455d59693feb51fdc11"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "4a1866cb55f355fc953b168da6ec41d8dc6e5ab4ec8f339343c93f8c3c9534ce",
+      "afterSha256": "8e20c2ffea02b307977d141022eb6ee710d1f57444b6b9df9b7dd7a086eecfab"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "d270fb85b73d5598fd5253d8a2c49b59efbbc1a13011a6403c87a09da1ff15de",
+      "afterSha256": "c0bb74335e48baae9aa4d0ce1982f09e963c418f1167049aa8c775cd46b9f4e0"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "cf1900b3c7fcb0b60022fa0bc933b14695c79482b71e3e3dc6a7c175604ed6f8",
+      "afterSha256": "21debfb9118af013bebc2dfd4a9d0b3bae63014398caad8f960ba459c8fbe660"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "a806bbfab8a3ac3247640760683cc9d452f09e62da3000cf262f33aa7f36e5ed",
+      "afterSha256": "405f695810d59b4db93b61cb070d2efa59528ea7964e646001664336874d32f5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "fbb3991852461f8c3a9c18ba08dc77d41ab3ac2ca8bf5ba3da0a9eb633c8b411",
+      "afterSha256": "d87c95fb0fe89350886242f3302535a23f3aa2d5ea35b611500e2d6eaa671ce5"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "741f942e94e7d0d4a86b8aad3ce1b6a818a434ba8feb3f6b699ab5e0a172870e",
+      "afterSha256": "793fd10598c91f5c00223bda48304b02b6503a3ffe92244d1d829550d97d1d15"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "36533bebf49de37a874647cc3923abac721cd683fa464bdc61388417ad2ef247",
+      "afterSha256": "e17214900840494fc5eea733d748103a24c517b9303a21dab43c616ee5e78fa1"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "78f2e8562676f51d66fadc82402baac30def4afa9cff2d3f45314d55771717bc",
+      "afterSha256": "e666f90caf3c0d22186f0cddf752f8ca16179e3957526521adb83783095a8398"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "77a831ee7018d9b706a4b146caccb853ab90e29791bac03d7448addd0ec19bfc",
+      "afterSha256": "7350408c87a6957dc1d99336bfc8218eabd607ba5968b0ac7ad383cc1a7c9a79"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "2ce748eaebe5fd27c08c0ab5edf1f38ff4fbe60c56a4e9756eb24c104cf2f6ff",
+      "afterSha256": "1288c93034d3924771be0b05bf353019987e0d357bfe1d9b954781a3c764e449"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "4f873ed70571eca26b9898008552e9046e699e036ce52c1be971a8d0c5868832",
+      "afterSha256": "8059a5ceb6bb528c0d3c541604408865994bdf0374cfe56bcbf67bceb55e4a7a"
+    }
+  ]
+}
