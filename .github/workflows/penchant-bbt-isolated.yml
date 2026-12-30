@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Logitech business standalone creator-viewer
+          - group: Chromium Logitech business related exact and category-off
             engine: chromium-container
             mode: app
-            suites: "logitechBusinessMouseCreatorViewer"
-          - group: WebKit Logitech business combo creator-viewer
+            suites: "logitechBusinessExactRelatedPhotos logitechBusinessRelatedNoCategory"
+          - group: WebKit Logitech business combo exact related
             engine: webkit-container
             mode: app
-            suites: "webkitLogitechBusinessComboCreatorViewer"
+            suites: "webkitLogitechBusinessComboRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -711,6 +711,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact Logitech Business public photo funnel and creator-viewer fixture files.")
+          PYOVERLAY
+      - name: Verify exact Logitech Business related-photo browser modes
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-exact-related')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d65979f0f436b5ea4747fb1a9b424b213b46b0c131bb2c59fcd4c22ab003e5ba'
+          assert m["sourceCommit"]=='e698d525141449d4474dd75b4ad4ea629d85f62e' and m["baseSource"]=='f31b46b13acd84486c3d571293edfa3d270df6b1'
+          assert m["baseOverlaySha256"]=='444706a003f09c469f67c9de55e6a090a9ccacb2c712c39f5fa922ea49fbff0a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='bc4b376a4a2ba9cc3fdf88f3b972fbad53f0a7f65c8d07e5827cf889b2303387'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact Logitech Business related photo and category-off synthetic fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
