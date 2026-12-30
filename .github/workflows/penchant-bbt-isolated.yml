@@ -22,18 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium held touch Publish credential retirement
+          - group: Chromium stale local draft discard baseline
             engine: chromium-container
             mode: app
-            suites: "touchStudioPublishRetiredCredentialContact"
-          - group: Chromium held touch Publish draft retirement
-            engine: chromium-container
+            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact"
+          - group: WebKit stale local draft discard baseline
+            engine: webkit-container
             mode: app
-            suites: "touchStudioPublishRetiredEditedDraftContact"
-          - group: Studio touch review profile and policy
-            engine: none
-            mode: policy
-            suites: ""
+            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2901,6 +2897,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact held touch Publish test and private review files; runtime unchanged.")
+          PYOVERLAY
+      - name: Verify exact local draft discard contact regression fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-discard-contact-baseline')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e695841cb2fe29a3b53143cbdf14711b3ec66aef0d41cae524647cb39c72d09c'
+          assert m["sourceCommit"]=='1fe804c877391a567b1adc626d6aad8a26b3492a' and m["sourceTree"]=='7c5d5ecb35d2204762e00c1d5ab7dd9dc77c4d93' and m["baseSource"]=='fe94de1ec36c2005ff173cf5ef86d1df416c6125'
+          assert m["baseOverlaySha256"]=='f4b270348b66c2719bc43c37908749f3812b29506a43039a491294b88f3b2072'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='09263469a5a9020b37670cc5dfb4ccb8eb668fdd1bd13274646d379d3f0fb186'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact test-only destructive local draft discard fixture files; runtime unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
