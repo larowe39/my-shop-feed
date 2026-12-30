@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "cab8fd9d3a0f59958c9af4524d975107a664cbdf",
+  "baseSource": "2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc",
+  "baseOverlaySha256": "0615284dc2a5e11aa97b48055b860bae76226f52e11a1185f9cec3a6307b1c16",
+  "patchSha256": "98438268d280708552a55d75df96abdd7f8f1612a5075eb27d760c5d3b233644",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "f0250fb8fdf184fb2dc06463af37ac3df02068d4524bcb92d0181f4dd4089433",
+      "afterSha256": "7d8d4634cbfd5a2a139b741b160b4b6b91a04a523dbeaa588ec2333df96ae425"
+    },
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "e8d493b088c3260a8ca7fbb41dd46cfe87b85313c767423247b1a25d7d6753ed",
+      "afterSha256": "e389283386ffcd436c38419e7c13efa2e5057e2ca5ca0327889e7206a9d25a88"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "8b945b7531c060c1e46253876f0c027cd67f10ab9d0944613047f841718ffa15",
+      "afterSha256": "f4fb23751d59f2133d805b00b8382ff18623a533ed1a828a8b38432ad9424df0"
+    }
+  ]
+}

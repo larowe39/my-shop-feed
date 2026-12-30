@@ -26,10 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native exact private manufacturer page and microphone source
+          - group: Chromium local page paste foreground retirement
             engine: chromium-container
-            mode: native
-            suites: ""
+            mode: app
+            suites: "localManufacturerPageCreatorViewer"
+          - group: WebKit local page paste foreground retirement
+            engine: webkit-container
+            mode: app
+            suites: "webkitLocalManufacturerPageCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2533,6 +2537,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact native manufacturer page receipt fixture files.")
+          PYOVERLAY
+      - name: Verify exact local manufacturer page foreground retirement
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/manufacturer-page-paste-foreground-retirement')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='865d9426645ef372dbf6577eeb3aff89c564ee6380f5c532a89e44fb14e176a2'
+          assert m["sourceCommit"]=='cab8fd9d3a0f59958c9af4524d975107a664cbdf' and m["baseSource"]=='2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc'
+          assert m["baseOverlaySha256"]=='0615284dc2a5e11aa97b48055b860bae76226f52e11a1185f9cec3a6307b1c16'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='98438268d280708552a55d75df96abdd7f8f1612a5075eb27d760c5d3b233644'
+          assert [f["path"] for f in m["files"]]==['components/TaggedUploadFields.tsx', 'docs/local-manufacturer-page-picker.md', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact local manufacturer page foreground retirement files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
