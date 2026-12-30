@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact category pending label and private diagnostic policies
+          - group: Exact short brand scope and raw conflict policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium category label failure retry
+          - group: Chromium raw literal short brand conflict
             engine: chromium-container
             mode: app
-            suites: "categoryLabelEmptyRetry"
-          - group: Chromium held category label and account retirement
+            suites: "shortBrandRawConflictLiteral shortExactBrandOn"
+          - group: Chromium indexed short brand conflict
             engine: chromium-container
             mode: app
-            suites: "categoryLabelEmptySwitch"
-          - group: WebKit category label failure retry
+            suites: "shortBrandRawConflictIndexed shortExactBrandIndexed"
+          - group: WebKit raw literal short brand conflict
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryLabelEmptyRetry"
-          - group: WebKit held category label and account retirement
+            suites: "webkitShortBrandRawConflictLiteral"
+          - group: WebKit indexed short brand conflict
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryLabelEmptySwitch"
-          - group: Paired native category label pending source maps
+            suites: "webkitShortBrandRawConflictIndexed"
+          - group: Paired native raw short brand fence source maps
             engine: none
             mode: native
             suites: ""
@@ -2005,6 +2005,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact category label pending, failed, and settled empty-state source and fixture files.")
           PYOVERLAY
+      - name: Verify exact short brand raw identity and fallback conflict
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/short-brand-raw-conflict')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b9a233424680fd07806dd7a744d9600897cef40d47ca7c8ac5e926fbd63b76c0'
+          assert m["sourceCommit"]=='716713edaaaa7fd3f82c19927f3a3036ee63a881' and m["baseSource"]=='c9fa5595821d0b2ad39b869d3e44b400205d7803'
+          assert m["baseOverlaySha256"]=='bbf57cdd99c39fdd9abbf7f85e6e87a161599b17fc76ba26ac2a3c30605f8eec'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='51d79c3edc9b0d6198cbe8bcca756cd35f7ee8f4425854d7014f84d3d1bf7fd7'
+          assert [f["path"] for f in m["files"]]==['lib/uploadBrandSuggestionRank.ts', 'lib/uploadCatalog.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-upload-brand-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact short brand raw identity fence and fallback fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2030,7 +2052,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-category-label-empty-state.mjs scripts/test-category-diagnostic-ledger.mjs scripts/test-category-photo-search.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-exact-brand-name-lookup.mjs scripts/test-exact-short-brand-index.mjs scripts/test-exact-short-brand-capability.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2151,4 +2173,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/categoryLabelEmptyState.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/exactBrandNameLookup.ts"
