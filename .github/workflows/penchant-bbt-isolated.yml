@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Ninja multicooker exact related photos
+          - group: Chromium canonical Home Ninja kitchen funnel
             engine: chromium-container
             mode: app
-            suites: "ninjaMulticookerExactRelatedPhotos"
-          - group: WebKit Ninja pressure cooker exact related photos
+            suites: "reviewedHomeKitchenCanonicalPhotoFunnel"
+          - group: WebKit canonical Home Ninja kitchen funnel
             engine: webkit-container
             mode: app
-            suites: "webkitNinjaPressureCookerExactRelatedPhotos"
+            suites: "webkitReviewedHomeKitchenCanonicalPhotoFunnel"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -976,6 +976,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact Ninja related photo fixture files.")
           PYOVERLAY
+      - name: Verify exact canonical Home cooker funnel and malformed metadata retry fix
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ninja-canonical-home-funnel-retry')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='dc2968c28ffe5f5baf4b8ad6b25bbce6eef0db949f3a6fa8c06c5ed135a348fc'
+          assert m["sourceCommit"]=='1986392a29ef27d48ad9f99da321e980db0c9db7' and m["baseSource"]=='3f2f721d4ad7f30b97900d240a2766400b69ce7c'
+          assert m["baseOverlaySha256"]=='b0c1f42b33da2e64b9e68511cef530f3b7667a3d1a94560b9e4937b75495fb7b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='ad5b5591da5c49f6d69712e274a0f22fe450d4da1d110a34d41268336a7cb842'
+          assert [f["path"] for f in m["files"]]==['lib/canonicalCategoryFunnel.ts', 'scripts/fixtures/home-kitchen-category-facets.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-category-funnel.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-category-facets.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-home-kitchen-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact canonical Home Ninja funnel and malformed metadata retry files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1015,7 +1037,7 @@ jobs:
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
-          node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs
+          node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
           node scripts/sync-reviewed-electronics-barcode-starter.mjs --check

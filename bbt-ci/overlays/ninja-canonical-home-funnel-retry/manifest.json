@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "1986392a29ef27d48ad9f99da321e980db0c9db7",
+  "baseSource": "3f2f721d4ad7f30b97900d240a2766400b69ce7c",
+  "baseOverlaySha256": "b0c1f42b33da2e64b9e68511cef530f3b7667a3d1a94560b9e4937b75495fb7b",
+  "patchSha256": "ad5b5591da5c49f6d69712e274a0f22fe450d4da1d110a34d41268336a7cb842",
+  "files": [
+    {
+      "path": "lib/canonicalCategoryFunnel.ts",
+      "beforeSha256": "a3757d13999e9281c65baa96e28a6d6dce0a9ed508d1b459d8ae9d42b6ae6fb2",
+      "afterSha256": "1f62de70f7a609f95310954954751b446b48b75184fdde58b7e42093e651c14b"
+    },
+    {
+      "path": "scripts/fixtures/home-kitchen-category-facets.mjs",
+      "beforeSha256": "b997d7315e5d62d17a092fb4ae8301b87ff6e23ee66979f8249f485a23c92451",
+      "afterSha256": "caf51da524ecf34c7c253ed41c26817acf35860dada645fce25e8bc0c89354f9"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "45b0f898f04ff6ca386be0263daae4151aff449488e525628aeba93a7545ecd8",
+      "afterSha256": "bc0c6f966bc4cf191dce2cdf23c3f86d0f7a809d3149fec79212bf1d61c9a84a"
+    },
+    {
+      "path": "scripts/test-canonical-category-funnel.mjs",
+      "beforeSha256": "3a10367ec7c4ce82f3962a750502cbafc101a05c4508e6b8ca9d56109db7bb43",
+      "afterSha256": "2be5d70696be80bf22d3f8ddd95fd5bea515b023b1f1fac0c1943acd28a32583"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "901ec6af06c267457a9a78f9163da9645d50e5bcbbcf3e45eabdca9ebf9a1396",
+      "afterSha256": "c01f118af8b659bfeb2b7b730c717823b0e0a681471b0d4e002e198afd2efdbc"
+    },
+    {
+      "path": "scripts/test-owner-bound-category-facets.mjs",
+      "beforeSha256": "391b68fb59ad087c4854b862c5deb6b9ead2d897c1ce7222787661fdb01180bd",
+      "afterSha256": "0e977b7ee26a65c278d4b7a9741af0383f79752ed77b1f33aabcc302684977ae"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7fa5f0c0ff6bcd8d6c9e358c74e3c23d687fc1f69bbbaa70bcb4d1570c048be1",
+      "afterSha256": "bb03464f23b13d8ca8d72e802b0a14053b2bbef31789296667736015fc5648aa"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "675c0918a577b4ba1bd2ad41a1984a2915d7e0be26ded4878226144fdec8fcac",
+      "afterSha256": "8b9f8992423374b81a16b41632e5b0215945a162023c6bc3af52744a2bbe116f"
+    }
+  ]
+}
