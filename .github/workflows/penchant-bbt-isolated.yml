@@ -2518,6 +2518,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eighteen exact home gym parent catalog and creator files.")
           PYOVERLAY
+      - name: Verify exact home gym test-only known-maker flag correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/home-gym-maker-fixture-correction')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='cf224a49db44a5d0f36071f89c149c9107e0f6e08be05d722a4807c1733b6eca'
+          assert m["sourceCommit"]=='6fe134bdfe3806af1ff3c394aae6960048ec4a8a' and m["baseSource"]=='e37804c47f366e8987f692729cd958eeb9ce18a7'
+          assert m["baseOverlaySha256"]=='db6c1d66e8c4edd596c819a5b2642ba0e71686d5a248198fd5d94c59c046deed'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='6bea59efcde1b6ba7f249ccdcd6fa78408d1cb789632421427d214e01026a6f0'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified single exact test-only home gym known-maker flag correction.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
