@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium public root and held detail credentials
+          - group: Policy and exact cached asset pack
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Full local recognition to viewer collection lifetime
             engine: chromium-container
             mode: app
-            suites: "organizerCredentialRotationAcrossSurfaces detailPhotoGestureCredentialRotation"
-          - group: Chromium detail gesture gates
-            engine: chromium-container
-            mode: app
-            suites: "detailPhotoGesturesOn detailPhotoGesturesOff"
-          - group: Chromium history gestures on and off
-            engine: chromium-container
-            mode: app
-            suites: "historyCollectionGesturesOn historyCollectionGesturesOff"
-          - group: WebKit root tabs credential and foreground contacts
-            engine: webkit-container
-            mode: app
-            suites: "webkitCollectionCredentialRootTabs"
+            suites: "cumulativeRootClassicalCollectionLifetime"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -385,6 +377,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 3 exact bounded public contact pilot review files.")
+          PYOVERLAY
+      - name: Verify exact recognition creator-to-viewer collection lifetime fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/cumulative-creator-viewer-collection-lifetime')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8eac963567138ff2b128307b03b8aad518936360906665dd880635ffb5f1a41d'
+          assert m["sourceCommit"]=='6861b54da282a79581eea04690d661dfc4066131' and m["baseSource"]=='da688ff3dc3d68ce330148b3e59359a41471087c'
+          assert m["baseOverlaySha256"]=='ca283b72b53a39eb673d8bdbe8ab007a1766cc4d3012ab9b2d19e18e057c3fdb'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='0fb8035989181f805176da57d59dfc99b524b594dcba953ed4e9335963e60b63'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 3 exact recognition creator-to-viewer collection lifetime fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
