@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "6b3cf77fa970637438e76fdf69ad36ee12199746",
+  "baseSource": "4352d21ee843828fb8d731248ccd032caebcedc6",
+  "baseOverlaySha256": "1911e428c18a6444804714b2bceb091df6754241c4eddd4271509272edd30103",
+  "patchSha256": "c57298e8569edca914bcd859413ec5d66baee43bb26cba57d4b13346fa614abe",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f65baf85972f5dbb5e9195e2925d80945993ca28d5b81cec1fce789e5605b3aa",
+      "afterSha256": "1facd1d9377a3bb722f7ee4f1f185d61e8f4717359cfa81c5b7bf6edd25362d8"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a0e9921253e41d1391c8e4aa9206d007c3a8b94fd8fe7be7853a8a682cd5a719",
+      "afterSha256": "ebac611566a85d4bd716f63be81919fdf03c51244b36541b9d482400405b4a0f"
+    },
+    {
+      "path": "scripts/test-reviewed-skil-workshop-kits.mjs",
+      "beforeSha256": "2d45c9502d7a71d5f81086a6b68502cf4d10196cbf5fdf38235292d721f42f06",
+      "afterSha256": "b5005477b32da2b78e81462616de2c3da63a2d8efddeb79e97d6d7a455e8357f"
+    }
+  ]
+}
