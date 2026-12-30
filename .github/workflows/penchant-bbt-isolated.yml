@@ -22,18 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact private robot vacuum review gate policies
+          - group: Exact bounded photo receipt and scoped metadata policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium eufy exact optional source
+          - group: Chromium ambiguous previous owner receipt recovery
             engine: chromium
             mode: app
-            suites: "eufyRobotVacuumSourceCreatorViewer"
-          - group: WebKit Roborock exact optional source
+            suites: "studioAmbiguousOwnerReceiptRecovery"
+          - group: WebKit ambiguous previous caption receipt recovery
             engine: webkit-container
             mode: app
-            suites: "webkitRoborockRobotVacuumSourceCreatorViewer"
+            suites: "webkitStudioAmbiguousCaptionReceiptRecovery"
+          - group: Paired native bounded photo metadata and receipt maps
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1795,6 +1799,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact private robot vacuum review gate files.")
           PYOVERLAY
+      - name: Verify exact ambiguous photo metadata and earlier receipt boundary
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/photo-json-unambiguous')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c9bbfbcbbff427c7743a2668b1157c0b63ee18c70a83e1772ca01130ac9d90ff'
+          assert m["sourceCommit"]=='02e67780f32637c75dde89b650bff4a10166d107' and m["baseSource"]=='c7d624a7867a51ded12a40026c7081ea5c790a02'
+          assert m["baseOverlaySha256"]=='8b9648dc0ef59350dacbe78a71afe539ae32fac07e9f4004008e58a1f442c35a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='4738d3455b7de4fb719cde047ea1f5f19a9c5a2248b94bed61765a0dba02fa40'
+          assert [f["path"] for f in m["files"]]==['lib/boundedPhotoJsonResponse.ts', 'lib/ownerBoundPhotoReceipt.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/studio-publish-receipt-deadline.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-photo-read.mjs', 'scripts/test-owner-bound-photo-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified ten exact ambiguous and partial photo receipt refusal, creator recovery and private readiness files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1820,7 +1846,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-share-public-post.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1928,4 +1954,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/officialProductSource.ts" "app/(tabs)/upload.tsx" "app/[id].tsx"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/boundedPhotoJsonResponse.ts" "lib/ownerBoundPhotoRead.ts" "lib/ownerBoundPhotoReceipt.ts"
