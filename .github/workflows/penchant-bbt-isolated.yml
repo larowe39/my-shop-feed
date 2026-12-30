@@ -400,6 +400,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 3 exact recognition creator-to-viewer collection lifetime fixture files.")
           PYOVERLAY
+      - name: Verify exact recognized collection return origin fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/cumulative-recognized-collection-return')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5fbdb095dc3308f5824db2a317d13f30ff3adba299c272f1fcf9905fbc5b7935'
+          assert m["sourceCommit"]=='35891057a98c6b0da659405d0d39b24bc3e410c0' and m["baseSource"]=='6861b54da282a79581eea04690d661dfc4066131'
+          assert m["baseOverlaySha256"]=='0fb8035989181f805176da57d59dfc99b524b594dcba953ed4e9335963e60b63'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='7c73285d18a4f9d25fdeb96924273b8c5706a9e05771c5b6cd6d8c339fc25ddf'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact recognized collection return origin fixture.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
