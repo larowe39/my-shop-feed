@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "ae18ace1be0e0cbc4b2150e63b833920b058eb0f",
+  "baseSource": "b45fc7d767b58816e2a4674a677a8a1323834de7",
+  "baseOverlaySha256": "06d5038323e9c5378e051e3b26d9348b185dc1f2a0c16c8b100f0d92b5e850ae",
+  "patchSha256": "5bc20410535603cddad53f57a08f6c854da249adae90d53f729d8ca7be8379ba",
+  "files": [
+    {
+      "path": "docs/measured-creator-label-search.md",
+      "beforeSha256": null,
+      "afterSha256": "dd5ced2f18db41204b134e9ee2d73042ebd8800f0b0b527bc327d67b1f7ff8b1"
+    },
+    {
+      "path": "lib/categoryPhotoSearch.ts",
+      "beforeSha256": "bffdf1633c2bc2dcada92b8421ddded543efdf71f215697f27ba008da3efb3b4",
+      "afterSha256": "a9c049aa65e7b348fc444284d6129805d55306b2beb4b43c1d5fdff25d4c58f0"
+    },
+    {
+      "path": "lib/measuredBagName.ts",
+      "beforeSha256": null,
+      "afterSha256": "4aec9b3fde0d64667d4b1b025e39e04a8a349acfd0a57ac1c3c6336884f9180f"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "e7ecb561d50e16d4247043922db588c3ac37b20aa40fd93178af1db76a3434d0",
+      "afterSha256": "01582765c2d9f9ff94b38b5f6977c517fbe2f3368bd36a56eb03e0b6d4eac066"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "beforeSha256": "b272724966ba758753d37e2e0a0bb268b48969ddcb8cd9b3433f183f057dd080",
+      "afterSha256": "752e6a9f3c2bba3effe275bd30de520f9d2398ce78284d02bb3ce84231d0f2b5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "23f14eda3d0b559001a7600652d802cdf1efe363f3e809beece738820df357de",
+      "afterSha256": "33a8e3daa4d38b9166292b09ba3cd40f0f38825bb3c5bdd9152fffbcd4d95003"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "02f45a4836201ba3f18858ac9bccbd5be400144c48c77faf3b694aa689462de0",
+      "afterSha256": "7f2583f0d8df547ea8b5ee02c63371b123aa0a8de996537ea853f20402fdd24c"
+    },
+    {
+      "path": "scripts/test-measured-creator-label-search.mjs",
+      "beforeSha256": null,
+      "afterSha256": "8d9a13d6b22273264e07a4fcdc3f3771c3fb57b899bd85bacf5c327a0eeaaf28"
+    }
+  ]
+}

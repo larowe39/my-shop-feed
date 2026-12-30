@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium ranked measured bag typed suggestions
+          - group: Chromium measured public creator label search
             engine: chromium-container
             mode: app
-            suites: "duffelCapacityRankedCreatorViewer"
-          - group: WebKit legacy measured bag typed suggestions
+            suites: "measuredPublicLabelSearch"
+          - group: WebKit measured public creator label search
             engine: webkit-container
             mode: app
-            suites: "webkitDuffelCapacityLegacyCreatorViewer"
+            suites: "webkitMeasuredPublicLabelSearch"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1856,6 +1856,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact manual measured bag suggestions files.")
           PYOVERLAY
+      - name: Verify exact measured public creator label search
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/measured-creator-label-search')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='bacdb17b1bacee662f8a667774135024b378cbbb3f01f092b93d0c02d9cc2e3f'
+          assert m["sourceCommit"]=='ae18ace1be0e0cbc4b2150e63b833920b058eb0f' and m["baseSource"]=='b45fc7d767b58816e2a4674a677a8a1323834de7'
+          assert m["baseOverlaySha256"]=='06d5038323e9c5378e051e3b26d9348b185dc1f2a0c16c8b100f0d92b5e850ae'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='5bc20410535603cddad53f57a08f6c854da249adae90d53f729d8ca7be8379ba'
+          assert [f["path"] for f in m["files"]]==['docs/measured-creator-label-search.md', 'lib/categoryPhotoSearch.ts', 'lib/measuredBagName.ts', 'lib/searchRanking.ts', 'lib/uploadProductSuggestionRank.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-measured-creator-label-search.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact measured public creator label search files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1895,7 +1917,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-upload-capacity-bag-suggestions.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-reviewed-patagonia-duffel-catalog.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-measured-creator-label-search.mjs scripts/test-upload-capacity-bag-suggestions.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-category-photo-search.mjs scripts/test-creator-post-search.mjs scripts/test-brand-post-search.mjs scripts/test-collection-photo-search.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
