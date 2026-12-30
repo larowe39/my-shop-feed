@@ -22,19 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact bounded photo receipt and scoped metadata policies
+          - group: Exact ECOVACS and Dreame parents, references and review gates
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium ambiguous previous owner receipt recovery
+          - group: Chromium ECOVACS source on and Dreame off
             engine: chromium
             mode: app
-            suites: "studioAmbiguousOwnerReceiptRecovery"
-          - group: WebKit ambiguous previous caption receipt recovery
+            suites: "ecovacsRobotVacuumSourceCreatorViewer dreameTypedRobotVacuumCreatorViewer"
+          - group: Chromium Dreame source on and ECOVACS off
+            engine: chromium
+            mode: app
+            suites: "dreameRobotVacuumSourceCreatorViewer ecovacsTypedRobotVacuumCreatorViewer"
+          - group: WebKit ECOVACS source on and Dreame off
             engine: webkit-container
             mode: app
-            suites: "webkitStudioAmbiguousCaptionReceiptRecovery"
-          - group: Paired native bounded photo metadata and receipt maps
+            suites: "webkitEcovacsRobotVacuumSourceCreatorViewer webkitDreameTypedRobotVacuumCreatorViewer"
+          - group: WebKit Dreame source on and ECOVACS off
+            engine: webkit-container
+            mode: app
+            suites: "webkitDreameRobotVacuumSourceCreatorViewer webkitEcovacsTypedRobotVacuumCreatorViewer"
+          - group: Paired native ECOVACS and Dreame typed picker and funnel maps
             engine: none
             mode: native
             suites: ""
@@ -1821,6 +1829,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact ambiguous and partial photo receipt refusal, creator recovery and private readiness files.")
           PYOVERLAY
+      - name: Verify exact ECOVACS and Dreame parent and source boundaries
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ecovacs-dreame-robot-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='918bf20c9d03a79f7f72f645c9bf16ba5a9189076a73a0d8b26f0651e40c4178'
+          assert m["sourceCommit"]=='ec481829970a8441b62d061ebe51cb711ee3ef36' and m["baseSource"]=='02e67780f32637c75dde89b650bff4a10166d107'
+          assert m["baseOverlaySha256"]=='4738d3455b7de4fb719cde047ea1f5f19a9c5a2248b94bed61765a0dba02fa40'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==23 and sha(patch)==m["patchSha256"]=='a7ca6be41e5d9030ca77e9b5efc616da79e59e7a5dee43f285e0f67a18fe28f0'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/dreame.json', 'catalog-data/home/ecovacs.json', 'docs/robot-vacuum-typed-catalog.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-robot-vacuum-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twenty-three exact ECOVACS and Dreame typed parents, source, taxonomy and private gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1846,7 +1876,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-share-public-post.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-local-known-printed-brand.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs
+          EXPO_PUBLIC_PENCHANT_ROBOT_VACUUM_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1954,4 +1985,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/boundedPhotoJsonResponse.ts" "lib/ownerBoundPhotoRead.ts" "lib/ownerBoundPhotoReceipt.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/officialProductSource.ts" "lib/uploadCatalog.ts"

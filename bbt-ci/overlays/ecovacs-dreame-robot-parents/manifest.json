@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "ec481829970a8441b62d061ebe51cb711ee3ef36",
+  "baseSource": "02e67780f32637c75dde89b650bff4a10166d107",
+  "baseOverlaySha256": "4738d3455b7de4fb719cde047ea1f5f19a9c5a2248b94bed61765a0dba02fa40",
+  "patchSha256": "a7ca6be41e5d9030ca77e9b5efc616da79e59e7a5dee43f285e0f67a18fe28f0",
+  "files": [
+    {
+      "path": "catalog-data/home/dreame.json",
+      "beforeSha256": null,
+      "afterSha256": "bf8d9e2b6976d4947d1a562f2aff76e1b59cc9514212ef4d0cb16e77e782c507"
+    },
+    {
+      "path": "catalog-data/home/ecovacs.json",
+      "beforeSha256": null,
+      "afterSha256": "3e14d72363d05d7754c6b83595efe7d827f6523350a84686d9c5eb9914bea933"
+    },
+    {
+      "path": "docs/robot-vacuum-typed-catalog.md",
+      "beforeSha256": "fd3fd7d00d988e219ac533982175306134de36051b180cb65cf14b95b8f7665a",
+      "afterSha256": "fb04951b05c0c344635427d1d35bc9dbf132a513a40a987275480c7fd9a0452e"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "e426a28a0cab958bd6fec0f472dbf55896538e04288fca9e10ee6a52abac1619",
+      "afterSha256": "513a0a78e4c29eceaa7279469821a3d1aad2b78a5de122b3ea2d0a68a3a75b15"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "94326620726d78b40aee3b872333ab1590a0c2876bca22e93a98ae7dc9210013",
+      "afterSha256": "3e538189e60f15253024fb492cf2fb733fbec3fed729c67c9a5d15d687a1c354"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "989e41458f3a37bef5ce908517236d62ca9b00f3051bea2123324896929c30d2",
+      "afterSha256": "b8c2a1a8ee673d7b5ecb00e6994f0002f4ca5621d2ffcb7c8caf7347c1552db0"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "d3c64662ae471b1933d8656dfd8acf2abd30be2d0d8620989d9aaa065d9f9a51",
+      "afterSha256": "3ff20888d1424f73222b42c7ef50d30def38c69e1497234a5a1985862cf5a976"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "ea4969d28a1d7a9b50f19f5f56de59c3391ce983d203ae5c671bb46aacf48822",
+      "afterSha256": "2a99c9dcf7c26b09401cdc6a0e3b033dd3170400e7c7ae97956400571de656f3"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "22b423bf1ada7cefc323db83ffa3129e5eb4c3c8785c3fb5cd732834befd7db0",
+      "afterSha256": "57856c0d5bf275687ec9a70553b85cdd0aba6dbede16d386f2f21fe767d167f0"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "57eb2dc4674caa501083bd2dc1c7f9a5d8294f3878d1d96ffde91e6bb5f7bd5d",
+      "afterSha256": "5f42ba01fc000addbbe83a9b2c632a0adeae88f028cb0a484ee600c4d795203e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "441e01a2bea0bfdc37a1e39a3fcc7111dbecf81afb51cf1d795d4bc27868bc74",
+      "afterSha256": "fa9642c1710426e674e94f48c8567621029b2d16e87e1f908fcb391bb0a73b8f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f39508482fd6c7b97e3be69a044b076b560f0f5de2bdd7d96a4c1adf5af987d9",
+      "afterSha256": "5d89662519df465906abffbd7320dfeb16e27f5c7415154ce2bbffbb2be498ed"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "da44f4c425ba35411d9b9f2edc64b0bb6226fea98db51a9a26f7b0c3de0e052a",
+      "afterSha256": "f52681cadebebd307c18afc6ac59252f41d19db9c9d288fc42887f7dc9421f24"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "295818e25d82147b89fd5b67c7b584fddd323f550000dbda3476f3f819d5b65a",
+      "afterSha256": "d679d5550bd3bb034439eeb1d10c8249798042810a6c72b7b332b1d7eb3d3577"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "664457e96e7a0b1a0db077f12c7ad27057a59ad999d86d8c668cbaf1aed98018",
+      "afterSha256": "378392c7039e1bb2278fd58343898ce591c90157eec3f318a0ec48e75292aadc"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "76867ed0f001e9fb62a2468a5d2e0ffa8bbe819ce1c965233ffd5e3594912588",
+      "afterSha256": "0b8efdd1cbf62502df8dc69d024657ff017e913ba7c3192b2b14555b756d86e2"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "2dfa73750fbbb4ed83ca40fc0b77fee625fb43f8f3afa6a8f874921e9390ce5e",
+      "afterSha256": "af19ce4e93c9b46eb9b56157702de8b7e6c555b00e8c7072184ddf40a160dc41"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4b3a5e3bbfaba2cb960119fbb53a60f80c2d156febf6ff2e6fb457c579dcbae3",
+      "afterSha256": "466116226f99fd6f4e8d1b586c6e7e484d6105b9c10d69838dd7fb084d388f9a"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "462aa9015df5145c8e2f87b9f813f7dc9f5fd7ba1bc1606422241d9bb8bfb6e7",
+      "afterSha256": "38a29859f84bdefd72d9058d3e53d0b5c4cb3917d05834a9670625e586ffa9e5"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "9141baa46d8e5eb3e0b9ed03f12ebeeda2bfa4fb0a6b533ce06627aa51c9d82b",
+      "afterSha256": "db73990ab9a9e56e61c542a5a34451006af38efecfa7156ac1bf560ca1749116"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "be62ce0f192090f2bcf3ea85774776b6a493eb34ad62daffc05d3686622739cb",
+      "afterSha256": "35b8ab778a41c61e1507be8af36b2c5c5de0a2094b89cdf12ddb91e00d9b42fe"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "1562644d726d38d04e40642d5af551bc5d11635ce56f1f903108b339a5e2fb57",
+      "afterSha256": "84a627af24a3d6bebef8e183ece10200b06b0433b367f1e1dfb874fc94fa8c4c"
+    },
+    {
+      "path": "scripts/test-reviewed-robot-vacuum-parents.mjs",
+      "beforeSha256": "217374973535b6b79ea1b5ec7ceb471e21b44ec4deb71539180ebf188cd19470",
+      "afterSha256": "919796697787edbe853b8e6c1ac242807c7114b3fc837ce983909a5cf042519b"
+    }
+  ]
+}
