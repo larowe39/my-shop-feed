@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium guarded local draft discard and publish recovery
+          - group: Chromium retired unlock and recovered draft
             engine: chromium-container
             mode: app
-            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact keyboardStudioRecoveryJourney"
-          - group: WebKit guarded local draft discard and receipt recovery
+            suites: "studioReceiptRetiredReviewContact"
+          - group: WebKit retired unlock and recovered draft
             engine: webkit-container
             mode: app
-            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
-          - group: Chromium guarded touch recovery
-            engine: chromium-container
-            mode: app
-            suites: "touchStudioKeepDraftAfterUnconfirmedPublish touchStudioFreshDraftAfterReceipt"
-          - group: Exact Studio draft review paired native JS exports
-            engine: webkit-container
-            mode: native
-            suites: ""
-          - group: Studio draft review contact policies
+            suites: "webkitStudioReceiptRetiredReviewContact"
+          - group: Private Studio recovery rollout gate
             engine: none
             mode: policy
             suites: ""
@@ -2953,6 +2945,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact deliberate Studio draft review intent source and policy files.")
+          PYOVERLAY
+      - name: Verify exact isolated held recovery review fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-retired-recovery-confirmations')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='ca1258ffd367e39c30f37a833cae7bf0c811ff22bc2267541aadd9de14e3884d'
+          assert m["sourceCommit"]=='818490b3c1900fd8da1f60e3dd81c5036dea70bc' and m["sourceTree"]=='6b26401cf9368ca3d82e63e40009a752bbf7094f' and m["baseSource"]=='517eea75624d91150b82a6ef18aa5f2ff475c62c'
+          assert m["baseOverlaySha256"]=='efe33a72515a9f3a24958a62beac2f36ba42bcc46386b002e27ac35707e5d4b0'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='cbf50695a7e9657f9c3870681e1a2de5c9703a4f3e3b2118a85db9be0a38c6fe'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/studio-publish-receipt-deadline.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-studio-review-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact synthetic held recovery review fixture and policy files; no app runtime changes.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
