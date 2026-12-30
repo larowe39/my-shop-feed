@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "c27a5b3c6419f3d5963895683dcf0679f3663284",
+  "baseSource": "4f1aea5926ab4f2e77fe74fc3e8dc7e6b42518a0",
+  "baseOverlaySha256": "2686963fee171085384ed5e1e837f9cefab1f9bc547847edf3a09c3c53b08401",
+  "patchSha256": "d879c27036ac9927c018b70e84db22f4f58581b88fad8da7ad23922eeb2360ea",
+  "files": [
+    {
+      "path": "lib/discoveryPageNicheMix.ts",
+      "beforeSha256": "3bc2cc8cd52fbcbda0678944b648511449308495c5ba050a5c8b02080d2e7acd",
+      "afterSha256": "8e1d2e7da06d4ee69e0cdea8df43159c7313ba4877e6f1a52dcec8b9ea2d65db"
+    },
+    {
+      "path": "lib/feedRanking.ts",
+      "beforeSha256": "91ddb60bf1e7f206e286ddb6bc6b8943ff38fc3a26f96e0f9e8d192377c2806c",
+      "afterSha256": "864b547986566c94bbc199358fa1aa5e912a4fbcedd7bbfd59c8783d09c718ea"
+    },
+    {
+      "path": "scripts/test-discovery-page-niche-mix.mjs",
+      "beforeSha256": "915761fd99f3b776b772502a77864a2b37e27475b6c1028790d8e5eb36f19463",
+      "afterSha256": "a8cf62a58a7a76b958a530515bd09268ffb852da5590be765b497da3994d4fee"
+    },
+    {
+      "path": "scripts/test-fallback-canonical-affinity.mjs",
+      "beforeSha256": "692b120e7e1e3a3ff7f0fc31086f55a2dea5221207adbb87b13c78a7a94aef8c",
+      "afterSha256": "352c2e7507a848398bf290279b28ec7fdc71215c12a3c79f94815ab0c165da16"
+    },
+    {
+      "path": "scripts/test-fallback-discovery-niches.mjs",
+      "beforeSha256": "1f2c6f664037ffbc6d75a784f23c7d2bb441735d8b907964b42df161b8fe020e",
+      "afterSha256": "fee87db5142a94ee14633ccf9fd1512133797e26438566146aaf731dee9c9478"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4c840edf7a1664a779c4dca4d386449bfef18358931e614778dfbe1d1e3ef55a",
+      "afterSha256": "5750283797ab3368365d7695355f33caf9e7111ceaa1c4224bbd899c52aaf2b0"
+    }
+  ]
+}

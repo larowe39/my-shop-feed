@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium older exact public label receipt
+          - group: Chromium exact curated photo discovery
             engine: chromium-container
             mode: app
-            suites: "olderProductLabelSearch"
-          - group: WebKit older exact public label receipt
+            suites: "fallbackDiscoveryNiches pagedNicheApprovalFenceOn pagedDiscoverApprovalNicheOn fallbackCanonicalAffinity"
+          - group: WebKit exact curated photo discovery
             engine: webkit-container
             mode: app
-            suites: "webkitOlderProductLabelSearch"
+            suites: "webkitPersistedDiscoveryNiches webkitPagedNicheApprovalFenceOn webkitPagedDiscoverApprovalNicheOff webkitFallbackCanonicalAffinity"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1262,6 +1262,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact older public label locator fence files.")
           PYOVERLAY
+      - name: Verify exact curated photo approval and affinity
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/exact-curated-photo-approval')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='58496af17bcdee814e42927ca8ae6203af6e8167876742512ab9264468591027'
+          assert m["sourceCommit"]=='c27a5b3c6419f3d5963895683dcf0679f3663284' and m["baseSource"]=='4f1aea5926ab4f2e77fe74fc3e8dc7e6b42518a0'
+          assert m["baseOverlaySha256"]=='2686963fee171085384ed5e1e837f9cefab1f9bc547847edf3a09c3c53b08401'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='d879c27036ac9927c018b70e84db22f4f58581b88fad8da7ad23922eeb2360ea'
+          assert [f["path"] for f in m["files"]]==['lib/discoveryPageNicheMix.ts', 'lib/feedRanking.ts', 'scripts/test-discovery-page-niche-mix.mjs', 'scripts/test-fallback-canonical-affinity.mjs', 'scripts/test-fallback-discovery-niches.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact curated photo approval and affinity files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1299,6 +1321,7 @@ jobs:
           node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --test scripts/test-older-public-photo-label-hydration.mjs
+          node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
           node --test scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
