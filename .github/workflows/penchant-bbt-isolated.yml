@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium measured public creator label search
+          - group: Chromium legacy measured private collection search
             engine: chromium-container
             mode: app
-            suites: "measuredPublicLabelSearch"
-          - group: WebKit measured public creator label search
+            suites: "measuredPrivateCollectionTerms"
+          - group: WebKit legacy measured private collection search
             engine: webkit-container
             mode: app
-            suites: "webkitMeasuredPublicLabelSearch"
+            suites: "webkitMeasuredPrivateCollectionTerms"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1877,6 +1877,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact measured public creator label search files.")
+          PYOVERLAY
+      - name: Verify exact legacy measured collection labels
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/legacy-measured-collection-search')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5af3ec6095341cb3c58ce9cf8c6100e876dfdae40264bd70750cd693d1f9c280'
+          assert m["sourceCommit"]=='4ee4535f76977c170eb842742a0b2dcc7d2e1874' and m["baseSource"]=='ae18ace1be0e0cbc4b2150e63b833920b058eb0f'
+          assert m["baseOverlaySha256"]=='5bc20410535603cddad53f57a08f6c854da249adae90d53f729d8ca7be8379ba'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='b25c95863bfcdc938269866b3328c3f663d35c0a3bad739474425b286fec4985'
+          assert [f["path"] for f in m["files"]]==['docs/measured-creator-label-search.md', 'lib/measuredBagName.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-measured-creator-label-search.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact legacy measured collection labels files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
