@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "3217718591dbc28c18de167b991ec8d5310689f4",
+  "baseSource": "6cfb3f3226b1f1f39e964155495ebe63d8b8620a",
+  "baseOverlaySha256": "6085e8c88cdb695dfda75f005bb9ee4e3d8a350620d8548c0c1e8621eafe134c",
+  "patchSha256": "996e80e7ab9abd6237cb611f7cfb5ee34e9ff1837a732cb1afd1aba74ac7f9f5",
+  "files": [
+    {
+      "path": "docs/iphone-local-vision-label.md",
+      "beforeSha256": "e12320ffd48bcdb951e5b3e131aab76be4a7d4188b61133c8606bc03592847a5",
+      "afterSha256": "f1a053befaff43ca45f3ab7c1c12337cf17af16a50d768187db81194c923c1c7"
+    },
+    {
+      "path": "docs/local-label-reader-diagnosis.md",
+      "beforeSha256": "2d999213f172a7df3e1b8521c0ffc66f992ffadffa60871ddb68c263ddef0c56",
+      "afterSha256": "e08d500b0f9924bd5bb84023780456125133aa979c840ba6bdd38454c8287b8e"
+    },
+    {
+      "path": "scripts/test-browser-crowded-worker-overflow.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b75a9f0f72ced3886501f42f758d514889225097f53c4bec4b5cb12c864cda0e"
+    }
+  ]
+}
