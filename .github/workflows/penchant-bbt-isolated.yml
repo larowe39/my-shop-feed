@@ -2274,6 +2274,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact exact measured gallery and collection scope files.")
           PYOVERLAY
+      - name: Verify exact measured galleries in-app navigation fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/measured-gallery-navigation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8b558f5b26db3bbc99c9d6e4255cccc190573a6a25d404639bbf574ed29ffb3c'
+          assert m["sourceCommit"]=='66396213ab0e9ba0a279e7008a559cb297ccb12f' and m["baseSource"]=='c88c79269ba9e416e72a2440b12a6d20dcc5af3d'
+          assert m["baseOverlaySha256"]=='4b6a319bce6a54a3a53ac963cfd9268a2a21291bc6208170f9b060ee1d17b788'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='6cc34e17b080f9e286010de7a98deea46dba2d4ddf994cb531b0537a9148a583'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact measured galleries in-app navigation fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
