@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc",
+  "baseSource": "6c3d9b678f03cff44ef94be6c3e33af5c03671e2",
+  "baseOverlaySha256": "fc13d1f02008dc6a42dc28d0a0f0e12ba89ad457d8971e60bc9293db1b427f13",
+  "patchSha256": "0615284dc2a5e11aa97b48055b860bae76226f52e11a1185f9cec3a6307b1c16",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "3ea154f7ac0ffa9f5b7bed04651839584a43ecd88b112cf5044475a1750fc52f",
+      "afterSha256": "7b9d3f7e2e28d04800e3b6bd5af600fde540a21cce5685f0486b92573fb2dc64"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "f3ad9d60b57d875f8da991f2c6bf48f9ba07dbcd2852ea9cf2f4774761742c6a",
+      "afterSha256": "dcb16581be5a92db122a2d79023ce2ab859eb06bc79170b96fe953ce684f9657"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "6e45e7fd53f409a89432e40cc8d3a2eeee450bdaa5939f0888d4ed0da587e573",
+      "afterSha256": "1dc8f3f69526ef6574cc7d83d92dd795110a3854267300cbe4db2a4ee192fb34"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f75d3a52f16a18ae7f2e50d8b3f6a508e5ab1600ceaa9d6833286b792331b607",
+      "afterSha256": "b9201e43eb3a6a4fe35a6b380b4cc37e52cc9948bbd7e4433aafe5295bde2f50"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "a6a58de275cb753876ac20d3906402550a3a9f7a5b747ee030102834f8efa5f1",
+      "afterSha256": "181f446f1ff8855a48b8c14e133b121801653c72981d481aa604a3bd3e1fa9f4"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "4ef35eb52a1ffa593faa96fc7bc5372d3a44c3998d9777b29c58e6841a931ec0",
+      "afterSha256": "a6214af6c776743eeef06e1c8f944c871d7362be9c9990555b9d712555cf578a"
+    }
+  ]
+}

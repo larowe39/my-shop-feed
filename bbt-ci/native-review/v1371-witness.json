@@ -1,0 +1,96 @@
+{
+  "sourceCommit": "2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc",
+  "sourceTree": "fdc079e0f4b68c30a89115af80ad420acbe3975f",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "f0250fb8fdf184fb2dc06463af37ac3df02068d4524bcb92d0181f4dd4089433"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "sha256": "2a864f52aa5a02728c59695a9c3ef635edc23c0a0811383d732fdf5adbe5294f"
+    },
+    {
+      "path": "lib/reviewedFashionSourceToken.ts",
+      "sha256": "65da1efe27f9c15d13fa30217f526ad81d0ce1a97dd9e0bb8ea6bcf8250a917a"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.ts",
+      "sha256": "cf23834b4e8d7faea4c365e9a1eb9cb52dd1c37ef236ef5427aea1675b0f22ba"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "66f43997a06daad1e23a16c7221d1fa4b28c323c4e4cb1f146c7e944425203cd"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    },
+    {
+      "path": "lib/storeLink.ts",
+      "sha256": "8dd264fb83c79e37429e7a160a0159ebfecc9b28a077895422802c9420b95c70"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "sha256": "a50d4b34146802cba3068ac25173928d69f9aaa5fa9317307aaa1d95c2477647"
+    },
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "sha256": "e04ebe7a16430ae3a0cc3dc08d34ccd779f64d5e87295480cccdc31362d9b391"
+    },
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "sha256": "50909b34d37f0bbd70591e4ea3ae4b3b1941f42432236db8a03b51c0d64035f8"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "sha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "sha256": "1a1cb01368dd3e2d5eff5eb938814fa1ffab78b509ab16d0a433587fbaa6e59c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "sha256": "ee8c6908c145e652ad4aa73f71f54dee4321ab08d65c002acc7f07fb5f74b21b"
+    },
+    {
+      "path": "lib/reviewedFashionSourceTokens.json",
+      "sha256": "c72d866b524d9a9d971c616c71469c7e7f1d33b4a156aee49fe54bbd8c696356"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "sha256": "15141bcd54a74efcae6b938e7157057a3067587f6c12794dcaaa03a539d2dba1"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "sha256": "2f0c2da1d7c9dee1a36fd4869c4b5bbe177c94bc23ed40aa1d52567d379bc50b"
+    },
+    {
+      "path": "catalog-data/electronics/zz-batch-2/shure.json",
+      "sha256": "18a269b4699c5eb8b9b2d53f10d7140b6d4a12097aa477115553638e467a79c5"
+    }
+  ]
+}

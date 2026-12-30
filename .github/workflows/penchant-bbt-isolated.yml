@@ -26,14 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact Shure microphone creator-viewer
+          - group: Paired native exact private manufacturer page and microphone source
             engine: chromium-container
-            mode: app
-            suites: "shureMicrophoneCreatorViewer"
-          - group: WebKit exact Shure microphone creator-viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitShureMicrophoneCreatorViewer"
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2516,6 +2512,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact reviewed Shure microphone parents and exact audio taxonomy files.")
           PYOVERLAY
+      - name: Verify exact native manufacturer page receipt fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/native-manufacturer-page-picker-fixture')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f7f1dd015554a85e3fd006210794c3e9fb47dc2c5ad782dd992583f2fea36733'
+          assert m["sourceCommit"]=='2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc' and m["baseSource"]=='6c3d9b678f03cff44ef94be6c3e33af5c03671e2'
+          assert m["baseOverlaySha256"]=='fc13d1f02008dc6a42dc28d0a0f0e12ba89ad457d8971e60bc9293db1b427f13'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='0615284dc2a5e11aa97b48055b860bae76226f52e11a1185f9cec3a6307b1c16'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact native manufacturer page receipt fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2553,6 +2571,7 @@ jobs:
           node --test scripts/test-feedback-ledger.mjs scripts/test-ledger-network-deadline.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
           node --test scripts/test-assess-private-pilot-evidence.mjs
+          node --test scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs
           node --test scripts/test-reviewed-craftsman-workshop-parents.mjs scripts/test-craftsman-optional-source.mjs
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
@@ -2648,6 +2667,21 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
+      - name: Verify exact native manufacturer page and microphone source-input witness
+        if: matrix.mode == 'native'
+        run: |
+          python3 - <<'PYNATIVE'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/native-review/v1371-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=='a9cfc85435ebf4a162632f30bc272bedbafa0a7f07ab49ee9ead2152fcac8f4f'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='2ac6cbfc80835d7f429fa7bfd72fa5808cede8dc' and m['sourceTree']=='fdc079e0f4b68c30a89115af80ad420acbe3975f'
+          assert len(m['explicitNativeSources'])==14 and len(m['exactDataInputs'])==8
+          for f in m['explicitNativeSources']+m['exactDataInputs']:
+            file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
+          print("Verified 14 exact native manufacturer-page and microphone source fingerprints and 8 exact local data inputs before export.")
+          PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
         timeout-minutes: 12
@@ -2663,7 +2697,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --native-collection-drag-fixture components/SavedListControls.tsx components/CollectionNativeDrag.tsx lib/nativeCollectionDrag.ts lib/collectionFocusPresentation.ts components/CollectionWebDrag.tsx lib/collectionDragEdgeScroll.ts lib/privateCollectionDrop.ts
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
