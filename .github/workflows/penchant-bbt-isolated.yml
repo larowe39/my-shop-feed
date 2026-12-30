@@ -206,6 +206,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 1 exact History gesture fixture dispatch files.")
           PYOVERLAY
+      - name: Verify exact History stable return control
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/history-stable-return')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f855ca520b0f3e1bba0cc55de4993070ee73e31f34d61f2b0b39fb8ed69148db'
+          assert m["sourceCommit"]=='50103e492741ec658a1b4194482ed28f4ac247b9' and m["baseSource"]=='11696d45620d4cf3ca211ab0c580d6ec4b490c4f'
+          assert m["baseOverlaySha256"]=='02ac0f760c58e26ded424c9116ea594a862051d32a99aa70a7f64dcfa909df69'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='fe75d290e8134dd8b9172cb4465fb077ce505ea2584c9c43e382d3c5c378fe74'
+          assert [f["path"] for f in m["files"]]==['app/recently-viewed.tsx', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 2 exact History stable return control files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
