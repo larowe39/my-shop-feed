@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "7dbe0d3b15262cd695223d7fc17bf4a3f1e86c53",
+  "baseSource": "0613b370ff2a6b4ddbf03fc59acc258ed28c945c",
+  "baseOverlaySha256": "69e964eabce85940f6d2c031d47620296d48f684746367b352f221c0e2f95480",
+  "patchSha256": "31bec0534a13176abb3f6e07698708375d6e25d8581f16e795eeb25adaa555c1",
+  "files": [
+    {
+      "path": "catalog-data/electronics/logitech.json",
+      "beforeSha256": "9648d2b353e4a4909d29499aae8df97ac3c22959bc52b3227544be58ff81f1b7",
+      "afterSha256": "6a3b1b5dbb04442caac195b581f063734a1ca84ed0bfe27f3a795060bb6273c9"
+    },
+    {
+      "path": "docs/catalog-logitech-business-typed-and-barcode-review.md",
+      "beforeSha256": null,
+      "afterSha256": "0be3faccf333310274e50be0017828e31d8a5256b6bd31d684d3359f093c3c70"
+    },
+    {
+      "path": "lib/reviewedElectronicsPackageRoster.json",
+      "beforeSha256": "72685ae277f467c7ff638dc6b0b74bdd77bd882a61fb243bb47d9c5744cf8638",
+      "afterSha256": "03ed3bb37805908e898081c2349920a1272b6081ce294fccff89dc9a8a6a02db"
+    },
+    {
+      "path": "lib/reviewedLocalElectronicsBarcode.ts",
+      "beforeSha256": "5f08685117b88847bba769d51a8b9bfb100c63847953523a27295535cba64908",
+      "afterSha256": "4b91b1ca6eb4f6ffc46bd8b176a6f128ba0a3d94cb6aab722f5308dbe0369f96"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "db22a115a9e877362b8b753b9208603b3745e7da9e39520ba437f91b3370fb47",
+      "afterSha256": "32ceccd3cb30121eb61e1c9678d493ceb86bc9b2f1daace77dc7b022b6a45729"
+    },
+    {
+      "path": "lib/uploadReviewedElectronicsBarcodeCatalog.json",
+      "beforeSha256": "55b549bb6d520af17bafba4930e849d5919eef6dd23442f7def27b31e6e67faf",
+      "afterSha256": "20201d3dd7c453784a9104abbbcf763ba45b160000856857690932db7e8ecc3c"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "a2dc241189a0ca77aef3873e11ae79fcfa078524f6339dc60e38173700c6f521",
+      "afterSha256": "968d624501a5c6453b8d1d5c07539ef1015f6131ae71808992ca9a685221a7c2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "307dd46d11c1cf07f9bd3354b02bd60476fa0efb2e2348b433fd66a75abf25c6",
+      "afterSha256": "3ee03ca736b7fc60047dee53b5c3d34731e48449137015095e00bc93702fc4ca"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-electronics-barcode.mjs",
+      "beforeSha256": "af1218cdaa7cd7d56bb726b16f14853d596315a87de2e139845b77575912cb93",
+      "afterSha256": "54674346d10dd9d740cbccf50e819dee89e8c1484c33f4e0176cb3b6d82b8fd7"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "52891942d3747651491d305056b91217a70e2d85e0fa3d98de99ae55635bf74f",
+      "afterSha256": "159d82331d9a4018e808162d4052bac99a6742970f942fb96f7678dbaea3ecd7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b9e5793a7551b77353f06073659acd82dddce9b947954e04e45ddbdfb172e435",
+      "afterSha256": "27d16bb3a21c018e07fa5fd9c7670c87a43ccebfab8470f340c21c5b4adb8886"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "d494fd8054c3a2df789e196b4d2fc24e94dd49535a668a35710d0e41c3cb3b0c",
+      "afterSha256": "d2e5b91b2dc0d9b1cea41dc2ac234ea559fff66abde324082e1e98dab46f1392"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "bf0ecba2346292e23efb24b6995a3f3c5b1ffa236990be57519e840c01b870d1",
+      "afterSha256": "83599268308aa3bbd9cae23980f70d9acb769d37fa3c875c9f57087149960978"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-full-code-readiness.sql",
+      "beforeSha256": "671c2dae22b30c73149c312cf3e78d4f06ea84ffa396859d5dbcc5fa66cfc02e",
+      "afterSha256": "5ce69e57efdf8d93e042108e814072f25a75b64489134715f623ed9442253b17"
+    },
+    {
+      "path": "scripts/sync-reviewed-electronics-barcode-starter.mjs",
+      "beforeSha256": "dad787cd51109d1496409dbe58650782c71a2d5de8ad897f1844951ae03b6d25",
+      "afterSha256": "b2393247ff71d263d0471f062a6a6cc0b0eb34c39c3901304e4bbe5ccd745068"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "ac4d5e270f435a85df1adc69e36acba5f3627048d57b17c75df7603dd26fe25c",
+      "afterSha256": "13ba109d9d9fdc1a78ce7b331eeaf9e5b037e1177b9d23211dd85ba8de78af30"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "5b8c02aa2be800195087dc3ffefec309cb20dde8ffff13f0325d8217e55e1410",
+      "afterSha256": "e7bd300bb5346c75a6460e9b116bfe9f415a5fb0357b85cb7333ccb20cfcc480"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "e48dffc7cbc310ae806e65a832906e249848cf114ab0830f14dbfe56b70edd7b",
+      "afterSha256": "2dec22a76f17fe7230b6a8d935a9e8b0f2900d77a0b309b36ed181d6c3c05962"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "6ca9c8e2c5fcdfaa506a242e876a1b78806a89995ad02fdf11494f44c0fe9569",
+      "afterSha256": "033aef740b045eb57d87344ff9a75fa4d295d9740fc079dd2a8ab9d25d743cb6"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "15ead184a09654e3685c417206887d79a22a3b44d22d6fdca7c027483384448d",
+      "afterSha256": "97b7039d7010fbe0cdc9d2c4031807e2134d72f8320263e08603959560308ad4"
+    },
+    {
+      "path": "scripts/test-reviewed-full-code-readiness.mjs",
+      "beforeSha256": "574c8dec30684d73dc6b7ad2bc51d9e9914e2cb2f545045153751e5d302ad1f8",
+      "afterSha256": "df07240abd90baeb972c6c7bbc3e166304b9e751e40202f9c7495295e4f37b12"
+    },
+    {
+      "path": "scripts/test-reviewed-local-electronics-barcode.mjs",
+      "beforeSha256": "0c8890eccff88f95e3442d7b679c7698827e9d7ef04572c2e721d43133c65736",
+      "afterSha256": "ba1cbb0af0d3d5550e4cb1a20c0e0a44244f06047a530cc071025d49a362a057"
+    },
+    {
+      "path": "scripts/test-reviewed-logitech-business-barcode.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7dc0d63906f92e0a75060585d2eab1f01044d09fa264930b0ece8358c3d4d673"
+    }
+  ]
+}

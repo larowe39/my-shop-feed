@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Oral Care exact related and category-off
+          - group: Chromium maximal caption and business barcode photo on/off
             engine: chromium-container
             mode: app
-            suites: "oralCareExactRelatedPhotos oralCareExactRelatedNoCategory"
-          - group: WebKit Oral Care exact related
+            suites: "studioCaptionLongestExactIdentity realWebReviewedLogitechBusinessPackages realWebReviewedLogitechBusinessPackagesOff"
+          - group: WebKit maximal caption and business typed barcode
             engine: webkit-container
             mode: app
-            suites: "webkitOralCareExactRelatedPhotos"
+            suites: "webkitStudioCaptionLongestExactIdentity webkitTypedLogitechBusinessPackages"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -646,6 +646,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 5 exact maximal caption model identity files.")
           PYOVERLAY
+      - name: Verify exact Logitech Business manufacturer barcode package identity
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/logitech-business-code-cohort')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='1d6246959b08d3b482739c2f90011fc553bfbfb2153b051c8bb964fa27a0591c'
+          assert m["sourceCommit"]=='7dbe0d3b15262cd695223d7fc17bf4a3f1e86c53' and m["baseSource"]=='0613b370ff2a6b4ddbf03fc59acc258ed28c945c'
+          assert m["baseOverlaySha256"]=='69e964eabce85940f6d2c031d47620296d48f684746367b352f221c0e2f95480'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==23 and sha(patch)==m["patchSha256"]=='31bec0534a13176abb3f6e07698708375d6e25d8581f16e795eeb25adaa555c1'
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/logitech.json', 'docs/catalog-logitech-business-typed-and-barcode-review.md', 'lib/reviewedElectronicsPackageRoster.json', 'lib/reviewedLocalElectronicsBarcode.ts', 'lib/uploadCatalogProducts.json', 'lib/uploadReviewedElectronicsBarcodeCatalog.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/fixtures/web-local-reviewed-electronics-barcode.mjs', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-full-code-readiness.sql', 'scripts/sync-reviewed-electronics-barcode-starter.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-full-code-readiness.mjs', 'scripts/test-reviewed-local-electronics-barcode.mjs', 'scripts/test-reviewed-logitech-business-barcode.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 23 exact Logitech Business catalog, layout, code receipts and photo fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -685,6 +707,9 @@ jobs:
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
+          node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
+          node scripts/sync-reviewed-electronics-barcode-starter.mjs --check
+          node scripts/build-reviewed-full-code-readiness.mjs --check
           node --test scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-related-photo-wall.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
