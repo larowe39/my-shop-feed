@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "b94b03d225f9d20a988fd6f51c8e4b12820a1071",
+  "baseSource": "6fe134bdfe3806af1ff3c394aae6960048ec4a8a",
+  "baseOverlaySha256": "6bea59efcde1b6ba7f249ccdcd6fa78408d1cb789632421427d214e01026a6f0",
+  "patchSha256": "2f96abaaefaa38c8da96392361f2528b58b3975a1892a71d6d5d541cf7668f26",
+  "files": [
+    {
+      "path": "docs/catalog-titan-bells-home-gym-parent-review.md",
+      "beforeSha256": "7bcce774b401baf742bfc778d12d437191efe51e97b979e4e1637cf89053ca1f",
+      "afterSha256": "fed96f7e63c00201496c8804dc4ef02b8efc7e648d38c5b35694e079eed24d7e"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "cfd71b9c2778970aaaa8eddba92811f74e7b26aa605b04ffb05e141766171844",
+      "afterSha256": "23ba5403d4525d8475906193c49c7c0474f35fe50c3a50e9f6d40059472021ae"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "83d1a62428c0e626290f6f3381b7f9bc2fb630cc259ea6fd76f08e54dd51efa0",
+      "afterSha256": "5e3cb3c0dae14262a3c0a130b7a34262770ee74da818bffdaf188f62a8d6d5b8"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "af61c2bc6f3e8d0f47d4983afff09648b7b006ab6cef44486fdd641458764dd2",
+      "afterSha256": "404c8a123aab28f31054bb38ca07805309df56e5c981650da8ec3f0dd66774ec"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4aac245a8ecb2838abe76057e9caf0c86ce5abc4b7329f3a21bed103acc233a6",
+      "afterSha256": "35c205953b11790b25339ace7a13f4a6086143f972157cb837f40c345bbe0c9c"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "b41422a739e3b3f9a03e755d91530917c5acfcc65e70c2d84b8e29719df5bc9b",
+      "afterSha256": "874f6ad94d2cfd68af36952c2941f9828e6b8875b9255f589c80d943c495769b"
+    },
+    {
+      "path": "scripts/test-home-gym-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bb345e5c239b0c8ac5883dfbb71437d735bc1b90d24bfac0915ef9864f839c47"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2ca077df32406a0ede733f6aa0e42d7dd801e42a69485307d37e113f9ac28bde",
+      "afterSha256": "011494f687d2ff8d974c8a06abe441aa663e03e2d7f0bec8fb174ee38f5b4d49"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "f7ed62f228f0aa464b96ef4ecaab69fa95ea353190932cf0033bc8e218a0ff3c",
+      "afterSha256": "966a2295cb2eca64a5cf4cecb584c59ef3f336a937caad037d6d3ba24f947166"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "72d44bccbf6183b15566a4bc5c8e7af3d669b5c9db751891616b48bd7364f52e",
+      "afterSha256": "c581aad9df924ddf18b303eb0382f2261f48799437006d220efb3ba33a8daed0"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "adf69f3af39f3a2c22cbb69b3e2c73e8906ae3ad330d413a39b648dff01b9067",
+      "afterSha256": "bf7adb2b02bceecd6f0fe36f81a6f120a3d4f855aff35f82308ca0e6c54d3177"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "8c30a21b73082c4a70030f13654e6f9f325fa2c919cd922240eb849b451eec4a",
+      "afterSha256": "099a019be9c51aac82203ca1100031fa57f1601526b67f4336cba6256f9b77b4"
+    }
+  ]
+}

@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual home gym maker and creator/viewer
+          - group: Chromium actual home gym explicit optional source
             engine: chromium-container
             mode: app
-            suites: "titanFitnessCreatorViewer bellsOfSteelCreatorViewer"
-          - group: WebKit actual home gym maker and creator/viewer
+            suites: "titanFitnessSourceOn titanFitnessSourceOff bellsOfSteelSourceOn bellsOfSteelSourceOff"
+          - group: WebKit actual home gym explicit optional source
             engine: webkit-container
             mode: app
-            suites: "webkitTitanFitnessCreatorViewer webkitBellsOfSteelCreatorViewer"
+            suites: "webkitTitanFitnessSourceOn webkitTitanFitnessSourceOff webkitBellsOfSteelSourceOn webkitBellsOfSteelSourceOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2540,6 +2540,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified single exact test-only home gym known-maker flag correction.")
           PYOVERLAY
+      - name: Verify exact home gym optional source and held builder identities
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/home-gym-explicit-source')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e0d4111e43d00a16af41d30ed5ee5c7d4b9c1f544b2f25c6ab1b8d3f68c6c4bd'
+          assert m["sourceCommit"]=='b94b03d225f9d20a988fd6f51c8e4b12820a1071' and m["baseSource"]=='6fe134bdfe3806af1ff3c394aae6960048ec4a8a'
+          assert m["baseOverlaySha256"]=='6bea59efcde1b6ba7f249ccdcd6fa78408d1cb789632421427d214e01026a6f0'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=='2f96abaaefaa38c8da96392361f2528b58b3975a1892a71d6d5d541cf7668f26'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-titan-bells-home-gym-parent-review.md', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/test-home-gym-optional-source.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact home gym optional source gate and scope files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2568,7 +2590,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-reviewed-home-gym-parents.mjs scripts/test-staging-home-gym-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-rep-fitness-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-home-gym-optional-source.mjs scripts/test-reviewed-home-gym-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js
