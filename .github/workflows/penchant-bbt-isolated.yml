@@ -22,14 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Search credential retirement and fresh unfollow
+          - group: Fred Perry held style page creator viewer
             engine: chromium-container
             mode: app
-            suites: "searchFollowRetiredCredential"
-          - group: WebKit Search credential retirement and fresh unfollow
+            suites: "fredPerryMakerHeldIdentityPageCreatorViewer"
+          - group: SKIL held kit page creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitSearchFollowRetiredCredential"
+            suites: "webkitSkilMakerHeldIdentityPageCreatorViewer"
+          - group: Ninja held model page creator viewer
+            engine: chromium-container
+            mode: app
+            suites: "ninjaGlobalHeldIdentityPageCreatorViewer"
+          - group: Cross-niche exact identity and optional source policy
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Cross-niche held identity paired native source exports
+            engine: webkit-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3091,6 +3103,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact Search follow credential-retirement fixture files; runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact Fashion Workshop Home held identities and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/fashion-workshop-home-held-local-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3fe43d15711aa7e7b03d26570aa2e8edcb2a6bf258f02905bcfcd575811e81eb'
+          assert m["sourceCommit"]=='4dd4c4498c42a9bee47532062088d72f65f24c2b' and m["sourceTree"]=='df6dcd7e652ffd80113b2d07bb3680373bc31c71' and m["baseSource"]=='e9f8839c7bc6f250aa7b060963312839cb046db6'
+          assert m["baseOverlaySha256"]=='75cffb1eec92fbc2ab1e417de14868c810a5067d08b6c7772a18ca03bd1666d5'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='720bc528439a5aaacf288ff69b6a6e74990439fd99d23aee957e0ff6ef092068'
+          assert [f["path"] for f in m["files"]]==['docs/fashion-workshop-home-held-identity-pages.md', 'docs/token-free-exact-assistance-coverage.md', 'lib/reviewedLocalIdentityPages.json', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact cross-niche local identity source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3233,20 +3267,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Search follow receipt native source-input witness
+      - name: Verify exact cross-niche held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1397-search-follow-visit-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1399-cross-niche-held-identity-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='c19f017544af198bab72426726dc7c3ae1715889b21a29cbe07154a6eadb56f8'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='6b78c6403078fff51850c9c26a02274e106f6127' and m["sourceTree"]=='f334ec7ad02083aa54f6214ab03449c57f10c669'
-          assert len(m["explicitNativeSources"])==7 and len(m["exactDataInputs"])==0
+          assert sha(p.read_bytes())=='87cbebedc31ea75977a74456ac8c5c48ef2c28cc6a99db4f383eee2efbd73b11'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='4dd4c4498c42a9bee47532062088d72f65f24c2b' and m["sourceTree"]=='df6dcd7e652ffd80113b2d07bb3680373bc31c71'
+          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==8
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 7 exact Search follow visit native source fingerprints and 0 catalog data inputs before paired JS export.")
+          print("Verified 16 exact cross-niche local identity native source fingerprints and 8 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3263,7 +3297,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --analytics-session-fence-fixture "app/(tabs)/search.tsx" "hooks/AuthContext.tsx" "hooks/ProductsContext.tsx" "lib/photoOrganizerCredentialReceipt.ts" "lib/searchRanking.ts" "lib/searchSuggestions.ts" "hooks/usePhotoOrganizerScope.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-home-fixture --creator-tagged-workshop-fixture --creator-tagged-clothing-fixture --reviewed-starter-clothing-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

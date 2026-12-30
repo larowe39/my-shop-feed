@@ -1,0 +1,49 @@
+{
+  "sourceCommit": "4dd4c4498c42a9bee47532062088d72f65f24c2b",
+  "sourceTree": "df6dcd7e652ffd80113b2d07bb3680373bc31c71",
+  "baseSource": "e9f8839c7bc6f250aa7b060963312839cb046db6",
+  "baseOverlaySha256": "75cffb1eec92fbc2ab1e417de14868c810a5067d08b6c7772a18ca03bd1666d5",
+  "patchSha256": "720bc528439a5aaacf288ff69b6a6e74990439fd99d23aee957e0ff6ef092068",
+  "files": [
+    {
+      "path": "docs/fashion-workshop-home-held-identity-pages.md",
+      "beforeSha256": null,
+      "afterSha256": "3428b99929423da283f321df5891ca378f9aabf129d828c8d04e120e4fdbc433"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "719b0810b4026276f468990c8b7aa79dcb7d445f703f9a0ad2bdb4c6615d4985",
+      "afterSha256": "fe4edd2eb078ecf484175205a64a9e0fbf22fc5094f399f908d93bea771e6812"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "bf081c6e951cf5b359975535a8352641b583fae930f5889880b9b22504672135",
+      "afterSha256": "e53f09c4b86685ed3723e6e9488fa3a02499a4235976c9819078230862e698e6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f954ab46ba42aaedf4902e9aa71f01485ba4bc32d9e5cb8fd533f603d248d877",
+      "afterSha256": "9546ca9066c4a00f6958dd9fbcf19c1cf8ae4cdbf5ec8825261aca4ba65e883e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4520ad2c756e5bb8ad046410a9d3a40cffb89588d2e14c2146c7d623cf9ea849",
+      "afterSha256": "5aedd46e9a10df0cca4a4de3f3dff17a9bbf8847babe5307df943c03bcebdba3"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "8c8ece64e276902c81c5532b9c20c46e7372293ca912831879bb106ab994412f",
+      "afterSha256": "3fb1ac15910117e897a16dd3ddae0dc37a0d10f6429d280a8a6dd7c0540a2ae0"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "1babd6b3ea13f1455bc8e21554130a04fd77a85b9547dfb6ef9da6a44d860338",
+      "afterSha256": "773a2f630770442379333deff79b22bcd4b96564f177d9ee6182f8c73082493e"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "80affc955f12e2d75c8b68d050a5d4e84bfccf426135d850e8dd308c27319c42",
+      "afterSha256": "92d38f7c24f16aae4e95c2d746beda76d77fc15aba88fc4b8175e1e0b14cca3c"
+    }
+  ]
+}
