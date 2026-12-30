@@ -932,6 +932,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified twenty-one exact Ninja kitchen parent and taxonomy files.")
           PYOVERLAY
+      - name: Verify exact Ninja model type and direct account gate fixture corrective overlay
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ninja-kitchen-account-gate-correction')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3226a2fc500e3d6468afe7315c1c0021db4115a7ab9eb7f835a538aba40bf492'
+          assert m["sourceCommit"]=='0536854172dfe7a0e0aeea4b90361222e5fa651e' and m["baseSource"]=='fb12288b9c81e81e3659f2adb44026c29350ab39'
+          assert m["baseOverlaySha256"]=='2cc04e72525ed4bc911304a095d6c47f68dff7bbe49ef28008e82bcaf134bb90'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='96faf2ae7d7a439c0dc8e516cbe49293eb7a1d8ae6ce546d43141a8a927e50a1'
+          assert [f["path"] for f in m["files"]]==['lib/creatorTaggedFitnessBrowse.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact Ninja model type and direct account gate correction files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
