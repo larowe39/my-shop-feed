@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium canonical Home Ninja kitchen funnel
+          - group: Chromium canonical malformed versus unclassified receipt
             engine: chromium-container
             mode: app
-            suites: "reviewedHomeKitchenCanonicalPhotoFunnel"
-          - group: WebKit canonical Home Ninja kitchen funnel
+            suites: "canonicalCategoryBrowse"
+          - group: WebKit dark canonical malformed versus unclassified receipt
             engine: webkit-container
             mode: app
-            suites: "webkitReviewedHomeKitchenCanonicalPhotoFunnel"
+            suites: "webkitParityCanonicalCategoryBrowseDark"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -997,6 +997,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact canonical Home Ninja funnel and malformed metadata retry files.")
+          PYOVERLAY
+      - name: Verify explicit unclassified receipt versus malformed classification retry
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/canonical-unclassified-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='738355d94573fe16ab9185880cd4a0c5213e5426c2d09cf858f77aa93d19900b'
+          assert m["sourceCommit"]=='c84d73bf2dfa9f926a98388b199a015ad6fac492' and m["baseSource"]=='1986392a29ef27d48ad9f99da321e980db0c9db7'
+          assert m["baseOverlaySha256"]=='ad5b5591da5c49f6d69712e274a0f22fe450d4da1d110a34d41268336a7cb842'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='85be5649a344365138d1535c002f696b2455a0b3a1667c6bc93c27999aded4ca'
+          assert [f["path"] for f in m["files"]]==['lib/canonicalCategoryFunnel.ts', 'scripts/test-canonical-category-funnel.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-category-facets.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact canonical unclassified receipt and malformed retry files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
