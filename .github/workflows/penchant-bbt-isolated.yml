@@ -26,11 +26,11 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact caption generation boundary
+          - group: Chromium caption comparison without repeated maker
             engine: chromium-container
             mode: app
             suites: "studioCaptionLongestExactIdentity"
-          - group: WebKit exact caption generation boundary
+          - group: WebKit caption comparison without repeated maker
             engine: webkit-container
             mode: app
             suites: "webkitStudioCaptionLongestExactIdentity"
@@ -1141,7 +1141,7 @@ jobs:
           m=json.loads((overlay/"manifest.json").read_text())
           assert sha((overlay/"manifest.json").read_bytes())=='3bdb0747e1ad04f59810ddc8069559b57a8006ddbd04c49014f4fc128f11ec7f'
           assert m["sourceCommit"]=='ecddd58fefdfbc53c6d58372c983e365e9d1cbb9' and m["baseSource"]=='f41574d82b04a3b818924ff97a9e41a0605a7d77'
-          assert m["baseOverlaySha256"]=='d610e40f3908a2de1589595c249833c23b8fc8f57fabbe7bfc8a1009b33e016b'
+          assert m["baseOverlaySha256"]=='f8b4ad57f9ac9580e632db072eb740db45ce6a545ff6bc1b23bfde4f27ea3b3d'
           patch=(overlay/"candidate.patch.gz").read_bytes()
           assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='d610e40f3908a2de1589595c249833c23b8fc8f57fabbe7bfc8a1009b33e016b'
           assert [f["path"] for f in m["files"]]==['lib/captionStarterTag.ts', 'scripts/test-caption-starter-tag.mjs', 'scripts/test-iphone-beta-web.mjs']
@@ -1151,6 +1151,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact caption generation boundary files.")
+          PYOVERLAY
+      - name: Verify exact caption same-maker comparison boundary
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/caption-same-maker-comparison')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='6a0a5bc59c5634d2819b95d006eb69fce24508bb35316320cefc1d70e0581454'
+          assert m["sourceCommit"]=='825ab95292a0e4575ddf72c5204bcafa24a5d102' and m["baseSource"]=='ecddd58fefdfbc53c6d58372c983e365e9d1cbb9'
+          assert m["baseOverlaySha256"]=='d610e40f3908a2de1589595c249833c23b8fc8f57fabbe7bfc8a1009b33e016b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='78e0c8b9f73b661e9ce46ec75306e1c172381356feec3561c663a90ade9e0124'
+          assert [f["path"] for f in m["files"]]==['lib/captionStarterTag.ts', 'scripts/test-caption-starter-tag.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact caption same-maker comparison boundary files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
