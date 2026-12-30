@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "c88c79269ba9e416e72a2440b12a6d20dcc5af3d",
+  "baseSource": "3c576b9b90ff376b18a2d6af9b90b338ae7a5357",
+  "baseOverlaySha256": "9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04",
+  "patchSha256": "4b6a319bce6a54a3a53ac963cfd9268a2a21291bc6208170f9b060ee1d17b788",
+  "files": [
+    {
+      "path": "app/brand/[brand].tsx",
+      "beforeSha256": "a3e3305db6a8ef1d6fce32310bc67dea364bb0ce012bf0b900f3bbb1ea57fa09",
+      "afterSha256": "6d3c2c441c64e40d003a6ab8734e218da4d750f2d48595976b4c512ea7a39288"
+    },
+    {
+      "path": "app/seller/[userId].tsx",
+      "beforeSha256": "4cbf55f093bcb9a2e870312cb624e199cc7cfd12e56eea7c2889fe3419ddfa21",
+      "afterSha256": "a5f4f77073fef7e117ff4eda396ee7bb3d43cc6df870ca39debb97fedd039938"
+    },
+    {
+      "path": "components/ProfileCollections.tsx",
+      "beforeSha256": "2cf77fc3d1fd58e10125a712e4b85fb5493385af58fa8c4d014e2c2638828d68",
+      "afterSha256": "8661311de615e9ebe8a59edbc13a070db7f37fe54f161d1a5dd14a967678e365"
+    },
+    {
+      "path": "docs/kitchenaid-measured-gallery-collection-review.md",
+      "beforeSha256": null,
+      "afterSha256": "edffb2cac88a69c0955ce21caeffc34f182c48e16cedc25d798427a4d715e1d9"
+    },
+    {
+      "path": "lib/brandPostSearch.ts",
+      "beforeSha256": "f1f99aa106826373368f4bd13eabdb5e577c1375744c1aeb903c780ab66aaae7",
+      "afterSha256": "a6811ca0cff73a4af3b9a5128365b22bdf06340dd34e7bab1adc4766ce2a29dd"
+    },
+    {
+      "path": "lib/creatorPostSearch.ts",
+      "beforeSha256": "2981b5d39b4c46b81b27a5eca02cdf12c59b0f997e84afd264163877117bc796",
+      "afterSha256": "19d5d19ab9a9472f210e7ea0130d93679b179b535ba996f9345215e900070ed9"
+    },
+    {
+      "path": "lib/savedCollection.ts",
+      "beforeSha256": "1f2e3b3d3195b489a7c78b54a3bac8852bd9d4187afa2ca114be1507adf7ff35",
+      "afterSha256": "dee7e74e64e8ff333b608c5a0357069060233ef24ada04d7d445c366577a2d80"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "2bfcb3dc9a24d521864ac5fbdab606f581654c73980b77e7fba1a8336c00bc97",
+      "afterSha256": "5ef909ca51a153db19fff1ef15fe5e8f0eb564a7b1de91160b05b43801ce9bb8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9b520b670212af40309a7d8cea31f8a0e37624808719a672c6bfe7f50a704d33",
+      "afterSha256": "ab3b0a981ca77a12fdfd53ec6b76614c9d62550ae943f3e2fbaef057e57a0d2c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e2bfd1a28189df31eefcfd457eb96cd83ed217f098c41fdaa8d6f62c39c5dfbc",
+      "afterSha256": "fd41d8eaa8f67f0c937f1638d4e9b8e6fe4f9cf61f89b0a13aceb174bf1d67ef"
+    },
+    {
+      "path": "scripts/test-measured-creator-label-search.mjs",
+      "beforeSha256": "1f4f18160fb8b16362eaf0d0f7c8df8408ebe7e8d47d12ec960eb261f57c11b3",
+      "afterSha256": "097ade2acabe02702772b0e49cdc552131bb8b20127e042df0198221f55ff59c"
+    }
+  ]
+}
