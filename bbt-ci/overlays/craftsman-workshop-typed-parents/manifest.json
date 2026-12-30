@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "bb8e31077283ec3e6bf7408b957a7d2b66a1b596",
+  "baseSource": "cf73570f68de4a452fef8060128d90dd7c75ca31",
+  "baseOverlaySha256": "2345db82e34c319691c7c2cd3f0f36eb176b95838910ba415a5c4eebae62c3ce",
+  "patchSha256": "98f83ee28f4e8f5056622cdbd05c58a2ab61489ef5b7118e9b3df986efbaea86",
+  "files": [
+    {
+      "path": "catalog-data/automotive/craftsman.json",
+      "beforeSha256": null,
+      "afterSha256": "c23aaec0cbee7b70815bad900e7777c06fbc7d2406d3dc99fc5ffe85d8e0a526"
+    },
+    {
+      "path": "docs/catalog-craftsman-workshop-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "efcc1db51df131e394bd3a8c8dace62de465b370e2801fd56c30cc4803862f67"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "e1b7b5926cf095791c13ac1cd5e24bdfc3dddd8d96cb7d65fcd472698aafb812",
+      "afterSha256": "1ec39e8391256ad03300efb6652bb9a963ab7e057d39f728f258d07a45bc5888"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "9e37dd58f10f01278c1ed06b8d1a0de7a722b9d5ff2128304541552b44f4be47",
+      "afterSha256": "c1ff4769f332e37394ab90c5af6efd968671d9eb52fc247eda63ae05b6e3fd73"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "e8630e668d455aadbef01a4bdfa9cd937a33b713a91eca4605e4c262f1b0bc7c",
+      "afterSha256": "df8ab00558b898316dfeade5dcd80f79878f7c6d17d076ffda35c0169ec72974"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "9425d42bb6002fcbcef4b1963e3d071e197aa2fe614a0c121904f571a9d74a47",
+      "afterSha256": "e81d46a814d55382d8a4e6e853826103f5afa2833ae69a5a2a2edc559886df12"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "404c8a123aab28f31054bb38ca07805309df56e5c981650da8ec3f0dd66774ec",
+      "afterSha256": "46c261249a9e206d1710703ebc63db848167857df8535a5a1feb3837cf973d07"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "04d9a26caaad84f81447ea1d5b950b386c45d460dab4d874440806169af0cbe2",
+      "afterSha256": "ab0d7f8056587cf89cfdf1b6176768ba266f621762b9dd9725e530b721a9489d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5355ccf801bd2dc6f541bbb3e9311d442f0ae1ef83cefb34cd192d08a49835ec",
+      "afterSha256": "9ec5174ca90a1740b44d632ce2505fce5fbe9ddcaa7939386fa9d3aaf6d4798f"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c29012ef144378af019ab875a7f7163d9b9e931537b42394b6c7f7b46e6a1353",
+      "afterSha256": "5b2b2ed0f76092ff806f15754b030abfe7a2e7c5ab58b362cb12a48539ccbb85"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "0e753980452653062da76904c81acef0e2f8f5709a8f451c98ff484b8a8a4966",
+      "afterSha256": "11a7289434d36b5f95c8c3aada3ff4416e96088185490ee433498e34b2315824"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "db299d6d730327958a2b3bd4e62d8f274dc8ce426adb0974e6f8cf3ff1cb442a",
+      "afterSha256": "20d32931e767b87d439177dc0b6edfca6d657e69a2b997692bf466a138d574d6"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "c581aad9df924ddf18b303eb0382f2261f48799437006d220efb3ba33a8daed0",
+      "afterSha256": "6c114a418bf384c12b38e15ca68fbfff00a6a4a0fc8d17263be12f2bc1b7da05"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "bf7adb2b02bceecd6f0fe36f81a6f120a3d4f855aff35f82308ca0e6c54d3177",
+      "afterSha256": "451360a04bc723912d71a6215bf8706ce24eb70ff4c557b9c3fac389686f76b6"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b877d33d4e345fc2edc6af3497f46254bc3875932b427788982d78d9a2662250",
+      "afterSha256": "8c046a57bba60a0a11c46cbefd45cdfea972f38218da2088b591e3b4ec750d0e"
+    },
+    {
+      "path": "scripts/test-reviewed-craftsman-workshop-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7ab45e27db74821a4d92b90557fc7736bb86caa3cf4cf07873aa81cc0725bcfa"
+    }
+  ]
+}
