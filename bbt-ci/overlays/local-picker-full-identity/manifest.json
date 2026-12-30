@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "fa38c4e9e450a75cbcc380f41ac4ddb1ce730be8",
+  "baseSource": "f662bc3f2180bcd5a94a689d2a6733df37f21bf0",
+  "baseOverlaySha256": "dd21998188d665e3ddcc3e7c36402848878314c7c8effa38f61f97955294ebb8",
+  "patchSha256": "ac8e7f38c3e3419fbce554d894bb1dd554f2a882ecccc189af6a13aa1c7d5acb",
+  "files": [
+    {
+      "path": "lib/boundedLocalPhotoResponse.ts",
+      "beforeSha256": "3292864146035456b3e2b216cd7f768fd94cfbec12b3a8436fb92b325c320738",
+      "afterSha256": "88d7cac7b2b77517d04c8a61038b39a3888b5172b8e00bf986f15ced087d4ac7"
+    },
+    {
+      "path": "scripts/test-browser-picked-photo-transport.mjs",
+      "beforeSha256": "6ef96da8b875917263a3e3c79eeb5ad108b6cefaefaf00367151811ef2375ea4",
+      "afterSha256": "088c613fb20145f2c21120a7202ab5967dbb74a84c37ea4ddca2d088996701b7"
+    },
+    {
+      "path": "scripts/test-local-picked-response-identity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7ff8f327df1f0c4ec37d1bbd7e73a26f7fcd4df752b87fe05a32aea1b2d7cba0"
+    }
+  ]
+}
