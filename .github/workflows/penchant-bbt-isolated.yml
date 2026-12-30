@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Oral Care exact related and category-off
+          - group: Chromium Miele canister family creator-to-viewer
             engine: chromium-container
             mode: app
-            suites: "oralCareExactRelatedPhotos oralCareExactRelatedNoCategory"
-          - group: WebKit Oral Care exact related
+            suites: "mieleCanisterFamilyCreatorViewer"
+          - group: WebKit Miele stick family creator-to-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitOralCareExactRelatedPhotos"
+            suites: "webkitMieleStickFamilyCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -602,6 +602,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 6 exact Oral Care related photo and independent category gate files.")
           PYOVERLAY
+      - name: Verify exact source-reviewed Miele families and cleaning taxonomy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/miele-cleaning-families')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='de7da9ee6709fd92627c257fdb713167e006c89a3a6344ff21a8df4909fb5131'
+          assert m["sourceCommit"]=='2f9c85c52d08ebc46cc63a706918428f3dc665a9' and m["baseSource"]=='1a56b7315e2050d0faa42b50bae7e205b2e8ef38'
+          assert m["baseOverlaySha256"]=='9454aa238f2a107a8acc5a55d85c0dca9454978f7c12dd44f7fd3a1d3dc9b925'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==17 and sha(patch)==m["patchSha256"]=='e234d8e2de5690f7f3e8ee0258b537a03754f6650c3b519e0652d4a6f28c4109'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/miele.json', 'catalog-data/taxonomy.json', 'docs/catalog-miele-cleaning-families.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-reviewed-miele-cleaning-families.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 17 exact Miele catalog, cleaning taxonomy and creator fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -640,6 +662,7 @@ jobs:
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
+          node --test scripts/test-reviewed-miele-cleaning-families.mjs
           node --test scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-related-photo-wall.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'

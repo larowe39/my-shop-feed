@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "2f9c85c52d08ebc46cc63a706918428f3dc665a9",
+  "baseSource": "1a56b7315e2050d0faa42b50bae7e205b2e8ef38",
+  "baseOverlaySha256": "9454aa238f2a107a8acc5a55d85c0dca9454978f7c12dd44f7fd3a1d3dc9b925",
+  "patchSha256": "e234d8e2de5690f7f3e8ee0258b537a03754f6650c3b519e0652d4a6f28c4109",
+  "files": [
+    {
+      "path": "catalog-data/home/miele.json",
+      "beforeSha256": null,
+      "afterSha256": "3bb90a4807e13ca99eb3747bb59aebc8305436aa22eec829633315d3fc779d61"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "165cbebbe96c0bc2745ffb3864148366836c1f6ddbda6d76e75542942b8b9d8a",
+      "afterSha256": "f9bc404c4196427275f67c80e2de976c3f1f5d4f25f36890f9b9487084e9530e"
+    },
+    {
+      "path": "docs/catalog-miele-cleaning-families.md",
+      "beforeSha256": null,
+      "afterSha256": "010aa7318dab7011a1b59eea9eb622119dbeb208512599d7e77b35aed80f847e"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "8929fe7475bb19aa3392d28bd1c0ec6e4f142af5452eaa0394d03ddbf2f8ec0e",
+      "afterSha256": "42c8c0b7714878c07c3fc314ba97bdf36c2316bbee5ea4375e39e18e9fa20d0e"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "6c872f7cd83f73cb39531f2024c043a4a7fb3079ad72adde9ab268c4d203b896",
+      "afterSha256": "d9cf6dd47636218f05fa2628ae56b063edc50033e73a2f44d5048370f01447e8"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "6ec95e0a1cbbdf8070ce47c3a4771842891d5149840a2a0b4ca396d00d8f585d",
+      "afterSha256": "db22a115a9e877362b8b753b9208603b3745e7da9e39520ba437f91b3370fb47"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "717a1f99dd026c8677e42d851c994525c516294de1539b12702dc539e3d10328",
+      "afterSha256": "a2dc241189a0ca77aef3873e11ae79fcfa078524f6339dc60e38173700c6f521"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b8af9ca3f2350ade72c59d2a2558ae1ca7ceead36572d65d94d3e976f3b95b99",
+      "afterSha256": "307dd46d11c1cf07f9bd3354b02bd60476fa0efb2e2348b433fd66a75abf25c6"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "75abe39473905e8dcf6dce17f3fd6543f07c94598a02bc2b61970944fc0a7c89",
+      "afterSha256": "52891942d3747651491d305056b91217a70e2d85e0fa3d98de99ae55635bf74f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8ed968cb1f17a66028ae2ea0723175656e623fcd7896f324c4c6538834c01b7b",
+      "afterSha256": "ba12c58e49d3764cdcdecce1c5f6090324ea808ce36b2a58a3271f0118005439"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "93d6492d74bfd410d7eec4f5095444865a3b2bf4502bf601196e718862dcb942",
+      "afterSha256": "d494fd8054c3a2df789e196b4d2fc24e94dd49535a668a35710d0e41c3cb3b0c"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "ff367b096c5b76e76ca6af0624e11e16d667c2a39472e8d6351451d18c08ee51",
+      "afterSha256": "bf0ecba2346292e23efb24b6995a3f3c5b1ffa236990be57519e840c01b870d1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f6546951246ac2cb57c81619e5d018f3aa08f85df000fe700a2ae0ef495baaa7",
+      "afterSha256": "0f83e733408a6fc9d8c33b35a378432f8ca328f4e475ac0e0de1963dbc988ac8"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "5a69b2d390c604c00ea81bf52b7afe1f1824598440c4bcab07ff64351008d242",
+      "afterSha256": "ac4d5e270f435a85df1adc69e36acba5f3627048d57b17c75df7603dd26fe25c"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "4bc1faee54f8666f50dd0cab2ab00c4b5850a3b8f15c1d6593e6a55f5733c2f9",
+      "afterSha256": "5b8c02aa2be800195087dc3ffefec309cb20dde8ffff13f0325d8217e55e1410"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "6949aea0b27204d7e04c99988631d4cc1cf4bd91ca9b9f74a628e42d15a9343b",
+      "afterSha256": "e48dffc7cbc310ae806e65a832906e249848cf114ab0830f14dbfe56b70edd7b"
+    },
+    {
+      "path": "scripts/test-reviewed-miele-cleaning-families.mjs",
+      "beforeSha256": null,
+      "afterSha256": "deb70ce23f37b3937e409dcc47554d7983ab1d1a655710010e3d96d84459e8b9"
+    }
+  ]
+}
