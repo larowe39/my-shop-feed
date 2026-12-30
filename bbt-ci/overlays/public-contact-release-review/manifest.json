@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "da688ff3dc3d68ce330148b3e59359a41471087c",
+  "baseSource": "f851da1ecddc586a005521f373bdfb47ac99a187",
+  "baseOverlaySha256": "30f32427e356b9a4ea54e70bebbca21d6688ee2fb62c88fe625aedde12ac8666",
+  "patchSha256": "ca283b72b53a39eb673d8bdbe8ab007a1766cc4d3012ab9b2d19e18e057c3fdb",
+  "files": [
+    {
+      "path": "docs/public-photo-contact-review.md",
+      "beforeSha256": null,
+      "afterSha256": "640f25a53383d3922ed9cc3f9ffbd73c82d0d38cdd7273daed99e781298bb04a"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "fcbf2a689e1c39d0a20c745aa836157b6a00be10d73cee7ad53babb9b1822502",
+      "afterSha256": "a481ceef49cdb77b84cd57aebc7db03428880252edfbbf136ca0d346cda3dda0"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ab87c9d98b7aae625c21993ed9f3577eae6d1a12e03d2b964b826489812fb7c3",
+      "afterSha256": "62cbe2512c0bb77b021a9901f0b4dd0f715bde708151b2040f890ca463a95158"
+    }
+  ]
+}

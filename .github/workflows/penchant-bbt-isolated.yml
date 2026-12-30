@@ -26,6 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
+          - group: Paired native public contact source maps
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -352,6 +356,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 4 exact private count-only Ledger collection triage files.")
           PYOVERLAY
+      - name: Verify exact bounded public photo contact pilot review
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/public-contact-release-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e83343474a8795a6206769150422ee7c51dd8d5c1ee6d09f238b86722eb5599b'
+          assert m["sourceCommit"]=='da688ff3dc3d68ce330148b3e59359a41471087c' and m["baseSource"]=='f851da1ecddc586a005521f373bdfb47ac99a187'
+          assert m["baseOverlaySha256"]=='30f32427e356b9a4ea54e70bebbca21d6688ee2fb62c88fe625aedde12ac8666'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='ca283b72b53a39eb673d8bdbe8ab007a1766cc4d3012ab9b2d19e18e057c3fdb'
+          assert [f["path"] for f in m["files"]]==['docs/public-photo-contact-review.md', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 3 exact bounded public contact pilot review files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -382,6 +408,7 @@ jobs:
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js
@@ -507,4 +534,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --public-photo-gestures-fixture --native-collection-drag-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/category/[category].tsx" "app/[id].tsx" "app/recently-viewed.tsx" "components/DetailPhotoGestures.tsx" "components/ProductGrid.tsx" "components/FeedSavedPhotoOrganizer.tsx" "hooks/AuthContext.tsx" "hooks/usePhotoOrganizerScope.ts" "hooks/use-public-wall-gestures.ts" "hooks/use-gesture-epoch.ts" "hooks/foregroundVisibility.ts" "lib/photoOrganizerCredentialReceipt.ts" "lib/photoOrganizerForegroundReceipt.ts" "lib/retiredCollectionWebContact.ts"
