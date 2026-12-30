@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Unicode brand marks and literal scope policies
+          - group: Exact Unicode product and catalog alias boundary policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Unicode short brand literal and raw conflict
+          - group: Chromium marked product ranked and ordinary alias compatibility
             engine: chromium-container
             mode: app
-            suites: "shortBrandUnicodeMarksLiteral shortBrandRawConflictLiteral"
-          - group: Chromium Unicode short brand indexed and raw conflict
+            suites: "unicodeProductAliasRanked catalogAliasReceiptFence"
+          - group: Chromium marked product legacy and ordinary alias compatibility
             engine: chromium-container
             mode: app
-            suites: "shortBrandUnicodeMarksIndexed shortBrandCrossConflictIndexed"
-          - group: WebKit Unicode short brand literal
+            suites: "unicodeProductAliasLegacy catalogAliasReceiptFenceOff"
+          - group: WebKit marked product ranked
             engine: webkit-container
             mode: app
-            suites: "webkitShortBrandUnicodeMarksLiteral"
-          - group: WebKit Unicode short brand indexed
+            suites: "webkitUnicodeProductAliasRanked"
+          - group: WebKit marked product legacy
             engine: webkit-container
             mode: app
-            suites: "webkitShortBrandUnicodeMarksIndexed webkitShortBrandCrossConflictIndexed"
-          - group: Paired native Unicode brand marks source maps
+            suites: "webkitUnicodeProductAliasLegacy"
+          - group: Paired native Unicode catalog identity source maps
             engine: none
             mode: native
             suites: ""
@@ -2049,6 +2049,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact Unicode brand spelling and short literal fixture files.")
           PYOVERLAY
+      - name: Verify exact marked Unicode catalog product and alias boundary
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/product-unicode-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b98c8e2bca1105c24268e2737dac2153a4178e879e5367910dd6cf9635f8d206'
+          assert m["sourceCommit"]=='a76fabd7bb0053789285286aa526622bdb317a0d' and m["baseSource"]=='ce05dd8081bfff7fe24663f27512046aac72ed82'
+          assert m["baseOverlaySha256"]=='bf704b77bf362078630f5e7690eb4733c8832ec98993f2d85720f8d46a917f9a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=='2585b4defb973651e1197a0e82b119b1f7a2898931ded0530a78ab32311fea23'
+          assert [f["path"] for f in m["files"]]==['lib/uploadCatalog.ts', 'lib/uploadCatalogAliasReceipt.ts', 'lib/uploadProductSuggestionRank.ts', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-catalog-identity-review.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-upload-catalog-alias-receipt.mjs', 'scripts/test-upload-product-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twelve exact Unicode product identity, catalog alias and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2074,7 +2096,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-exact-brand-name-lookup.mjs scripts/test-exact-short-brand-index.mjs scripts/test-exact-short-brand-capability.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-catalog-identity-review.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2195,4 +2217,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/exactBrandNameLookup.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
