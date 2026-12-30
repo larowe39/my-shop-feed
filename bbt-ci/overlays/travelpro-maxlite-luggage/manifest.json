@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "f4c499af1af1cc3e9c31cde6160943b1515770f5",
+  "baseSource": "4ee4535f76977c170eb842742a0b2dcc7d2e1874",
+  "baseOverlaySha256": "b25c95863bfcdc938269866b3328c3f663d35c0a3bad739474425b286fec4985",
+  "patchSha256": "e43b0c88be220d0b3474df3ea1dae75d766e5c0946a4f55d11732b08d7b33cc6",
+  "files": [
+    {
+      "path": "catalog-data/accessories/zz-batch-2/travelpro.json",
+      "beforeSha256": null,
+      "afterSha256": "4840739688c767a94b36b037c4dd8694bdb79c4518052c707b234425db0d24af"
+    },
+    {
+      "path": "docs/reviewed-travelpro-maxlite-luggage.md",
+      "beforeSha256": null,
+      "afterSha256": "fa7fa3e8772410cab870d41a16be845e15ac9ed93954eb12e38e06896ec18837"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "533bfa2cccfeba7f818d69dfcd814ca79184b9f396aa2145749887c9cc4ffe61",
+      "afterSha256": "a21f19cbda92c1f9bdc580c59548c3256be5875df398719104f991c544807e0d"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "41061d1715002e5d1b67b83bcc11fb0a5de81e1321c85a03f3d0be4f6a394ea9",
+      "afterSha256": "a5d65564d5f748ab8bde28cf209dd2ad467123f4ad7a943f6209bdd6bab7a2fd"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "c39b92221b2e996587946541d2f1e06dbd531bba8300f05d79bcb2c70c4dead6",
+      "afterSha256": "5fdc26155d9d7c5ab5d3212c5443f8c513936b361d0022c17f3a11b8d316e18a"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "c22609ac726f2c87846f1261d75964f6d7ab5dde4bfe4831ec39682f7577534a",
+      "afterSha256": "e0b27d7f4b2c0cefc788aecc974ebd03eef763cbea5a0b1e4cc5e37270320d64"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "aa2b8baa751267bd8ff3ea7409845321247acb85e1ec3c143ed481626c0fb3a4",
+      "afterSha256": "fa5185d441ecb2058d59ed573e09ba0ff8b2f44706c259c71ba1c555a5e54c46"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "60f0d656ac1533adc4fb07433ec2314b18d984a4e00b6820cc75bf1356331943",
+      "afterSha256": "a01fc49a719447f2dff21d3b5b10235f510d5befe26b3b578d588ca6a6f9f761"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "4d1c5c1529fcd51d92aba24746bde30ccc8902bcdc975cfb2f5ac004c772ab19",
+      "afterSha256": "d774bff292485c1ed3a1627ee71915eaea76ed4a25a027290b7932fbb50c9c47"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "66b1107004f5607e365610e3ecc6bea40ee0beda710dcd460507d94f14021eaa",
+      "afterSha256": "9ae45fe2bf633f9dc3d420bdbb202dd9300c1443a17ab19134648d7ff05b8eaf"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "3b47ee8a3f9e6ef7cbcec30af4f209e3d2d57135dfc206c816935e4a423e8f50",
+      "afterSha256": "4048e8623359a12f85db6b590c0caf24c52c91fc0fa448a9cb52702aa25f7d5c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "af579c9feaaf4d31cb779109a674f502365fb0ae319a77ab3e30c84dae16daaf",
+      "afterSha256": "75af3f36b3785f9f0166f13a4e80447d902de6446f1076315acc5859a66f59d5"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "c1604f57f9d108253ca16291b52d4f33ad6135bf03332fd58f967dc9d4ff6f44",
+      "afterSha256": "1a01bd6be871758269981c770bf276e979abaa32cc4c6d834bfdbdc0eb5655e0"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "1468f30d08d8e54798364e02fab522f01ef879f2f1a5eedae490a55580e76a52",
+      "afterSha256": "df99626408ce262af5c44e08082eec5c3b711e6a9728f7fcf2b486565d7bd693"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "280406bf02272468063bab4e6e6765a2f62b30c12caf89f5b1a8086577d1cea6",
+      "afterSha256": "06b4d61ab67babdd78492940eea7d3696239a450aeb42531bef37d63e6784133"
+    },
+    {
+      "path": "scripts/test-reviewed-travelpro-luggage.mjs",
+      "beforeSha256": null,
+      "afterSha256": "784f4cc848c609918bcb540c907c929b2f2fd58e47c35ccf355a02144befe7f7"
+    }
+  ]
+}
