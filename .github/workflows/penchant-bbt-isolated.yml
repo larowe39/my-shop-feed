@@ -1462,6 +1462,27 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact later-page niche approval source and browser fixture files.")
           PYOVERLAY
+      - name: Restore exact absent referral and catalog review baseline sources
+        shell: bash
+        run: |
+          python3 - <<'PYRESTORE'
+          import base64,gzip,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          packed=pathlib.Path("bbt-ci/overlays/partner-aggregate-local-intake/exact-sparse-base-receipts.json.gz").read_bytes()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(packed)=="11086f67f20279f5e2189f3088d6ead55fd661ab833f88ddac2ae0b46f48b553"
+          items=json.loads(gzip.decompress(packed))
+          assert [x["path"] for x in items]==['docs/outbound-traffic-evidence.md', 'lib/catalogAcquisition.ts', 'lib/catalogMatching.ts', 'lib/catalogProviders.ts', 'lib/catalogTaxonomyTypes.ts', 'lib/catalogTradeItemCode.ts', 'lib/uploadFoodDrinkCatalog.json', 'lib/uploadReviewedFoodBarcodeCatalog.json', 'scripts/catalog-manifest-intake-plan.mjs', 'scripts/catalog-reviewed-file-intake.mjs', 'scripts/lib/catalogDataLoader.js', 'scripts/lib/fashionFacetDataContract.js', 'scripts/local-review-receipt-file.mjs', 'scripts/plan-open-food-front-reference-review.mjs', 'scripts/reconcile-partner-traffic.mjs', 'scripts/test-catalog-reviewed-file-intake.mjs', 'scripts/test-local-review-receipt-file.mjs', 'scripts/test-plan-open-food-front-reference-review.mjs', 'scripts/test-private-partner-weekly-snapshot.mjs', 'scripts/test-reconcile-partner-traffic.mjs', 'supabase/candidates/private_partner_attempt_receipt_v1.sql', 'supabase/candidates/private_partner_weekly_attempt_snapshot_v1.sql']
+          for item in items:
+            p=root/item["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(item["path"]).parts
+            b=base64.b64decode(item["base64"],validate=True);assert sha(b)==item["sha256"]
+            if p.exists():
+              assert sha(p.read_bytes())==item["sha256"],item["path"]
+            else:
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+            assert sha(p.read_bytes())==item["sha256"]
+          print("Restored or checked 22 exact sparse baseline referral and catalog review files.")
+          PYRESTORE
       - name: Verify exact local partner aggregate and catalog JSON intake
         shell: bash
         run: |
