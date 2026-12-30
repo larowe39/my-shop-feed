@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact category combined public label and private boundary policies
+          - group: Exact combined and older bound category search policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium category combined exact maker and product under source off
+          - group: Chromium combined category and bound retry
             engine: chromium-container
             mode: app
-            suites: "categoryCombinedAeroPress"
-          - group: Chromium category combined exact maker and product under source on
+            suites: "categoryCombinedAeroPress categoryOlderBoundLabelRetry"
+          - group: Chromium combined category and bound retirement
             engine: chromium-container
             mode: app
-            suites: "categoryCombinedEspro"
-          - group: WebKit category combined exact maker and product under source off
+            suites: "categoryCombinedEspro categoryOlderBoundLabelSwitch"
+          - group: WebKit combined category and bound retry
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryCombinedAeroPress"
-          - group: WebKit category combined exact maker and product under source on
+            suites: "webkitCategoryCombinedAeroPress webkitCategoryOlderBoundLabelRetry"
+          - group: WebKit combined category and bound retirement
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryCombinedEspro"
-          - group: Paired native category exact combined search maps
+            suites: "webkitCategoryCombinedEspro webkitCategoryOlderBoundLabelSwitch"
+          - group: Paired native bound category search maps
             engine: none
             mode: native
             suites: ""
@@ -1961,6 +1961,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact category combined search and creator label boundary files.")
           PYOVERLAY
+      - name: Verify exact bound older category search and corrected empty state
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/category-bound-older-search')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='59d00f526f8649b0e85f55a7804199e76aaa872e4b0e366c73ab1594fbba9d5d'
+          assert m["sourceCommit"]=='3f484e5c96d01d566550cc31c9f181b8f2d8c4b4' and m["baseSource"]=='ed48fb30c62b84f64376865c1da86fe14c64ba57'
+          assert m["baseOverlaySha256"]=='7bd4af625731d8a8fa2c15ac9b67cb87c9d6548c0be753dd59fac12174e67664'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='af6db20f1f3eb90d4418c8e682fdee7010d4471dc8a6ec76bc43e62c4d95da66'
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'lib/categoryPhotoSearch.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-category-photo-search.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact bound older category search and corrected photo-wall fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1986,7 +2008,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-category-photo-search.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-category-photo-search.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2107,4 +2129,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/searchRanking.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/olderPublicPhotoLabelHydration.ts" "hooks/useOlderPublicPhotoLabelPages.ts"
