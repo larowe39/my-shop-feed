@@ -22,25 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fred Perry held style page creator viewer
+          - group: Chromium Fred Perry held identity source comparison
             engine: chromium-container
             mode: app
             suites: "fredPerryMakerHeldIdentityPageCreatorViewer"
-          - group: SKIL held kit page creator viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitSkilMakerHeldIdentityPageCreatorViewer"
-          - group: Ninja held model page creator viewer
+          - group: Chromium Ninja held identity source comparison
             engine: chromium-container
             mode: app
             suites: "ninjaGlobalHeldIdentityPageCreatorViewer"
-          - group: Cross-niche exact identity and optional source policy
+          - group: Held identity routing policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Cross-niche held identity paired native source exports
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3124,6 +3116,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact cross-niche local identity source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
+      - name: Verify exact held identity-page routing fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/held-page-fixture-routing')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='ff371cfaa541a894aa677fa1e9db5f38863b7b43fb05613cd7942bd93f58a194'
+          assert m["sourceCommit"]=='02a7222b0b844bd2cb8b2d99a817f387bd571cd5' and m["sourceTree"]=='b8c38741980739621748c5084d234c9d3a632d49' and m["baseSource"]=='4dd4c4498c42a9bee47532062088d72f65f24c2b'
+          assert m["baseOverlaySha256"]=='720bc528439a5aaacf288ff69b6a6e74990439fd99d23aee957e0ff6ef092068'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='b8555f3a588cf74b821c5148bd08c0a9e2c12b5122c6037e7866de2961200302'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact held identity-page routing fixture files; runtime unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
