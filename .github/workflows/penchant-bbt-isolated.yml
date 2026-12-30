@@ -26,14 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Eddie Bauer exact funnel and typed creator viewer
-            engine: chromium-container
-            mode: app
-            suites: "sourceReviewedEddieBauerFashionFunnel eddieBauerTypedCreatorViewer sourceReviewedFredPerryFashionFunnel fredPerryTypedStyleCreatorViewer"
-          - group: WebKit Eddie Bauer exact funnel and typed creator viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitSourceReviewedEddieBauerFashionFunnel webkitEddieBauerTypedCreatorViewer webkitSourceReviewedFredPerryFashionFunnel webkitFredPerryTypedStyleCreatorViewer"
+          - group: Fresh promotion code recheck and prior acquisition fences
+            engine: none
+            mode: code-fence
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2428,6 +2424,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact reviewed Eddie Bauer Fashion parents files.")
           PYOVERLAY
+      - name: Verify exact promotion trade code recheck and reviewed Fashion pins
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/promotion-code-recheck-and-fashion-pins')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='507b0ea9bf3b112cf727a2b0496b79fd9fc7759b0dec5858f45e4834455b27b2'
+          assert m["sourceCommit"]=='d323aaff751b0df9f0707b8152383d369116193d' and m["baseSource"]=='ba56d1ca9b79fe07a4e33d5a21297f079253c00a'
+          assert m["baseOverlaySha256"]=='d52de11f6993bb76d23ddb99feabf1cf6d9671767c60339d0fd2e87b72b2ee44'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='dd4a668e22fde02532fef1bf389aa83ae62512138e19f9e5746c57f35f159a93'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-promotion-code-recheck.md', 'lib/catalogPromotion.ts', 'lib/catalogPromotionCodeFence.ts', 'scripts/review-parent-catalog-metadata.mjs', 'scripts/test-catalog-promotion-code-fence.mjs', 'scripts/test-catalog-promotion-code-integration.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-fashion-readiness.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact promotion trade code recheck and reviewed Fashion pins files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2452,7 +2470,7 @@ jobs:
         if: matrix.mode == 'code-fence'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic canonical receipt tests");}; await import("./scripts/test-catalog-canonical-lookup.mjs"); await import("./scripts/test-catalog-acquisition-code-fence.mjs"); await import("./scripts/test-catalog-canonical-postgrest-mock.mjs");'
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic canonical receipt tests");}; await import("./scripts/test-catalog-canonical-lookup.mjs"); await import("./scripts/test-catalog-acquisition-code-fence.mjs"); await import("./scripts/test-catalog-canonical-postgrest-mock.mjs"); await import("./scripts/test-catalog-promotion-code-fence.mjs"); await import("./scripts/test-catalog-promotion-code-integration.mjs");'
       - name: Verify native masks, geometry, asset export and readiness policy
         if: matrix.mode == 'policy'
         run: |

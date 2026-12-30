@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "d323aaff751b0df9f0707b8152383d369116193d",
+  "baseSource": "ba56d1ca9b79fe07a4e33d5a21297f079253c00a",
+  "baseOverlaySha256": "d52de11f6993bb76d23ddb99feabf1cf6d9671767c60339d0fd2e87b72b2ee44",
+  "patchSha256": "dd4a668e22fde02532fef1bf389aa83ae62512138e19f9e5746c57f35f159a93",
+  "files": [
+    {
+      "path": "docs/catalog-promotion-code-recheck.md",
+      "beforeSha256": null,
+      "afterSha256": "1391bc32d1668b0da457de51bc5b0da91ad483c4b6b8fdf914fc2e214328fbea"
+    },
+    {
+      "path": "lib/catalogPromotion.ts",
+      "beforeSha256": "beb728b1a3dffff2a84db1d85f00877cf02cf7107575538174326a0b5844b9d1",
+      "afterSha256": "ec8951fc6cdbab4f42d501e63cf082372be36764c569e9ef909a29e51f3ae8ef"
+    },
+    {
+      "path": "lib/catalogPromotionCodeFence.ts",
+      "beforeSha256": null,
+      "afterSha256": "a45fc65be63864135ba25b272cd5c303298b6815ba276bd0d99be609bab642a4"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "098e265335348c9a4ef518e0323dd9e5efe59b508635974f1342b48ee4289442",
+      "afterSha256": "191ae15acb0baa4531c606ccde382d39bcd371327d62f314472fe53556c9d19c"
+    },
+    {
+      "path": "scripts/test-catalog-promotion-code-fence.mjs",
+      "beforeSha256": null,
+      "afterSha256": "705c1b948758b371d006e6635745fcead7de6f25f72e997cdeec828035d139da"
+    },
+    {
+      "path": "scripts/test-catalog-promotion-code-integration.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c91eb624cc84a9e8950fd9acab1e3cfd4fecbfcf97f7803541aac0123b0e81ea"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "642affe18207d995def51620ef43d95593d9d8bc78037d896df8c9ba5aaed6a8",
+      "afterSha256": "4451731743d38c1ece88082bc6542a13348baa131a92a1ab19fa3c23048a16df"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "8a0c3bb4623fdbd349ad966a8dd9d0312522ac55a69c9aeb0cafb7e7a8ea101c",
+      "afterSha256": "3f9eb5df947a3aa96c0a37bc3f4f97e0397ec786f1aad90a65892ee6a5983dcf"
+    }
+  ]
+}
