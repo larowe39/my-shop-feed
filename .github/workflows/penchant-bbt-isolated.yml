@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium malformed photo render and ranking
+          - group: Chromium malformed optional source and price
             engine: chromium-container
             mode: app
-            suites: "approvedPhotoCaptionSearch feedPhotoCaption exactPublicLabelReceipt reviewedViewerPrivateStoryFrameOn reviewedViewerPrivateProductLabelOn reviewedRelatedPhotoWallReturn"
-          - group: WebKit malformed photo render and ranking
+            suites: "publicSourceHostReviewOn publicSourceHostReviewOff publicSourceHostOwnerRecovery photoDiscoveryKeepsSourceNotPrice"
+          - group: WebKit malformed optional source and price
             engine: webkit-container
             mode: app
-            suites: "webkitApprovedPhotoCaptionSearch webkitFeedPhotoCaption webkitExactPublicLabelReceipt webkitReviewedViewerPrivateStoryFrameOn webkitReviewedViewerPrivateProductLabelOn webkitReviewedRelatedPhotoWallReturn"
+            suites: "webkitPublicSourceHostReviewOn webkitPublicSourceHostReviewOff webkitPublicSourceHostOwnerRecovery webkitParityPhotoDiscoveryKeepsSourceNotPrice"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1460,6 +1460,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact malformed photo ranking and related wall files.")
           PYOVERLAY
+      - name: Verify exact malformed optional source and price
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/malformed-optional-source-and-price')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2637460ce4e77719d0e1fcb6a2ef5ef0c6a209811429fb37d9d775e182e46e8d'
+          assert m["sourceCommit"]=='5f6f16699043adcaebc19053c4e919d58e6ebcc3' and m["baseSource"]=='2732dbe79f79af5fc3716ab2bd1c961136b4c0d4'
+          assert m["baseOverlaySha256"]=='0821c4888964d558d9a26ef7c70a1be7f2e24bfb73f16b5afa4014df3cef0910'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='a44815f517b16fbe0d5178ac78a992fff7b11266e9022b36a209516e925cdd63'
+          assert [f["path"] for f in m["files"]]==['app/edit/[id].tsx', 'hooks/ProductsContext.tsx', 'lib/listingPrice.ts', 'lib/storeLink.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-listing-price.mjs', 'scripts/test-store-link.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact malformed optional source and price files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1497,7 +1519,7 @@ jobs:
           node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --test scripts/test-older-public-photo-label-hydration.mjs
-          node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-analytics-viewer.mjs
+          node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
           node --test scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs

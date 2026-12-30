@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "5f6f16699043adcaebc19053c4e919d58e6ebcc3",
+  "baseSource": "2732dbe79f79af5fc3716ab2bd1c961136b4c0d4",
+  "baseOverlaySha256": "0821c4888964d558d9a26ef7c70a1be7f2e24bfb73f16b5afa4014df3cef0910",
+  "patchSha256": "a44815f517b16fbe0d5178ac78a992fff7b11266e9022b36a209516e925cdd63",
+  "files": [
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "4b222e7a5c8d88d5b114f9c67174a273724c84f88070a92c5eda1b34c8704f8f",
+      "afterSha256": "eec23c7e02c60f73cd19086a91d3c06e359558a9f670ad7c19cda6c14244eb13"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "beforeSha256": "a0cda6010d1572502465cc898802671c547758ecacd6b13a97a81a9bb4fc23fa",
+      "afterSha256": "68e0c43bc3427699a8d579b6b7a26d89c05c62cfcffcd1fb33470c96860875d8"
+    },
+    {
+      "path": "lib/listingPrice.ts",
+      "beforeSha256": "c23111cdeb5452874e340ded7a809a666719620c189ba6ae075d2270b06558d2",
+      "afterSha256": "296e3ffa8360b1147131013ddf663dec80aa38fe796b9ecab0526d4b24264df8"
+    },
+    {
+      "path": "lib/storeLink.ts",
+      "beforeSha256": "39669dfd9c446b5ceb9d1da54505dca70eb631ae22a1c865bc08f4850ec3747d",
+      "afterSha256": "8dd264fb83c79e37429e7a160a0159ebfecc9b28a077895422802c9420b95c70"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5fc6a271cc72bc653379482ef98215110dcf41d64fbd7e91cc7d66d5352de4ad",
+      "afterSha256": "bf8a1416563cd9b1d37be527015b5cdca41bdebae9f2ff03ff8f9f170e2bef5d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c092a7952b9c7300704c047c0260527c17546086916b2700fa47bbefc221ae70",
+      "afterSha256": "af27e9502a66b69f9d867eb4f80e9f278cff4e396ecfb77ccb0deb6ee1eb0ef7"
+    },
+    {
+      "path": "scripts/test-listing-price.mjs",
+      "beforeSha256": "93ccea9d5408be2c3635c7bc1f64116c412336f04f8c33078245ea7728fb41f1",
+      "afterSha256": "1b5cd4fafd946f138ffe3afbf8fdfdbe540e17437cfe5b274b61abb058b3d52b"
+    },
+    {
+      "path": "scripts/test-store-link.mjs",
+      "beforeSha256": "e01909919e787e316c5c456ccaaf40148b82c88fd68a9f2be50771c6b35a5405",
+      "afterSha256": "bb429ff6309fa6420554320958cc00afb3c8aa002c7d31f5d2cc13a5716b76cf"
+    }
+  ]
+}
