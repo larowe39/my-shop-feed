@@ -22,42 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Current core Chromium collection and Ledger
+          - group: Gibson maker-bound held identity creator viewer
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime ledgerSessionBoundary"
-          - group: Current core WebKit collection and Ledger
+            suites: "gibsonMakerIdentityPageCreatorViewer"
+          - group: Epiphone shared-host global held identity creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitLedgerSessionBoundary"
-          - group: Current core Chromium discovery and outbound
-            engine: chromium-container
-            mode: app
-            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
-          - group: Current core WebKit discovery and outbound
+            suites: "webkitEpiphoneGlobalIdentityPageCreatorViewer"
+          - group: Guitar exact identity and optional source policy
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Guitar identity paired native source exports
             engine: webkit-container
-            mode: app
-            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
-          - group: Current Studio Chromium publication and metadata
-            engine: chromium-container
-            mode: app
-            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact studioPublishEditViewerReceipts studioPublishDetailsExact studioPublishDetailsMismatch"
-          - group: Current Studio WebKit publication
-            engine: webkit-container
-            mode: app
-            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
-          - group: Current Studio Chromium draft and receipt
-            engine: chromium-container
-            mode: app
-            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact studioReceiptRetiredReviewContact keyboardStudioRecoveryJourney"
-          - group: Current Studio WebKit draft and receipt
-            engine: webkit-container
-            mode: app
-            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact webkitStudioReceiptRetiredReviewContact"
-          - group: Current Studio Chromium touch and recovery
-            engine: chromium-container
-            mode: app
-            suites: "touchStudioPublishReceiptDeadline touchStudioPublishRetiredCredentialContact touchStudioPublishRetiredEditedDraftContact touchStudioKeepDraftAfterUnconfirmedPublish touchStudioFreshDraftAfterReceipt"
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3009,6 +2989,28 @@ jobs:
            f=root/row["path"];assert f.is_relative_to(root) and sha(f.read_bytes())==row["sha256"],row["path"]
           print("Verified 63 exact current full creator-review source inputs across the 32 named browser suites.")
           PYCORE
+      - name: Verify exact shared-host guitar held identity and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/guitar-shared-host-local-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='1a60caed4ddd67e2290a7cf81560a01e279377b18104cc7fcbc520bd1de1f8ba'
+          assert m["sourceCommit"]=='98a19799d99e6d8391948ae14f068c029561523e' and m["sourceTree"]=='a84e566a1230a558f338191cfd5f2823bb61f378' and m["baseSource"]=='818490b3c1900fd8da1f60e3dd81c5036dea70bc'
+          assert m["baseOverlaySha256"]=='cbf50695a7e9657f9c3870681e1a2de5c9703a4f3e3b2118a85db9be0a38c6fe'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='1ee808fae90e2cb63848d553c78b2c66e78812d5e0b51cf14d8bfabc0d43273c'
+          assert [f["path"] for f in m["files"]]==['docs/guitar-held-identity-pages.md', 'docs/token-free-exact-assistance-coverage.md', 'lib/reviewedLocalIdentityPages.json', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact shared-host Guitar local identity source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3151,20 +3153,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact guarded Studio native source-input witness
+      - name: Verify exact Guitar held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1391-draft-review-contact-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1394-guitar-held-identity-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='9115fa06de210f6a4de493bc221c0b38488a2b8980ca9267bdc4960f5e42ff41'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='517eea75624d91150b82a6ef18aa5f2ff475c62c' and m["sourceTree"]=='1d60952b6e41754cb6bb1cb4a0f50b64c64e5146'
-          assert len(m["explicitNativeSources"])==9
-          for f in m["explicitNativeSources"]:
+          assert sha(p.read_bytes())=='8f673b6ec200c06e94dab90887b430cb368a39e57606a7255c38bf50f3b2ae29'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='98a19799d99e6d8391948ae14f068c029561523e' and m["sourceTree"]=='a84e566a1230a558f338191cfd5f2823bb61f378'
+          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==7
+          for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 9 exact guarded Studio native source fingerprints before paired JS export.")
+          print("Verified 16 exact Guitar local identity native source fingerprints and 7 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3181,7 +3183,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --creator-photo-tools-fixture --caption-fixture "app/(tabs)/upload.tsx" "hooks/useDraftContactActions.ts" "hooks/AuthContext.tsx" "lib/optionalCatalogChoiceContact.ts" "lib/photoOrganizerCredentialReceipt.ts" "lib/listingDraft.ts" "lib/photoPublishReceipt.ts" "lib/creatorDraftContextReview.ts" "lib/ownerBoundPhotoWrite.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
