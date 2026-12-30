@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "8c7ae537a6dcdc022029099b7db7dcea7d2ecd5b",
+  "baseSource": "347821f3ad7f339b366ee486e42dd140a8f5defe",
+  "baseOverlaySha256": "03354761ead416e7ad2abd722f679c27d4532c6677c140eccdb2a6e518d61af9",
+  "patchSha256": "645410107c6756fb262eb0c3a05db57920d233ef3ae60141f364c0ab9f7a421d",
+  "files": [
+    {
+      "path": "docs/current-photo-led-mobile-shell-rehearsal.md",
+      "beforeSha256": null,
+      "afterSha256": "ccd744f4ecab5167ce2224a386282db40dbeb080ca5d5916a6e5e1f6280378d0"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0b89cff5579c0ae95d341dd08b44b0aecc67b3763db65bdc5f2d7811f4e50fb2",
+      "afterSha256": "2db84c3791d743a63f76fdc85cf52975263fbfb2403871b39e0233601479410c"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "656ad48e4bf0f80cd9f21cbf0febeaf0b69451a3a207b69b27767892fb4c6e85",
+      "afterSha256": "cf4b974577c70e9962e6d4f684868acd9b6837355a887e0a6e2e038ec9a4361e"
+    }
+  ]
+}
