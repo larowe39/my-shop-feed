@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Miele canister family creator-to-viewer
+          - group: Chromium Oral Care exact related and category-off
             engine: chromium-container
             mode: app
-            suites: "mieleCanisterFamilyCreatorViewer"
-          - group: WebKit Miele stick family creator-to-viewer
+            suites: "oralCareExactRelatedPhotos oralCareExactRelatedNoCategory"
+          - group: WebKit Oral Care exact related
             engine: webkit-container
             mode: app
-            suites: "webkitMieleStickFamilyCreatorViewer"
+            suites: "webkitOralCareExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -623,6 +623,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 17 exact Miele catalog, cleaning taxonomy and creator fixture files.")
+          PYOVERLAY
+      - name: Verify exact maximal exact caption model identity
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/caption-maximal-model-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e7f239024e4b25182a5a3b5451e1d4854ef39134cec5c3ba7ee3649078e4c902'
+          assert m["sourceCommit"]=='0613b370ff2a6b4ddbf03fc59acc258ed28c945c' and m["baseSource"]=='2f9c85c52d08ebc46cc63a706918428f3dc665a9'
+          assert m["baseOverlaySha256"]=='e234d8e2de5690f7f3e8ee0258b537a03754f6650c3b519e0652d4a6f28c4109'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='69e964eabce85940f6d2c031d47620296d48f684746367b352f221c0e2f95480'
+          assert [f["path"] for f in m["files"]]==['lib/captionStarterTag.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-caption-starter-tag.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 5 exact maximal caption model identity files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
