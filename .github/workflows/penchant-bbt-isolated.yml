@@ -26,18 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium credential and legacy detail continuity
+          - group: Chromium detail foreground and credential contacts
             engine: chromium-container
             mode: app
-            suites: "organizerCredentialRotationAcrossSurfaces savedPhotoDetailCredentialRotation savedExplicitOrganizerCredentialRotation savedPhotoDetailCreatePrivateList"
-          - group: WebKit credential and practice continuity
-            engine: webkit-container
-            mode: app
-            suites: "webkitCollectionCredentialRootTabs webkitSavedExplicitOrganizerCredentialRotation webkitDiscoveryPracticeKeyboard"
-          - group: Chromium cloud receipt continuity
+            suites: "detailPhotoGestureCredentialRotation detailPhotoGesturesOn detailPhotoGesturesOff"
+          - group: Chromium reviewed detail private gesture gate
             engine: chromium-container
             mode: app
-            suites: "cloudPrivateCollectionPendingCheck cloudPrivateCollectionsImportConflict"
+            suites: "reviewedDetailGesturesOn reviewedDetailGesturesOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -297,6 +293,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 6 exact picker credential receipt and practice scrollport files.")
+          PYOVERLAY
+      - name: Verify exact detail held-contact credential and foreground retirement
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/detail-held-contact-credential')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='eb4941c8d16a259af29f3e2cc6ad38f3c600b96705f8cedc546178caa8831f94'
+          assert m["sourceCommit"]=='7fa0ec8bd9980c9069a350e8a37e46affa25b1b2' and m["baseSource"]=='fa2b58bee7c6e1ff1d6def7caa58c6052bcb7f39'
+          assert m["baseOverlaySha256"]=='03de926f0f63e743fd9200ae5f5df8c798dd90669de4a09329d6cb7e79872568'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='9dca381c8519fb3029bbf4df9bd1b743f1e09df4dffc1dd423e2377204b60a26'
+          assert [f["path"] for f in m["files"]]==['components/DetailPhotoGestures.tsx', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 2 exact detail contact retirement files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |

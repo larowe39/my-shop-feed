@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "7fa0ec8bd9980c9069a350e8a37e46affa25b1b2",
+  "baseSource": "fa2b58bee7c6e1ff1d6def7caa58c6052bcb7f39",
+  "baseOverlaySha256": "03de926f0f63e743fd9200ae5f5df8c798dd90669de4a09329d6cb7e79872568",
+  "patchSha256": "9dca381c8519fb3029bbf4df9bd1b743f1e09df4dffc1dd423e2377204b60a26",
+  "files": [
+    {
+      "path": "components/DetailPhotoGestures.tsx",
+      "beforeSha256": "67389147502eedc72f47a0dd2cb8e1c0ad2967e050ccfe712882e0cb6d342ece",
+      "afterSha256": "1b5201f9b3b31f9bd4967d6f1aa5234174b1a0f0acb96faf42f65ac38983c0ff"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d68ad8f6f2d2bbced0fb3dc515049cace722133772dbca12e1f70091104b5c94",
+      "afterSha256": "4adb8ab6752f6dea2eb394f36bcb139de898ab81ce5d92fd400be56ced9da5b6"
+    }
+  ]
+}
