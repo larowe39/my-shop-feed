@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "3326c06e9ed620a75ae1b9b593eb2dc77a399e20",
+  "baseSource": "eda73bf37dae9a37c5cc89ec68803bc303b92040",
+  "baseOverlaySha256": "75a52b1f2a35250ac662960d809c0ff8a478542a83df4970456f5041a880fb64",
+  "patchSha256": "197eb13d80ae3f25b7625db8245457d5fc469e38b351d330c9591d30db907c0b",
+  "files": [
+    {
+      "path": "docs/catalog-acquisition-code-identity-fence.md",
+      "beforeSha256": null,
+      "afterSha256": "9388894476fa4ef8a9a48b0b64c1a177e81c9fb854a5899c83550ec0a444f57b"
+    },
+    {
+      "path": "lib/catalogAcquisition.ts",
+      "beforeSha256": "5a648e041583c2c88be12df511682b4997d8ba9663109da7c79fcc7ca09abb9c",
+      "afterSha256": "bb1673e29e9de5a0b7a719587e4f067abb386eb66f6f2d62419e42f00536545a"
+    },
+    {
+      "path": "lib/catalogCanonicalLookup.ts",
+      "beforeSha256": "1d62d3b88928e89f2f7705548e9994dc02bd58a9de1ffe48ccbd25b57295c280",
+      "afterSha256": "1136b768fa4a367693e920eae04f8f424ae843fc1474c159dd45e2cb6fd74931"
+    },
+    {
+      "path": "lib/catalogStagingTypes.ts",
+      "beforeSha256": "d32d8bcc5fb3b07bc2515b25ba7acf88c6a1ebbc5fa5390be431315ad5547e63",
+      "afterSha256": "234165471b34847db75690c8aeecf7296d12095296b004d17930a0a66789ce16"
+    },
+    {
+      "path": "scripts/test-catalog-acquisition-code-fence.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f4f7c773395726ca023fbad891f60c1f538f785f1045a302171a526fba621ceb"
+    },
+    {
+      "path": "scripts/test-catalog-canonical-lookup.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a506d833aa67d0e7e3f3c11d4dba3facd675e29b254c8867dc91d2da86f2c682"
+    },
+    {
+      "path": "scripts/test-catalog-canonical-postgrest-mock.mjs",
+      "beforeSha256": null,
+      "afterSha256": "749d88d7d62ee5227995ad8c8ab178cef186f1644fd0977c11e2fd34e179e50a"
+    }
+  ]
+}

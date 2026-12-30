@@ -26,14 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium pinned Feed status and return
-            engine: chromium-container
-            mode: app
-            suites: "signedInFeedPinnedWordmarkStatusContinuity signedInFeedPinnedWordmarkReturnToTop"
-          - group: WebKit pinned Feed status and return
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPinnedWordmarkStatus webkitParityPinnedWordmarkReturnToTop"
+          - group: Exact code duplicate review and canonical receipt
+            engine: none
+            mode: code-fence
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2384,6 +2380,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact integrated pinned Feed fixture route drain files.")
           PYOVERLAY
+      - name: Verify exact canonical acquisition trade code and read fence
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/catalog-acquisition-trade-code-and-read-fence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='90d9e0207e75ac8f14048c2ce7f04d0d1cf93a624f09e3d46790a8df4dd03a57'
+          assert m["sourceCommit"]=='3326c06e9ed620a75ae1b9b593eb2dc77a399e20' and m["baseSource"]=='eda73bf37dae9a37c5cc89ec68803bc303b92040'
+          assert m["baseOverlaySha256"]=='75a52b1f2a35250ac662960d809c0ff8a478542a83df4970456f5041a880fb64'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='197eb13d80ae3f25b7625db8245457d5fc469e38b351d330c9591d30db907c0b'
+          assert [f["path"] for f in m["files"]]==['docs/catalog-acquisition-code-identity-fence.md', 'lib/catalogAcquisition.ts', 'lib/catalogCanonicalLookup.ts', 'lib/catalogStagingTypes.ts', 'scripts/test-catalog-acquisition-code-fence.mjs', 'scripts/test-catalog-canonical-lookup.mjs', 'scripts/test-catalog-canonical-postgrest-mock.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact canonical acquisition trade code and read fence files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2404,6 +2422,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Verify actual synthetic canonical receipt and code-aware acquisition
+        if: matrix.mode == 'code-fence'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic canonical receipt tests");}; await import("./scripts/test-catalog-canonical-lookup.mjs"); await import("./scripts/test-catalog-acquisition-code-fence.mjs"); await import("./scripts/test-catalog-canonical-postgrest-mock.mjs");'
       - name: Verify native masks, geometry, asset export and readiness policy
         if: matrix.mode == 'policy'
         run: |
