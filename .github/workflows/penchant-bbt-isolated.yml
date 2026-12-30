@@ -74,6 +74,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact related and public wall contact scope files.")
           PYOVERLAY
+      - name: Verify exact retired collection physical release fence
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/related-contact-release-fence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='fe917503ee37e7897640de0c72012876b444a885259c5abd6a24cccf58c00bef'
+          assert m["sourceCommit"]=='1201b866720999f249f3ddb8f3cf689d96dc9b8d' and m["baseSource"]=='978c96a3d9910ac927d5d373dd1fc8793658ddb6'
+          assert m["baseOverlaySha256"]=='2d1b6abd373c022d5ad8880630d921c101a83ab467edab3439c293c08d345be8'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='de95af368ecdbbec7131381344ebe5a460bfd1e0ec004466c35f13cbd6b7059c'
+          assert [f["path"] for f in m["files"]]==['components/CollectionWebDrag.tsx', 'lib/retiredCollectionWebContact.ts', 'scripts/test-retired-collection-web-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact retired collection physical release fence files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -102,7 +124,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js

@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "1201b866720999f249f3ddb8f3cf689d96dc9b8d",
+  "baseSource": "978c96a3d9910ac927d5d373dd1fc8793658ddb6",
+  "baseOverlaySha256": "2d1b6abd373c022d5ad8880630d921c101a83ab467edab3439c293c08d345be8",
+  "patchSha256": "de95af368ecdbbec7131381344ebe5a460bfd1e0ec004466c35f13cbd6b7059c",
+  "files": [
+    {
+      "path": "components/CollectionWebDrag.tsx",
+      "beforeSha256": "75e414b392d98b2b3801f82b88cd90d4e5c58ac4753cbc16abe5abd5c79e769e",
+      "afterSha256": "c8e2239dc3de76d467b5207ab0ed9033641d845d89e081e487074cf601924f84"
+    },
+    {
+      "path": "lib/retiredCollectionWebContact.ts",
+      "beforeSha256": null,
+      "afterSha256": "9e8de36c96dfad2595f4c42d9da447fd655ba6873c559d0ef08b0bd474596aed"
+    },
+    {
+      "path": "scripts/test-retired-collection-web-contact.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4001ca01443f7ac9357b60850ffc30b3e6a62f0270be0d1f8a10ae6981e4c738"
+    }
+  ]
+}
