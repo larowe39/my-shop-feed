@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "e37804c47f366e8987f692729cd958eeb9ce18a7",
+  "baseSource": "ac4b00fef8f6c2e50eb9be45cdb5b70eb3d2eba6",
+  "baseOverlaySha256": "1adac435d59fb45cc29763fc43ea639986b27732d2779cb23d4ffe30085ffc15",
+  "patchSha256": "db6c1d66e8c4edd596c819a5b2642ba0e71686d5a248198fd5d94c59c046deed",
+  "files": [
+    {
+      "path": "catalog-data/fitness/bells-of-steel.json",
+      "beforeSha256": null,
+      "afterSha256": "95ce3c7e3c2b0dc87b7714c491e485357474c7d67e1f8e0914c2d8820740495f"
+    },
+    {
+      "path": "catalog-data/fitness/titan-fitness.json",
+      "beforeSha256": null,
+      "afterSha256": "aca106b3810937232e4fcacd30741b490cc40178567a81a2b00ddcc3ce050070"
+    },
+    {
+      "path": "docs/catalog-titan-bells-home-gym-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "7bcce774b401baf742bfc778d12d437191efe51e97b979e4e1637cf89053ca1f"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "c75e678a832b74167d6eeaaa1fa1fe65e0c6b44a382adc7b2e8f0fe9133a1b35",
+      "afterSha256": "58811d08dea3d655349b121c2861af1eb9b6addec2f7a12aca85548a3fa3d423"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a124fdc605500135683eb0d6e933a07d5cba6a3f8735a29ed190e4eaf547b2c5",
+      "afterSha256": "9e37dd58f10f01278c1ed06b8d1a0de7a722b9d5ff2128304541552b44f4be47"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "44ebdb1ec695010943f2a90c4ec2dde1bec1be51d1eeeb16b0474cb9e090f997",
+      "afterSha256": "e8630e668d455aadbef01a4bdfa9cd937a33b713a91eca4605e4c262f1b0bc7c"
+    },
+    {
+      "path": "scripts/build-reviewed-home-gym-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3acaea28591be2cb91756ee5ae423cdfef44fc570d0ed4cdb58b0c9db7c94202"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "914cb6c81478a3c70a0e262a6e192310eb01d7df3de2ab36b6083ffd8e76b9fb",
+      "afterSha256": "af61c2bc6f3e8d0f47d4983afff09648b7b006ab6cef44486fdd641458764dd2"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "777f8a461f9d2ec17b2faa44cd7b847e95e82c9fa37c15a91ff0248c584051be",
+      "afterSha256": "04d9a26caaad84f81447ea1d5b950b386c45d460dab4d874440806169af0cbe2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "85672cd6acd59bd1c1e80275483504f82947bafd6bed510f7062191be212546d",
+      "afterSha256": "4aac245a8ecb2838abe76057e9caf0c86ce5abc4b7329f3a21bed103acc233a6"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "fe1695440be138cff33268483986ac8961bd2e004cfdeb5396d484c0bd83de45",
+      "afterSha256": "c29012ef144378af019ab875a7f7163d9b9e931537b42394b6c7f7b46e6a1353"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-home-gym-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "0b253acde3429cecd97c74a49ecbac23739b295acb7fc51ad91848f4f7d564d1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "274ccc8b80eee8eeab18c35bc78c2c649386978ecf9b28a97bc0b4e48081af8e",
+      "afterSha256": "696f116d54e4b893f0cf34e844d49e7d5742f7dcbfc110d9d579194b214c9ace"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "eeeab8bafa12830bc823e0b41d0bb8661c7ec9ab91f3058c375a5f96a7cef817",
+      "afterSha256": "72d44bccbf6183b15566a4bc5c8e7af3d669b5c9db751891616b48bd7364f52e"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "b5613a46d67e8cc7eaf768191f88984cf57ecfbb5955d2af95d2df851a71cda8",
+      "afterSha256": "adf69f3af39f3a2c22cbb69b3e2c73e8906ae3ad330d413a39b648dff01b9067"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "27a467e47e050f2e816e464bb596b654027b3c24da65c25618dc118a49e25067",
+      "afterSha256": "8c30a21b73082c4a70030f13654e6f9f325fa2c919cd922240eb849b451eec4a"
+    },
+    {
+      "path": "scripts/test-reviewed-home-gym-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bf5c81cb07984092269d2d51874347e177cf9a6eec44606d6edba74df5dface6"
+    },
+    {
+      "path": "scripts/test-staging-home-gym-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f821402d81912e3bccd8b6fc9a9242738451313b66957f07a643f2ac8a35036d"
+    }
+  ]
+}
