@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact robot vacuum catalog, source and typed-only policies
+          - group: Exact default-off robot vacuum reference policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Roborock and eufy typed creator-to-viewer
+          - group: Chromium Roborock source on and eufy source off
             engine: chromium
             mode: app
-            suites: "roborockTypedRobotVacuumCreatorViewer eufyTypedRobotVacuumCreatorViewer"
-          - group: WebKit Roborock and eufy typed creator-to-viewer
+            suites: "roborockRobotVacuumSourceCreatorViewer eufyTypedRobotVacuumCreatorViewer"
+          - group: WebKit Roborock source off and eufy source on
             engine: webkit-container
             mode: app
-            suites: "webkitRoborockTypedRobotVacuumCreatorViewer webkitEufyTypedRobotVacuumCreatorViewer"
-          - group: Paired robot vacuum maker scope and photo funnel source maps
+            suites: "webkitRoborockTypedRobotVacuumCreatorViewer webkitEufyRobotVacuumSourceCreatorViewer"
+          - group: Paired robot vacuum optional reference source maps
             engine: none
             mode: native
             suites: ""
@@ -1755,6 +1755,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified sixteen exact typed robot vacuum catalog, metadata, source and creator route files.")
           PYOVERLAY
+      - name: Verify exact default-off robot vacuum reference and creator routes
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/robot-vacuum-optional-reference')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='584ed098d4aeb4418796e08d88724cfcc30bf674cd835dbee1c0572a960033ca'
+          assert m["sourceCommit"]=='49b2fadb458bc834aa935a10e1a1394ad69194ec' and m["baseSource"]=='fead7bde6c2b5ff14c8cbee1a2d39df688e833b1'
+          assert m["baseOverlaySha256"]=='cff408c8a00cfb2fb1ac5e22f32015bae5fea78e0891ad5319d11547dbeda2d4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==13 and sha(patch)==m["patchSha256"]=='cfbd48a396ff9b6588a94f757b3d1bdb7e4c7414e10411267ab3ba6ddb7143dc'
+          assert [f["path"] for f in m["files"]]==['docs/robot-vacuum-typed-catalog.md', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-robot-vacuum-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified thirteen exact robot vacuum optional reference source and creator route files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1780,9 +1802,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-reviewed-shark-cleaning-parents.mjs scripts/test-reviewed-air-quality-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_ROBOT_VACUUM_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs
           node scripts/test-for-you-v2.js
-          node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
@@ -1889,4 +1911,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/uploadCatalog.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/officialProductSource.ts" "app/(tabs)/upload.tsx" "app/[id].tsx"

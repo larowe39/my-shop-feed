@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "49b2fadb458bc834aa935a10e1a1394ad69194ec",
+  "baseSource": "fead7bde6c2b5ff14c8cbee1a2d39df688e833b1",
+  "baseOverlaySha256": "cff408c8a00cfb2fb1ac5e22f32015bae5fea78e0891ad5319d11547dbeda2d4",
+  "patchSha256": "cfbd48a396ff9b6588a94f757b3d1bdb7e4c7414e10411267ab3ba6ddb7143dc",
+  "files": [
+    {
+      "path": "docs/robot-vacuum-typed-catalog.md",
+      "beforeSha256": "730fb3a50f6e9c356c1862b34f7268b48ef859938386f6398aca86e95e44b4fd",
+      "afterSha256": "fd3fd7d00d988e219ac533982175306134de36051b180cb65cf14b95b8f7665a"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "f338eba0f79672ce07af74b688d75f47e1a00ad03baf0901f3ef8b3e90254373",
+      "afterSha256": "94326620726d78b40aee3b872333ab1590a0c2876bca22e93a98ae7dc9210013"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "729a77c94aa93cb5a906d9ebe0aa61087a8d1b463e2339605319bd72fae044b8",
+      "afterSha256": "989e41458f3a37bef5ce908517236d62ca9b00f3051bea2123324896929c30d2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "0ddf650172fdbe7fee479580fbd1ac4b291881822ca35c26a036e3ba4da9e6dc",
+      "afterSha256": "441e01a2bea0bfdc37a1e39a3fcc7111dbecf81afb51cf1d795d4bc27868bc74"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "58808977a6acdcde2a05117fe1652e4fda53d47e8f2b28a4bb90f7fa66957c46",
+      "afterSha256": "be4915c1e952c661f1d3dda6a3a3d165b1efb48e9aab046cf774bf03ca430fd8"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "57f1d7f8886564a190c553c3d6d22576361899a1c37ffd29f250677b6f960337",
+      "afterSha256": "295818e25d82147b89fd5b67c7b584fddd323f550000dbda3476f3f819d5b65a"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "bd24ed87a436ec55703104900016889bef2e35477808addcf4383549372f8021",
+      "afterSha256": "2dfa73750fbbb4ed83ca40fc0b77fee625fb43f8f3afa6a8f874921e9390ce5e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "76d808ef7a595193c93b6d2716e8ec533fc5e5d1c784f2bbd1b1464df8a1f320",
+      "afterSha256": "0c5943312445f776c59070fe20d6f813f5166aed34731f1d0a578d8c2656fbdf"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "bdfa376baebcdb0fb0b87cb345be3be51b12d5b3987284b5b38cfcad8f078f86",
+      "afterSha256": "462aa9015df5145c8e2f87b9f813f7dc9f5fd7ba1bc1606422241d9bb8bfb6e7"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "06685b16a0f7d622530c538d6271084387882bf7bc52115b1fec8c7a6045971e",
+      "afterSha256": "9141baa46d8e5eb3e0b9ed03f12ebeeda2bfa4fb0a6b533ce06627aa51c9d82b"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "44d96cd3ede0e5a9bec8812c1a7d77bc147a4cb48308a8e4ada4d845d3b19703",
+      "afterSha256": "be62ce0f192090f2bcf3ea85774776b6a493eb34ad62daffc05d3686622739cb"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "aa81cac25b587a838cbfe4dd116d978eb8264b575e3804a1a489a3f8498f5005",
+      "afterSha256": "ded4fee68ad3ef421c052bc685931d29fb7b348a47055c819cb276c8ff442686"
+    },
+    {
+      "path": "scripts/test-reviewed-robot-vacuum-parents.mjs",
+      "beforeSha256": "eb331472a464a1131530451203c98297b78d8dc034caac787b8bf9c3fecdb426",
+      "afterSha256": "217374973535b6b79ea1b5ec7ceb471e21b44ec4deb71539180ebf188cd19470"
+    }
+  ]
+}
