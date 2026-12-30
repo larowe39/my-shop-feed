@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium caption exact marked product identity
+          - group: Chromium Oral-B family creator-to-viewer
             engine: chromium-container
             mode: app
-            suites: "studioCaptionExactPlusIdentity"
-          - group: WebKit caption exact marked product identity
+            suites: "oralCareTypedCreatorViewer"
+          - group: WebKit Sonicare family caption creator-to-viewer
             engine: webkit-container
             mode: app
-            suites: "webkitStudioCaptionExactPlusIdentity"
+            suites: "webkitOralCareCaptionCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -536,6 +536,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 5 exact caption plus and Unicode model identity files.")
           PYOVERLAY
+      - name: Verify exact source-reviewed Oral Care families and taxonomy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/oral-care-family-catalog')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2b4b955d81c330c87a6101920b71584f86fa2a8383f62b3cd8af120900a31c18'
+          assert m["sourceCommit"]=='78e020867e4f1573094a793490734e16b049aec6' and m["baseSource"]=='7e00fbbbc26b61c852a64a09a723b5294f35c061'
+          assert m["baseOverlaySha256"]=='9df020b4eb82e0bbf9c9cb50d340efecdf7564d1f982f6df351a46b7c56739b7'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==18 and sha(patch)==m["patchSha256"]=='2efc5a494133f4eb8e8d8f844345e14fa86a7c6e0e1ea5ae63ab2de885d68c04'
+          assert [f["path"] for f in m["files"]]==['catalog-data/beauty/oral-b.json', 'catalog-data/beauty/philips-sonicare.json', 'catalog-data/taxonomy.json', 'docs/catalog-oral-care-family-review.md', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-oral-care-families.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 18 exact Oral Care catalog, taxonomy, receipt and creator fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -572,6 +594,7 @@ jobs:
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
+          node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
           node scripts/build-reviewed-home-gym-readiness.mjs --check

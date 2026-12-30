@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "78e020867e4f1573094a793490734e16b049aec6",
+  "baseSource": "7e00fbbbc26b61c852a64a09a723b5294f35c061",
+  "baseOverlaySha256": "9df020b4eb82e0bbf9c9cb50d340efecdf7564d1f982f6df351a46b7c56739b7",
+  "patchSha256": "2efc5a494133f4eb8e8d8f844345e14fa86a7c6e0e1ea5ae63ab2de885d68c04",
+  "files": [
+    {
+      "path": "catalog-data/beauty/oral-b.json",
+      "beforeSha256": null,
+      "afterSha256": "9a85f30a3e77c3f7453109a768c109aea6c67a2c090842d34773f16d781ad785"
+    },
+    {
+      "path": "catalog-data/beauty/philips-sonicare.json",
+      "beforeSha256": null,
+      "afterSha256": "1cadb2ffc5d4a4822bcb92d5c40d463cab83b3ba547f0cd244f6f74aa4dbbb95"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "89e2b6aebeed8fce6ebcef1d719c4913e0b715d1f42e0abe2ab06ca841f68e1d",
+      "afterSha256": "165cbebbe96c0bc2745ffb3864148366836c1f6ddbda6d76e75542942b8b9d8a"
+    },
+    {
+      "path": "docs/catalog-oral-care-family-review.md",
+      "beforeSha256": null,
+      "afterSha256": "efbd1ceaf2c9889f6da40e6bf41cd8bd51e2449d11388ee086f157b2f1c9e861"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "c1ff4769f332e37394ab90c5af6efd968671d9eb52fc247eda63ae05b6e3fd73",
+      "afterSha256": "6c872f7cd83f73cb39531f2024c043a4a7fb3079ad72adde9ab268c4d203b896"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "df8ab00558b898316dfeade5dcd80f79878f7c6d17d076ffda35c0169ec72974",
+      "afterSha256": "6ec95e0a1cbbdf8070ce47c3a4771842891d5149840a2a0b4ca396d00d8f585d"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "a1e990b4f709590588c1407da46c77914649c3beabedbd50f7ee7c0ac70d36f6",
+      "afterSha256": "717a1f99dd026c8677e42d851c994525c516294de1539b12702dc539e3d10328"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ab0d7f8056587cf89cfdf1b6176768ba266f621762b9dd9725e530b721a9489d",
+      "afterSha256": "b8af9ca3f2350ade72c59d2a2558ae1ca7ceead36572d65d94d3e976f3b95b99"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "a3b3a59cd79cf67d4110f298d0c82ba665b80eb9e1b235f32d0317436b81c614",
+      "afterSha256": "75abe39473905e8dcf6dce17f3fd6543f07c94598a02bc2b61970944fc0a7c89"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b6fe6a4e0ed0fff06ee7c7b558ee4ccba678aba345162990ae7ebfc3c684250c",
+      "afterSha256": "f2757c34e1b42c9d691050dd272df5f0f86ffe784393beea699d094eabc5eec1"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "5b2b2ed0f76092ff806f15754b030abfe7a2e7c5ab58b362cb12a48539ccbb85",
+      "afterSha256": "93d6492d74bfd410d7eec4f5095444865a3b2bf4502bf601196e718862dcb942"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "4e725635d61da853dbb364ef2cb9d784c70969ab5e289f3b30f1f37560bef6f1",
+      "afterSha256": "ff367b096c5b76e76ca6af0624e11e16d667c2a39472e8d6351451d18c08ee51"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b3cb9a3320988289eb923e4dcfc00af8dc89587894f3295ae897af3a93482057",
+      "afterSha256": "ab7109b3e72b486423eab64ea566c7735a0eba6f601bd62e2a8181037c77a9e4"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "e8b6f3a5482732ea727d87d853189b2a22c984ac45a235dada411351f659d2e0",
+      "afterSha256": "5a69b2d390c604c00ea81bf52b7afe1f1824598440c4bcab07ff64351008d242"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "11d9586b7115f174ea10a0e90802aef5c60d784a9d67e111a74dee8bb5dedecb",
+      "afterSha256": "4bc1faee54f8666f50dd0cab2ab00c4b5850a3b8f15c1d6593e6a55f5733c2f9"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "8e792816d526a2fe1a28d0dc48bfe04243bc5473b3f96e8fb3251ddd4ce83f7f",
+      "afterSha256": "6949aea0b27204d7e04c99988631d4cc1cf4bd91ca9b9f74a628e42d15a9343b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "3d268734dc7c8a5a65e9336d541519ea37109ab9ed9720871d63d0aca4ab0ee6",
+      "afterSha256": "2f991ab0c4d73bd26f3ad551ecd17acb9523cfd51fb139c5b8da6ee751eaea29"
+    },
+    {
+      "path": "scripts/test-reviewed-oral-care-families.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2e987b1d353135d26bffe3d2804a2c6f542459334707e38d3a2140bac28e3421"
+    }
+  ]
+}
