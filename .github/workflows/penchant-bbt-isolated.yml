@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact source share recovery and credential policies
+          - group: Exact older source point refresh and visibility policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium source share after returning and refreshing
+          - group: Chromium exact older source recovery
             engine: chromium-container
             mode: app
-            suites: "sourceShareRouteReturn sourceShareCredentialDetail"
-          - group: WebKit source share after returning and refreshing
+            suites: "olderFeedSourcePointRefresh olderPublicSourcePointRefresh continuousFeedReviewBoundary"
+          - group: WebKit exact older source recovery
             engine: webkit-container
             mode: app
-            suites: "webkitSourceShareRouteReturn webkitSourceContactRouteFocus"
-          - group: Paired native current source sharing maps
+            suites: "webkitOlderFeedSourcePointRefresh webkitOlderPublicSourcePointRefresh webkitSourceShareRouteReturn"
+          - group: Paired native exact older photo refresh maps
             engine: none
             mode: native
             suites: ""
@@ -2151,6 +2151,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact source share route recovery and fixture files.")
           PYOVERLAY
+      - name: Verify exact older source point refresh and preserved browse window
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/older-source-point-refresh')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5a08b4d2dd8aa67b6833aa807db467c2056ff302e93653577ce3b9725d7f58af'
+          assert m["sourceCommit"]=='dc24cd26c7e3fc2d7d530bffa66188457135916c' and m["baseSource"]=='2df5775ed4f6b7d344c4c81eeeae4f9e57c388e8'
+          assert m["baseOverlaySha256"]=='6cf11d88088bcb16ad9bb5c79ea47cb0fb9e2b2624eb63edb2f571b8661ecb2b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==7 and sha(patch)==m["patchSha256"]=='8c6680d897f18377e44f874d18b3b299a339275dda93e898910f7c08c972ebd2'
+          assert [f["path"] for f in m["files"]]==['app/[id].tsx', 'hooks/useOlderPublicPhoto.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact older source refresh and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2297,4 +2319,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/ProductFeedCard.tsx" "app/[id].tsx" "hooks/use-listing-store-launch.ts" "hooks/useRecognitionChoiceContact.ts" "hooks/use-browse-catalog-retry.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/[id].tsx" "hooks/usePagedDiscoveryPhoto.ts" "hooks/useOlderPublicPhoto.ts" "hooks/use-browse-catalog-retry.ts"
