@@ -22,18 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium publish intent regression baseline
+          - group: Chromium guarded Studio publish contacts and receipt recovery
             engine: chromium-container
             mode: app
-            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact"
-          - group: WebKit publish intent regression baseline
+            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact studioPublishEditViewerReceipts"
+          - group: WebKit guarded Studio publish contacts and receipt recovery
             engine: webkit-container
             mode: app
-            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact"
-          - group: Chromium current collection keyboard entry correction
+            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
+          - group: Chromium guarded touch publish and retry
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime"
+            suites: "touchStudioPublishReceiptDeadline studioPublishDetailsExact studioPublishDetailsMismatch"
+          - group: Exact Studio publish contact paired native JS exports
+            engine: webkit-container
+            mode: native
+            suites: ""
+          - group: Studio source contact policy and exact cached asset pack
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2819,6 +2827,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact test-only held Publish and collection keyboard focus fixture files; runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact deliberate Studio publish intent files
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-deliberate-publish-contact')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a70806ed327db083d2906b1b00af256533935297cbb6f6756b17dd428884eae1'
+          assert m["sourceCommit"]=='cf86756e906162c0ad7b187ed7d6e5aac7fca96a' and m["sourceTree"]=='1b3e76f782a912f1a472cfec52b03b4f28d825b2' and m["baseSource"]=='434af514ae2ff12f3ff7ede881915238bb6d806d'
+          assert m["baseOverlaySha256"]=='02bcafa6fffa97ea547c16c74b6922089f88c3dad084278eda284ba0f1c20274'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='7093c97dd24ae5ff74729b5139d22244bc5697ce339234c12df4dc838081b3f0'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'scripts/test-studio-publish-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact deliberate Studio publish intent source and policy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2852,6 +2882,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-studio-publish-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-collection-picker-focus.mjs
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-ledger.mjs scripts/test-ledger-network-deadline.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
@@ -2959,20 +2990,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact native manufacturer page and microphone source-input witness
+      - name: Verify exact guarded Studio native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1384-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1386-publish-contact-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='4585f74e3cdcadc43536d63f78289f78afa127c2a80c19589564c3de9d6efc97'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='65dc0775b2b16b90d98b5795047bc9d1d02e55c3' and m['sourceTree']=='939d8ae163fd0f191ddcefe5b6aa4e3324ba2287'
-          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==12 and len(m['markedModelSources'])==6 and len(m['platformVisualSources'])==6
-          for f in m['explicitNativeSources']+m['exactDataInputs']+m['platformVisualSources']+m['markedModelSources']:
-            file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
-          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 12 exact local data inputs and 6 platform visual and 6 marked-model sources before export.")
+          assert sha(p.read_bytes())=='8d949981b71b12164cf80facea3a1a5441670200e01016d0931f80313cf2cece'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='cf86756e906162c0ad7b187ed7d6e5aac7fca96a' and m["sourceTree"]=='1b3e76f782a912f1a472cfec52b03b4f28d825b2'
+          assert len(m["explicitNativeSources"])==9
+          for f in m["explicitNativeSources"]:
+            file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
+          print("Verified 9 exact guarded Studio native source fingerprints before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -2989,7 +3020,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --synthetic-native-visual-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture --creator-tagged-shoes-fixture --manufacturer-model-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --creator-photo-tools-fixture --caption-fixture "app/(tabs)/upload.tsx" "hooks/useDraftContactActions.ts" "hooks/AuthContext.tsx" "lib/optionalCatalogChoiceContact.ts" "lib/photoOrganizerCredentialReceipt.ts" "lib/listingDraft.ts" "lib/photoPublishReceipt.ts" "lib/creatorDraftContextReview.ts" "lib/ownerBoundPhotoWrite.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "cf86756e906162c0ad7b187ed7d6e5aac7fca96a",
+  "sourceTree": "1b3e76f782a912f1a472cfec52b03b4f28d825b2",
+  "baseSource": "434af514ae2ff12f3ff7ede881915238bb6d806d",
+  "baseOverlaySha256": "02bcafa6fffa97ea547c16c74b6922089f88c3dad084278eda284ba0f1c20274",
+  "patchSha256": "7093c97dd24ae5ff74729b5139d22244bc5697ce339234c12df4dc838081b3f0",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "e149b88705f22198857d22bd3411e4258cb80c05ff1dd3e41059dd15b803875d",
+      "afterSha256": "eed3d88d43c72e06f6764b37445f836db79d770d40b0d9bce4f30a79e882c8e9"
+    },
+    {
+      "path": "scripts/test-studio-publish-contact.mjs",
+      "beforeSha256": null,
+      "afterSha256": "80c3ca55a91700bfc5ba975d848133252a0717bac1658b1b22464c83bcdad34e"
+    }
+  ]
+}
