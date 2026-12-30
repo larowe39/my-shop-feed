@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual home gym explicit optional source
+          - group: Chromium related wall contact and fresh collection
             engine: chromium-container
             mode: app
-            suites: "titanFitnessSourceOn titanFitnessSourceOff bellsOfSteelSourceOn bellsOfSteelSourceOff"
-          - group: WebKit actual home gym explicit optional source
+            suites: "relatedWallHeldScopeRetirement creatorLabelElectronicsRelatedGestureAccountSwitch collectionOverviewGestureJourney"
+          - group: WebKit related wall keyboard and collection
             engine: webkit-container
             mode: app
-            suites: "webkitTitanFitnessSourceOn webkitTitanFitnessSourceOff webkitBellsOfSteelSourceOn webkitBellsOfSteelSourceOff"
+            suites: "webkitRelatedWallHeldScopeRetirement webkitReviewedRelatedPhotoWallReturn webkitCollectionNameFilterOn"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -52,6 +52,28 @@ jobs:
         run: |
           printf '%s\n' '6454a5d3fc59fa116159b69a85a0dd7be2906b0e6d55292187c24c470ff0ee20  bbt-ci/replay/late-replay.py' | sha256sum -c -
           python3 bbt-ci/replay/late-replay.py --sha256 e90335711ae8bae8290a3e53b543eadb8cd69f9fef3408ffc753595abf364263 --count 112
+      - name: Verify exact related wall and public collection contact scope
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/related-wall-exact-hold')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='709c7b0f3238f5bb991c9717dda5ff59d04961a8e8de420009b5c1f8642eb722'
+          assert m["sourceCommit"]=='978c96a3d9910ac927d5d373dd1fc8793658ddb6' and m["baseSource"]=='b94b03d225f9d20a988fd6f51c8e4b12820a1071'
+          assert m["baseOverlaySha256"]=='2f96abaaefaa38c8da96392361f2528b58b3975a1892a71d6d5d541cf7668f26'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='2d1b6abd373c022d5ad8880630d921c101a83ab467edab3439c293c08d345be8'
+          assert [f["path"] for f in m["files"]]==['components/RelatedPhotoWall.tsx', 'hooks/use-public-wall-gestures.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact related and public wall contact scope files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -80,7 +102,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-home-gym-optional-source.mjs scripts/test-reviewed-home-gym-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js
