@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "5e0bc24327fd9fdab2d72e7e9049576c1fac37e3",
+  "baseSource": "352f7c891c2f601d9a5d6300dd6ac5754d006e3e",
+  "baseOverlaySha256": "5ebaae9281de8789b071e851051e00369ccf3b6b86b6aec6a92ade7ec2b00e21",
+  "patchSha256": "738439d51fd1d04ec1dba67524f5ca83aff6e6510af3a1b4fc9100b0c28d12a4",
+  "files": [
+    {
+      "path": "docs/kitchenaid-marked-model-review.md",
+      "beforeSha256": "1beef1d98be1e099e3d25a830558c3487ffc99b3e757df7cd40fa28cbbe69478",
+      "afterSha256": "240c2d5d3d108023d0a04cb13779a9294144ffd501e233ffd73e3f8c53eea09a"
+    },
+    {
+      "path": "lib/reviewedKitchenAidMarkedModel.ts",
+      "beforeSha256": "731d80769c6a62be418e28a491617efa32d640a9dbf6f1ed3e3e36407dd4c759",
+      "afterSha256": "ec7b072219c636c70c1eb816da0621699bdb8c036a8cc9a22e47adb9afcec232"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "95c722182be461e9078aa0504564366dad0138702e76f4953ed932d77002fb69",
+      "afterSha256": "afb23b985900956922c3f1ab4b0e0efc39a1900b2927add1671d63d58a358e27"
+    },
+    {
+      "path": "scripts/test-reviewed-kitchenaid-marked-model.mjs",
+      "beforeSha256": "49a68e7ab655b00c4b897370e4674f53a469746e68e039d72450f5ca4673906d",
+      "afterSha256": "59b0de57fd880ccccca3f27d26caa2d75e02609b34e7b23050b45a9227349c08"
+    }
+  ]
+}

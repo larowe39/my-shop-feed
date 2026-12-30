@@ -2076,6 +2076,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact KitchenAid marked model family files.")
           PYOVERLAY
+      - name: Verify exact KitchenAid exact measured calibration
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/kitchenaid-exact-calibration')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2c0b855701b72b590588fba39e38cf6cfed97a237b1d4cfef668b0f0e0b063fc'
+          assert m["sourceCommit"]=='5e0bc24327fd9fdab2d72e7e9049576c1fac37e3' and m["baseSource"]=='352f7c891c2f601d9a5d6300dd6ac5754d006e3e'
+          assert m["baseOverlaySha256"]=='5ebaae9281de8789b071e851051e00369ccf3b6b86b6aec6a92ade7ec2b00e21'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='738439d51fd1d04ec1dba67524f5ca83aff6e6510af3a1b4fc9100b0c28d12a4'
+          assert [f["path"] for f in m["files"]]==['docs/kitchenaid-marked-model-review.md', 'lib/reviewedKitchenAidMarkedModel.ts', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-kitchenaid-marked-model.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact KitchenAid exact measured calibration files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
