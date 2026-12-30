@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "517eea75624d91150b82a6ef18aa5f2ff475c62c",
+  "sourceTree": "1d60952b6e41754cb6bb1cb4a0f50b64c64e5146",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "hooks/useDraftContactActions.ts",
+      "sha256": "e1f939a3475604f2e941ccd493c50d8e0f30c205a42c1a9d687a7ba65e5914ea"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "sha256": "fb7f81fff4f4c7ed8ed3aac1335ae04f8fa80f8ec0a46ab041e8128f08b7ca96"
+    },
+    {
+      "path": "lib/optionalCatalogChoiceContact.ts",
+      "sha256": "6d0b1ed39535646b30653783324d6d64506915b6c54f559008d3cbe5c839d85c"
+    },
+    {
+      "path": "lib/photoOrganizerCredentialReceipt.ts",
+      "sha256": "ba0a2a1af83ce8823794b71a0c49214c62ce711f25b3c20f8bd06cfe9ff8142a"
+    },
+    {
+      "path": "lib/listingDraft.ts",
+      "sha256": "fbcfe89cf9f58cb34e963e70036bb494ff9e77d198addcba2d59b12a1d0404e0"
+    },
+    {
+      "path": "lib/photoPublishReceipt.ts",
+      "sha256": "10bf68e297bed3b9a9548aeca2acd7ee36c0f07c4ea8b17530266d996f485d91"
+    },
+    {
+      "path": "lib/creatorDraftContextReview.ts",
+      "sha256": "5827581ecab181c54b278560ee99a34f3907ab2e6a5dac2b8e99c7f3c2bf03ab"
+    },
+    {
+      "path": "lib/ownerBoundPhotoWrite.ts",
+      "sha256": "1c349805529654c365e25c6da8acca36cd2f0c014f3206f994f425fbdd8c3ebe"
+    }
+  ],
+  "scope": "Exact paired iOS and Android JavaScript source export inclusion only; no physical/native Swift test"
+}

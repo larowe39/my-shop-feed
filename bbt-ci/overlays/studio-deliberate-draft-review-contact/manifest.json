@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "517eea75624d91150b82a6ef18aa5f2ff475c62c",
+  "sourceTree": "1d60952b6e41754cb6bb1cb4a0f50b64c64e5146",
+  "baseSource": "1fe804c877391a567b1adc626d6aad8a26b3492a",
+  "baseOverlaySha256": "09263469a5a9020b37670cc5dfb4ccb8eb668fdd1bd13274646d379d3f0fb186",
+  "patchSha256": "efe33a72515a9f3a24958a62beac2f36ba42bcc46386b002e27ac35707e5d4b0",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "eed3d88d43c72e06f6764b37445f836db79d770d40b0d9bce4f30a79e882c8e9",
+      "afterSha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "scripts/test-studio-publish-contact.mjs",
+      "beforeSha256": "3da55daf061fe31b2ccc89b24b6443db847a923a3ad839753b30fc8148f21d2a",
+      "afterSha256": "a58b4209b219fefcf4475085b3ccec1ec945fd023b01bfe37800d6a9447facb7"
+    },
+    {
+      "path": "scripts/test-studio-review-contact.mjs",
+      "beforeSha256": null,
+      "afterSha256": "cb8848a6bc5217a261b6643b819cabb9ffe5857ebf09638404798f1d8834c744"
+    }
+  ]
+}

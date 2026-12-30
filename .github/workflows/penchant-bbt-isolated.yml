@@ -22,14 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium stale local draft discard baseline
+          - group: Chromium guarded local draft discard and publish recovery
             engine: chromium-container
             mode: app
-            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact"
-          - group: WebKit stale local draft discard baseline
+            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact keyboardStudioRecoveryJourney"
+          - group: WebKit guarded local draft discard and receipt recovery
             engine: webkit-container
             mode: app
-            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact"
+            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
+          - group: Chromium guarded touch recovery
+            engine: chromium-container
+            mode: app
+            suites: "touchStudioKeepDraftAfterUnconfirmedPublish touchStudioFreshDraftAfterReceipt"
+          - group: Exact Studio draft review paired native JS exports
+            engine: webkit-container
+            mode: native
+            suites: ""
+          - group: Studio draft review contact policies
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2920,6 +2932,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact test-only destructive local draft discard fixture files; runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact deliberate Studio draft review intent files
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-deliberate-draft-review-contact')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='7e067b1c7a6bb339b29743ec56fdb446fc3075a9985b912780735fa685eccea0'
+          assert m["sourceCommit"]=='517eea75624d91150b82a6ef18aa5f2ff475c62c' and m["sourceTree"]=='1d60952b6e41754cb6bb1cb4a0f50b64c64e5146' and m["baseSource"]=='1fe804c877391a567b1adc626d6aad8a26b3492a'
+          assert m["baseOverlaySha256"]=='09263469a5a9020b37670cc5dfb4ccb8eb668fdd1bd13274646d379d3f0fb186'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='efe33a72515a9f3a24958a62beac2f36ba42bcc46386b002e27ac35707e5d4b0'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'scripts/test-studio-publish-contact.mjs', 'scripts/test-studio-review-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact deliberate Studio draft review intent source and policy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2953,7 +2987,8 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-studio-publish-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-collection-picker-focus.mjs
+          node --test scripts/test-studio-publish-contact.mjs scripts/test-studio-review-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-collection-picker-focus.mjs
+          node --test scripts/test-device-caption-draft.mjs scripts/test-device-publish-review.mjs scripts/test-draft-exit.mjs scripts/test-listing-draft.mjs scripts/test-photo-publish-receipt.mjs scripts/test-publish-review-announcement.mjs scripts/test-creator-draft-context-review.mjs
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-ledger.mjs scripts/test-ledger-network-deadline.mjs
           node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
@@ -3067,10 +3102,10 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1386-publish-contact-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1391-draft-review-contact-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='8d949981b71b12164cf80facea3a1a5441670200e01016d0931f80313cf2cece'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='cf86756e906162c0ad7b187ed7d6e5aac7fca96a' and m["sourceTree"]=='1b3e76f782a912f1a472cfec52b03b4f28d825b2'
+          assert sha(p.read_bytes())=='9115fa06de210f6a4de493bc221c0b38488a2b8980ca9267bdc4960f5e42ff41'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='517eea75624d91150b82a6ef18aa5f2ff475c62c' and m["sourceTree"]=='1d60952b6e41754cb6bb1cb4a0f50b64c64e5146'
           assert len(m["explicitNativeSources"])==9
           for f in m["explicitNativeSources"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
