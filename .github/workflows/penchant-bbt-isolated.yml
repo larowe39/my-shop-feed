@@ -26,6 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
+          - group: Chromium caption exact marked product identity
+            engine: chromium-container
+            mode: app
+            suites: "studioCaptionExactPlusIdentity"
+          - group: WebKit caption exact marked product identity
+            engine: webkit-container
+            mode: app
+            suites: "webkitStudioCaptionExactPlusIdentity"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -506,6 +514,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 2 exact offline catalog provider dependency separation files.")
           PYOVERLAY
+      - name: Verify exact token-free caption plus and Unicode model identity
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/caption-plus-exact-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='9d27f063fe9564d60f533eb6ca610325b1074ff3ed224da14b63a38b75f4aa1a'
+          assert m["sourceCommit"]=='7e00fbbbc26b61c852a64a09a723b5294f35c061' and m["baseSource"]=='a100eb8a1f82dca2f9c518e25b210c323980fb2f'
+          assert m["baseOverlaySha256"]=='0132f4e6d5d3afa8eb05f038c71b4d5fab7871c7876134a59848ddfe24eef594'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='9df020b4eb82e0bbf9c9cb50d340efecdf7564d1f982f6df351a46b7c56739b7'
+          assert [f["path"] for f in m["files"]]==['lib/captionStarterTag.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-caption-starter-tag.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 5 exact caption plus and Unicode model identity files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -541,6 +571,7 @@ jobs:
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           node --test scripts/test-catalog-offline-provider-separation.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-catalog-manifest-intake-plan.mjs
+          node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
           node scripts/build-reviewed-home-gym-readiness.mjs --check
