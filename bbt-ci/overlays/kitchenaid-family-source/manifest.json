@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "a522f687c5cdc31cacb5eb0ce2a9cc0e9a98b089",
+  "baseSource": "5e0bc24327fd9fdab2d72e7e9049576c1fac37e3",
+  "baseOverlaySha256": "738439d51fd1d04ec1dba67524f5ca83aff6e6510af3a1b4fc9100b0c28d12a4",
+  "patchSha256": "0e7cae0859d4f6b143228ba2fe7922f6cf180ce73c0564073e6bbca54bb9000b",
+  "files": [
+    {
+      "path": "docs/kitchenaid-optional-family-source-review.md",
+      "beforeSha256": null,
+      "afterSha256": "aea19b26c98081d4c15f2e42e92d10ed117ac7a336b64b4820e39568a0e1e0ae"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "555816499e5593f28db11eddd2a97b6c77ed347070cb36137c72eefdee161332",
+      "afterSha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "5fdc26155d9d7c5ab5d3212c5443f8c513936b361d0022c17f3a11b8d316e18a",
+      "afterSha256": "1a1cb01368dd3e2d5eff5eb938814fa1ffab78b509ab16d0a433587fbaa6e59c"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "045c9487906c4d900b3304aaecfb02157170c910e1890f9e16251fa9ce7757bf",
+      "afterSha256": "ef5bb4299c39d8caeb0b6e35d4ae7c4c076819ab21ae7d9941e53ee5c781c803"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "fea55e6c8d152354e947152c7986518e0a91d0c11a904b916f261e7b8f344f18",
+      "afterSha256": "c7e35b7ead9101501531cebaa939525a447401851142f1156703d980a56bbeff"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a21b7582a573906c991470c8d0dffd0eaa2d21cb62d93c70b622bb8d4fc466a3",
+      "afterSha256": "0da3f6fd0b87ab343a14f9551a48355e4a906167e69eebd121a2e7afcc944d64"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "5b1375462a45ae45fabcd317361de7c8dc2fe65d02c0753383ec8ba7486677b6",
+      "afterSha256": "ee21f638166a788fa30e680448c8dca9282118314a1aff2e7f031d9b31a37398"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "afb23b985900956922c3f1ab4b0e0efc39a1900b2927add1671d63d58a358e27",
+      "afterSha256": "75a7d688b63fd0b6055ed23210c88f8763664d7841676d76f854806b35a697ca"
+    },
+    {
+      "path": "scripts/test-kitchenaid-optional-source.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b4c338db4c1ba000b106fcc02bceec07f913da33ee2806e999c5798ccea152e1"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "c476f91984760fa2555170442d2e1ad8dcd91fe8265576a661090188008ff528",
+      "afterSha256": "22a2af7d008ec73892932e2609f6e35f5e28aef1f58f25324a72563e0bfcc4b2"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "3bbebbc0f8a50e3a4f047610e98df5b04cdf7af567101889449261fbf8023e64",
+      "afterSha256": "712b690f285d2a7ce524b48f0f0bfb12c5800455fa685a9b38e0a1f6ba1be282"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "3df18282111cfa2a1fb8450a0ebaecb17244b446242360b26bf1c0e88782be9b",
+      "afterSha256": "7115fc36d5d070646368136156708d86724c8aa73074450db74bcd1e1781153b"
+    },
+    {
+      "path": "scripts/test-reviewed-kitchenaid-stand-mixers.mjs",
+      "beforeSha256": "91e2eb0b8b3f319ad413022bcd43e622e18874d85549b2bea28e177f22d7160a",
+      "afterSha256": "183f3302f1e2c2d5f1610744342891be45b188ca17ff609c634aad80ef0510ef"
+    }
+  ]
+}

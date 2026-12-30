@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual KitchenAid marked family review and typed recovery
+          - group: Chromium KitchenAid optional family reference and creator viewer
             engine: chromium-container
             mode: app
-            suites: "kitchenAidMarkedModelOn kitchenAidMarkedModelOff"
-          - group: WebKit actual KitchenAid marked family review and typed recovery
+            suites: "kitchenAidLiftOptionalSource kitchenAidMiniOptionalSource"
+          - group: WebKit KitchenAid optional family reference and creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitKitchenAidMarkedModelOn webkitKitchenAidMarkedModelOff"
+            suites: "webkitKitchenAidLiftOptionalSource webkitKitchenAidMiniOptionalSource"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2098,6 +2098,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact KitchenAid exact measured calibration files.")
           PYOVERLAY
+      - name: Verify exact KitchenAid family source scope
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/kitchenaid-family-source')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='adeed91b6b53b1e3b28143ceed07c2797aac0c54a40a2d8c62889dee65c1f00f'
+          assert m["sourceCommit"]=='a522f687c5cdc31cacb5eb0ce2a9cc0e9a98b089' and m["baseSource"]=='5e0bc24327fd9fdab2d72e7e9049576c1fac37e3'
+          assert m["baseOverlaySha256"]=='738439d51fd1d04ec1dba67524f5ca83aff6e6510af3a1b4fc9100b0c28d12a4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==13 and sha(patch)==m["patchSha256"]=='0e7cae0859d4f6b143228ba2fe7922f6cf180ce73c0564073e6bbca54bb9000b'
+          assert [f["path"] for f in m["files"]]==['docs/kitchenaid-optional-family-source-review.md', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-kitchenaid-optional-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-kitchenaid-stand-mixers.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact KitchenAid family source scope files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2148,6 +2170,8 @@ jobs:
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
+          node --test scripts/test-kitchenaid-optional-source.mjs
+          EXPO_PUBLIC_PENCHANT_KITCHENAID_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-kitchenaid-optional-source.mjs scripts/test-reviewed-kitchenaid-stand-mixers.mjs
           node --test scripts/test-reviewed-kitchenaid-marked-model.mjs
           node --test scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-canonical-mode-routing.mjs
           node --test scripts/test-recent-search-store.mjs scripts/test-recent-search-receipt.mjs scripts/test-optional-catalog-choice-contact.mjs
