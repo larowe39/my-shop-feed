@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium canonical malformed versus unclassified receipt
+          - group: Chromium Fashion older malformed receipt and unreviewed photo
             engine: chromium-container
             mode: app
-            suites: "canonicalCategoryBrowse"
-          - group: WebKit dark canonical malformed versus unclassified receipt
+            suites: "fashionOlderMalformedReceipt"
+          - group: WebKit Fashion older malformed receipt and unreviewed photo
             engine: webkit-container
             mode: app
-            suites: "webkitParityCanonicalCategoryBrowseDark"
+            suites: "webkitFashionOlderMalformedReceipt"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1020,6 +1020,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact canonical unclassified receipt and malformed retry files.")
           PYOVERLAY
+      - name: Verify exact Fashion malformed receipt retry and unreviewed photo preservation
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/fashion-malformed-facet-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='da40604225ad4e9600a7dd21eb7c5ce6b07de73102c4c2a43583b587373709b2'
+          assert m["sourceCommit"]=='231cb3870498ca88e1708203bf39bb0b64f33410' and m["baseSource"]=='c84d73bf2dfa9f926a98388b199a015ad6fac492'
+          assert m["baseOverlaySha256"]=='85be5649a344365138d1535c002f696b2455a0b3a1667c6bc93c27999aded4ca'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='e6a361dd72223c36d3f4ddd5ff59892d00509ac145faeaa1442a393accc99e9f'
+          assert [f["path"] for f in m["files"]]==['lib/fashionCatalogFunnel.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-fashion-catalog-funnel.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-category-facets.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact Fashion malformed receipt and unreviewed photo files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1059,7 +1081,7 @@ jobs:
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
-          node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs
+          node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
           node scripts/sync-reviewed-electronics-barcode-starter.mjs --check

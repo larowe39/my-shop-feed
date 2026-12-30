@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "231cb3870498ca88e1708203bf39bb0b64f33410",
+  "baseSource": "c84d73bf2dfa9f926a98388b199a015ad6fac492",
+  "baseOverlaySha256": "85be5649a344365138d1535c002f696b2455a0b3a1667c6bc93c27999aded4ca",
+  "patchSha256": "e6a361dd72223c36d3f4ddd5ff59892d00509ac145faeaa1442a393accc99e9f",
+  "files": [
+    {
+      "path": "lib/fashionCatalogFunnel.ts",
+      "beforeSha256": "c2b410dc0486fee40560ae7627cc6d30291c73b0eb5922d09c40cf3d3a505728",
+      "afterSha256": "0d21b407740060434e579426bed84f98f1ae78f1d5c4eb7c49758383591f8188"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bc0c6f966bc4cf191dce2cdf23c3f86d0f7a809d3149fec79212bf1d61c9a84a",
+      "afterSha256": "235e55f27f3fe6bf41c4aedfd1afbc96c2416ef8e6937628136694e2fa25cb01"
+    },
+    {
+      "path": "scripts/test-fashion-catalog-funnel.mjs",
+      "beforeSha256": "6b0827811cf0df3e7ab8966177bf20b9782cdcd174a63d7c4c66904999cf9b58",
+      "afterSha256": "2810b3466a2abefa8e50e3dfef685f579b7fe564af74d0d2c8cb3cac49a06ab5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d437e22576699ce275fcfe843badecbbd20ffc152325a10709e646df31efe0d2",
+      "afterSha256": "8404301c199bb5890f33c6dc0ba40fd13afb9893153cf586fefc5c0204903f4a"
+    },
+    {
+      "path": "scripts/test-owner-bound-category-facets.mjs",
+      "beforeSha256": "b2f5c24a85e17d8e910a02a2417406fb80a562bc64539ff04417c147b1fe4ae8",
+      "afterSha256": "94b788e53fb5340cd330c44735cd766e2a5e3f949acd57f2adad8ec36b363c24"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "bb03464f23b13d8ca8d72e802b0a14053b2bbef31789296667736015fc5648aa",
+      "afterSha256": "cc6deaeb14644c6295443cde129cc7d3740e044850d0f1cb6160bdf5a5e26f23"
+    }
+  ]
+}
