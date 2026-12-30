@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact older source point refresh and visibility policies
+          - group: Exact native observation completeness policies and source autolinking
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact older source recovery
+          - group: Chromium local competing maker and photo-only review
             engine: chromium-container
             mode: app
-            suites: "olderFeedSourcePointRefresh olderPublicSourcePointRefresh continuousFeedReviewBoundary"
-          - group: WebKit exact older source recovery
+            suites: "redBullContainedMakerCreatorViewer studioLocalWebLabelNoMatchPhotoOnlyViewer"
+          - group: WebKit local competing maker and photo-only review
             engine: webkit-container
             mode: app
-            suites: "webkitOlderFeedSourcePointRefresh webkitOlderPublicSourcePointRefresh webkitSourceShareRouteReturn"
-          - group: Paired native exact older photo refresh maps
+            suites: "webkitRedBullContainedMakerCreatorViewer webkitSourceShareRouteReturn"
+          - group: Paired iOS Vision source maps (not native compilation)
             engine: none
             mode: native
             suites: ""
@@ -2173,6 +2173,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact older source refresh and fixture files.")
           PYOVERLAY
+      - name: Verify exact complete native observation receipt and Swift source boundary
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/native-vision-complete-observation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='02cd767f7386e2b2a87eb8f9a8acbd7e56fa591e37c0770a1b9125979e2ee02a'
+          assert m["sourceCommit"]=='c14c973d64ef5e93d441f8769ad11e9564c7ea3f' and m["baseSource"]=='dc24cd26c7e3fc2d7d530bffa66188457135916c'
+          assert m["baseOverlaySha256"]=='8c6680d897f18377e44f874d18b3b299a339275dda93e898910f7c08c972ebd2'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='3173ea90d52db7164c8a58d9b9400ce6428599f3b69b73b1fc2983dc71d290d0'
+          assert [f["path"] for f in m["files"]]==['lib/nativeVisionLabelPolicy.ts', 'modules/penchant-local-vision/ios/PenchantLocalVisionModule.swift', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-native-vision-autolinking.mjs', 'scripts/test-native-vision-label-policy.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact native observation receipt and Swift source boundary files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2198,7 +2220,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-check-native-pilot.mjs scripts/test-store-launch-guard.mjs scripts/test-analytics-viewer.mjs scripts/test-store-link.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-check-native-pilot.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-local-photo-recognition.mjs scripts/test-ordered-web-photo-recognition.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2319,4 +2341,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/[id].tsx" "hooks/usePagedDiscoveryPhoto.ts" "hooks/useOlderPublicPhoto.ts" "hooks/use-browse-catalog-retry.ts"
+          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" "lib/nativeVisionLabel.ios.ts" "lib/nativeVisionLabelPolicy.ts" "lib/nativeVisionMode.ts"

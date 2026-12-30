@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "c14c973d64ef5e93d441f8769ad11e9564c7ea3f",
+  "baseSource": "dc24cd26c7e3fc2d7d530bffa66188457135916c",
+  "baseOverlaySha256": "8c6680d897f18377e44f874d18b3b299a339275dda93e898910f7c08c972ebd2",
+  "patchSha256": "3173ea90d52db7164c8a58d9b9400ce6428599f3b69b73b1fc2983dc71d290d0",
+  "files": [
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "c20c7c7c55875a14f78979dd4e92917d8628a3d7833a377e648898d7792fccba",
+      "afterSha256": "0d87685b27b241fd81ed538d15824b4944b7ec13399cf3e02c3e62f6c02045ce"
+    },
+    {
+      "path": "modules/penchant-local-vision/ios/PenchantLocalVisionModule.swift",
+      "beforeSha256": "440339aed58f38ad09e6f019a9873f3afa0384e2f1276fad9bcea3cf449bf89a",
+      "afterSha256": "1a5c187edd3f6431ef645f9dd3d30fd2aa6585f5083c43c74d49aedc0c3d1c8e"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "6ba4e7905cf27e4576472517b7791de6cc0993f7ad9cc8c0f0a14420d11bf209",
+      "afterSha256": "309903daed7928e1111cd1caae088b1afb7a1fa215c081694ec488cc54686e9a"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "99c6f68e89c16aa96315f686b9743a983de64e5d3f384076197bfe5420bcf53f",
+      "afterSha256": "b930c49f46e2abb71d8c5386f717e907f7dde69151ab7ae77c8eee72b346feba"
+    },
+    {
+      "path": "scripts/test-native-vision-autolinking.mjs",
+      "beforeSha256": "fcb5463dffe18cbda5e8a0ccf6d247d234e5d7b5f5ca0512d59f5aee2c65167d",
+      "afterSha256": "e9c0aa412114e28695aebcdbf387133ebfa8ef1792821a265efb1d1c43f43aff"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "0f69d0b498ca354316e8940b4f9ef3e3643cad6cf22887a9680d53ec143e619b",
+      "afterSha256": "009e0f851e566b70e515d24df25ea08fa8a97ba3b140b1b65c0c5f299266a24c"
+    }
+  ]
+}
