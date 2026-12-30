@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "38bc80304ee38f13608390382d2133b0f91a88c7",
+  "baseSource": "ae3c37acdf21ab89384d72446aba409c622b8f1e",
+  "baseOverlaySha256": "cc62036f412b0119a13a18bdd3af47a44af047fbfe22e7e05ef70e6c3ea11d9c",
+  "patchSha256": "2f6bf6171a854dfe8ebc7c3fa5d5c439454cedf2d653f454c5d66f41dd5a7529",
+  "files": [
+    {
+      "path": "lib/photoPostCaption.ts",
+      "beforeSha256": "8919778951d883f6b9d6427a3b679c10d904169901bb9a0f11024029711836e3",
+      "afterSha256": "5a877d3421baec3c5fcd07ce49ced175f47e9c1e4dd71a2aa8553ebf67c8ca39"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "beforeSha256": "34219d806f88a0df5b829021488c4d768659dfdf46fd683e849d3bfe36a29e82",
+      "afterSha256": "73ea18a056543f9b870faeec14538692bd8b85bd6916d1a61cee74e05f070245"
+    },
+    {
+      "path": "lib/publicListingPhotoUri.ts",
+      "beforeSha256": "bfdab5354b30d7f49056777eeb07012a57b646fcd8371b4a7baea27c68dafb67",
+      "afterSha256": "228dd79cfd41fe560c000dbd3fa79d0d5c85afa2efdffaffcf06c54069812424"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a3069ebed37e622cb82e277b80875a664bdd1ee5d9e4301d0d7bee9c74da6231",
+      "afterSha256": "79115a8bd1b5b0d9f1918487b5b03e61716fc984fbd3e85fce3975f34616da4b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e5b0c6e4016dfe0e3ee487ae8a5f695ff5cee28e67a21d981b615fabfb2d4889",
+      "afterSha256": "1cb1b9354b626a695972e958e67778d2269471c7d478c48dc4fa57e681db00a0"
+    },
+    {
+      "path": "scripts/test-photo-product-label-search.mjs",
+      "beforeSha256": "9408bf12b0d07279ef31c87d3ffdb044052c58293900d1dcf81c28b50249800f",
+      "afterSha256": "42d812821c1600667ebcbfee923c8dfeb749406dbf03189cfbdfd2a402bf1abe"
+    },
+    {
+      "path": "scripts/test-photo-product-label.mjs",
+      "beforeSha256": "a7dcff47e3e2f0f3869c7771f1188857aa9db6b882ba32142a6a7d10c02c76e8",
+      "afterSha256": "bc6a828eb2afa6b1fe377e91c6d696878bd502b53b50f8c386ffd29e1de18770"
+    }
+  ]
+}
