@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "2296879e949893b883f59336391e49da8ef7587b",
+  "baseSource": "0546b91cff1798c1712cb6a6196bb66f90c3575e",
+  "baseOverlaySha256": "989887bc90daf5b7e68c58af0c0956eccbeeebd1fcf3c0bc59b47bdfe98c8e2d",
+  "patchSha256": "017961734d4bd9891fac2a076523aa8d77a207142ec0e25243a61d24a35eee0c",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "9c8b0d4504f503e76ef0e9b1c131fd3f1a4110024cde4bfc8e499477a5dfed9c",
+      "afterSha256": "3ea154f7ac0ffa9f5b7bed04651839584a43ecd88b112cf5044475a1750fc52f"
+    },
+    {
+      "path": "scripts/fixtures/studio-publish-receipt-deadline.mjs",
+      "beforeSha256": "3672e9f8823f56cfa47c506b2aed090f3379e2ee1760474e0162f0071aa23da2",
+      "afterSha256": "353e984995aa643303d3177d587725f82f3a0ab54d8f5ab9565489b1e106c3a9"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "41d3bd86b0944b4b9ccd4fa15ee30edbe6f171191ce2c0995bad3171fcab192c",
+      "afterSha256": "f75d3a52f16a18ae7f2e50d8b3f6a508e5ab1600ceaa9d6833286b792331b607"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5bfb28827b59d5eb2c846716a75863bd4a1cee8f17740ab52bae0f83ae056741",
+      "afterSha256": "aba282db38b47e0921c16924199ecab5375f26d8b6228c2d3dc9c16269f15471"
+    }
+  ]
+}

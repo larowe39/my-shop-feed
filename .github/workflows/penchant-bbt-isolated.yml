@@ -1394,6 +1394,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact current Safari creator viewer review gate files.")
           PYOVERLAY
+      - name: Verify exact current Safari grouped walkthrough
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/corrected-studio-and-safari-grouped-walkthrough')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='a5f436ffae2b1ef253a5dd9a4c5a4df5e4c8bb9d22b3c80ea11cbce743bbc7c6'
+          assert m["sourceCommit"]=='2296879e949893b883f59336391e49da8ef7587b' and m["baseSource"]=='0546b91cff1798c1712cb6a6196bb66f90c3575e'
+          assert m["baseOverlaySha256"]=='989887bc90daf5b7e68c58af0c0956eccbeeebd1fcf3c0bc59b47bdfe98c8e2d'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='017961734d4bd9891fac2a076523aa8d77a207142ec0e25243a61d24a35eee0c'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/studio-publish-receipt-deadline.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact current Safari grouped walkthrough files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
