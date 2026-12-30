@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "d2abee9914b1d9a8fdb0bb8c31c20d6d8ecde907",
+  "baseSource": "2332606b468e1c3abc8eca025d64a8cc34d05d02",
+  "baseOverlaySha256": "648fb07b3a63d21648e60aa9120c71c6a3dcf2e6f3941eb5cd7739a6b92d00f6",
+  "patchSha256": "d99b2c23c1f8eb68158042d7dd84e0ad8935e1351a24e1a8714eb92a5bc4bcbb",
+  "files": [
+    {
+      "path": "lib/browserReferenceSnapshot.ts",
+      "beforeSha256": "b83533d190749ff93c52a1c77b694b0e46166070311913167d07985c6ad10a04",
+      "afterSha256": "1987dc1448b21059caf68662525760bae3c3f3f7e199e361d40b4d4d7e5376c6"
+    },
+    {
+      "path": "scripts/test-reference-snapshot-late-open.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0f83c8ca35297874b5cca983c7b021a84274cdc7dfc5794a0a788fedbc1e8249"
+    }
+  ]
+}

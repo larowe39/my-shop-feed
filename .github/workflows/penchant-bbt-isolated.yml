@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact immutable visual reference receipt policies
+          - group: Exact cancelled local reference cache cleanup policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium immutable static reference and cached scan
+          - group: Chromium reference cache cancellation and scan
             engine: chromium
             mode: worker
             suites: ""
-          - group: WebKit immutable static reference and cached scan
+          - group: WebKit reference cache cancellation and scan
             engine: webkit-container
             mode: worker
             suites: ""
@@ -1621,6 +1621,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact immutable visual reference receipt and fixture files.")
           PYOVERLAY
+      - name: Verify exact late reference cache opening cleanup
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/late-reference-cache-open')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c6305e849cd0793ad3543b4234441c370a6e07a8a98a84e224b04c4ed8a8fcd7'
+          assert m["sourceCommit"]=='d2abee9914b1d9a8fdb0bb8c31c20d6d8ecde907' and m["baseSource"]=='2332606b468e1c3abc8eca025d64a8cc34d05d02'
+          assert m["baseOverlaySha256"]=='648fb07b3a63d21648e60aa9120c71c6a3dcf2e6f3941eb5cd7739a6b92d00f6'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='d99b2c23c1f8eb68158042d7dd84e0ad8935e1351a24e1a8714eb92a5bc4bcbb'
+          assert [f["path"] for f in m["files"]]==['lib/browserReferenceSnapshot.ts', 'scripts/test-reference-snapshot-late-open.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact late reference cache cleanup files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1646,7 +1668,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reference-snapshot-late-open.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
