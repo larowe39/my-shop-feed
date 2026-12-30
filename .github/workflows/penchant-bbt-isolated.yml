@@ -26,10 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium collection edge scroll and retired contact
+          - group: Chromium corrected jacket and Wallets photo funnel
             engine: chromium-container
             mode: app
-            suites: "touchFeedCollectionEdgeScroll touchDiscoverCollectionRawContact"
+            suites: "walletTypedCreatorViewer bagCreatorViewerOn"
+          - group: WebKit corrected jacket and Wallets photo funnel
+            engine: webkit-container
+            mode: app
+            suites: "webkitWalletTypedCreatorViewer webkitEyewearTypedCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1786,6 +1790,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact collection edge valid short phone fixture files.")
           PYOVERLAY
+      - name: Verify exact accessories jacket and wallet category correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/accessories-category-wallet-correction')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='fd13718f4ec0a5ba71a0fdfcce6c46632613a9bb12fcc729a800a2195bb2a65e'
+          assert m["sourceCommit"]=='96a5454913342fdc62cbd0f2147d490e34668500' and m["baseSource"]=='da913a3c263cbc1584eeefae73259708c0fe40bf'
+          assert m["baseOverlaySha256"]=='06024b73f7fbca70893c90065b7553858edd5bda8f591cd5dd9e6c79014aed21'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==22 and sha(patch)==m["patchSha256"]=='24191457db6869b11228488320d930992bd45095903bed53431a2519f9d4e865'
+          assert [f["path"] for f in m["files"]]==['catalog-data/accessories/zz-batch-2/bellroy.json', 'catalog-data/accessories/zz-batch-2/filson.json', 'catalog-data/accessories/zz-batch-2/porter-yoshida.json', 'catalog-data/fashion/zz-batch-2/filson.json', 'catalog-data/taxonomy.json', 'docs/accessories-category-correction.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-reviewed-accessories-category-correction.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact accessories jacket and wallet category correction files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1825,7 +1851,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-collection-drag-edge-scroll.mjs scripts/test-collection-focus-presentation.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-saved-photo-list-store.mjs
+          node --test scripts/test-reviewed-accessories-category-correction.mjs scripts/test-reviewed-accessories-eyewear-catalog.mjs scripts/test-reviewed-accessories-bag-catalog.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-photo-led-core-review.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-canonical-mode-routing.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
