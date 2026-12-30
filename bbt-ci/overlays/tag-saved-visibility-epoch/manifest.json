@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "df4eedca98ab3d087b5242fd1fcf6cade6a7ebd3",
+  "baseSource": "11bb4d21a015cf47402d65a48651b74642d967e9",
+  "baseOverlaySha256": "7a69b1b2dec7b1de0f357dd02bb6c9a737cbc4ca37340f956d6a6cdacc6ff439",
+  "patchSha256": "29a7b452a91174517372349d1ae518aea088cbfb8cc1ea09956f2739fc31f06f",
+  "files": [
+    {
+      "path": "app/tagged/[tagId].tsx",
+      "beforeSha256": "a05a99d0d6e8cea0ba83a0321bb12fba7e39c4d9e5136f49e4f3c5e1f1b1d140",
+      "afterSha256": "60ee57040804c774e0844df8fb1c88c64c9a9215af24ef397fb307a77129f7f6"
+    },
+    {
+      "path": "components/SavedCollection.tsx",
+      "beforeSha256": "89d715c43872b0e15d0969383e7dd38e00a69b087c9dff813655ab537a6a1633",
+      "afterSha256": "5ec4cb31ac9ac88961ed4d2d2250c501d1e6f7064dc75749745ff17524454e9e"
+    },
+    {
+      "path": "hooks/usePhotoOrganizerScope.ts",
+      "beforeSha256": "1a87d1971ea1a1e0b2a1860fc3c8ab9cf270a36bdbbcc3555174911f129044bb",
+      "afterSha256": "a3a10788c0038c74b33a93e99fb9450b153bdb1a1ad3558fc5c6899a9d1daa38"
+    },
+    {
+      "path": "lib/photoOrganizerForegroundReceipt.ts",
+      "beforeSha256": null,
+      "afterSha256": "86da8142453055554dbe9f36baa69f20f33e195620a9f60c052e8ad3449fb51a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "93557640ffffb2ad5cc3e26eec6f2f2d54e9642568068c20c93fa158a229fa1d",
+      "afterSha256": "a417fd3be691d9472e515f2a0b649cb4c4e7b44e314c6beec8d912db194eff90"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cba0956a7ed4671ce7192a395b2375f7028307d0a0376a1afcbce86a79feb0be",
+      "afterSha256": "06d5579c7238cb66ab844159f73192f80a6ac7dc84f454dde8440827a1158261"
+    },
+    {
+      "path": "scripts/test-organizer-foreground-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "157574a99f285a84aabdcbc0d955eea0b7d2deab39dd2fd8febd7d149ff70a0f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "15adc1204c58a82fe5485c14849466d3171564223ab7b7455b348e32948d6161",
+      "afterSha256": "c9806d49cf967a62645febe07db49e85a118181f092d83b49f37c6e481fd209e"
+    }
+  ]
+}
