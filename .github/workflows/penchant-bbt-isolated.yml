@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium malformed maker department discovery
+          - group: Chromium Gibson typed guitar parents
             engine: chromium-container
             mode: app
-            suites: "approvedPhotoCaptionSearch feedPhotoCaption collectionCaptionSearch"
-          - group: WebKit malformed maker department discovery
+            suites: "guitarGibsonHeldSourceCreatorViewer"
+          - group: WebKit Gibson typed guitar parents
             engine: webkit-container
             mode: app
-            suites: "webkitApprovedPhotoCaptionSearch webkitFeedPhotoCaption webkitCollectionCaptionSearch"
+            suites: "webkitGuitarGibsonHeldSourceCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1504,6 +1504,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact malformed maker department discovery files.")
           PYOVERLAY
+      - name: Verify exact Gibson typed guitar parents
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/gibson-typed-guitar-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d8da100c1321847b7707456b438376e0a53f2d64d63b590f0bd66fe8f06a761c'
+          assert m["sourceCommit"]=='8df65897924b6108ddff732a18f92437d20c44a1' and m["baseSource"]=='e7432c191cdbf4a4863660d3d916a61aaa991372'
+          assert m["baseOverlaySha256"]=='3deeb15537b7998fac265472dea53a9463b016782197d69374480db747a3c66a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==17 and sha(patch)==m["patchSha256"]=='1dd5e83722c7eacd8f1ad769393c38db3a5a5fac8fc320321cb5cfa2177566e4'
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/gibson.json', 'docs/gibson-electric-guitar-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/localKnownPrintedBrand.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-electric-guitar-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact Gibson typed guitar parents files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1543,7 +1565,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-category-matching.mjs scripts/test-reviewed-private-story.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs scripts/test-saved-collection.mjs scripts/test-collection-public-terms.mjs scripts/test-category-photo-search.mjs
+          node --test scripts/test-reviewed-electric-guitar-parents.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs

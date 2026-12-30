@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "8df65897924b6108ddff732a18f92437d20c44a1",
+  "baseSource": "e7432c191cdbf4a4863660d3d916a61aaa991372",
+  "baseOverlaySha256": "3deeb15537b7998fac265472dea53a9463b016782197d69374480db747a3c66a",
+  "patchSha256": "1dd5e83722c7eacd8f1ad769393c38db3a5a5fac8fc320321cb5cfa2177566e4",
+  "files": [
+    {
+      "path": "catalog-data/electronics/gibson.json",
+      "beforeSha256": null,
+      "afterSha256": "d1fbb8a19e9e5432cb3283776595d543e42cb3e16f3cf0a01faf6d2fab1595bc"
+    },
+    {
+      "path": "docs/gibson-electric-guitar-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "1373817989894042cc4e204dd1fa192e9efb5b3c90a839116e28ab332db31315"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "9967438542464b0d4203cb1395efff6de0b054604303fe8fcde8617d3061472c",
+      "afterSha256": "e9c112644d5c09b7686f829b46a0909ce1fb368063b8b1dd20a9d482bd2a1c7c"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "6e0f705ab7eb6bccaef43991120cc30844cab4a8dab4d6ec524e1fc3ae8367ae",
+      "afterSha256": "f365d0d8c255670ea1940e5b317bdbb8a83244e0180c86c6cb9e48faff93e3ab"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "951adf9345e4b8bfb201717e553cf26c18fbdafbd3c0b3ead7a5af5921a80ffa",
+      "afterSha256": "5d7ce4d7d60c09bdc150d6424cd3dd9c8acd379b119eb2133a3af3ede01745f0"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "3a71ebe4612f022eb82e4094d6fd120dc66e391a9fe1dd89d760779b534c6565",
+      "afterSha256": "659f752b4ffc8590a9c7ff985d59fbe86ba82e8511b21042de578b477e188161"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "a66a0b98433916f8e2111cbcf3ef5390529f41a4daecd412c752b8e8e6ed3efc",
+      "afterSha256": "7a248e29b2dffe28e7f69b079dc6ab3c80f2055728bdfc8589932e61eb232816"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "e81d46a814d55382d8a4e6e853826103f5afa2833ae69a5a2a2edc559886df12",
+      "afterSha256": "1130b65fa6ccdcc3262b18647cbb6a5ade84015acc99d771be03498288775e73"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "b3b6ca1840b688e48540d0fb48fca344fc62604af04cadae4984436f1a080f5a",
+      "afterSha256": "7f7693f4a4392c4e2b4604e42e6e244c1e18aed94975464edf4858dbc2dc69f5"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "2500fb0726ad554dcd788c81b20c4b29577f99d27b126063782774a0c2b87617",
+      "afterSha256": "cd85cb5c1d61efec087bb9f150bd9a40d6f498ad868651d655196c34bf935b08"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bf8a1416563cd9b1d37be527015b5cdca41bdebae9f2ff03ff8f9f170e2bef5d",
+      "afterSha256": "155fdb5014bc0e5bbbbbb9221d304047fb2ba18350434584fe6e919747500fc6"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "acc8a4f70386f78cdb788bc1c2e2f1cfe3032f51ebf4150603b89fdf9bc124fb",
+      "afterSha256": "ee71d09b54240f843e777f80e1788387c23d97a3e5419815ce7f754e86e9b3d3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "397943a44ce4e96f0d011ec499044e618f3996222d404389550ffa596e4dd9b5",
+      "afterSha256": "276ef294ae68bd0dc3fd377dd456b645c743d1d9ca605e79e3ca41a624a7bfd4"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "dbda7740888d0147228c6f0806c54d28cfd619c245118b1af9fa6ecf964d838b",
+      "afterSha256": "4ca8e00affbdbab38f2a08a346110ea6eeb656695d858876da022bee55d866b1"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "52c2865cd218d9e4c12337e5ca11ba1f1e66339a66ba2d0b8048d02175d006e4",
+      "afterSha256": "496dc63ed37d7141ca3b361085ff9f9893a17573b8b60ad9648eb24489f49433"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "a3f5a89a3e55e1f9e010c8999329e3bc45b403dedf7d04bf81ec0773af09e91f",
+      "afterSha256": "6e62a7a4b3f6fd4372d4d7dc4f0f5cb5dd69cf83e1c9093ed26bd90f828d3c5d"
+    },
+    {
+      "path": "scripts/test-reviewed-electric-guitar-parents.mjs",
+      "beforeSha256": "69fef8e0f3d37ce4f473716f50eb1afb1ed962723bd7690c66290441b4eea1de",
+      "afterSha256": "0686239428cc0cd472424f479f1b93d581f6d083d97137d53416eedad31dadad"
+    }
+  ]
+}
