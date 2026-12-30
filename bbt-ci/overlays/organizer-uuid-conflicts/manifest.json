@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "2779b635735027326d4f9be38bb8a0de19afd2f2",
+  "baseSource": "960e67788974d3b5ecdfb50a522729a56d33ff37",
+  "baseOverlaySha256": "c43006b2c1b69150ed130fc5b4c131e97a2bdcce5618b0b2c8c31022c7a6b57b",
+  "patchSha256": "8b656b6bd0a58d61896833c77282df7c6d0600157628cf81a537dab3493e0dda",
+  "files": [
+    {
+      "path": "lib/photoGridTap.ts",
+      "beforeSha256": "5604dd5b62f57f77c180ec76427a8c4f5934574d7390913888df0e37081e2f13",
+      "afterSha256": "ab578f4a110d405b7c6783ad04c6db7017490932bde116a7acc19768f7a8022e"
+    },
+    {
+      "path": "lib/photoOrganizerSelection.ts",
+      "beforeSha256": "8767564f81f1c0502fd200c08b17d53ad730365d0099f101f91b03147d43e843",
+      "afterSha256": "0529ed68f4d1c61beb9fea322b07e435bf4681d9cdeeef0c0dd638ea5a2dff05"
+    },
+    {
+      "path": "scripts/test-browser-photo-contact-identity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "11677e91c3dde334c5c857ca60fe0803db18ec07f7b108d9ee825c7fb0e8902c"
+    },
+    {
+      "path": "scripts/test-photo-organizer-selection.mjs",
+      "beforeSha256": "38a374a022f36daa914759152798afe7636dd8bd750e31f4512f95d30aea4eee",
+      "afterSha256": "8b081eeba6b0e84edd8c3ce696ff2305542f169bd139d2df449276dfedf3e094"
+    },
+    {
+      "path": "scripts/test-root-grid-contact.mjs",
+      "beforeSha256": "543fc4c27863c5d9cbbef7b0394737f0ab0714eb5d3a163645dcf7e6a3673c4a",
+      "afterSha256": "c88f11b6bc71a5654ae8406d6cee2150c51482bee906539cace484194bbc11b0"
+    }
+  ]
+}

@@ -22,9 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected exact local picker and barcode byte boundary policies
+          - group: Exact canonical photo identity and organizer contact policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Chromium actual photo held identity
+            engine: chromium-container
+            mode: worker
+            suites: ""
+          - group: WebKit actual photo held identity
+            engine: webkit-container
+            mode: worker
+            suites: ""
+          - group: Chromium organizer and retired credential across photo surfaces
+            engine: chromium-container
+            mode: app
+            suites: "keyboardPhotoOrganizerAcrossSurfaces organizerCredentialRotationAcrossSurfaces"
+          - group: WebKit organizer and retired credential across photo surfaces
+            engine: webkit-container
+            mode: app
+            suites: "webkitKeyboardCollections webkitCollectionCredentialRootTabs"
+          - group: Paired native organizer and grid contact source maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1853,6 +1873,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified nine exact local photo preflight, authoritative File size and actual browser fixture files.")
           PYOVERLAY
+      - name: Verify exact ambiguous canonical photo hold and grid contact source
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/organizer-uuid-conflicts')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e2ebc77d6355d7341c7d9bfbda59de605ef5e7397dd992f1ef9c2d72b249b802'
+          assert m["sourceCommit"]=='2779b635735027326d4f9be38bb8a0de19afd2f2' and m["baseSource"]=='960e67788974d3b5ecdfb50a522729a56d33ff37'
+          assert m["baseOverlaySha256"]=='c43006b2c1b69150ed130fc5b4c131e97a2bdcce5618b0b2c8c31022c7a6b57b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='8b656b6bd0a58d61896833c77282df7c6d0600157628cf81a537dab3493e0dda'
+          assert [f["path"] for f in m["files"]]==['lib/photoGridTap.ts', 'lib/photoOrganizerSelection.ts', 'scripts/test-browser-photo-contact-identity.mjs', 'scripts/test-photo-organizer-selection.mjs', 'scripts/test-root-grid-contact.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact canonical held photo and pending grid identity source and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1878,7 +1920,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-web-picked-photo-read.mjs scripts/test-web-retail-barcode-policy.mjs scripts/test-barcode-photo-source-size.mjs scripts/test-local-selected-label-source.mjs scripts/test-local-web-label-input.mjs scripts/test-local-heic-label-copy.mjs scripts/test-local-picked-response-identity.mjs scripts/test-photo-upload-transport.mjs scripts/test-staging-heic-upload.mjs scripts/test-still-heic-dimensions.mjs scripts/test-bounded-barcode-attempt.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-photo-organizer-selection.mjs scripts/test-root-grid-contact.mjs scripts/test-root-category-photo-wall.mjs scripts/test-brand-photo-wall.mjs scripts/test-related-photo-wall.mjs scripts/test-creator-photo-wall.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-collection-member-identity.mjs scripts/test-native-collection-drag.mjs scripts/test-collection-picker-focus.mjs scripts/test-collection-confirmation-policy.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -1959,7 +2001,7 @@ jobs:
               test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
               export PENCHANT_CLASSICAL_WEBKIT_PATH="$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
             fi
-            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-picked-photo-transport.mjs scripts/test-browser-classical-corroboration.mjs
+            timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-photo-contact-identity.mjs
           '
       - name: Verify printed and typed creator to viewer on actual app
         if: matrix.mode == 'app' && matrix.engine != 'webkit-container' && matrix.engine != 'chromium-container'
@@ -1984,7 +2026,7 @@ jobs:
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
-          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-picked-photo-transport.mjs scripts/test-browser-classical-corroboration.mjs
+          timeout --kill-after=10s 320s node --test --test-concurrency=1 scripts/test-browser-photo-contact-identity.mjs
       - name: Verify actual pinned browser Unicode compatibility
         if: matrix.mode == 'unicode'
         timeout-minutes: 5
@@ -1999,4 +2041,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/officialProductSource.ts" "lib/uploadCatalog.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/photoGridTap.ts" "lib/photoOrganizerSelection.ts" "lib/relatedPhotoIdentity.ts"
