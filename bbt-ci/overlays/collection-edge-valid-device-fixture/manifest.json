@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "da913a3c263cbc1584eeefae73259708c0fe40bf",
+  "baseSource": "35c7e8313a0a5c6826f43ad76f91f2f2a2de6022",
+  "baseOverlaySha256": "ad667845fbf83fa92e3c166b1edd82b6b935f0440c01edf5f3188b81875ea8d5",
+  "patchSha256": "06024b73f7fbca70893c90065b7553858edd5bda8f591cd5dd9e6c79014aed21",
+  "files": [
+    {
+      "path": "docs/collection-drag-edge-scroll.md",
+      "beforeSha256": "266a19ac5579ca6de13e094d3ec6e6f13fcc67ee636c44412bbec82db1ac2b40",
+      "afterSha256": "80a722119fabb741e1a6a4fe37354e4f7c5e8cef99668d7db746d21a1b6da32a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "841bb830eb5ed2d7f4686aa0b7fc47f397a4aeb0588a12acb6466755b6fa93bc",
+      "afterSha256": "8472600fe5b937c4e8de1f6c1401037456e5741f87e88bbb5c1ee69c647b7309"
+    }
+  ]
+}
