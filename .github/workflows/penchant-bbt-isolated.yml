@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact native observation completeness policies and source autolinking
+          - group: Exact complete browser and native OCR policies and repinned static assets
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium local competing maker and photo-only review
+          - group: Chromium worker overflow crop and caption-only continuation
             engine: chromium-container
             mode: app
-            suites: "redBullContainedMakerCreatorViewer studioLocalWebLabelNoMatchPhotoOnlyViewer"
-          - group: WebKit local competing maker and photo-only review
+            suites: "workerOverflowCropPublishViewer workerOverflowSkipPublishViewer"
+          - group: WebKit worker overflow crop and caption-only continuation
             engine: webkit-container
             mode: app
-            suites: "webkitRedBullContainedMakerCreatorViewer webkitSourceShareRouteReturn"
-          - group: Paired iOS Vision source maps (not native compilation)
+            suites: "webkitWorkerOverflowCropPublishViewer webkitWorkerOverflowSkipPublishViewer"
+          - group: Corrected iOS-only Vision fixture and paired shared source maps
             engine: none
             mode: native
             suites: ""
@@ -2195,6 +2195,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact native observation receipt and Swift source boundary files.")
           PYOVERLAY
+      - name: Verify exact worker overflow receipt and geometry boundary
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/browser-worker-overflow')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='552609f36da300427c81ba6c9eb91eac51ca77e6280df00f4708b9a1fec1c59a'
+          assert m["sourceCommit"]=='6cfb3f3226b1f1f39e964155495ebe63d8b8620a' and m["baseSource"]=='c14c973d64ef5e93d441f8769ad11e9564c7ea3f'
+          assert m["baseOverlaySha256"]=='3173ea90d52db7164c8a58d9b9400ce6428599f3b69b73b1fc2983dc71d290d0'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==14 and sha(patch)==m["patchSha256"]=='6085e8c88cdb695dfda75f005bb9ee4e3d8a350620d8548c0c1e8621eafe134c'
+          assert [f["path"] for f in m["files"]]==['components/LocalWebLabelReview.web.tsx', 'lib/quickPrintedBrandReview.ts', 'lib/readLocalWebLabel.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-label-complete-receipt.mjs', 'scripts/test-local-web-label-input.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-quick-printed-brand-review.mjs', 'scripts/verify-sparse-local-label-assets.mjs', 'tools/local-label-ocr/recognize-worker.js', 'tools/local-label-ocr/restore-fixture-assets.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified fourteen exact browser OCR overflow and identity-bound source files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2220,7 +2242,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-check-native-pilot.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-local-photo-recognition.mjs scripts/test-ordered-web-photo-recognition.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-check-native-pilot.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-vision-autolinking.mjs scripts/test-local-label-complete-receipt.mjs scripts/test-local-web-label-input.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-sparse-local-label-assets.mjs scripts/test-restore-local-label-assets.mjs scripts/test-local-label-asset-preflight.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2341,4 +2365,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" "lib/nativeVisionLabel.ios.ts" "lib/nativeVisionLabelPolicy.ts" "lib/nativeVisionMode.ts"
+          node scripts/check-native-pilot.mjs --ios-vision-catalog-fixture "app/(tabs)/upload.tsx" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
