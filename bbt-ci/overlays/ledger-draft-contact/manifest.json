@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "5a4a34d623e38d6526f42736d0c3487eba124ff4",
+  "baseSource": "dc507edad3874cbfd1fcd96a141584084b0260e4",
+  "baseOverlaySha256": "97cfdda0c5985d99ba957571b46ed40b2b7a9fe11c9429f6640d143362daae9a",
+  "patchSha256": "33ef70e8bb467ac813664de4801284512b2cf8c8680353a098b17584e17d11ec",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "45bf6111d7e433aaac06aca3f9c5df836ae7cf863f38c423860266583ebf7abd",
+      "afterSha256": "01a747e32a4d1a54eb8eb38796776510c8c2452f93ec5c12f4fa8297ca15d3be"
+    },
+    {
+      "path": "docs/ledger-draft-contact-review.md",
+      "beforeSha256": null,
+      "afterSha256": "a62292c7611fc619e7c0b08379aacf304471b7ebe5f973f6ed10bfd350aa9a41"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0da3f6fd0b87ab343a14f9551a48355e4a906167e69eebd121a2e7afcc944d64",
+      "afterSha256": "3b9764d138b3a9e6e88ba457daabedf8cb4b873798734698c72cf429faced8e3"
+    },
+    {
+      "path": "scripts/test-feedback-ledger.mjs",
+      "beforeSha256": "65cb412e1d94eb41b24add739eee04a220f18a6b0328a64a2656db05fdb41ce7",
+      "afterSha256": "e36a2ec6a6ebc9ea96855dfa0625e0013939822c50adf2d97a596381a9767fd2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "05b71beeead8846856b258d9802351e87dac9c6ba5795c773d84e04b60253840",
+      "afterSha256": "b370005e98f10da88bec5cd38cadbccd4e7fd95fc9c0e279f7dcfd43ba54ec7c"
+    }
+  ]
+}
