@@ -1966,6 +1966,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact ordered local contrast geometry files.")
           PYOVERLAY
+      - name: Verify exact ordered contrast fixture gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ordered-contrast-fixture-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='95c5f9193bda15af136f9c80a16ea993c33914cd05d4b37f2c8725d334d7e7a6'
+          assert m["sourceCommit"]=='2638d63f144e18bc92b029fe8aa21ed091826590' and m["baseSource"]=='b1f4bddbeffa4ac39404771675ac578b5c173429'
+          assert m["baseOverlaySha256"]=='0ff93be12c9966cafa3ca78ec7766fac17f35f332ad7a0550fdb55408cd001d4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='e471189d80e813232d0323cc02892b15af6507fed26f091a8706768119e0519b'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact ordered contrast fixture gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
