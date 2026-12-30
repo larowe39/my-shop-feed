@@ -22,18 +22,42 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium retired unlock and recovered draft
+          - group: Current core Chromium collection and Ledger
             engine: chromium-container
             mode: app
-            suites: "studioReceiptRetiredReviewContact"
-          - group: WebKit retired unlock and recovered draft
+            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime ledgerSessionBoundary"
+          - group: Current core WebKit collection and Ledger
             engine: webkit-container
             mode: app
-            suites: "webkitStudioReceiptRetiredReviewContact"
-          - group: Private Studio recovery rollout gate
-            engine: none
-            mode: policy
-            suites: ""
+            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitLedgerSessionBoundary"
+          - group: Current core Chromium discovery and outbound
+            engine: chromium-container
+            mode: app
+            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
+          - group: Current core WebKit discovery and outbound
+            engine: webkit-container
+            mode: app
+            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
+          - group: Current Studio Chromium publication and metadata
+            engine: chromium-container
+            mode: app
+            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact studioPublishEditViewerReceipts studioPublishDetailsExact studioPublishDetailsMismatch"
+          - group: Current Studio WebKit publication
+            engine: webkit-container
+            mode: app
+            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
+          - group: Current Studio Chromium draft and receipt
+            engine: chromium-container
+            mode: app
+            suites: "studioDiscardRetiredCredentialContact studioDiscardRetiredEditedDraftContact studioReceiptRetiredReviewContact keyboardStudioRecoveryJourney"
+          - group: Current Studio WebKit draft and receipt
+            engine: webkit-container
+            mode: app
+            suites: "webkitStudioDiscardRetiredCredentialContact webkitStudioDiscardRetiredEditedDraftContact webkitStudioReceiptRetiredReviewContact"
+          - group: Current Studio Chromium touch and recovery
+            engine: chromium-container
+            mode: app
+            suites: "touchStudioPublishReceiptDeadline touchStudioPublishRetiredCredentialContact touchStudioPublishRetiredEditedDraftContact touchStudioKeepDraftAfterUnconfirmedPublish touchStudioFreshDraftAfterReceipt"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2968,6 +2992,23 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact synthetic held recovery review fixture and policy files; no app runtime changes.")
           PYOVERLAY
+      - name: Verify exact current full creator-review input witness
+        shell: bash
+        run: |
+          python3 - <<'PYCORE'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/current-review/v1393-full-core-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=='ee75badd2f23e71c925b667c5e5d98ad8e7cc26b0bfc4907f581fed9a98dbc07'
+          m=json.loads(p.read_bytes())
+          assert m["sourceCommit"]=='818490b3c1900fd8da1f60e3dd81c5036dea70bc' and m["sourceTree"]=='6b26401cf9368ca3d82e63e40009a752bbf7094f'
+          assert len(m["sourceInputs"])==63
+          assert len(set(s for group in m["groups"] for s in group["suites"]))==32
+          for row in m["sourceInputs"]:
+           f=root/row["path"];assert f.is_relative_to(root) and sha(f.read_bytes())==row["sha256"],row["path"]
+          print("Verified 63 exact current full creator-review source inputs across the 32 named browser suites.")
+          PYCORE
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
