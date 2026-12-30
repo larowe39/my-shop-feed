@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium malformed optional photo receipt
+          - group: Chromium malformed photo render and ranking
             engine: chromium-container
             mode: app
-            suites: "approvedPhotoCaptionSearch feedPhotoCaption exactPublicLabelReceipt reviewedViewerPrivateStoryFrameOn reviewedViewerPrivateProductLabelOn"
-          - group: WebKit malformed optional photo receipt
+            suites: "approvedPhotoCaptionSearch feedPhotoCaption exactPublicLabelReceipt reviewedViewerPrivateStoryFrameOn reviewedViewerPrivateProductLabelOn reviewedRelatedPhotoWallReturn"
+          - group: WebKit malformed photo render and ranking
             engine: webkit-container
             mode: app
-            suites: "webkitApprovedPhotoCaptionSearch webkitFeedPhotoCaption webkitExactPublicLabelReceipt webkitReviewedViewerPrivateStoryFrameOn webkitReviewedViewerPrivateProductLabelOn"
+            suites: "webkitApprovedPhotoCaptionSearch webkitFeedPhotoCaption webkitExactPublicLabelReceipt webkitReviewedViewerPrivateStoryFrameOn webkitReviewedViewerPrivateProductLabelOn webkitReviewedRelatedPhotoWallReturn"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1437,6 +1437,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact malformed optional photo receipt files.")
+          PYOVERLAY
+      - name: Verify exact malformed photo ranking and related wall
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/malformed-photo-render-and-ranking')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='6f5ca3466b4a97bb5f5bb099915c7638dc14ee97377fbf9174e0933a2aa3cc03'
+          assert m["sourceCommit"]=='2732dbe79f79af5fc3716ab2bd1c961136b4c0d4' and m["baseSource"]=='844443c4bf604406af3287fa48f99b7e76687bac'
+          assert m["baseOverlaySha256"]=='89b507c5f4f43c503068a52011b2832ac58b9aa5b7fddc3ed0b569423964f601'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=='0821c4888964d558d9a26ef7c70a1be7f2e24bfb73f16b5afa4014df3cef0910'
+          assert [f["path"] for f in m["files"]]==['components/ProductFeedCard.tsx', 'components/ProductGrid.tsx', 'components/RelatedPhotoWall.tsx', 'hooks/ProductsContext.tsx', 'lib/feedRanking.ts', 'lib/publicListingPhotoUri.ts', 'lib/relatedPhotoWall.ts', 'scripts/test-for-you-v2.js', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-public-listing-photo-uri.mjs', 'scripts/test-related-photo-wall.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact malformed photo ranking and related wall files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
