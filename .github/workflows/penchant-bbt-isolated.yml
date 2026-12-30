@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium actual versioned OCR creator and invalid fallback
+          - group: Chromium actual read-only export proof and creator
             engine: chromium-container
             mode: app
-            suites: "versionedLocalLabelCreator invalidVersionedLocalLabelCreator"
-          - group: WebKit actual versioned OCR creator and invalid fallback
+            suites: "versionedLocalLabelCreator"
+          - group: WebKit actual read-only export proof and creator
             engine: webkit-container
             mode: app
-            suites: "webkitVersionedLocalLabelCreator webkitInvalidVersionedLocalLabelCreator"
+            suites: "webkitVersionedLocalLabelCreator"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2363,6 +2363,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact compiled cache configuration and creator recovery files.")
+          PYOVERLAY
+      - name: Verify exact read-only export preflight and immutable pack negatives
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/readonly-ocr-export-preflight')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='822efee293f02d1644ba2cad62d87a86df310394fa1b44046342e5a17b0cc050'
+          assert m["sourceCommit"]=='3a36829f973b35bb60fe8c764be5d320bfeb4e3a' and m["baseSource"]=='c380a8d89a512b10be2f035d85c053f3fd94be44'
+          assert m["baseOverlaySha256"]=='c57f86a21eeb9d66d2a76da5165ae47fe0f50035a10b18a4e0c115ed769ba6ab'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='e13ef5cd8d00db5085f78defba1dd498157248e1d6172c55b67ff52bca29cd1c'
+          assert [f["path"] for f in m["files"]]==['docs/local-label-versioned-cache-candidate.md', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-label-versioned-assets.mjs', 'tools/local-label-ocr/prepare-versioned-assets.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact read-only cache export and creator verification files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |

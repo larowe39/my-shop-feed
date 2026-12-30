@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "3a36829f973b35bb60fe8c764be5d320bfeb4e3a",
+  "baseSource": "c380a8d89a512b10be2f035d85c053f3fd94be44",
+  "baseOverlaySha256": "c57f86a21eeb9d66d2a76da5165ae47fe0f50035a10b18a4e0c115ed769ba6ab",
+  "patchSha256": "e13ef5cd8d00db5085f78defba1dd498157248e1d6172c55b67ff52bca29cd1c",
+  "files": [
+    {
+      "path": "docs/local-label-versioned-cache-candidate.md",
+      "beforeSha256": "c772784a634efad363ce19a21deed2e0c3839af85d0f1776041fd4b5eb25bf89",
+      "afterSha256": "04b5e77fcf7f5b839cdb7c311a9649d2d6fb429fa27023a7cf713529f351e6fb"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "35a567e9c6bad03318ffeb7f9017d7da702268e2ae4a96e3ae31e4843470e6f0",
+      "afterSha256": "2b88f76d80306078a5ddc346267a254e7b28456186b69e3d910b486d7675dcf0"
+    },
+    {
+      "path": "scripts/test-local-label-versioned-assets.mjs",
+      "beforeSha256": "9fd0d6911c212ecf1df4131fce46c235f77a8ec962ea62a148715674bccdcce7",
+      "afterSha256": "645f7ed5f235a0ff968cb2e13ebaca615851fd7bccd2f33a1322ea8bec7eb5ec"
+    },
+    {
+      "path": "tools/local-label-ocr/prepare-versioned-assets.mjs",
+      "beforeSha256": "95a2c8fea9c33131f418fef0a60be6c8108e00c251913ea5828c9b129936b892",
+      "afterSha256": "c41e3d9fb8005597fcc5cd7adf9db0f9177a4452e0baed305eded7f9259c1230"
+    }
+  ]
+}
