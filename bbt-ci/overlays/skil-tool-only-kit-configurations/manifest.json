@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "df593f4fe116c238efac5af74fcfbe6946c32f29",
+  "baseSource": "6b3cf77fa970637438e76fdf69ad36ee12199746",
+  "baseOverlaySha256": "c57298e8569edca914bcd859413ec5d66baee43bb26cba57d4b13346fa614abe",
+  "patchSha256": "f5a366cc0463ba397d831193546f1f19811c6ce4face8e1642e9f013c469ae36",
+  "files": [
+    {
+      "path": "catalog-data/automotive/skil.json",
+      "beforeSha256": "9b822228e59fbdd4574f5986b9ea7cac9107ac509944117e6345888c64b4b744",
+      "afterSha256": "53a9206389dc27287186ef2e7e668fd1d5f98f612c938165a848cfca56352c17"
+    },
+    {
+      "path": "docs/skil-workshop-parent-review.md",
+      "beforeSha256": "cb746c75c7e48d712d48329048ca5068150a9e744a5ed9152e381e1433f9248e",
+      "afterSha256": "ff26280d1ac998305d7372dc819ee8dbfe37d5060398d19843f6d662dbb84667"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "fa25467ecee2fe22871f96bd67841c6700f8d6fe9b6d536896aeb0b12d851cce",
+      "afterSha256": "3ef0a001e0980ae3270eb20271d1ba162e8a37aefb1d5e861ab8714cd6f28f65"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "3355885cfa238a80d7994394ecc69b5ff8b3becbe2eb2a1cd0a63ce8ebd0da58",
+      "afterSha256": "58337fc6106fe784570bc7a02f94ec4adc7f5653a168d6e61a2c1940761ceb83"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2a502a69cb416b09e8d337a7749e7a1cd97e594a3b7dfd18d1bbfed4edd6dd43",
+      "afterSha256": "c04a3500488db43cab87d279ff3cb1b86900bc85c8d5cbcd9701a5220bd7d39e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4693aa21c78e79081c5667acf73320b3ed82640f93a42c5c35f24476fd19e57c",
+      "afterSha256": "51e07f8b22263e133d9d81ea9ec0bd85d322ece1ebc8b18a86f7c151d5cec31c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6f766a1331592b2d51d277eaa66b6c1952bd902746a719a5d8585f941a6e235f",
+      "afterSha256": "ffad86fec0400a2a452ded6fd63fea27f402dc5eaddcdf70ab8cfd6c99f7cc00"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "1facd1d9377a3bb722f7ee4f1f185d61e8f4717359cfa81c5b7bf6edd25362d8",
+      "afterSha256": "ad1318362ee897abc5385e9d4ade5a694ff7f88923a25f3624baafc1a5fc2a01"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c2ab894e890ea74a5ee9c42a581185949f3a33214cdbe60e7051edf67aa77f4f",
+      "afterSha256": "ae237d7b08d41d773f4dddfbe50d354f570054faa6324e3a54df5ed3a2da7d69"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "c2956c7c3dac2def5e1fb7aac5d870ba666c3507e85524031150f7db1ad63ca4",
+      "afterSha256": "a931060e4b904dc597d2b9218a4d6de614bbdab9e5b47e6cca6407c19c7f0849"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ebac611566a85d4bd716f63be81919fdf03c51244b36541b9d482400405b4a0f",
+      "afterSha256": "3d2ec0c9607978ac3eeb68dfd1a6ef58f46c160f250b3fe9c83f8982e5150f45"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "6521957ae7807a47ff2b5f7d6650d1814a3ef774c62d2782de4b48fb3f1b5403",
+      "afterSha256": "01f80795866afac61f3af628a5c34937e32fa00b9e96a8e68903576af9e5d675"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "fb3a21dac57a527e96c62ad1292ee91c4a88685975a003ce5cdd591e5fb7dfe7",
+      "afterSha256": "ed9d5a86d209c90bde75ed96ac3627666c2513bea47440b4f499c5ffe88cf1bb"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "268aa922740e470698373e3335665d5925624c770f4ae8d71b5e64101270ddd4",
+      "afterSha256": "0a9851da23123b5e1dee104144b8dbcbd3fa427a9c5bbc5e4a2733cfce6ae395"
+    },
+    {
+      "path": "scripts/test-reviewed-skil-workshop-kits.mjs",
+      "beforeSha256": "b5005477b32da2b78e81462616de2c3da63a2d8efddeb79e97d6d7a455e8357f",
+      "afterSha256": "6ac72889ba964d465055162668fa5014147e423fdaf3151a4bd6b47576b93670"
+    }
+  ]
+}

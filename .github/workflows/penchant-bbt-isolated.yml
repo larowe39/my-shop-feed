@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium SKIL exact related kit
+          - group: Chromium SKIL tool-only and kit configurations
             engine: chromium-container
             mode: app
-            suites: "skilTypedWorkshopKitCreator skilBrushlessExactRelatedPhotos"
-          - group: WebKit SKIL exact related kit
+            suites: "skilToolOnlyWorkshopCreator skilAngleToolExactRelatedPhotos"
+          - group: WebKit SKIL tool-only and kit configurations
             engine: webkit-container
             mode: app
-            suites: "webkitSkilTypedWorkshopKitCreator webkitSkilStandardExactRelatedPhotos webkitSkilExactRelatedOff"
+            suites: "webkitSkilToolOnlyWorkshopCreator webkitSkilAngleKitExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1635,6 +1635,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact SKIL corrected creator and exact related kits files.")
+          PYOVERLAY
+      - name: Verify exact SKIL tool-only and kit configurations
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/skil-tool-only-kit-configurations')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b0e359b036f53a019bf4b5c2a7e4ba54fb79133c4f04031ba7a1475897090d03'
+          assert m["sourceCommit"]=='df593f4fe116c238efac5af74fcfbe6946c32f29' and m["baseSource"]=='6b3cf77fa970637438e76fdf69ad36ee12199746'
+          assert m["baseOverlaySha256"]=='c57298e8569edca914bcd859413ec5d66baee43bb26cba57d4b13346fa614abe'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=='f5a366cc0463ba397d831193546f1f19811c6ce4face8e1642e9f013c469ae36'
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/skil.json', 'docs/skil-workshop-parent-review.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-skil-workshop-kits.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact SKIL tool-only and kit configurations files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
