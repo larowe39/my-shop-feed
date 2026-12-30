@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Epiphone and cross-maker guitar photos
+          - group: Chromium caption shared parent maker fence
             engine: chromium-container
             mode: app
-            suites: "guitarEpiphoneHeldSourceCreatorViewer epiphone50sExactRelatedPhotos gibson50sExactRelatedPhotos"
-          - group: WebKit Epiphone and cross-maker guitar photos
+            suites: "studioCaptionLongestExactIdentity"
+          - group: WebKit caption shared parent maker fence
             engine: webkit-container
             mode: app
-            suites: "webkitGuitarEpiphoneHeldSourceCreatorViewer webkitEpiphone60sExactRelatedPhotos webkitGibson60sExactRelatedPhotos"
+            suites: "webkitStudioCaptionLongestExactIdentity"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1570,6 +1570,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Epiphone typed guitar parents and distinct maker files.")
           PYOVERLAY
+      - name: Verify exact caption shared-parent maker fence
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/caption-shared-parent-maker-fence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='45188c1133147203eb1565d7d6fc1b179ecee5b71d0e7689a6af2c9eddc3141f'
+          assert m["sourceCommit"]=='27d2eecdde71e9a764337d4a2be1f85a80e9d2ae' and m["baseSource"]=='824b5351d565600e6e90b3dcfbb66c125a77a8d8'
+          assert m["baseOverlaySha256"]=='0e8c8ab3d0351113046f71ab5bd05d26948ff325cdc0b0eea45f718f116a2ab8'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='44f74e15cd78bd0e63c074c688a6a507671d28609bf9b456ad10ca2543616d73'
+          assert [f["path"] for f in m["files"]]==['lib/captionStarterTag.ts', 'scripts/test-caption-starter-tag.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact caption shared-parent maker fence files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1609,7 +1631,7 @@ jobs:
           node --test scripts/test-older-public-photo-label-hydration.mjs
           node --test scripts/test-store-launch-guard.mjs scripts/test-store-link.mjs scripts/test-listing-price.mjs scripts/test-analytics-viewer.mjs
           node --test scripts/test-fallback-discovery-niches.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-continuation.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js
-          node --test scripts/test-reviewed-electric-guitar-parents.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs scripts/test-reviewed-electric-guitar-parents.mjs scripts/test-reviewed-brand-name-hints.mjs
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-public-listing-photo-uri.mjs scripts/test-older-public-photo-receipt.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
