@@ -26,22 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Oral-B family creator-to-viewer
+          - group: Chromium Oral Care exact related and category-off
             engine: chromium-container
             mode: app
-            suites: "oralCareTypedCreatorViewer"
-          - group: WebKit Sonicare family caption creator-to-viewer
+            suites: "oralCareExactRelatedPhotos oralCareExactRelatedNoCategory"
+          - group: WebKit Oral Care exact related
             engine: webkit-container
             mode: app
-            suites: "webkitOralCareCaptionCreatorViewer"
-          - group: Chromium Oral Care public funnel on and off
-            engine: chromium-container
-            mode: app
-            suites: "creatorTaggedOralCareOn creatorTaggedOralCareOff"
-          - group: WebKit combined Beauty public funnel
-            engine: webkit-container
-            mode: app
-            suites: "webkitCreatorTaggedOralCareAll"
+            suites: "webkitOralCareExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -588,6 +580,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 6 exact Oral Care creator funnel and gated fixture startup files.")
           PYOVERLAY
+      - name: Verify exact public-only Oral Care exact related photos
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/oral-care-related-photos')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c7f99590c22015da4932f18bd42d09ca75c5bb31e9e18889b5043dd1a7991c5f'
+          assert m["sourceCommit"]=='1a56b7315e2050d0faa42b50bae7e205b2e8ef38' and m["baseSource"]=='698b3b93d662e911579d59a8753788e32792c4ef'
+          assert m["baseOverlaySha256"]=='18f94118abfd1f5293bf37e55f37317d3d587fc25eb2dbdff8064959d995bab4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='9454aa238f2a107a8acc5a55d85c0dca9454978f7c12dd44f7fd3a1d3dc9b925'
+          assert [f["path"] for f in m["files"]]==['components/RelatedPhotoWall.tsx', 'lib/creatorLabelRelatedPhotos.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-creator-label-related-photos.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 6 exact Oral Care related photo and independent category gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -626,6 +640,7 @@ jobs:
           node --test scripts/test-caption-starter-tag.mjs scripts/test-caption-backup-interaction.mjs scripts/test-photo-catalog-caption.mjs
           node --test scripts/test-reviewed-oral-care-families.mjs scripts/test-photo-led-price-free-shape.mjs scripts/test-photo-led-core-review.mjs scripts/test-reviewed-parent-readiness.mjs
           node --test scripts/test-creator-tagged-fitness-browse.mjs
+          node --test scripts/test-creator-label-related-photos.mjs scripts/test-related-listings.mjs scripts/test-related-photo-wall.mjs
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic provider tests");}; await import("./scripts/test-catalog-provider.js");'
           node --input-type=module -e 'globalThis.fetch=()=>{throw Error("External network disabled in synthetic acquisition tests");}; await import("./scripts/test-catalog-acquisition.js");'
           node scripts/build-reviewed-home-gym-readiness.mjs --check
