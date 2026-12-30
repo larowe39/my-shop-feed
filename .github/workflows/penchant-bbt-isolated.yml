@@ -22,22 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Nachtmann maker-bound held identity creator viewer
+          - group: Chromium retired Search follow receipt baseline
             engine: chromium-container
             mode: app
-            suites: "nachtmannMakerHeldIdentityPageCreatorViewer"
-          - group: Spiegelau global held identity creator viewer
+            suites: "searchFollowRetiredRoute searchFollowRetiredAccount"
+          - group: WebKit retired Search follow receipt baseline
             engine: webkit-container
             mode: app
-            suites: "webkitSpiegelauGlobalHeldIdentityPageCreatorViewer"
-          - group: International glassware exact identity and optional source policy
-            engine: none
-            mode: policy
-            suites: ""
-          - group: International glassware identity paired native source exports
-            engine: webkit-container
-            mode: native
-            suites: ""
+            suites: "webkitSearchFollowRetiredRoute webkitSearchFollowRetiredAccount"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3032,6 +3024,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact international glassware local identity source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
+      - name: Verify exact retired Search follow receipt baseline fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/search-follow-retired-receipt-baseline')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='518a8bccfb6d588c7519d8ba1ec07ecfee20a91afd58f5e7e9cdf7e8e4bc6ce7'
+          assert m["sourceCommit"]=='97ced2bbe9815fe6abdcef424e829644f8780d56' and m["sourceTree"]=='01db0c11b4d3ec85f8ecefb636d6d6cbc08c6fc2' and m["baseSource"]=='cbc5a2b296f903defb7c1ad19c23d937cbc4911a'
+          assert m["baseOverlaySha256"]=='88f803e6d839bcf9eb23141189b50a796ee6ccd7406fe0d9bc0ba80ccd49d0dc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='e34917b8c25d69ed39d30540389a1113d3685f062cd0b5745b625796ab66ca08'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact test-only retired Search follow receipt fixtures; runtime unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
