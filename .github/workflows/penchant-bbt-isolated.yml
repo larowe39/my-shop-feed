@@ -26,14 +26,18 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium current integrated Safari creator viewer review
+          - group: Chromium current navigation and appearance review
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
-          - group: WebKit current integrated Safari creator viewer review
+            suites: "signedInFeedPinnedWordmark continuedFeedNicheMix pagedDiscoverWallKeyboardReturn canonicalCategoryBrowseDark categoryPagedWallCollections appearanceCrossTab"
+          - group: WebKit current navigation and appearance review
             engine: webkit-container
             mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
+            suites: "webkitParitySignedInFeedPinnedWordmark webkitParityContinuedFeedNicheMix webkitParityPagedDiscoverRetriesAndContinues webkitParityCanonicalCategoryBrowseDark webkitParityCategoryPagedWall webkitAppearanceCrossTab"
+          - group: Paired iOS Android current source-map proof
+            engine: chromium-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1720,7 +1724,7 @@ jobs:
           assert.deepEqual(all.filter(n=>!n.startsWith("webkit")),["cumulativeRootClassicalCollectionLifetime","cumulativeRootUnlistedCollectionLifetime","studioPublishEditViewerReceipts","ledgerSessionBoundary","outboundTelemetryFailure","photoDiscoveryKeepsSourceNotPrice","outboundIntent"]);
           assert.deepEqual(all.filter(n=>n.startsWith("webkit")),["webkitCumulativeRootClassicalCollectionLifetime","webkitCumulativeRootUnlistedCollectionLifetime","webkitParityStudioPublishEditViewerReceipts","webkitLedgerSessionBoundary","webkitOutboundTelemetryFailure","webkitParityPhotoDiscoveryKeepsSourceNotPrice","webkitParityExternalSourceSession"]);
           assert.equal(all.length,14);
-          console.log("Exact current Safari profile requires the fourteen independently rehearsed browser suites; hosted and physical-device confirmation remain separate.");
+          console.log("Exact current Safari profile still requires its fourteen browser suites; this is a separate navigation and source-map review.");
           NODECHECK
           node --test scripts/test-reviewed-craftsman-workshop-parents.mjs scripts/test-craftsman-optional-source.mjs
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
@@ -1797,6 +1801,23 @@ jobs:
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+          '
+      - name: Verify paired native JS source exports in isolated no-network container
+        if: matrix.mode == 'native'
+        timeout-minutes: 12
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          pinned_node="$(dirname "$(dirname "$(command -v node)")")"
+          image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
+          test -x "$pinned_node/bin/node"
+          docker run --rm --init --network none --shm-size=512m \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$RUNNER_TEMP/penchant-source,target=/work" \
+            --mount "type=bind,source=$pinned_node,target=/opt/pinned-node,readonly" \
+            -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
+            -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
+            export PATH=/opt/pinned-node/bin:$PATH
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --catalog-navigation-fixture --creator-tagged-workshop-fixture --creator-tagged-electronics-fixture --product-suggestion-rank-fixture --analytics-session-fence-fixture --public-source-host-fixture lib/captionStarterTag.ts lib/optionalListingText.ts lib/uploadCatalog.ts lib/uploadProductSuggestionRank.ts lib/creatorTaggedFitnessBrowse.ts lib/storeLink.ts components/ProductFeedCard.tsx components/ProductGrid.tsx "app/(tabs)/upload.tsx" components/PenchantNavIcon.tsx
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
