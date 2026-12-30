@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "c757bfb5b8db9c082a7cadb8b543976c5ecae654",
+  "baseSource": "3a36829f973b35bb60fe8c764be5d320bfeb4e3a",
+  "baseOverlaySha256": "e13ef5cd8d00db5085f78defba1dd498157248e1d6172c55b67ff52bca29cd1c",
+  "patchSha256": "f7d320d12ba319c8f1fd2f5887bf7ab6d34068df3f05d5548d5f15fd7c090dfa",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "1b2964a6965ed3c6b4aeeeed96da77fce58cb4c8f18aa426a8561b087017443e",
+      "afterSha256": "42262e60c88c752d402cd1e7555148e9e86626638a5217ec859d1b6fe3c12976"
+    },
+    {
+      "path": "docs/local-label-versioned-cache-candidate.md",
+      "beforeSha256": "04b5e77fcf7f5b839cdb7c311a9649d2d6fb429fa27023a7cf713529f351e6fb",
+      "afterSha256": "df2ac6ddef9ac049cb27e28493fd2e5a9867c6f5a765c84e3ab844337afefb37"
+    },
+    {
+      "path": "lib/readLocalWebLabel.ts",
+      "beforeSha256": "115830593df23ecc746e70c080e5bb70fd183de1a24cd3ba4a003830fe0d703b",
+      "afterSha256": "9c6c61a6740b0bd0c4f9b2f3f0fbb10683547917b5c8341c67e7ad9223714cb2"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "0f1b6f6df458faaa18681f8aa58bf3c031b911612ffa6315173153cba3ca1443",
+      "afterSha256": "ad6374bb39426e30364da9e16f4dedcea2091bc62569e465986f507948f19fc3"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9a41a7d3be5c5b7a7cb2917beb737ea33eb9b3d16f32285a993716b83bd83c6d",
+      "afterSha256": "063613fd7f0e2b34695169df662595ce5cec03c3cdf4bd3a1a8b0bba58905071"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2b88f76d80306078a5ddc346267a254e7b28456186b69e3d910b486d7675dcf0",
+      "afterSha256": "160dbd73eaa13c97ab9b76b60f53e2fae15e5ea9209ee2cdd42ca7324ef13060"
+    },
+    {
+      "path": "scripts/test-local-label-versioned-assets.mjs",
+      "beforeSha256": "645f7ed5f235a0ff968cb2e13ebaca615851fd7bccd2f33a1322ea8bec7eb5ec",
+      "afterSha256": "2bcd016ef5c006bd6f2115c9fcc5b9d894326e3e868b2bbb259ce5970be5fda9"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "65ec3ca801f61865ea9986a0348a9af09300be75e0b1a4e44ea8769bc7e39286",
+      "afterSha256": "91d72140922a02db9d29e53e623f18033e6714d75dbf818e1bd6fb2450f16d2e"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "a427602464034b4aec6832a9eb7a77ee90b4e6f3c3325a0279347573ac1577bd",
+      "afterSha256": "deed205016f2d1f432e6a07510a44e7efe39db6dc07f046280255687eaf0a23b"
+    }
+  ]
+}
