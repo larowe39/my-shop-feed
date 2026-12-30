@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact combined and older bound category search policies
+          - group: Exact category pending label and private diagnostic policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium combined category and bound retry
+          - group: Chromium category label failure retry
             engine: chromium-container
             mode: app
-            suites: "categoryCombinedAeroPress categoryOlderBoundLabelRetry"
-          - group: Chromium combined category and bound retirement
+            suites: "categoryLabelEmptyRetry"
+          - group: Chromium held category label and account retirement
             engine: chromium-container
             mode: app
-            suites: "categoryCombinedEspro categoryOlderBoundLabelSwitch"
-          - group: WebKit combined category and bound retry
+            suites: "categoryLabelEmptySwitch"
+          - group: WebKit category label failure retry
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryCombinedAeroPress webkitCategoryOlderBoundLabelRetry"
-          - group: WebKit combined category and bound retirement
+            suites: "webkitCategoryLabelEmptyRetry"
+          - group: WebKit held category label and account retirement
             engine: webkit-container
             mode: app
-            suites: "webkitCategoryCombinedEspro webkitCategoryOlderBoundLabelSwitch"
-          - group: Paired native bound category search maps
+            suites: "webkitCategoryLabelEmptySwitch"
+          - group: Paired native category label pending source maps
             engine: none
             mode: native
             suites: ""
@@ -1983,6 +1983,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact bound older category search and corrected photo-wall fixture files.")
           PYOVERLAY
+      - name: Verify exact category label pending and unavailable empty state
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/category-label-empty-evidence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='bbc958e8d3458f7e1be2039317bbf0175f5ec7e2221b7965e2495f74726bad13'
+          assert m["sourceCommit"]=='c9fa5595821d0b2ad39b869d3e44b400205d7803' and m["baseSource"]=='3f484e5c96d01d566550cc31c9f181b8f2d8c4b4'
+          assert m["baseOverlaySha256"]=='af6db20f1f3eb90d4418c8e682fdee7010d4471dc8a6ec76bc43e62c4d95da66'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='bbf57cdd99c39fdd9abbf7f85e6e87a161599b17fc76ba26ac2a3c30605f8eec'
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'lib/categoryLabelEmptyState.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-category-label-empty-state.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact category label pending, failed, and settled empty-state source and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2008,7 +2030,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-category-photo-search.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-category-label-empty-state.mjs scripts/test-category-diagnostic-ledger.mjs scripts/test-category-photo-search.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-search-ranking.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2129,4 +2151,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/olderPublicPhotoLabelHydration.ts" "hooks/useOlderPublicPhotoLabelPages.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/category/[category].tsx" "lib/categoryPhotoSearch.ts" "lib/categoryLabelEmptyState.ts"
