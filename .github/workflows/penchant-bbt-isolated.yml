@@ -668,6 +668,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 23 exact Logitech Business catalog, layout, code receipts and photo fixture files.")
           PYOVERLAY
+      - name: Verify exact reviewed code gap fixture arithmetic
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/reviewed-code-gap-arithmetic')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b5c644088464bd6b17f762c631a9916407b22e8919ae34447eb8962fbea30f27'
+          assert m["sourceCommit"]=='55c8f2215e5cbe72f787e72c4d1250d041284784' and m["baseSource"]=='7dbe0d3b15262cd695223d7fc17bf4a3f1e86c53'
+          assert m["baseOverlaySha256"]=='31bec0534a13176abb3f6e07698708375d6e25d8581f16e795eeb25adaa555c1'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='e3c45eb226574f3d9f1fa83cd2812566c7e634586856b941fab4231ede15fc77'
+          assert [f["path"] for f in m["files"]]==['scripts/test-photo-led-core-review.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact one-line code receipt fixture arithmetic correction.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
