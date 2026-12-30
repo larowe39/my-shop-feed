@@ -26,10 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Exact code duplicate review and canonical receipt
-            engine: none
-            mode: code-fence
-            suites: ""
+          - group: Chromium Eddie Bauer exact funnel and typed creator viewer
+            engine: chromium-container
+            mode: app
+            suites: "sourceReviewedEddieBauerFashionFunnel eddieBauerTypedCreatorViewer sourceReviewedFredPerryFashionFunnel fredPerryTypedStyleCreatorViewer"
+          - group: WebKit Eddie Bauer exact funnel and typed creator viewer
+            engine: webkit-container
+            mode: app
+            suites: "webkitSourceReviewedEddieBauerFashionFunnel webkitEddieBauerTypedCreatorViewer webkitSourceReviewedFredPerryFashionFunnel webkitFredPerryTypedStyleCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2402,6 +2406,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact canonical acquisition trade code and read fence files.")
           PYOVERLAY
+      - name: Verify exact reviewed Eddie Bauer Fashion parents
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/eddie-bauer-reviewed-fashion-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b9cbf6f49179f6826ba2c822763a8d893f1cb227e33c7984837f24871df9f3f3'
+          assert m["sourceCommit"]=='ba56d1ca9b79fe07a4e33d5a21297f079253c00a' and m["baseSource"]=='3326c06e9ed620a75ae1b9b593eb2dc77a399e20'
+          assert m["baseOverlaySha256"]=='197eb13d80ae3f25b7625db8245457d5fc469e38b351d330c9591d30db907c0b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==27 and sha(patch)==m["patchSha256"]=='d52de11f6993bb76d23ddb99feabf1cf6d9671767c60339d0fd2e87b72b2ee44'
+          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/eddie-bauer.json', 'docs/eddie-bauer-fashion-parent-review.md', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-eddie-bauer-fashion.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact reviewed Eddie Bauer Fashion parents files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2454,7 +2480,7 @@ jobs:
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
           node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-typed-only-contained-maker.mjs
           node --test scripts/test-check-catalog-candidate-local.mjs
-          node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs
+          node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-eddie-bauer-fashion.mjs
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs

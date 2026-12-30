@@ -1,0 +1,143 @@
+{
+  "sourceCommit": "ba56d1ca9b79fe07a4e33d5a21297f079253c00a",
+  "baseSource": "3326c06e9ed620a75ae1b9b593eb2dc77a399e20",
+  "baseOverlaySha256": "197eb13d80ae3f25b7625db8245457d5fc469e38b351d330c9591d30db907c0b",
+  "patchSha256": "d52de11f6993bb76d23ddb99feabf1cf6d9671767c60339d0fd2e87b72b2ee44",
+  "files": [
+    {
+      "path": "catalog-data/fashion/eddie-bauer.json",
+      "beforeSha256": null,
+      "afterSha256": "2a7169708b0a6ad6644beb3ff628fa484c4f813d0d37574ba5470d430b8f61a7"
+    },
+    {
+      "path": "docs/eddie-bauer-fashion-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "30715d555819fe4e552f99b138aadb5c78c47e7eccd83ee5b6eb46091b19715b"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "af16ab5d14d9d19fd50c5d5da8441eb81e4068eb2f36bce01b50c2d166010948",
+      "afterSha256": "15141bcd54a74efcae6b938e7157057a3067587f6c12794dcaaa03a539d2dba1"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "ef5bb4299c39d8caeb0b6e35d4ae7c4c076819ab21ae7d9941e53ee5c781c803",
+      "afterSha256": "a9a5203107f9f59891aba32754c828fa96499c62330a6b7d2682da4ed08f4a40"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "e0b27d7f4b2c0cefc788aecc974ebd03eef763cbea5a0b1e4cc5e37270320d64",
+      "afterSha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "c2a3a2fbdd3184682b94bb92bc89bc02f99801ac2f59b2176ae6b9ec9fe139c6",
+      "afterSha256": "36ba1e872d3cacefed37998cf69a10343768e50457743bf2bda5d093171c391b"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "6993cdb2096641a38e6179f45cd5127b7b0d6b56b2cc5372ab925c2c8476507d",
+      "afterSha256": "f6aac084099f797e431962f7ef092f85f28d43a5319f0cc5d51ede0a5c15acaa"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8fde4eeeef9c8975bb0346afdfc0ba8a21f660669bc845dea92ef5a0a2253e25",
+      "afterSha256": "3f8b028fd24f79c3a0f0ae82ebccf49b72236ecfbf66784da012e542248696a4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "97e93ea50b05d1c00a8c3eef4d94a29f1cb8562b52cfd1ddac411511ccc1e367",
+      "afterSha256": "f7b566e1e3e8c16fb5ee0592055bf585477b9a34f4ae537ea96891ccd574211b"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "5262c3f74f628b0a1f1c741087d22b0e98756ea8acf5b07f2d953eab1720125d",
+      "afterSha256": "b80cb85bc15fcb8702d6033f8650fddfc77080665c506f9cfa6c62ba9cc0835d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0e823920dfd29b67a810036d618fe616510b43977c27a3c75425b246f4c7dbdb",
+      "afterSha256": "d7b2ba6b9337b9e1b75a12d32158b9f5c3550a3d91d5552c8f7e1d1154c57b84"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "32459b8136079efb7a1d12597a96712914a05c1f5b59ffa56b6b66e8ad6b93e1",
+      "afterSha256": "e921167869a4028f500ca210e3a4eac4fc8f11952cfb3028a247afbec74156a5"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "4a312706cdc8ab5cf4e5734a4e5775aeced5c7cf551ed61f32f2db26a0ef3e46",
+      "afterSha256": "cb879e416cad081897d8c0087ee7a19d3a8894d7eb926ccff054266a765724d4"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "6eb9dea1050c4024345260e3092edf039a899ef4dc106a2ce83f0307e03b1b47",
+      "afterSha256": "d38a90b09daed176ceda4747cbcefba522d142cda0e73ec7179aa12fc5be1e29"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "e61edda3e6d6968eb51a2cc5722d0e01ad79054b26da2077b45d08cd8dbc475b",
+      "afterSha256": "09cc1c6d4b626d665013bbd4d2b45914f00420b4968301c4eab1fa04a5fe1fdc"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "3ce2bc89e936707d9abecfd0af31b4df1e224dc04edddae0b04b1f0670c1b0ac",
+      "afterSha256": "c374f5502cf318255479a037c0dcc5707d08219e134d4b46cee58073230432ef"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "121eab2be44cf8a39f5732f552190dedcc201bfbb04c869a299b30c0216cb8db",
+      "afterSha256": "6519a91e52ce551dd396de7f24d0742abe158f334d5696a7a2f84b0d65db6f4b"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "22a2af7d008ec73892932e2609f6e35f5e28aef1f58f25324a72563e0bfcc4b2",
+      "afterSha256": "602763d4b0bac87ed16a031f6736ba7a0dd11daa6107601a30f46395f57bba19"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "712b690f285d2a7ce524b48f0f0bfb12c5800455fa685a9b38e0a1f6ba1be282",
+      "afterSha256": "9999fff52b5335e2529a9495059ae4df8296d76ee1f3026b222a48c96a7ce7ce"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "9a92746bb4f50f496e0e783986ebabaa6b4ea09199b131647883fc643e33f0f3",
+      "afterSha256": "f8560fb37f88cb618d33f0840dc94ebcdc84d9dc6541dba915c4cfeee3a66d85"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "7115fc36d5d070646368136156708d86724c8aa73074450db74bcd1e1781153b",
+      "afterSha256": "8669c2929b62fb24537ae7f3ba300d2522397c72454770f01b9e29b77e29df8f"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "510a0daf7c27f25a2a1080a76e81b4c5c28e5e58a5c1c00501eb473c00baa116",
+      "afterSha256": "642affe18207d995def51620ef43d95593d9d8bc78037d896df8c9ba5aaed6a8"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "eac1aba333bb3ebc7adb02bedc67ffc3474f2faef1b9ef2442da86a639ff0b40",
+      "afterSha256": "0aa7fd9b04b1c088210142d8e0a0279a775c1e252da18587ff4a691fbab1c02a"
+    },
+    {
+      "path": "scripts/test-reviewed-eddie-bauer-fashion.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6324fc695f7a0a81779b1cc32e3af1cc700c8bb52684505a3d25dac57e9ebee9"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "2a2679ba40a73df716061fc36bf63220498444a56d6e2bf6a242c9034eb2f5ee",
+      "afterSha256": "8a0c3bb4623fdbd349ad966a8dd9d0312522ac55a69c9aeb0cafb7e7a8ea101c"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "35e734df2d50a71712b82ce3fe825126cbbbc2e2015ad894efe609df3cf99c23",
+      "afterSha256": "1313b36454b456d340763a6aaaa0c57702e51ba9af34fd222d8ad453e95d0b96"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "f36bbbf027ecf0a9b092642f6128022e49fced86709a4ba155e35bcfbd520477",
+      "afterSha256": "8eb17b4154c2394f5b126da282ab883669e65e7a2a827bb71aae0fa55d866f3f"
+    }
+  ]
+}
