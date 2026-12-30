@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "4e8801f9f328e3353843363161ff47b74daf77ae",
+  "baseSource": "23eb63151da35e450fe1f28f5880020e08490fcc",
+  "baseOverlaySha256": "32fd3463cad149c0ba021e332a2f23b25d5aed7b420b8d5cac3750ea3aef4d2e",
+  "patchSha256": "56bf378e601828388c787b385908b46ffd53c3534cc1529a732a080c8ad945aa",
+  "files": [
+    {
+      "path": "catalog-data/home/cocktail-kingdom.json",
+      "beforeSha256": null,
+      "afterSha256": "295e2d3ff0951e577fd672490847df60849a0948d666fc0d40814fb104422bb9"
+    },
+    {
+      "path": "catalog-data/home/urban-bar.json",
+      "beforeSha256": null,
+      "afterSha256": "9ce8c7209ec513a5621ac80cf3b34a7dd91fb17bd08e7ed5f8c9da666f5ad021"
+    },
+    {
+      "path": "docs/catalog-cocktail-kingdom-urban-bar-typed-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "c4fb22758ba24742c96d610f012725c07dd77efa58f0c029fd6b7a75b5907e48"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "00bdac03264ca4c2a77bca994b5b76698c0c2a8a06c93b0d4e6b67e7aa188bbf",
+      "afterSha256": "c75e678a832b74167d6eeaaa1fa1fe65e0c6b44a382adc7b2e8f0fe9133a1b35"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "949d3622121e2f51abbfc0ffc741f284430255f2a795476dbac73b1bdf5aa775",
+      "afterSha256": "a124fdc605500135683eb0d6e933a07d5cba6a3f8735a29ed190e4eaf547b2c5"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "82625d675fab97a008dc428e070a2357ae4e04ef12ae4c4a79c1386c551b3ef9",
+      "afterSha256": "44ebdb1ec695010943f2a90c4ec2dde1bec1be51d1eeeb16b0474cb9e090f997"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "39b8ffeee11aa94a275593ad0e0eb280dfb73acf79b59258ca43d76d87037636",
+      "afterSha256": "589c8350c4f555b8d7caf282527d5b791899377eb1ba7020e3a4823c0d1cac8a"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "63d511afc19afd5db1058887ca3ed1dfe8d8d4d8f304c1f99dd42962e6a22747",
+      "afterSha256": "777f8a461f9d2ec17b2faa44cd7b847e95e82c9fa37c15a91ff0248c584051be"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "063613fd7f0e2b34695169df662595ce5cec03c3cdf4bd3a1a8b0bba58905071",
+      "afterSha256": "eac37864b330b4ced5cf0b015e8ca7278bb3c6c26ffc68847f7b36814b4c9a33"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "bc580519f92b48f9038478dc56478f56de19dfdc4340351a541913951c49d698",
+      "afterSha256": "fe1695440be138cff33268483986ac8961bd2e004cfdeb5396d484c0bd83de45"
+    },
+    {
+      "path": "scripts/staging/read-bar-glassware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "c8809ecf19038d56c10818cdda67316240d2f79bbe87269fb6dc21bf3d714654"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "85a3e04420ca3df7e3e401221c339d493b6033e658e058efed2a22750ccea234",
+      "afterSha256": "fe8243058fb578fc390d7dc5bc1617bd56aac55cf521a28b16731acb6ede305a"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "5c85fa890957da3cbd06346a72cb3fcc3406783661a7dcf45497642ee4163c60",
+      "afterSha256": "d12c85adb7467c181d34924675d06f8aa6e615e9e47b3153cca89ba11098ca98"
+    },
+    {
+      "path": "scripts/test-reviewed-bar-glassware-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5c264121fbf07716014a1e6445c9da5d9ae6f39f9805e51e15dbc53f2da77e7a"
+    },
+    {
+      "path": "scripts/test-staging-bar-glassware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "980e2c29c4f13ac6e8c25672b09b717944c0b27b23b8fcb745499530b1cbf2bb"
+    }
+  ]
+}
