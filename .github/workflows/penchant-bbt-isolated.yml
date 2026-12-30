@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium reviewed Monster can package verification
+          - group: Chromium recent search credential and route contact
             engine: chromium-container
             mode: app
-            suites: "monsterZeroUltra12PackageViewer monsterZeroUltra24CapSourceOff"
-          - group: WebKit reviewed Monster can package verification
+            suites: "recentSearchCredentialContact searchControls"
+          - group: WebKit recent search credential and route contact
             engine: webkit-container
             mode: app
-            suites: "webkitMonsterZeroUltra12PackageViewer webkitMonsterZeroUltra24CapSourceOff"
+            suites: "webkitRecentSearchCredentialContact webkitSearchControls"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2010,6 +2010,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact reviewed Monster single can codes files.")
           PYOVERLAY
+      - name: Verify exact recent search contact receipt
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/recent-search-contact-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e8866ae9c10ac4ed4acb13e0f606a13d0c64e348fa21610788c94258e67b3c80'
+          assert m["sourceCommit"]=='ed67d1ec4cbac3b801cd669c47053a32e9c291f6' and m["baseSource"]=='bf5c35cdab0b819c0df7aaa550f6065a461c02f0'
+          assert m["baseOverlaySha256"]=='2c6efec43675a27e9bae1d1fb0768a0d2b3034429f78a01051c37dcb16952da4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='67890b9cdf177f4d3bd2d94554d562a13bca15d3f1b9233034502d2f2042d3a4'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'docs/recent-search-contact-scope-review.md', 'lib/recentSearchReceipt.ts', 'lib/recentSearchStore.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-recent-search-receipt.mjs', 'scripts/test-recent-search-store.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact recent search contact receipt files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2060,6 +2082,7 @@ jobs:
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
+          node --test scripts/test-recent-search-store.mjs scripts/test-recent-search-receipt.mjs scripts/test-optional-catalog-choice-contact.mjs
           node --test scripts/test-reviewed-monster-can-codes.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/sync-reviewed-food-barcode-starter.mjs --check
           node scripts/sync-reviewed-electronics-barcode-starter.mjs --check
