@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "03d0af845d26190be2f823b8e406b76b3bcd9a35",
+  "baseSource": "d2abee9914b1d9a8fdb0bb8c31c20d6d8ecde907",
+  "baseOverlaySha256": "d99b2c23c1f8eb68158042d7dd84e0ad8935e1351a24e1a8714eb92a5bc4bcbb",
+  "patchSha256": "e09e85908387e3bf6b7ecc2217dd9d7075e6fa2fe7275b6785d529a290a1f752",
+  "files": [
+    {
+      "path": "components/SyntheticVisualProductReview.web.tsx",
+      "beforeSha256": "c3836b1ec753e1fc21b44794bc9eebe6fd9ef0a7e27001a67c730f0600117abc",
+      "afterSha256": "123b9f323761697c07d047554d0b8db25bd1f979c49d02e9ac3dafc8e3ed4927"
+    },
+    {
+      "path": "lib/browserReferenceSnapshot.ts",
+      "beforeSha256": "1987dc1448b21059caf68662525760bae3c3f3f7e199e361d40b4d4d7e5376c6",
+      "afterSha256": "7d24d6e81d2affcd4473a6d58a98e50d85c49c38dd811669985833cee4b472f0"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "cde0105a8e466c5cf85da3aca63bfd3d550aef925efd65cdc888b355d096d2f8",
+      "afterSha256": "69e59e122dc61691154d6263c2dbe3ac87ed7d9e770b56241cfc4da2f8f8f4c6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e8adc0da25e8aeea1638ae0917e75b5afad0edb949888f06f39c1342dee73bc1",
+      "afterSha256": "fee2972ddb8416130afafceed164ce0f0e9a4c902a9530a01f8dd874789dd6a4"
+    },
+    {
+      "path": "scripts/test-browser-static-visual-package.mjs",
+      "beforeSha256": "a61302d262467c3e9685c6d372562ba936b69d6daa84bf76700adff4a9650e49",
+      "afterSha256": "acca8a2767cc314cf7c90c8579c56527e5d1388acc65810bf8f102004bee172b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ee0b3c983632248fbb53e87be4a0740efac71e94a14f9e5a65b418ea6ab333e4",
+      "afterSha256": "316319e87798c832cd05b5cce120f1836503048b1171193c13c31e0de326d869"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a0115697125f0a2e217af107f54677e4748125804b33d7b863f3ee579ef9916c",
+      "afterSha256": "197c0bd4e9dc123b1d19bfff34afc21c77e080c66b52a5708dbe65f3cb9d04a3"
+    },
+    {
+      "path": "scripts/test-reference-snapshot-recovery-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "cb3292f9cce63bba6943a34a31c90bfd3d8260e224ce974b69b3b2a84ee3d9cb"
+    }
+  ]
+}

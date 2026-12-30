@@ -22,16 +22,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact cancelled local reference cache cleanup policies
+          - group: Exact offline reference recovery and fixture policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium reference cache cancellation and scan
+          - group: Chromium creator offline recovery and direct publish-viewer
             engine: chromium
-            mode: worker
-            suites: ""
-          - group: WebKit reference cache cancellation and scan
+            mode: app
+            suites: "offlineReferenceSnapshotRecoveryPublish staticPagedVisualReferencePublish"
+          - group: WebKit crop recovery and ambiguous reference abstention
             engine: webkit-container
+            mode: app
+            suites: "webkitOfflineReferenceCropRecoveryPublish webkitStaticPagedVisualReferenceAmbiguous"
+          - group: Chromium cache-specific recovery receipt and offline scan
+            engine: chromium
             mode: worker
             suites: ""
     steps:
@@ -1643,6 +1647,49 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact late reference cache cleanup files.")
           PYOVERLAY
+      - name: Restore exact absent offline review and creator fixture baseline files
+        shell: bash
+        run: |
+          python3 - <<'PYRESTORE'
+          import base64,gzip,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          packed=pathlib.Path("bbt-ci/overlays/offline-reference-recovery/exact-sparse-base-receipts.json.gz").read_bytes()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(packed)=="e7ddd81afd7b9123c492db132d970a70643643826e3ef6110c125343fb9141a5"
+          items=json.loads(gzip.decompress(packed))
+          assert [x["path"] for x in items]==['components/SyntheticVisualProductReview.web.tsx', 'scripts/fixtures/iphone-beta-tagged-upload.mjs']
+          for item in items:
+            p=root/item["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(item["path"]).parts
+            b=base64.b64decode(item["base64"],validate=True);assert sha(b)==item["sha256"]
+            if p.exists():
+              assert sha(p.read_bytes())==item["sha256"],item["path"]
+            else:
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+            assert sha(p.read_bytes())==item["sha256"]
+          print("Restored or checked two exact offline review and creator fixture baseline files.")
+          PYRESTORE
+      - name: Verify exact offline reference recovery and creator fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/offline-reference-recovery')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='afcfea0ee936f3ea5eee7ea403c834cfd8f27767e56a55ba87ec44c24e45dd40'
+          assert m["sourceCommit"]=='03d0af845d26190be2f823b8e406b76b3bcd9a35' and m["baseSource"]=='d2abee9914b1d9a8fdb0bb8c31c20d6d8ecde907'
+          assert m["baseOverlaySha256"]=='d99b2c23c1f8eb68158042d7dd84e0ad8935e1351a24e1a8714eb92a5bc4bcbb'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='e09e85908387e3bf6b7ecc2217dd9d7075e6fa2fe7275b6785d529a290a1f752'
+          assert [f["path"] for f in m["files"]]==['components/SyntheticVisualProductReview.web.tsx', 'lib/browserReferenceSnapshot.ts', 'scripts/fixtures/iphone-beta-tagged-upload.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-browser-static-visual-package.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reference-snapshot-recovery-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact offline reference recovery and creator fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1668,7 +1715,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reference-snapshot-late-open.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-reference-snapshot-recovery-receipt.mjs scripts/test-reference-snapshot-late-open.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-pilot-regressions.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
@@ -1692,6 +1739,8 @@ jobs:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
           pinned_node="$(dirname "$(dirname "$(command -v node)")")"
           image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
           test -x "$pinned_node/bin/node"
@@ -1744,6 +1793,8 @@ jobs:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
