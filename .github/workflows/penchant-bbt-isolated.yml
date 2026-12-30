@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium recent search credential and route contact
+          - group: Chromium exact KitchenAid mixer families and creator viewer
             engine: chromium-container
             mode: app
-            suites: "recentSearchCredentialContact searchControls"
-          - group: WebKit recent search credential and route contact
+            suites: "kitchenAidLiftCreatorViewer kitchenAidMiniCreatorViewer"
+          - group: WebKit exact KitchenAid mixer families and creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitRecentSearchCredentialContact webkitSearchControls"
+            suites: "webkitKitchenAidLiftCreatorViewer webkitKitchenAidMiniCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2032,6 +2032,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact recent search contact receipt files.")
           PYOVERLAY
+      - name: Verify exact KitchenAid stand mixer families
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/kitchenaid-stand-mixer-families')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='7a46a7d114547f1ef397c0a2d08ebcd9f4685281f1d5b0d39ebb4dda89d60f94'
+          assert m["sourceCommit"]=='c72023847fec48107d0e4f07e024c7859870affb' and m["baseSource"]=='ed67d1ec4cbac3b801cd669c47053a32e9c291f6'
+          assert m["baseOverlaySha256"]=='67890b9cdf177f4d3bd2d94554d562a13bca15d3f1b9233034502d2f2042d3a4'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==20 and sha(patch)==m["patchSha256"]=='625954b518f1f33cbfeca99f08fd0e08cd7a4207c58e31295042ebb2b3abd831'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/kitchenaid.json', 'catalog-data/taxonomy.json', 'docs/reviewed-kitchenaid-stand-mixer-families.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-kitchenaid-stand-mixers.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact KitchenAid stand mixer families files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2082,6 +2104,7 @@ jobs:
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs
           node --test scripts/test-reviewed-logitech-business-barcode.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-full-code-readiness.mjs scripts/test-report-local-recognition-scope.mjs
+          node --test scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-canonical-mode-routing.mjs
           node --test scripts/test-recent-search-store.mjs scripts/test-recent-search-receipt.mjs scripts/test-optional-catalog-choice-contact.mjs
           node --test scripts/test-reviewed-monster-can-codes.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/sync-reviewed-food-barcode-starter.mjs --check
