@@ -1,0 +1,137 @@
+{
+  "sourceCommit": "0ebcab1acff52696a0df10f21dfe4960b34b350a",
+  "sourceTree": "c1b1209ee8b663522fbcf8b3990ccb14086251f4",
+  "groups": [
+    {
+      "group": "Chromium Search follow visit and renewal gate",
+      "engine": "chromium-container",
+      "suites": [
+        "searchFollowRetiredRoute",
+        "searchFollowRetiredAccount",
+        "searchFollowRetiredCredential",
+        "searchFollow"
+      ]
+    },
+    {
+      "group": "WebKit Search follow visit and renewal gate",
+      "engine": "webkit-container",
+      "suites": [
+        "webkitSearchFollowRetiredRoute",
+        "webkitSearchFollowRetiredAccount",
+        "webkitSearchFollowRetiredCredential"
+      ]
+    },
+    {
+      "group": "Current Search browsing and relationship recovery",
+      "engine": "chromium-container",
+      "suites": [
+        "searchControls",
+        "photoDiscoveryKeepsSourceNotPrice",
+        "followingDiscovery",
+        "followStatusGuard"
+      ]
+    },
+    {
+      "group": "Current WebKit photo discovery parity",
+      "engine": "webkit-container",
+      "suites": [
+        "webkitParityPhotoDiscoveryKeepsSourceNotPrice"
+      ]
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "sha256": "7e34920e234347b362af54310ec421aeab097e1ff0de3ff8b736a62861abc0cb"
+    },
+    {
+      "path": "app/(tabs)/profile.tsx",
+      "sha256": "514f386c8cfbcf3eb863aa07cee3918236305a6c066b53f0b75645d7d3e6428e"
+    },
+    {
+      "path": "app/(tabs)/search.tsx",
+      "sha256": "7c73953794f633da476232bf328c58fd208c64737edb5de2182ad9b87b6f877b"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    },
+    {
+      "path": "app/seller/[userId].tsx",
+      "sha256": "a5f4f77073fef7e117ff4eda396ee7bb3d43cc6df870ca39debb97fedd039938"
+    },
+    {
+      "path": "app/sign-in.tsx",
+      "sha256": "2de11526a2a4166e75d094598be7c2a43f1bf4cee2f9011d43cdfb5e4f5af544"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "sha256": "b0afdf4f13d9fe1d29295ecd5b39a76e7a2d42ce41d70b02f4b33307e289f057"
+    },
+    {
+      "path": "components/ProductGrid.tsx",
+      "sha256": "15c1912874a5c72cab83bfb873bd06e46e66ddf723d324c2ba60e8bbd3aac8c8"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "sha256": "fb7f81fff4f4c7ed8ed3aac1335ae04f8fa80f8ec0a46ab041e8128f08b7ca96"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "sha256": "938c044f7d2c034242543dad698051c76fefe1db9c9c7aba2911f54fd7f61cec"
+    },
+    {
+      "path": "hooks/usePhotoOrganizerScope.ts",
+      "sha256": "0be14d0c0926fd5a9dfbd56c4b7ea4afffd30033f356da424c80aaae7a568a7e"
+    },
+    {
+      "path": "lib/discoveryFeed.ts",
+      "sha256": "438c8ae135d53a10f6a46691ac3bb2f7978961c820dbc00ad395ad19c4e6cb23"
+    },
+    {
+      "path": "lib/discoveryPricePresentation.ts",
+      "sha256": "9a3a744783ca57f2f31ad812c909712e3eacbdd55a9bfddaa3975977cfe1e942"
+    },
+    {
+      "path": "lib/photoOrganizerCredentialReceipt.ts",
+      "sha256": "ba0a2a1af83ce8823794b71a0c49214c62ce711f25b3c20f8bd06cfe9ff8142a"
+    },
+    {
+      "path": "lib/photoSocialCopy.ts",
+      "sha256": "5c5664f7477aaad103a69d28e5c4ffd2ef5182723f441acde75a2e0c1e981ae0"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "sha256": "5ef909ca51a153db19fff1ef15fe5e8f0eb564a7b1de91160b05b43801ce9bb8"
+    },
+    {
+      "path": "lib/searchSuggestions.ts",
+      "sha256": "2928829f95e8fe41acb9bd1dfe114679c5b282e5040e7352115679cd1b2c764c"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "sha256": "ebf57a0058a9b976de7518240b4c11cc9627d02405741643c9ef5c8d5c436aad"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-backend.mjs",
+      "sha256": "81d86f3d832096e221d7e135471b2e9ce73e4b29d9946d5ee3addb23e20e3840"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "sha256": "f0acbe82bb90252c2752d1aac435ac919c4f54b7e90b9ee2cc02ab50330498db"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "sha256": "2645246771a200aa07c212df9f7090d995a9073224b8bf40f884c105828746a9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "sha256": "b593879c61691d23996df1c2eaacdfb27caaab31c19c938b6ea4e893994ddc0a"
+    },
+    {
+      "path": "scripts/test-search-follow-receipt.mjs",
+      "sha256": "bb7a3838e995759c05ba9749798e82ea7b37a9f76888dfc71ed07f67425c0a2f"
+    }
+  ],
+  "scope": "Exact named source projection and completed synthetic browser fixtures, not hosted or physical-device verification."
+}

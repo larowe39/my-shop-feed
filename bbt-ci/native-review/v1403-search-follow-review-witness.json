@@ -1,0 +1,36 @@
+{
+  "sourceCommit": "0ebcab1acff52696a0df10f21dfe4960b34b350a",
+  "sourceTree": "c1b1209ee8b663522fbcf8b3990ccb14086251f4",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "sha256": "7c73953794f633da476232bf328c58fd208c64737edb5de2182ad9b87b6f877b"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "sha256": "fb7f81fff4f4c7ed8ed3aac1335ae04f8fa80f8ec0a46ab041e8128f08b7ca96"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "sha256": "938c044f7d2c034242543dad698051c76fefe1db9c9c7aba2911f54fd7f61cec"
+    },
+    {
+      "path": "lib/photoOrganizerCredentialReceipt.ts",
+      "sha256": "ba0a2a1af83ce8823794b71a0c49214c62ce711f25b3c20f8bd06cfe9ff8142a"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "sha256": "5ef909ca51a153db19fff1ef15fe5e8f0eb564a7b1de91160b05b43801ce9bb8"
+    },
+    {
+      "path": "lib/searchSuggestions.ts",
+      "sha256": "2928829f95e8fe41acb9bd1dfe114679c5b282e5040e7352115679cd1b2c764c"
+    },
+    {
+      "path": "hooks/usePhotoOrganizerScope.ts",
+      "sha256": "0be14d0c0926fd5a9dfbd56c4b7ea4afffd30033f356da424c80aaae7a568a7e"
+    }
+  ],
+  "exactDataInputs": [],
+  "scope": "Exact paired iOS and Android JavaScript source export inclusion only; no physical/native Swift test"
+}
