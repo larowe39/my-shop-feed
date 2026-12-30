@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "334b8f73b656f4825bb81d2d657c4198b78bb3f4",
+  "baseSource": "03d0af845d26190be2f823b8e406b76b3bcd9a35",
+  "baseOverlaySha256": "e09e85908387e3bf6b7ecc2217dd9d7075e6fa2fe7275b6785d529a290a1f752",
+  "patchSha256": "a152d9321b87da6a9efff6235eb6e037134c62bec9623a5002a6164537e087f5",
+  "files": [
+    {
+      "path": "docs/feedback-ledger-pilot.md",
+      "beforeSha256": "13357781533d1653f806f9f6b578a8269ac3c2c908552ceda6012e2734a44cd3",
+      "afterSha256": "0367e73169dfebda9f046a17275b0897fe339e427b3e3912a76074a3c51da293"
+    },
+    {
+      "path": "lib/feedbackLedgerCsv.mjs",
+      "beforeSha256": "2e4c7954532e72d5e0d8f1be5601e10ebded57ad278310d2bd398e1268d4fb22",
+      "afterSha256": "40e9fcd83bf0eb266a821ea64ca379f06976036c4c6a6bd9ac78c95665740873"
+    },
+    {
+      "path": "scripts/private-ledger-window-snapshot.mjs",
+      "beforeSha256": "11451a7d6e89c3955af1a00471043a4a8e2c00ff6fa148807ebd1045b2b220b7",
+      "afterSha256": "e62915b50a6ddd33a4146d5f17f35b760bbdbbaf8d0560823b5653333db4b347"
+    },
+    {
+      "path": "scripts/private-operator-input.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b40c215f357fdc5fa849b2cc1be45cbd8077f73c9025e7351e475249fcd73386"
+    },
+    {
+      "path": "scripts/private-weekly-operator-brief.mjs",
+      "beforeSha256": "73d9449bd6048b51f5efa238cd67b4309acc71d5a4dca86fb6181827c7088a14",
+      "afterSha256": "9eede3881a6a73311badd6e1d6a6b87e3d9b342616bc4b70d7a63ab228694a3e"
+    },
+    {
+      "path": "scripts/strict-local-json.mjs",
+      "beforeSha256": "e5cc2a9ca4c596a1307147ca2fa542806c844b7a3dd64d8513b2895018d9f93c",
+      "afterSha256": "2d46ad6de8c47c072c5d0e91fdaf56fac5bb27a49375ecb0c7543ab8a86aa8ab"
+    },
+    {
+      "path": "scripts/summarize-feedback-ledger.mjs",
+      "beforeSha256": "8be20548162c300314df78cc042f92bc7c7508036f4c97bec2a4da3e06bcd15d",
+      "afterSha256": "5015ce3cce19ca06f915c53ee62e40b39efdcec5c9d42acbebbd58169aa26357"
+    },
+    {
+      "path": "scripts/test-private-operator-input-integrity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "43ca32b6891fe14d87385e1abf5b55f07a8e768e2fc75aa8777c8c988d06099e"
+    },
+    {
+      "path": "scripts/weekly-operator-file-brief.mjs",
+      "beforeSha256": "c39adf53f683f7839fe744050099b2c6290fe4e89ca2ff6821b5842a6017e67b",
+      "afterSha256": "dc3d4a5b657b5ec669133bde6a16df7b7092e4971040a9aac9c84e55ca27d71b"
+    }
+  ]
+}

@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact offline reference recovery and fixture policies
+          - group: Exact strict private Ledger exports and count-only weekly report policies
             engine: none
             mode: policy
-            suites: ""
-          - group: Chromium creator offline recovery and direct publish-viewer
-            engine: chromium
-            mode: app
-            suites: "offlineReferenceSnapshotRecoveryPublish staticPagedVisualReferencePublish"
-          - group: WebKit crop recovery and ambiguous reference abstention
-            engine: webkit-container
-            mode: app
-            suites: "webkitOfflineReferenceCropRecoveryPublish webkitStaticPagedVisualReferenceAmbiguous"
-          - group: Chromium cache-specific recovery receipt and offline scan
-            engine: chromium
-            mode: worker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1690,6 +1678,49 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact offline reference recovery and creator fixture files.")
           PYOVERLAY
+      - name: Restore exact absent private Ledger report and synthetic test baseline files
+        shell: bash
+        run: |
+          python3 - <<'PYRESTORE'
+          import base64,gzip,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          packed=pathlib.Path("bbt-ci/overlays/private-ledger-intake/exact-sparse-base-receipts.json.gz").read_bytes()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(packed)=="a4aef54018d45018196d06cd77eda11ce0fd1c7d151d6b5c71a8f06d1df0725e"
+          items=json.loads(gzip.decompress(packed))
+          assert [x["path"] for x in items]==['docs/feedback-ledger-pilot.md', 'lib/feedbackLedger.ts', 'lib/feedbackLedgerCsv.mjs', 'lib/feedbackTopics.mjs', 'lib/recognitionDiagnosticLedger.ts', 'scripts/compare-catalog-gap-snapshots.mjs', 'scripts/fixtures/feedback-ledger-db.mjs', 'scripts/private-ledger-window-snapshot.mjs', 'scripts/private-weekly-operator-brief.mjs', 'scripts/strict-local-json.mjs', 'scripts/summarize-catalog-gaps.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-feedback-ledger-csv.mjs', 'scripts/test-private-ledger-window-snapshot.mjs', 'scripts/test-private-weekly-operator-brief.mjs', 'scripts/test-summarize-feedback-ledger.mjs', 'scripts/test-weekly-operator-file-brief.mjs', 'scripts/weekly-operator-file-brief.mjs', 'supabase/migrations/20261220000100_add_private_feedback_ledger.sql']
+          for item in items:
+            p=root/item["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(item["path"]).parts
+            b=base64.b64decode(item["base64"],validate=True);assert sha(b)==item["sha256"]
+            if p.exists():
+              assert sha(p.read_bytes())==item["sha256"],item["path"]
+            else:
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+            assert sha(p.read_bytes())==item["sha256"]
+          print("Restored or checked 19 exact private Ledger report and synthetic test baseline files.")
+          PYRESTORE
+      - name: Verify exact private Ledger operator input and report adapters
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/private-ledger-intake')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2eebc573b220b2770a8c3a4914023b73296e31c76c9c1c710bed3fa26ac40e6c'
+          assert m["sourceCommit"]=='334b8f73b656f4825bb81d2d657c4198b78bb3f4' and m["baseSource"]=='03d0af845d26190be2f823b8e406b76b3bcd9a35'
+          assert m["baseOverlaySha256"]=='e09e85908387e3bf6b7ecc2217dd9d7075e6fa2fe7275b6785d529a290a1f752'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==9 and sha(patch)==m["patchSha256"]=='a152d9321b87da6a9efff6235eb6e037134c62bec9623a5002a6164537e087f5'
+          assert [f["path"] for f in m["files"]]==['docs/feedback-ledger-pilot.md', 'lib/feedbackLedgerCsv.mjs', 'scripts/private-ledger-window-snapshot.mjs', 'scripts/private-operator-input.mjs', 'scripts/private-weekly-operator-brief.mjs', 'scripts/strict-local-json.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-private-operator-input-integrity.mjs', 'scripts/weekly-operator-file-brief.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified nine exact private Ledger operator input and report adapter files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1715,7 +1746,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reference-snapshot-recovery-receipt.mjs scripts/test-reference-snapshot-late-open.mjs scripts/test-static-reference-response-integrity.mjs scripts/test-pilot-regressions.mjs scripts/test-paged-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-local-visual-reference.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-private-operator-input-integrity.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-weekly-operator-file-brief.mjs scripts/test-private-ledger-window-snapshot.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-catalog-reviewed-file-intake.mjs scripts/test-reconcile-partner-traffic.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
@@ -1739,8 +1770,6 @@ jobs:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
           pinned_node="$(dirname "$(dirname "$(command -v node)")")"
           image="$(cat "$RUNNER_TEMP/penchant-webkit-image")"
           test -x "$pinned_node/bin/node"
@@ -1793,8 +1822,6 @@ jobs:
           SUITES: ${{ matrix.suites }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
           if [ "${{ matrix.engine }}" = "webkit" ]; then
             export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e 'import {webkit} from "playwright-core"; console.log(webkit.executablePath())')"
           fi
