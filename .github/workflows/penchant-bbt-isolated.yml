@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact short brand scope and raw conflict policies
+          - group: Exact Unicode brand marks and literal scope policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium raw literal short brand conflict
+          - group: Chromium Unicode short brand literal and raw conflict
             engine: chromium-container
             mode: app
-            suites: "shortBrandRawConflictLiteral shortExactBrandOn"
-          - group: Chromium indexed short brand conflict
+            suites: "shortBrandUnicodeMarksLiteral shortBrandRawConflictLiteral"
+          - group: Chromium Unicode short brand indexed and raw conflict
             engine: chromium-container
             mode: app
-            suites: "shortBrandRawConflictIndexed shortExactBrandIndexed"
-          - group: WebKit raw literal short brand conflict
+            suites: "shortBrandUnicodeMarksIndexed shortBrandCrossConflictIndexed"
+          - group: WebKit Unicode short brand literal
             engine: webkit-container
             mode: app
-            suites: "webkitShortBrandRawConflictLiteral"
-          - group: WebKit indexed short brand conflict
+            suites: "webkitShortBrandUnicodeMarksLiteral"
+          - group: WebKit Unicode short brand indexed
             engine: webkit-container
             mode: app
-            suites: "webkitShortBrandRawConflictIndexed"
-          - group: Paired native raw short brand fence source maps
+            suites: "webkitShortBrandUnicodeMarksIndexed webkitShortBrandCrossConflictIndexed"
+          - group: Paired native Unicode brand marks source maps
             engine: none
             mode: native
             suites: ""
@@ -2026,6 +2026,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified eight exact short brand raw identity fence and fallback fixture files.")
+          PYOVERLAY
+      - name: Verify exact Unicode short brand spelling and literal bound
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/short-unicode-brand-grapheme')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='9b63424c8ebc1d6e2fb8deed69b86b77704f75af1c1bd74c6655193bc08802c7'
+          assert m["sourceCommit"]=='ce05dd8081bfff7fe24663f27512046aac72ed82' and m["baseSource"]=='716713edaaaa7fd3f82c19927f3a3036ee63a881'
+          assert m["baseOverlaySha256"]=='51d79c3edc9b0d6198cbe8bcca756cd35f7ee8f4425854d7014f84d3d1bf7fd7'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='bf704b77bf362078630f5e7690eb4733c8832ec98993f2d85720f8d46a917f9a'
+          assert [f["path"] for f in m["files"]]==['lib/uploadBrandSuggestionRank.ts', 'lib/uploadCatalog.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-upload-brand-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact Unicode brand spelling and short literal fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |

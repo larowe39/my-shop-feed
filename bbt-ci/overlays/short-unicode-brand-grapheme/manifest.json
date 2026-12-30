@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "ce05dd8081bfff7fe24663f27512046aac72ed82",
+  "baseSource": "716713edaaaa7fd3f82c19927f3a3036ee63a881",
+  "baseOverlaySha256": "51d79c3edc9b0d6198cbe8bcca756cd35f7ee8f4425854d7014f84d3d1bf7fd7",
+  "patchSha256": "bf704b77bf362078630f5e7690eb4733c8832ec98993f2d85720f8d46a917f9a",
+  "files": [
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "beforeSha256": "55e8e0b89447ed8e5b5f78c26d7a25304f120440e17044355954ded5a622072c",
+      "afterSha256": "5af9a68c4deaca6464db57b24b0befa2e4a51a0b88e4be9611ddf2513f573428"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "be5c3fbd70f2d736b6ab9b41841cc331a843bda3727d5c9f771cf3df6332ee56",
+      "afterSha256": "78ac5e4fa057128a3be6ae18ec2dc34ab590c75124c01d5651dd036bbb7486b9"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "ea5c003f06bac6ea7d556598b5ea58e954eb335cb7b48e8a92aca5b81bdedbfd",
+      "afterSha256": "a2ca8bc006523d058c6f8671958eee6ff3c57d7c888219f4e249d90ad7f30fa8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "44f04bd6ae8b750d315e575d11ad55ab35454e6907d1d9ace4ca881e103f8e4d",
+      "afterSha256": "9d4f4626978606e0ab15490ecf421a8d6f24ca2ec62664592753f7839fbeccc2"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "38867f298c6a8bae51649658e4bb3b3f8b70125c6b2c6f711bf2fda7a6a83290",
+      "afterSha256": "d4532948a020f2a89ed2053367a3397d2c5695945680fe1cb0de9ee306ad5b67"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f5bde69ace8538af4424d1a9b5440d18aa98a8336b4fb952796d113765381189",
+      "afterSha256": "9ab6d1801ee7bb7bb2a84a191bffcaa9e093f44613b5dc1acdad13ee8e48cb17"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "5535a4b9d4f9046f774431c64e592a8c43d110a8914c5d9c077a31ae72eef409",
+      "afterSha256": "14e5111c53f2a353dd17965e3b985598480a5353c82693b07cd3ca4a37b9ebd2"
+    },
+    {
+      "path": "scripts/test-upload-brand-suggestion-rank.mjs",
+      "beforeSha256": "912080601527d080a8d668419efb657170d092308f1cf00b60f0ed867faea918",
+      "afterSha256": "dd29f1c3f82cf57a5cebf0d9c01444ed9b2282e1597cf70294e70c526a265f22"
+    }
+  ]
+}
