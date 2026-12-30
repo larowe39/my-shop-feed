@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium private Ledger draft consent and held receipt
+          - group: Chromium stand mixer exact decimal typed selection
             engine: chromium-container
             mode: app
-            suites: "ledgerDraftContactScope ledgerHeldAcceptCredentialRotation"
-          - group: WebKit private Ledger draft consent and held receipt
+            suites: "kitchenAidMeasuredRanked kitchenAidMeasuredLegacy"
+          - group: WebKit stand mixer exact decimal typed selection
             engine: webkit-container
             mode: app
-            suites: "webkitLedgerDraftContactScope webkitLedgerHeldAcceptCredentialRotation"
+            suites: "webkitKitchenAidMeasuredRanked webkitKitchenAidMeasuredLegacy"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2164,6 +2164,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact Ledger draft contact retirement files.")
           PYOVERLAY
+      - name: Verify exact stand mixer exact decimal manual picker
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/stand-mixer-measured-picker')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b557541aac6db1f5bf7fbda53f4de76a1021d51693034b5d04425d72b1df3b6f'
+          assert m["sourceCommit"]=='141cf9bd8916c5612fafeae89abe5c788587605d' and m["baseSource"]=='5a4a34d623e38d6526f42736d0c3487eba124ff4'
+          assert m["baseOverlaySha256"]=='33ef70e8bb467ac813664de4801284512b2cf8c8680353a098b17584e17d11ec'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='6aa14dec4a83ba54ffc19b2c17a74ab7a018c5f58041a7589247550fb62182a1'
+          assert [f["path"] for f in m["files"]]==['docs/kitchenaid-measured-picker-review.md', 'lib/measuredStandMixerName.ts', 'lib/uploadProductSuggestionRank.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-kitchenaid-stand-mixers.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact stand mixer exact decimal manual picker files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2218,7 +2240,7 @@ jobs:
           node --test scripts/test-kitchenaid-optional-source.mjs scripts/test-official-product-source.mjs
           EXPO_PUBLIC_PENCHANT_KITCHENAID_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-kitchenaid-optional-source.mjs scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-official-product-source.mjs
           node --test scripts/test-reviewed-kitchenaid-marked-model.mjs
-          node --test scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-canonical-mode-routing.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-measured-creator-label-search.mjs
           node --test scripts/test-recent-search-store.mjs scripts/test-recent-search-receipt.mjs scripts/test-optional-catalog-choice-contact.mjs
           node --test scripts/test-reviewed-monster-can-codes.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/sync-reviewed-food-barcode-starter.mjs --check

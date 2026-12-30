@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "141cf9bd8916c5612fafeae89abe5c788587605d",
+  "baseSource": "5a4a34d623e38d6526f42736d0c3487eba124ff4",
+  "baseOverlaySha256": "33ef70e8bb467ac813664de4801284512b2cf8c8680353a098b17584e17d11ec",
+  "patchSha256": "6aa14dec4a83ba54ffc19b2c17a74ab7a018c5f58041a7589247550fb62182a1",
+  "files": [
+    {
+      "path": "docs/kitchenaid-measured-picker-review.md",
+      "beforeSha256": null,
+      "afterSha256": "8f583a0d7fc5693a0f7404c17aad122b0614fb67c1573c596ee730b3aed4fcf8"
+    },
+    {
+      "path": "lib/measuredStandMixerName.ts",
+      "beforeSha256": null,
+      "afterSha256": "54360b927b5204d3d94191c65d2660c3b7bb26311af042d07777cb1009898d95"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "beforeSha256": "752e6a9f3c2bba3effe275bd30de520f9d2398ce78284d02bb3ce84231d0f2b5",
+      "afterSha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c7e35b7ead9101501531cebaa939525a447401851142f1156703d980a56bbeff",
+      "afterSha256": "8fde4eeeef9c8975bb0346afdfc0ba8a21f660669bc845dea92ef5a0a2253e25"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3b9764d138b3a9e6e88ba457daabedf8cb4b873798734698c72cf429faced8e3",
+      "afterSha256": "9251d4951ed3b559203faf255ab67d5c673fe48bf5c151900a948ec158180e17"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "00238a6ae1c27c450e53c72098c9d8dc39910ffa16baeba9b8dff236e5152174",
+      "afterSha256": "e61edda3e6d6968eb51a2cc5722d0e01ad79054b26da2077b45d08cd8dbc475b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b370005e98f10da88bec5cd38cadbccd4e7fd95fc9c0e279f7dcfd43ba54ec7c",
+      "afterSha256": "da558335f777d014beaba3c0795ae03acc3f23a8d4b31be4b9870a95b35877f2"
+    },
+    {
+      "path": "scripts/test-reviewed-kitchenaid-stand-mixers.mjs",
+      "beforeSha256": "183f3302f1e2c2d5f1610744342891be45b188ca17ff609c634aad80ef0510ef",
+      "afterSha256": "1da356ba22a14074a5955ad196f2616718ca990fc391841e65fd53602f5aa61d"
+    }
+  ]
+}
