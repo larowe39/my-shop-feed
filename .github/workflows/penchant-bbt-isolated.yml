@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium guarded Studio publish contacts and receipt recovery
+          - group: Chromium current guarded core creator and collections
             engine: chromium-container
             mode: app
-            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact studioPublishEditViewerReceipts"
-          - group: WebKit guarded Studio publish contacts and receipt recovery
-            engine: webkit-container
-            mode: app
-            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact webkitParityStudioPublishEditViewerReceipts"
-          - group: Chromium guarded touch publish and retry
+            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact"
+          - group: Chromium current guarded source and discovery
             engine: chromium-container
             mode: app
-            suites: "touchStudioPublishReceiptDeadline studioPublishDetailsExact studioPublishDetailsMismatch"
-          - group: Exact Studio publish contact paired native JS exports
+            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
+          - group: WebKit current guarded core creator and collections
             engine: webkit-container
-            mode: native
-            suites: ""
-          - group: Studio source contact policy and exact cached asset pack
+            mode: app
+            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact"
+          - group: WebKit current guarded source and discovery
+            engine: webkit-container
+            mode: app
+            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
+          - group: Current guarded Studio private review and policy
             engine: none
             mode: policy
             suites: ""
@@ -2849,6 +2849,45 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact deliberate Studio publish intent source and policy files.")
           PYOVERLAY
+      - name: Verify exact deliberate Studio private review and viewer fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/studio-publish-contact-private-review-and-viewer-fixture')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='de1b449a1b0cd03d6af3d3e387b50c7f597648a267bc2d810849c95218f024d0'
+          assert m["sourceCommit"]=='1899ba815c2be09b85c766dd3fcd216ba34f0023' and m["sourceTree"]=='3a091e7a56b02e58d603fdf579a137b359805133' and m["baseSource"]=='cf86756e906162c0ad7b187ed7d6e5aac7fca96a'
+          assert m["baseOverlaySha256"]=='7093c97dd24ae5ff74729b5139d22244bc5697ce339234c12df4dc838081b3f0'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='dafe5900d0751435509c99145e5eeca155b7a63e993b6a9ba910e86bf2a93275'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact private Studio publish review and corrected disposable viewer fixture files; runtime unchanged.")
+          PYOVERLAY
+      - name: Verify current guarded core rehearsal source inputs
+        shell: bash
+        run: |
+          python3 - <<'PYCORE'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/native-review/v1388-current-safari-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=='4f0d7cbc0d47ed7c7ab0ef530f4ce311567efb9e998eb9ab0913af4b7fc9634b'
+          m=json.loads(p.read_bytes())
+          assert m["sourceCommit"]=='1899ba815c2be09b85c766dd3fcd216ba34f0023' and m["sourceTree"]=='3a091e7a56b02e58d603fdf579a137b359805133' and len(m["sourceInputs"])==61
+          assert len(m["groups"])==4 and sum(len(g["suites"]) for g in m["groups"])==18
+          assert not m["deploymentAuthorized"] and not m["physicalDeviceVerified"]
+          for f in m["sourceInputs"]:
+            file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
+          print("Verified 61 exact current guarded core source inputs and 18 suite selection.")
+          PYCORE
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
