@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "0ad48630230989e027286ece711143fe9c8cb36a",
+  "baseSource": "df4eedca98ab3d087b5242fd1fcf6cade6a7ebd3",
+  "baseOverlaySha256": "29a7b452a91174517372349d1ae518aea088cbfb8cc1ea09956f2739fc31f06f",
+  "patchSha256": "05ed1522e98c8674bea85c5011168b40299dc19b0e9dfd1bd4aea9f88e8b7fe1",
+  "files": [
+    {
+      "path": "components/SavedCollection.tsx",
+      "beforeSha256": "5ec4cb31ac9ac88961ed4d2d2250c501d1e6f7064dc75749745ff17524454e9e",
+      "afterSha256": "765991e4edb06ed396a33e383a177c2b41e982826be0ae03c3267b669890de83"
+    },
+    {
+      "path": "lib/photoOrganizerSelection.ts",
+      "beforeSha256": "0529ed68f4d1c61beb9fea322b07e435bf4681d9cdeeef0c0dd638ea5a2dff05",
+      "afterSha256": "f72491aaa04402bb98512b993713d281cfddc95f52c33609bb443b0b13ec78a9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "06d5579c7238cb66ab844159f73192f80a6ac7dc84f454dde8440827a1158261",
+      "afterSha256": "cb1ba573cd6cb7214255cea6cba3b1f4434a3b919bcefdc4227a7d794bcb3687"
+    },
+    {
+      "path": "scripts/test-photo-organizer-selection.mjs",
+      "beforeSha256": "8b081eeba6b0e84edd8c3ce696ff2305542f169bd139d2df449276dfedf3e094",
+      "afterSha256": "8d891ba5f552a423d89e52ef114d539d18ba80dea8d5a66ee565d1b8b89c49c8"
+    }
+  ]
+}

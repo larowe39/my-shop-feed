@@ -140,6 +140,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 8 exact tagged and Saved organizer scope and visibility epoch files.")
           PYOVERLAY
+      - name: Verify exact legacy Saved missing media and receipt action
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/saved-legacy-null-receipt')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='f2d2f527c44741a92ef943a2b844d664a042deed148047710c798d6827ef6cd5'
+          assert m["sourceCommit"]=='0ad48630230989e027286ece711143fe9c8cb36a' and m["baseSource"]=='df4eedca98ab3d087b5242fd1fcf6cade6a7ebd3'
+          assert m["baseOverlaySha256"]=='29a7b452a91174517372349d1ae518aea088cbfb8cc1ea09956f2739fc31f06f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='05ed1522e98c8674bea85c5011168b40299dc19b0e9dfd1bd4aea9f88e8b7fe1'
+          assert [f["path"] for f in m["files"]]==['components/SavedCollection.tsx', 'lib/photoOrganizerSelection.ts', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-photo-organizer-selection.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 4 exact legacy Saved missing media and receipt action files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
