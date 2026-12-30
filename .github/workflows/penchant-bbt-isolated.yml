@@ -1724,6 +1724,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact collection photo focus presentation files.")
           PYOVERLAY
+      - name: Verify exact collection focus native style correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/collection-focus-native-style-correction')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='6087cf78677bd23575c2f82fa590664cc506abdebf00ae887ac870de0bdfc3cf'
+          assert m["sourceCommit"]=='ca2d1b6118092da94f5da0d19faa9533cf28dafe' and m["baseSource"]=='4d79fbaea1ef141290ae860b4b987819c2efd0ed'
+          assert m["baseOverlaySha256"]=='f02647610a48c544e50bfe4050d84b3bb36ed246942c7395fec89728247fcd7f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='8a2c4d51c7c04d5f935881ce96f23291680074966cbd5de3c136e290095d00b9'
+          assert [f["path"] for f in m["files"]]==['components/SavedListControls.tsx']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact collection focus native style correction files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
