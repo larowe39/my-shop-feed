@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "0211725ca470b27e5a357de35039a24697c1ebb2",
+  "baseSource": "141cf9bd8916c5612fafeae89abe5c788587605d",
+  "baseOverlaySha256": "6aa14dec4a83ba54ffc19b2c17a74ab7a018c5f58041a7589247550fb62182a1",
+  "patchSha256": "1518e4d72af31b257a83e995c644ed251ba34ee7301f43a02963a618689bf4b6",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "11c844d2d2430d68e44bf5cf008e9495ffc3d4056bc0835e534bb8f63281168e",
+      "afterSha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "docs/kitchenaid-measured-category-review.md",
+      "beforeSha256": null,
+      "afterSha256": "8cbb5607926a0e25f7bbcf2a41ef20c761272c1345e1a64865697eb575a91228"
+    },
+    {
+      "path": "lib/categoryPhotoSearch.ts",
+      "beforeSha256": "a9c049aa65e7b348fc444284d6129805d55306b2beb4b43c1d5fdff25d4c58f0",
+      "afterSha256": "1014e2c6bf129b0b44b68bffcc879b8abeddef88ba245908ee4baff09f91d451"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9251d4951ed3b559203faf255ab67d5c673fe48bf5c151900a948ec158180e17",
+      "afterSha256": "8b36a33a653cdfe0f520ea9cc2add0249bc2ca74fa04c69bf29b0585970e42a0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "da558335f777d014beaba3c0795ae03acc3f23a8d4b31be4b9870a95b35877f2",
+      "afterSha256": "a63e32e7a9550a99bbc00c26c6a0c2870b78474c2a23a728ab4b803ec7b66b51"
+    },
+    {
+      "path": "scripts/test-measured-creator-label-search.mjs",
+      "beforeSha256": "caf3e91b7b7a85bd33e33edf65485963329d5e50876826f6436a5edd4b069684",
+      "afterSha256": "9830e80eabf4933377a231cb31d56cd67eb15ae756561c6c6984f1b74fed7c12"
+    }
+  ]
+}
