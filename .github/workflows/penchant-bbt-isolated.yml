@@ -2208,6 +2208,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact stand mixer exact measured Home photo search files.")
           PYOVERLAY
+      - name: Verify exact stand mixer lone maker prefix correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/stand-mixer-lone-brand-prefix')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='37029e05a4124e21ae336766a089ea755aecdbb2a23b3085ccf5de8e5b7da7f5'
+          assert m["sourceCommit"]=='72e2a689ae0767c2233114fdf12cb500ce1dbaa2' and m["baseSource"]=='0211725ca470b27e5a357de35039a24697c1ebb2'
+          assert m["baseOverlaySha256"]=='1518e4d72af31b257a83e995c644ed251ba34ee7301f43a02963a618689bf4b6'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='741b46ceb68def8b2bf3fd035f4fbb42577387beec8ff2314627d184aeb872dc'
+          assert [f["path"] for f in m["files"]]==['lib/measuredStandMixerName.ts', 'scripts/test-reviewed-kitchenaid-stand-mixers.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact stand mixer lone maker prefix correction files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
