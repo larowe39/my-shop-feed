@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Unicode product and catalog alias boundary policies
+          - group: Exact source handoff contact and click attribution policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium marked product ranked and ordinary alias compatibility
+          - group: Chromium feed held source and regular action
             engine: chromium-container
             mode: app
-            suites: "unicodeProductAliasRanked catalogAliasReceiptFence"
-          - group: Chromium marked product legacy and ordinary alias compatibility
+            suites: "sourceContactCredentialFeed analyticsSessionFenceOn"
+          - group: Chromium detail held source and source recheck
             engine: chromium-container
             mode: app
-            suites: "unicodeProductAliasLegacy catalogAliasReceiptFenceOff"
-          - group: WebKit marked product ranked
+            suites: "sourceContactCredentialDetail viewerSourceRecheck"
+          - group: WebKit feed held source and token refresh
             engine: webkit-container
             mode: app
-            suites: "webkitUnicodeProductAliasRanked"
-          - group: WebKit marked product legacy
+            suites: "webkitSourceContactCredentialFeed profilePreparationTokenRefresh"
+          - group: WebKit detail held source
             engine: webkit-container
             mode: app
-            suites: "webkitUnicodeProductAliasLegacy"
-          - group: Paired native Unicode catalog identity source maps
+            suites: "webkitSourceContactCredentialDetail"
+          - group: Paired native source contact credential source maps
             engine: none
             mode: native
             suites: ""
@@ -2071,6 +2071,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified twelve exact Unicode product identity, catalog alias and fixture files.")
           PYOVERLAY
+      - name: Verify exact source handoff contact and initiating credential
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/source-press-credential-fence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c41427d90af68fee582d25d3f4ea80b486d29bd5c29f431f55c6c2efe80beb71'
+          assert m["sourceCommit"]=='063ca74508d4cb0dcbeefcfcdce1c569f6eaae7b' and m["baseSource"]=='a76fabd7bb0053789285286aa526622bdb317a0d'
+          assert m["baseOverlaySha256"]=='2585b4defb973651e1197a0e82b119b1f7a2898931ded0530a78ab32311fea23'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='e726f20bcf672779831170ff3162060390f8f42335008626bc8475642818137d'
+          assert [f["path"] for f in m["files"]]==['app/[id].tsx', 'components/ProductFeedCard.tsx', 'hooks/use-listing-store-launch.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-analytics-viewer.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-store-launch-guard.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified ten exact optional source handoff, credential and fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2096,7 +2118,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-catalog-identity-review.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-store-launch-guard.mjs scripts/test-analytics-viewer.mjs scripts/test-store-link.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2217,4 +2239,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "components/ProductFeedCard.tsx" "app/[id].tsx" "hooks/use-listing-store-launch.ts" "hooks/useRecognitionChoiceContact.ts" "lib/analyticsViewer.ts"
