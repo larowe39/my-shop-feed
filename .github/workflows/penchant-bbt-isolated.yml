@@ -26,22 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium signup and rejected account recovery
+          - group: Chromium exact measured gallery and collection scope
             engine: chromium-container
             mode: app
-            suites: "accountGatedSignupConfirmation buyerSignupImmediateSession accountAuthFeedbackRecoversToSignIn"
-          - group: Chromium deadline and private reset recovery
-            engine: chromium-container
-            mode: app
-            suites: "browserAuthAttemptDeadlineOn accountCheckNoticeReload webPasswordRecoverySuccess webPasswordRecoveryUnconfirmed"
-          - group: WebKit signup and rejected account recovery
+            suites: "measuredStandMixerGallerySearch measuredMixerPrivateCollectionTerms"
+          - group: WebKit exact measured gallery and collection scope
             engine: webkit-container
             mode: app
-            suites: "webkitAccountGatedSignupConfirmation webkitBuyerSignupImmediateSession webkitAccountAuthFeedbackRecoversToSignIn"
-          - group: WebKit deadline and private reset recovery
-            engine: webkit-container
-            mode: app
-            suites: "webkitBrowserAuthAttemptDeadlineOn webkitAccountCheckNoticeReload webkitWebPasswordRecoverySuccess webkitWebPasswordRecoveryUnconfirmed"
+            suites: "webkitMeasuredStandMixerGallerySearch webkitMeasuredMixerPrivateCollectionTerms"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2260,27 +2252,71 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact stand mixer exact raw Discover intent files.")
           PYOVERLAY
-      - name: Verify exact current private account lifecycle parity
+      - name: Verify exact exact measured gallery and collection scope
         shell: bash
         run: |
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          overlay=pathlib.Path('bbt-ci/overlays/current-account-lifecycle-independent')
+          overlay=pathlib.Path('bbt-ci/overlays/stand-mixer-gallery-collection')
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='309caea3d9181995e487ee9b1ddde9eee49578559da445831d4ecb5dd4695d48'
-          assert m["sourceCommit"]=='b6a0559a0683cc0b531bda27aca1c2a073447537' and m["baseSource"]=='3c576b9b90ff376b18a2d6af9b90b338ae7a5357'
+          assert sha((overlay/"manifest.json").read_bytes())=='ebab32ff32731357d1340819ed22ece636c361e5795ad81c31dd57d865feac9f'
+          assert m["sourceCommit"]=='c88c79269ba9e416e72a2440b12a6d20dcc5af3d' and m["baseSource"]=='3c576b9b90ff376b18a2d6af9b90b338ae7a5357'
           assert m["baseOverlaySha256"]=='9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04'
           patch=(overlay/"candidate.patch.gz").read_bytes()
-          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='f3625c0dd4d08fd3c182ebb239494293da54e25c9a702376678a3ab56bd10252'
-          assert [f["path"] for f in m["files"]]==['docs/current-private-account-lifecycle-rehearsal.md', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=='4b6a319bce6a54a3a53ac963cfd9268a2a21291bc6208170f9b060ee1d17b788'
+          assert [f["path"] for f in m["files"]]==['app/brand/[brand].tsx', 'app/seller/[userId].tsx', 'components/ProfileCollections.tsx', 'docs/kitchenaid-measured-gallery-collection-review.md', 'lib/brandPostSearch.ts', 'lib/creatorPostSearch.ts', 'lib/savedCollection.ts', 'lib/searchRanking.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-measured-creator-label-search.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact current private account lifecycle parity files.")
+          print("Verified exact exact measured gallery and collection scope files.")
+          PYOVERLAY
+      - name: Verify exact measured galleries in-app navigation fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/measured-gallery-navigation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8b558f5b26db3bbc99c9d6e4255cccc190573a6a25d404639bbf574ed29ffb3c'
+          assert m["sourceCommit"]=='66396213ab0e9ba0a279e7008a559cb297ccb12f' and m["baseSource"]=='c88c79269ba9e416e72a2440b12a6d20dcc5af3d'
+          assert m["baseOverlaySha256"]=='4b6a319bce6a54a3a53ac963cfd9268a2a21291bc6208170f9b060ee1d17b788'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='6cc34e17b080f9e286010de7a98deea46dba2d4ddf994cb531b0537a9148a583'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact measured galleries in-app navigation fixture files.")
+          PYOVERLAY
+      - name: Verify exact measured gallery nested-category return
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/measured-gallery-return-navigation')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='0c0762b0e5bdabaafc7be78cd8630935566ebfc347d62f04af560ea27147ee86'
+          assert m["sourceCommit"]=='8e9d5e6df8cccfde2a9ca5572954998cb7624e84' and m["baseSource"]=='66396213ab0e9ba0a279e7008a559cb297ccb12f'
+          assert m["baseOverlaySha256"]=='6cc34e17b080f9e286010de7a98deea46dba2d4ddf994cb531b0537a9148a583'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='33f368f14634f7b9a2801d0a226385c50e28ab634269c9799058e4a4045f85b9'
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact measured gallery nested-category return files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
@@ -2337,6 +2373,7 @@ jobs:
           EXPO_PUBLIC_PENCHANT_KITCHENAID_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-kitchenaid-optional-source.mjs scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-official-product-source.mjs
           node --test scripts/test-reviewed-kitchenaid-marked-model.mjs
           node --test scripts/test-reviewed-kitchenaid-stand-mixers.mjs scripts/test-canonical-mode-routing.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-measured-creator-label-search.mjs
+          node --test scripts/test-saved-collection.mjs
           node --test scripts/test-recent-search-store.mjs scripts/test-recent-search-receipt.mjs scripts/test-optional-catalog-choice-contact.mjs
           node --test scripts/test-reviewed-monster-can-codes.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-food-drink-canonical-data.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node scripts/sync-reviewed-food-barcode-starter.mjs --check
