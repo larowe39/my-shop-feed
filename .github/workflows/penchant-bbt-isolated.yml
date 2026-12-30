@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact source share contact and private handoff policies
+          - group: Exact source route focus and credential policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium held source share and credential rotation
+          - group: Chromium source held across route return
             engine: chromium-container
             mode: app
-            suites: "sourceShareCredentialDetail sourceContactCredentialDetail"
-          - group: WebKit held source share and credential rotation
+            suites: "sourceContactRouteFocus sourceContactCredentialFeed"
+          - group: WebKit source held across route return
             engine: webkit-container
             mode: app
-            suites: "webkitSourceShareCredentialDetail webkitSourceContactCredentialDetail"
-          - group: Paired native source share scope maps
+            suites: "webkitSourceContactRouteFocus webkitSourceShareCredentialDetail"
+          - group: Paired native source route focus maps
             engine: none
             mode: native
             suites: ""
@@ -2106,6 +2106,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact optional share destination and shared native verification files.")
+          PYOVERLAY
+      - name: Verify exact source route focus and uninterrupted credential contact
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/source-route-focus-contact')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='b2588937e1f57d9bfad665213cad2db32df32347c76b74ffc07394ea80dcc2c8'
+          assert m["sourceCommit"]=='2dd9e101f5850f062c87cb6bc174ba3530bcf327' and m["baseSource"]=='83dd6c97f865d66ea6b03c51c5d078b1aa819b67'
+          assert m["baseOverlaySha256"]=='19debba88b2ef2cb11e13d648ff606dd10e9d3be5df7603b592403640aa16390'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='38cbb9ef2afa884c1cb442184eeecbdb9e8b42452e804681f21064b50cd14911'
+          assert [f["path"] for f in m["files"]]==['app/[id].tsx', 'components/ProductFeedCard.tsx', 'hooks/use-listing-store-launch.ts', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified eight exact source route focus contact and fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
