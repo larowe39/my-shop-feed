@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium identity-only private review three journeys
+          - group: Chromium visual-to-manual page handoff
             engine: chromium-container
             mode: app
-            suites: "ankerGlobalIdentityPageCreatorViewer shureGlobalIdentityPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
-          - group: WebKit identity-only private review two journeys
+            suites: "classicalVisualManualPageHandoff"
+          - group: WebKit visual-to-manual page handoff
             engine: webkit-container
             mode: app
-            suites: "webkitAnkerBoundIdentityPageCreatorViewer webkitShureBoundIdentityPageCreatorViewer"
+            suites: "webkitClassicalVisualManualPageHandoff"
           - group: Global manufacturer page paired native JS exports
             engine: webkit-container
             mode: native
@@ -2696,6 +2696,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact identity-only private review profile files.")
           PYOVERLAY
+      - name: Verify exact visual manual page handoff
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/visual-manual-page-handoff')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='796ec5c7e9734adf826d3eb94c669e0e2920f60cef1bd8e9d458a89dcbb5fd69'
+          assert m["sourceCommit"]=='bb1363f552d25db00e49125503d0f87e53a8844b' and m["baseSource"]=='b72d663e7f56190d8a1b6bf134a085913922ca42'
+          assert m["baseOverlaySha256"]=='abdfd5611439e4190adb0820fe70dea4c1c0d4b1ebf0d1b3510793f05d77d106'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='5a9020621bb57dcb833142c54741078e5c93e1c0f92cf99fc3de5b520bc696e5'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'docs/local-manufacturer-page-picker.md', 'scripts/fixtures/iphone-beta-tagged-upload.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact visual manual page handoff files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2836,14 +2858,14 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1379-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1380-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='b2800308a900807ae8f4862ea83f4b1671603080b50e3338f8c8137571cee340'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='b72d663e7f56190d8a1b6bf134a085913922ca42' and m['sourceTree']=='a28bbe8492337d3501d274c29174f0ba4c33252a'
-          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==9
-          for f in m['explicitNativeSources']+m['exactDataInputs']:
+          assert sha(p.read_bytes())=='5a8586fdec4c5446502b426684acee80d41949ad80ad10a7ed3360224f3025b5'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='bb1363f552d25db00e49125503d0f87e53a8844b' and m['sourceTree']=='10ebc3f81dfe87a3ce22b18900a253887ab9d1d2'
+          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==9 and len(m['platformVisualSources'])==6
+          for f in m['explicitNativeSources']+m['exactDataInputs']+m['platformVisualSources']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
-          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 9 exact local data inputs before export.")
+          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 9 exact local data inputs and 6 platform visual sources before export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -2860,7 +2882,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --synthetic-native-visual-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
