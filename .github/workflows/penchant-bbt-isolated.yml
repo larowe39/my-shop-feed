@@ -22,14 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium retired Search follow receipt baseline
+          - group: Chromium current Search follow receipts
             engine: chromium-container
             mode: app
-            suites: "searchFollowRetiredRoute searchFollowRetiredAccount"
-          - group: WebKit retired Search follow receipt baseline
+            suites: "searchFollowRetiredRoute searchFollowRetiredAccount searchFollow"
+          - group: WebKit current Search follow receipts
             engine: webkit-container
             mode: app
             suites: "webkitSearchFollowRetiredRoute webkitSearchFollowRetiredAccount"
+          - group: Search follow visit receipt policy
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Search current paired native source exports
+            engine: webkit-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3047,6 +3055,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact test-only retired Search follow receipt fixtures; runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact Search follow visit receipt guard
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/search-follow-visit-receipt-guard')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='ddb3ba721aba24bf6e45f2240b12dd68c5e7740507a25d7007e49bbcf1c8deed'
+          assert m["sourceCommit"]=='6b78c6403078fff51850c9c26a02274e106f6127' and m["sourceTree"]=='f334ec7ad02083aa54f6214ab03449c57f10c669' and m["baseSource"]=='97ced2bbe9815fe6abdcef424e829644f8780d56'
+          assert m["baseOverlaySha256"]=='e34917b8c25d69ed39d30540389a1113d3685f062cd0b5745b625796ab66ca08'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='2b2874dccc8935504d1ecb9d3ef35b8b60965b34f5262e0bf12935bddc9db02c'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-search-follow-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact Search follow receipt source and policy files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3080,7 +3110,7 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-studio-publish-contact.mjs scripts/test-studio-review-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-collection-picker-focus.mjs
+          node --test scripts/test-search-follow-receipt.mjs scripts/test-studio-publish-contact.mjs scripts/test-studio-review-contact.mjs scripts/test-optional-catalog-choice-contact.mjs scripts/test-collection-picker-focus.mjs
           node --test scripts/test-device-caption-draft.mjs scripts/test-device-publish-review.mjs scripts/test-draft-exit.mjs scripts/test-listing-draft.mjs scripts/test-photo-publish-receipt.mjs scripts/test-publish-review-announcement.mjs scripts/test-creator-draft-context-review.mjs
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-feedback-ledger.mjs scripts/test-ledger-network-deadline.mjs
@@ -3189,20 +3219,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact international glassware held identity native source-input witness
+      - name: Verify exact Search follow receipt native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1395-glassware-held-identity-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1397-search-follow-visit-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='e8737f9f49531c6afcab7367b24180809c3b191c23e2e47532f10c0081dad6fb'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='cbc5a2b296f903defb7c1ad19c23d937cbc4911a' and m["sourceTree"]=='7a996a45ba7fcfd217e69cfed1d5d0571d3d00b2'
-          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==8
+          assert sha(p.read_bytes())=='c19f017544af198bab72426726dc7c3ae1715889b21a29cbe07154a6eadb56f8'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='6b78c6403078fff51850c9c26a02274e106f6127' and m["sourceTree"]=='f334ec7ad02083aa54f6214ab03449c57f10c669'
+          assert len(m["explicitNativeSources"])==7 and len(m["exactDataInputs"])==0
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 16 exact international glassware local identity native source fingerprints and 8 catalog data inputs before paired JS export.")
+          print("Verified 7 exact Search follow visit native source fingerprints and 0 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3219,7 +3249,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-home-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --analytics-session-fence-fixture "app/(tabs)/search.tsx" "hooks/AuthContext.tsx" "hooks/ProductsContext.tsx" "lib/photoOrganizerCredentialReceipt.ts" "lib/searchRanking.ts" "lib/searchSuggestions.ts" "hooks/usePhotoOrganizerScope.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
