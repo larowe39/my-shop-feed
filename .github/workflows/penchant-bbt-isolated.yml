@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact default-off robot vacuum reference policies
+          - group: Exact private robot vacuum review gate policies
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Roborock source on and eufy source off
+          - group: Chromium eufy exact optional source
             engine: chromium
             mode: app
-            suites: "roborockRobotVacuumSourceCreatorViewer eufyTypedRobotVacuumCreatorViewer"
-          - group: WebKit Roborock source off and eufy source on
+            suites: "eufyRobotVacuumSourceCreatorViewer"
+          - group: WebKit Roborock exact optional source
             engine: webkit-container
             mode: app
-            suites: "webkitRoborockTypedRobotVacuumCreatorViewer webkitEufyRobotVacuumSourceCreatorViewer"
-          - group: Paired robot vacuum optional reference source maps
-            engine: none
-            mode: native
-            suites: ""
+            suites: "webkitRoborockRobotVacuumSourceCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -1777,6 +1773,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified thirteen exact robot vacuum optional reference source and creator route files.")
           PYOVERLAY
+      - name: Verify exact private robot vacuum evidence gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/robot-vacuum-private-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='3452512a0c4478fc407054eba5ee91e39678655398d01862ef2d1251b2bb8d0b'
+          assert m["sourceCommit"]=='c7d624a7867a51ded12a40026c7081ea5c790a02' and m["baseSource"]=='49b2fadb458bc834aa935a10e1a1394ad69194ec'
+          assert m["baseOverlaySha256"]=='cfbd48a396ff9b6588a94f757b3d1bdb7e4c7414e10411267ab3ba6ddb7143dc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='8b9648dc0ef59350dacbe78a71afe539ae32fac07e9f4004008e58a1f442c35a'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact private robot vacuum review gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1802,8 +1820,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
-          EXPO_PUBLIC_PENCHANT_ROBOT_VACUUM_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-official-product-source.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
