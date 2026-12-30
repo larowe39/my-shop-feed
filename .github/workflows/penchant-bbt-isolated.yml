@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium exact fallback first-card diversity on and off
+          - group: Chromium later Feed and Discover approval niche promotion
             engine: chromium
             mode: app
-            suites: "greedyDepartmentAliasFallbackOn greedyDepartmentAliasFallbackOff"
-          - group: WebKit exact persisted product preference and diversity on and off
+            suites: "pagedNicheApprovalFenceOn pagedNicheApprovalFenceOff pagedDiscoverApprovalNicheOn"
+          - group: WebKit later Feed and Discover approval niche promotion
             engine: webkit-container
             mode: app
-            suites: "webkitGreedyDepartmentAliasGraphOn webkitGreedyDepartmentAliasGraphOff"
-          - group: Exact blocked early department review gate and graph consumption policies
+            suites: "webkitPagedNicheApprovalFenceOn webkitPagedNicheApprovalFenceOff webkitPagedDiscoverApprovalNicheOff"
+          - group: Exact later-page promotion and continuity policies
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired later-page niche and continuity source maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1448,6 +1452,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact early department review gate and graph-consumption fixture files.")
           PYOVERLAY
+      - name: Verify exact later page approved niche promotion
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/later-page-niche-approval')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='15f386eaa63fdf5cbfd8cd06fe80dd3a83feb204bc39457771e1ce9f1e5c77e5'
+          assert m["sourceCommit"]=='549e743bc13be3a5e72d10973c72addb31eafd71' and m["baseSource"]=='fdb35e3599a85286fc303335d7b6c983efe931ef'
+          assert m["baseOverlaySha256"]=='75df6fe1b3f8ae68f00b01f86bdbf828c6074f483939ddede0bde7d5424a16f3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='4463b1970f9215af9245b7391b9fe259623083ca7e21e9dfe948e111b1c73376'
+          assert [f["path"] for f in m["files"]]==['lib/discoveryPageNicheMix.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-discovery-page-niche-mix.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact later-page niche approval source and browser fixture files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1473,7 +1499,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-fallback-canonical-affinity.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-feed-page-presentation.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-pilot-regressions.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/check-photo-led-artifact-reproducibility.mjs
@@ -1588,4 +1614,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --reviewed-viewer-photo-fixture "components/StagingListingPhoto.tsx" "lib/stagingListingPhotos.ts" "app/[id].tsx"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/discoveryPageNicheMix.ts" "lib/feedPagePresentation.ts" "app/(tabs)/search.tsx"
