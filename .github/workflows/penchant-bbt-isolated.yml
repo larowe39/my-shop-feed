@@ -250,6 +250,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified 3 exact picker immediate foreground retirement files.")
           PYOVERLAY
+      - name: Verify exact Feed organizer callback epoch refresh
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/feed-organizer-scope-refresh')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='4a282e7de5203fceb77d15dadf0b467256b655749f56e981d5cd2bc0c3869372'
+          assert m["sourceCommit"]=='a6e603e8543c5011add5eef34b6550e9bf3edddc' and m["baseSource"]=='fbfeeba8a2763a803b9bd960e5dba2d974554514'
+          assert m["baseOverlaySha256"]=='79f8916e5f529e8e2b1e51815266340e9e120acbbfeabc30fd41d7c1828dfd1a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='b5601e6700c3246cc6862a3116d50f5d1ca14a5e6d3c9793c0595e2106ac37e3'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 2 exact Feed organizer callback epoch refresh files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
