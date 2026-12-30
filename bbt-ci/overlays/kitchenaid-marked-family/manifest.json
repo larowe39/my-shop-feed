@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "352f7c891c2f601d9a5d6300dd6ac5754d006e3e",
+  "baseSource": "c72023847fec48107d0e4f07e024c7859870affb",
+  "baseOverlaySha256": "625954b518f1f33cbfeca99f08fd0e08cd7a4207c58e31295042ebb2b3abd831",
+  "patchSha256": "5ebaae9281de8789b071e851051e00369ccf3b6b86b6aec6a92ade7ec2b00e21",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "dff34902c8e0e6ab1eab5a4505edac2dd99011878140649d9691e87287381e27",
+      "afterSha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "1066045b17c030bf4c89ef0f44d7a7b270ef5a52832592a68ddfdb404ab8ed5c",
+      "afterSha256": "5f85107aa556dc7294675db4410cb418e86e212e938842889b3275fa4222759c"
+    },
+    {
+      "path": "docs/kitchenaid-marked-model-review.md",
+      "beforeSha256": null,
+      "afterSha256": "1beef1d98be1e099e3d25a830558c3487ffc99b3e757df7cd40fa28cbbe69478"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "646846eeeaf11af3a47e143664c4cc0c0926bb18b51d84717324849451f41a8a",
+      "afterSha256": "775d8f020cdc4126f62fdadd6acb079fb716684b5ba45b29830367b32ac3f366"
+    },
+    {
+      "path": "lib/reviewedKitchenAidMarkedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "731d80769c6a62be418e28a491617efa32d640a9dbf6f1ed3e3e36407dd4c759"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "78907e4178c0ae5a4eb51eee33f15abb712981c4b0c576603f3bbb2a33e611b3",
+      "afterSha256": "fea55e6c8d152354e947152c7986518e0a91d0c11a904b916f261e7b8f344f18"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "108de600487bf405e430bf79950a04e75e652fac5525b1b8612e4e0722d5aece",
+      "afterSha256": "a21b7582a573906c991470c8d0dffd0eaa2d21cb62d93c70b622bb8d4fc466a3"
+    },
+    {
+      "path": "scripts/report-local-recognition-scope.mjs",
+      "beforeSha256": "a8bc3ee1f03ea34a9a90a8267dbdec2941586fe4c1d2a428c1fc7d00826fde4b",
+      "afterSha256": "8fba8ee996530e327ec98498595f1f364dc75dd6632699d5370019a2946de75e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e09e0b2bed6b29c14efaacbcfe234cf0549a5b031973f4fcbe0467100f1b39fe",
+      "afterSha256": "95c722182be461e9078aa0504564366dad0138702e76f4953ed932d77002fb69"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "ea1777ecc7668ef661a87c6a00996a328107637efe64a3997793b79adb47d34d",
+      "afterSha256": "3df18282111cfa2a1fb8450a0ebaecb17244b446242360b26bf1c0e88782be9b"
+    },
+    {
+      "path": "scripts/test-reviewed-kitchenaid-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "49a68e7ab655b00c4b897370e4674f53a469746e68e039d72450f5ca4673906d"
+    }
+  ]
+}
