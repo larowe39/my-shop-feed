@@ -26,10 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Fresh promotion code recheck and prior acquisition fences
-            engine: none
-            mode: code-fence
-            suites: ""
+          - group: Chromium exact typed Fashion website ID
+            engine: chromium-container
+            mode: app
+            suites: "eddieBauerWebsiteIdCreatorViewer"
+          - group: WebKit exact typed Fashion website ID
+            engine: webkit-container
+            mode: app
+            suites: "webkitEddieBauerWebsiteIdCreatorViewer"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2446,6 +2450,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact promotion trade code recheck and reviewed Fashion pins files.")
           PYOVERLAY
+      - name: Verify exact Fashion manual website source token
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/fashion-exact-website-source-token-manual')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='5955d4e5a2304f843cbb740e04cd88fe6ef668bf5725c63e0059062c6dc0f18e'
+          assert m["sourceCommit"]=='b7698f31c06989203180006a82cdd0bfd28eb5d9' and m["baseSource"]=='d323aaff751b0df9f0707b8152383d369116193d'
+          assert m["baseOverlaySha256"]=='dd4a668e22fde02532fef1bf389aa83ae62512138e19f9e5746c57f35f159a93'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='1703f6464350fd420a93d158fbb26ed92e620d35fe7b3407aab667e0a27cf3c5'
+          assert [f["path"] for f in m["files"]]==['components/TaggedUploadFields.tsx', 'docs/fashion-website-product-id-manual-review.md', 'lib/reviewedFashionSourceToken.ts', 'lib/reviewedFashionSourceTokens.json', 'scripts/build-reviewed-fashion-source-tokens.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-fashion-source-tokens.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact Fashion manual website source token files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2498,6 +2524,8 @@ jobs:
           node --test scripts/test-reviewed-miele-cleaning-families.mjs
           node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-typed-only-contained-maker.mjs
           node --test scripts/test-check-catalog-candidate-local.mjs
+          node scripts/build-reviewed-fashion-source-tokens.mjs --check
+          node --test scripts/test-reviewed-fashion-source-tokens.mjs
           node --test scripts/test-reviewed-fred-perry-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-eddie-bauer-fashion.mjs
           node --test scripts/test-reviewed-anker-power-parents.mjs scripts/test-reviewed-ninja-kitchen-parents.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-canonical-category-funnel.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-fashion-catalog-funnel.mjs
           node --test scripts/test-reviewed-logitech-business-printed-part.mjs

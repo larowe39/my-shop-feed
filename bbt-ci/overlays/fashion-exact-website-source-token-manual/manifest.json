@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "b7698f31c06989203180006a82cdd0bfd28eb5d9",
+  "baseSource": "d323aaff751b0df9f0707b8152383d369116193d",
+  "baseOverlaySha256": "dd4a668e22fde02532fef1bf389aa83ae62512138e19f9e5746c57f35f159a93",
+  "patchSha256": "1703f6464350fd420a93d158fbb26ed92e620d35fe7b3407aab667e0a27cf3c5",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "8a04938d4d63a3ecbfd96ef0aa3d5db01c156cb3c4a91e730b54fee36788d60c",
+      "afterSha256": "cd6417906b898d6911f6adba5a8838bcd2bd9898e84d06b6d044d3096cc23e47"
+    },
+    {
+      "path": "docs/fashion-website-product-id-manual-review.md",
+      "beforeSha256": null,
+      "afterSha256": "9c0af8fd1fd564d8ccac4fe589d29e1f56758a2adc7134d4a2c5854e10841c94"
+    },
+    {
+      "path": "lib/reviewedFashionSourceToken.ts",
+      "beforeSha256": null,
+      "afterSha256": "65da1efe27f9c15d13fa30217f526ad81d0ce1a97dd9e0bb8ea6bcf8250a917a"
+    },
+    {
+      "path": "lib/reviewedFashionSourceTokens.json",
+      "beforeSha256": null,
+      "afterSha256": "c72d866b524d9a9d971c616c71469c7e7f1d33b4a156aee49fe54bbd8c696356"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-source-tokens.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9fcb9ba8c6bdd18debc17d24008ac310d3af6fa0d3f8e52d1f99e092b52812b2"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "3f8b028fd24f79c3a0f0ae82ebccf49b72236ecfbf66784da012e542248696a4",
+      "afterSha256": "b4454fbe720524d2e770b48cdcb2c43480b3ca688894751550c6a8a9fdeb318b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d7b2ba6b9337b9e1b75a12d32158b9f5c3550a3d91d5552c8f7e1d1154c57b84",
+      "afterSha256": "70236730882c94ae3e2df7594ca217da1fbdf15bf4b4c0ae563362f86300cce4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6519a91e52ce551dd396de7f24d0742abe158f334d5696a7a2f84b0d65db6f4b",
+      "afterSha256": "276d3f234ff5e217fc1e8937bc04ef8ca704a9eb24df01d716bd9855f87b720f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "f8560fb37f88cb618d33f0840dc94ebcdc84d9dc6541dba915c4cfeee3a66d85",
+      "afterSha256": "d614b536eceed9b0ee33459a7fa711b84f422dda6cd5e3d460636fb4d806bf17"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-tokens.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e96b4187b506c07700b81639fb4e48c7457ccb15e8730dfa06d02825a5061578"
+    }
+  ]
+}
