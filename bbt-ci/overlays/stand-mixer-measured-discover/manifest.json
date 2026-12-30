@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "3c576b9b90ff376b18a2d6af9b90b338ae7a5357",
+  "baseSource": "72e2a689ae0767c2233114fdf12cb500ce1dbaa2",
+  "baseOverlaySha256": "741b46ceb68def8b2bf3fd035f4fbb42577387beec8ff2314627d184aeb872dc",
+  "patchSha256": "9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "84511b1519f7471ca5b1cb6d80eb9c642d600bb1a9b9fe8e5016f63f0f018e2c",
+      "afterSha256": "e3b275184b3da03bab6b7882c323e64515c1782a27a5e167c06c128c096c4d64"
+    },
+    {
+      "path": "docs/kitchenaid-measured-discover-review.md",
+      "beforeSha256": null,
+      "afterSha256": "5e1543eb8bd33e4adda7d89bff9f14c394e03bff7aa6dbb8f810bf0619003e08"
+    },
+    {
+      "path": "lib/recentSearchStore.ts",
+      "beforeSha256": "88c23cbfa5d42bff6e056bb8dbe7136aadc3c6863b327e1f3d7a68b13000fd60",
+      "afterSha256": "f5eb4c830243c398b778b0790a52b05c73fd3f4d116826345b6639fcd4c6b473"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "01582765c2d9f9ff94b38b5f6977c517fbe2f3368bd36a56eb03e0b6d4eac066",
+      "afterSha256": "2bfcb3dc9a24d521864ac5fbdab606f581654c73980b77e7fba1a8336c00bc97"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8b36a33a653cdfe0f520ea9cc2add0249bc2ca74fa04c69bf29b0585970e42a0",
+      "afterSha256": "9b520b670212af40309a7d8cea31f8a0e37624808719a672c6bfe7f50a704d33"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a63e32e7a9550a99bbc00c26c6a0c2870b78474c2a23a728ab4b803ec7b66b51",
+      "afterSha256": "e2bfd1a28189df31eefcfd457eb96cd83ed217f098c41fdaa8d6f62c39c5dfbc"
+    },
+    {
+      "path": "scripts/test-measured-creator-label-search.mjs",
+      "beforeSha256": "9830e80eabf4933377a231cb31d56cd67eb15ae756561c6c6984f1b74fed7c12",
+      "afterSha256": "1f4f18160fb8b16362eaf0d0f7c8df8408ebe7e8d47d12ec960eb261f57c11b3"
+    },
+    {
+      "path": "scripts/test-recent-search-store.mjs",
+      "beforeSha256": "1d3e0e3e32c5db6df6b5c11ffdbe47928751d26cbfff5b4e490ca791d1ccc66d",
+      "afterSha256": "a99f5de0f678b2966e4103d260805f7c41de1e49ce36c385ca72a6637cdfd158"
+    }
+  ]
+}

@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium stand mixer exact measured Home photo search
+          - group: Chromium exact raw measured Discover intent
             engine: chromium-container
             mode: app
-            suites: "measuredStandMixerCategorySearch measuredPublicLabelSearch"
-          - group: WebKit stand mixer exact measured Home photo search
+            suites: "measuredStandMixerDiscoverSearch measuredPublicLabelSearch"
+          - group: WebKit exact raw measured Discover intent
             engine: webkit-container
             mode: app
-            suites: "webkitMeasuredStandMixerCategorySearch webkitMeasuredPublicLabelSearch"
+            suites: "webkitMeasuredStandMixerDiscoverSearch webkitMeasuredPublicLabelSearch"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2229,6 +2229,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact stand mixer lone maker prefix correction files.")
+          PYOVERLAY
+      - name: Verify exact stand mixer exact raw Discover intent
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/stand-mixer-measured-discover')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8d5e42adddf1bc69f5d3f529c36962e921cbbfbccf722320e6a2c06787e8c36f'
+          assert m["sourceCommit"]=='3c576b9b90ff376b18a2d6af9b90b338ae7a5357' and m["baseSource"]=='72e2a689ae0767c2233114fdf12cb500ce1dbaa2'
+          assert m["baseOverlaySha256"]=='741b46ceb68def8b2bf3fd035f4fbb42577387beec8ff2314627d184aeb872dc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='9d44afb8738ac4f23ccd34ef77226504a2e0e74cf83c0d79f66f63f9c9c25b04'
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'docs/kitchenaid-measured-discover-review.md', 'lib/recentSearchStore.ts', 'lib/searchRanking.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-measured-creator-label-search.mjs', 'scripts/test-recent-search-store.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact stand mixer exact raw Discover intent files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
