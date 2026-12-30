@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "504adff82875446bbbe74d8316b4e87588341652",
+  "baseSource": "9d80aaa71591ea825b252fa2f5a5b05bb13fc67e",
+  "baseOverlaySha256": "3e02772c41b6450a3e1979b309cb61211c16f1eff996d121869f2572ee6e427f",
+  "patchSha256": "270ae221e0f1158c65e157052c4ad0827050b14e5e83fd860a543317652c2d95",
+  "files": [
+    {
+      "path": "catalog-data/shoes/zz-batch-2/red-wing.json",
+      "beforeSha256": "7504934d45aaa2d12bfd4a59e95c627176108940930b2d3b87e2d5f8ea101307",
+      "afterSha256": "8662fea67bb4562dd6d82b4adfbe654aa0c3429ed8a599896af068ce98b59b3f"
+    },
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "2f5031ba1d706e40cc62bf1dd72429f79ba4b527aad0f77c5d20180833133d86",
+      "afterSha256": "c14ecdf1a45795d8b1a847ea23b60bfe92de558d8ce90db08dd06cb217470ce5"
+    },
+    {
+      "path": "docs/red-wing-local-identity-style-review.md",
+      "beforeSha256": null,
+      "afterSha256": "ede2b8e564dd887aa80572b436881c207b5fccf40ba949027db4057ef5140b6f"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "88a9627712ed4733a3e825759455af84dc10708b0e8d3fa91c4a3de855b74120",
+      "afterSha256": "30b42cb560cc78eda2e80a5a4be4162518783edf25455c93fde2d49a79d3cdbb"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "a50d4b34146802cba3068ac25173928d69f9aaa5fa9317307aaa1d95c2477647",
+      "afterSha256": "d840762140dcd73f0d81e3bc735f9c0037420abe7fad268a4141c51482cabf4e"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "96c46cab6b92ac0718a378d4a15b35bc6b4d1d65b4fd2e167966bb6e015487c4",
+      "afterSha256": "c79955647b6bd7d2079853f9a3763e6e815d2919920b8fbfb5cc0b8b7092b372"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "a3a197221f053177e53a4f59ff9613e86cbdfd42fad34db946f26887fb729d21",
+      "afterSha256": "1394d6c84a80d9424532faeea544f76a1253b9734bc783295f347ca4fd1cc7b4"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "c0220c489783e2662d66982d31e84ffec6c8f013fc7a316f83e460a6095a4f2e",
+      "afterSha256": "cf1900b3c7fcb0b60022fa0bc933b14695c79482b71e3e3dc6a7c175604ed6f8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a3e88a5f554ccae49bc977f79362b52410cb0ab1512c0f8b72a48d95c16139bd",
+      "afterSha256": "fbb3991852461f8c3a9c18ba08dc77d41ab3ac2ca8bf5ba3da0a9eb633c8b411"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "2d0b854438388e65357d4feccea8412ffe2be7fcff50848a9a8ef6b07844075e",
+      "afterSha256": "5bd386709788c9e046216d8540a6dd88663034b71106d5a52ddb8e0d3337caa9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4d81780a2cf234e32d3e7d5b52e49fde1b0b603126b9791bb6967d587bac9a90",
+      "afterSha256": "36533bebf49de37a874647cc3923abac721cd683fa464bdc61388417ad2ef247"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "bb050f0d440af58ed666ff9aac209d8d83e903239fb3441955e0b5c75c5bf17f",
+      "afterSha256": "d9d0e1bbf062bc3a6ae5114a5b94908b16dc72fcd8a73e0704713c0d2a30f0c3"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "9e7d119e4b0a3dfb4d0da355fd3329fed7964b4a5a10db21fbb2f808fd49605d",
+      "afterSha256": "77a831ee7018d9b706a4b146caccb853ab90e29791bac03d7448addd0ec19bfc"
+    },
+    {
+      "path": "scripts/test-reviewed-footwear-parents.mjs",
+      "beforeSha256": "16f4078c76f71d2374ca19056bd3082c4a6e67a0dbc90035e4fbb9da0b1650f6",
+      "afterSha256": "cc8dbc1ddf39519cc6324e9bc902f9740a50e55db979919a97a6e25402cc8fcc"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "b75374b830aa5f38021dc83a203641adedc2eebaa4055eb25db80e22913baf05",
+      "afterSha256": "0e1259a2fbe6bf2f2e0c42aa3d9aaa18a5864bbba61008b4a0d02534b4cf7edd"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "40f9a0db428ea808be9be80b3fe3ef67a4554fe9501a3c1b30e15fc14a5f186b",
+      "afterSha256": "53bd67105168f14c34a9d236cc5bb9c74c6f039ca94e775caf75a8daef2ca289"
+    }
+  ]
+}

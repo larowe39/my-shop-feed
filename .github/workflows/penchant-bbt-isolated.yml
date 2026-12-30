@@ -26,6 +26,18 @@ jobs:
             engine: none
             mode: policy
             suites: ""
+          - group: Chromium Red Wing held identity page creator viewer
+            engine: chromium-container
+            mode: app
+            suites: "redWingGlobalIdentityPageCreatorViewer"
+          - group: WebKit Red Wing held identity page creator viewer
+            engine: webkit-container
+            mode: app
+            suites: "webkitRedWingBoundIdentityPageCreatorViewer"
+          - group: Exact footwear identity paired native JS exports
+            engine: webkit-container
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2728,6 +2740,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact token-free exact coverage audit files.")
           PYOVERLAY
+      - name: Verify exact Red Wing held style identities
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/red-wing-local-footwear-identities')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d7d794f17cdf07b9ccdf0e4cd90b2df838dd159e6c79d36548b8c9f9d97f88e2'
+          assert m["sourceCommit"]=='504adff82875446bbbe74d8316b4e87588341652' and m["baseSource"]=='9d80aaa71591ea825b252fa2f5a5b05bb13fc67e'
+          assert m["baseOverlaySha256"]=='3e02772c41b6450a3e1979b309cb61211c16f1eff996d121869f2572ee6e427f'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==16 and sha(patch)==m["patchSha256"]=='270ae221e0f1158c65e157052c4ad0827050b14e5e83fd860a543317652c2d95'
+          assert [f["path"] for f in m["files"]]==['catalog-data/shoes/zz-batch-2/red-wing.json', 'docs/local-manufacturer-page-picker.md', 'docs/red-wing-local-identity-style-review.md', 'docs/token-free-exact-assistance-coverage.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-footwear-parents.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact Red Wing held style identities files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2784,6 +2818,7 @@ jobs:
           node scripts/build-reviewed-fashion-source-tokens.mjs --check
           node --test scripts/test-reviewed-fashion-source-tokens.mjs
           node --test scripts/test-reviewed-shure-microphone-parents.mjs
+          node --test scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-manufacturer-model-text.mjs
           node --test scripts/test-token-free-exact-coverage.mjs scripts/test-audit-photo-barcode-coverage.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs
           node scripts/report-token-free-exact-coverage.mjs
@@ -2872,14 +2907,14 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1380-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1382-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='5a8586fdec4c5446502b426684acee80d41949ad80ad10a7ed3360224f3025b5'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='bb1363f552d25db00e49125503d0f87e53a8844b' and m['sourceTree']=='10ebc3f81dfe87a3ce22b18900a253887ab9d1d2'
-          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==9 and len(m['platformVisualSources'])==6
+          assert sha(p.read_bytes())=='584771782fa2add4e6e6f18868b3baedbc03d2f13ed8a9e1e76842d6d6cd3668'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='504adff82875446bbbe74d8316b4e87588341652' and m['sourceTree']=='f62d67be1159255fe761a141781a1a2b67d1232f'
+          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==11 and len(m['platformVisualSources'])==6
           for f in m['explicitNativeSources']+m['exactDataInputs']+m['platformVisualSources']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
-          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 9 exact local data inputs and 6 platform visual sources before export.")
+          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 11 exact local data inputs and 6 platform visual sources before export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -2896,7 +2931,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --synthetic-native-visual-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --synthetic-native-visual-fixture --tagged-composer-fixture --reviewed-starter-clothing-fixture --product-suggestion-rank-fixture --creator-tagged-clothing-fixture --creator-tagged-electronics-fixture --creator-tagged-shoes-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/reviewedFashionSourceToken.ts" "lib/reviewedFashionStarterDetails.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
