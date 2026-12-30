@@ -22,26 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact named suite routing policies
+          - group: Policy and exact cached asset pack
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium distinct makers and crowded manual creator
+          - group: Chromium actual versioned OCR creator and invalid fallback
             engine: chromium-container
             mode: app
-            suites: "exactBrandDistinctMakerPrimary crowdedLocalLabelManualPublishViewer localLabelVisibilitySkip"
-          - group: WebKit distinct makers and interrupted reader creator
+            suites: "versionedLocalLabelCreator invalidVersionedLocalLabelCreator"
+          - group: WebKit actual versioned OCR creator and invalid fallback
             engine: webkit-container
             mode: app
-            suites: "webkitExactBrandDistinctMakerPrimary webkitCrowdedLocalLabelManualPublishViewer webkitLocalLabelVisibilityRetry"
-          - group: Chromium actual immutable public OCR static bytes
-            engine: chromium-container
-            mode: worker
-            suites: ""
-          - group: WebKit actual immutable public OCR static bytes
-            engine: webkit-container
-            mode: worker
-            suites: ""
+            suites: "webkitVersionedLocalLabelCreator webkitInvalidVersionedLocalLabelCreator"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2350,6 +2342,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified seven exact cache source and account-gate fixture files.")
           PYOVERLAY
+      - name: Verify exact actual export versioned OCR creator and invalid-version fallback
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/versioned-ocr-app-export')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='24c5260a2e9e9cb47906637d4cabd92b7de428533d8dd1103c9251d22a356120'
+          assert m["sourceCommit"]=='c380a8d89a512b10be2f035d85c053f3fd94be44' and m["baseSource"]=='8e22eff027ab42626ab58b11fed5ed23c65512ea'
+          assert m["baseOverlaySha256"]=='1ec0acc740402a329c125ec6f5a0192d4caa60733f677b53b3e61e3243e27d8c'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='c57f86a21eeb9d66d2a76da5165ae47fe0f50035a10b18a4e0c115ed769ba6ab'
+          assert [f["path"] for f in m["files"]]==['lib/readLocalWebLabel.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-label-versioned-assets.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact compiled cache configuration and creator recovery files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2377,14 +2391,8 @@ jobs:
           node scripts/validate-catalog-data.js
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
-          node --test scripts/test-local-label-versioned-assets.mjs
+          PENCHANT_TEST_STAGED_CACHE_ASSETS=1 node --test scripts/test-local-label-versioned-assets.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
