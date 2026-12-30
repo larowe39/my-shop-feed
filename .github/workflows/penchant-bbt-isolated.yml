@@ -22,22 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium current Safari review creator and collections
+          - group: Chromium publish intent regression baseline
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary"
-          - group: Chromium current Safari review source and discovery
+            suites: "studioPublishRetiredCredentialContact studioPublishRetiredEditedDraftContact"
+          - group: WebKit publish intent regression baseline
+            engine: webkit-container
+            mode: app
+            suites: "webkitStudioPublishRetiredCredentialContact webkitStudioPublishRetiredEditedDraftContact"
+          - group: Chromium current collection keyboard entry correction
             engine: chromium-container
             mode: app
-            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
-          - group: WebKit current Safari review creator and collections
-            engine: webkit-container
-            mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary"
-          - group: WebKit current Safari review source and discovery
-            engine: webkit-container
-            mode: app
-            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
+            suites: "cumulativeRootClassicalCollectionLifetime"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2801,6 +2797,28 @@ jobs:
             q=root/row["path"];assert q.is_relative_to(root) and sha(q.read_bytes())==row["sha256"],row["path"]
           print("Verified 52 exact source inputs before current 14 browser-suite rehearsal; this is sanitized projection evidence, not physical Safari.")
           PYCORE
+      - name: Verify exact held publish test baseline and focused collection fixture
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/publish-intent-regression-baseline')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='338dffcc74bc406d04b40e435788ce224ac9207f28baf8a6c57a0b71d44416c5'
+          assert m["sourceCommit"]=='434af514ae2ff12f3ff7ede881915238bb6d806d' and m["sourceTree"]=='3452b83490ad3d6d26576315791624f67970536a' and m["baseSource"]=='65dc0775b2b16b90d98b5795047bc9d1d02e55c3'
+          assert m["baseOverlaySha256"]=='bb3aa49a947ea62c4370883f92983c18d995c28b642991e893a0ddf48a49aa54'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==2 and sha(patch)==m["patchSha256"]=='02bcafa6fffa97ea547c16c74b6922089f88c3dad084278eda284ba0f1c20274'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact test-only held Publish and collection keyboard focus fixture files; runtime unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
