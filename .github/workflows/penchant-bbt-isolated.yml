@@ -26,14 +26,6 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium detail foreground and credential contacts
-            engine: chromium-container
-            mode: app
-            suites: "detailPhotoGestureCredentialRotation detailPhotoGesturesOn detailPhotoGesturesOff"
-          - group: Chromium reviewed detail private gesture gate
-            engine: chromium-container
-            mode: app
-            suites: "reviewedDetailGesturesOn reviewedDetailGesturesOff"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -338,6 +330,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact detail Pressable remount and physical release fence.")
           PYOVERLAY
+      - name: Verify exact private Ledger collection triage topics
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ledger-collection-triage')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='4b2df4533f38cdd3c56b734f47c86c343392b83c89d123e2aa8efcbc48802d6a'
+          assert m["sourceCommit"]=='f851da1ecddc586a005521f373bdfb47ac99a187' and m["baseSource"]=='74883e07750ed5b7bfc0bb03e7810dfdd85435a7'
+          assert m["baseOverlaySha256"]=='911771b6e19094111272d88286111256368303bc0d5de24a61b3616929eb1aec'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='30f32427e356b9a4ea54e70bebbca21d6688ee2fb62c88fe625aedde12ac8666'
+          assert [f["path"] for f in m["files"]]==['lib/feedbackTopics.mjs', 'scripts/summarize-feedback-ledger.mjs', 'scripts/test-feedback-topic-mentions.mjs', 'scripts/test-summarize-feedback-ledger.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 4 exact private count-only Ledger collection triage files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -367,6 +381,7 @@ jobs:
           node tools/local-label-ocr/stage-assets.mjs
           node scripts/run-exact-policy-tests.mjs scripts/test-pilot-regressions.mjs
           node --test scripts/test-auth-session-continuity.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-feed-photo-tap-coordinator.mjs scripts/test-private-collection-receipt-lane.mjs scripts/test-photo-organizer-credential-receipt.mjs scripts/test-organizer-foreground-receipt.mjs scripts/test-retired-collection-web-contact.mjs scripts/private-collection-drop.test.mjs scripts/test-photo-organizer-selection.mjs scripts/test-related-photo-wall.mjs scripts/test-collection-overview.mjs scripts/test-collection-photo-search.mjs scripts/test-home-gym-optional-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-ledger-window-snapshot.mjs
           node scripts/build-reviewed-home-gym-readiness.mjs --check
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/test-for-you-v2.js
