@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium Ninja non-pressure multicooker creator-viewer
+          - group: Chromium Ninja multicooker exact related photos
             engine: chromium-container
             mode: app
-            suites: "ninjaMulticookerCreatorViewer"
-          - group: WebKit Ninja pressure cooker creator-viewer
+            suites: "ninjaMulticookerExactRelatedPhotos"
+          - group: WebKit Ninja pressure cooker exact related photos
             engine: webkit-container
             mode: app
-            suites: "webkitNinjaPressureCookerCreatorViewer"
+            suites: "webkitNinjaPressureCookerExactRelatedPhotos"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -953,6 +953,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified four exact Ninja model type and direct account gate correction files.")
+          PYOVERLAY
+      - name: Verify exact Ninja related photo isolation and return fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ninja-kitchen-related-photos')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='83fa91b10b36e51d5585f68713a8aa028691042821d0d460fc3787fbaa5bc88d'
+          assert m["sourceCommit"]=='3f2f721d4ad7f30b97900d240a2766400b69ce7c' and m["baseSource"]=='0536854172dfe7a0e0aeea4b90361222e5fa651e'
+          assert m["baseOverlaySha256"]=='96faf2ae7d7a439c0dc8e516cbe49293eb7a1d8ae6ce546d43141a8a927e50a1'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='b0c1f42b33da2e64b9e68511cef530f3b7667a3d1a94560b9e4937b75495fb7b'
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-creator-label-related-photos.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact Ninja related photo fixture files.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
