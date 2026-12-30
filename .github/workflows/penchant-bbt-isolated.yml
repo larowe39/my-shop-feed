@@ -2274,6 +2274,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact worker overflow named app endpoint requirement.")
           PYOVERLAY
+      - name: Verify exact corrected crowded worker dispatch and raster calibration
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/correct-crowded-worker-path')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='07dc0ec1e02ae316fe32a4462df6028a397e97d212b63f7bcfa9f6889d413980'
+          assert m["sourceCommit"]=='ca07155ecb8bfc9e98fd8f0f2d71125a7cd5be83' and m["baseSource"]=='bf7fa291bdf979cb590403ec313faaa854e4e167'
+          assert m["baseOverlaySha256"]=='b9d4ddaa5f0377a8cf43e602f7bda0af5c3d59024ecc20bd5a2ba79c8249575c'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='5cf0336194689825b79dff9cac9d6725ff0deb789149934f68c84cd00f2b5b68'
+          assert [f["path"] for f in m["files"]]==['scripts/fixtures/canonical-mode-routing.mjs', 'scripts/test-browser-crowded-worker-overflow.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified four exact OCR fixture routing and raster calibration files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2299,6 +2321,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
