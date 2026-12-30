@@ -1,0 +1,103 @@
+{
+  "sourceCommit": "824b5351d565600e6e90b3dcfbb66c125a77a8d8",
+  "baseSource": "cbbc913692ffb5e6518d57ea04335bf6866876e8",
+  "baseOverlaySha256": "6be4fc4ea8bbd97e2be6cba294f0681b6f6bcddff9ce4da1717147362b1555c3",
+  "patchSha256": "0e8c8ab3d0351113046f71ab5bd05d26948ff325cdc0b0eea45f718f116a2ab8",
+  "files": [
+    {
+      "path": "catalog-data/electronics/epiphone.json",
+      "beforeSha256": null,
+      "afterSha256": "11c106d3a0e2cf9ed4938b72457e3286fb98fc1d2dc4222a9e9b4de399e3a5ab"
+    },
+    {
+      "path": "docs/epiphone-electric-guitar-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "9dc8eca4f63e161b706904e04140afa0138e729a9e4fffded2cddbb4d533e2c5"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "e9c112644d5c09b7686f829b46a0909ce1fb368063b8b1dd20a9d482bd2a1c7c",
+      "afterSha256": "d010ec0b5188754cee0816796f7fb72deaf508a51cc325a627cef3525b8ff5cf"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "f365d0d8c255670ea1940e5b317bdbb8a83244e0180c86c6cb9e48faff93e3ab",
+      "afterSha256": "43eb9fa85ada5d39305400842b1db244ea0fdd102cb4e5dc21421bd17c2cde59"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "5d7ce4d7d60c09bdc150d6424cd3dd9c8acd379b119eb2133a3af3ede01745f0",
+      "afterSha256": "18bf413253a543ec9333312f18295f65e07b7ae0ca7ccc1b1b510486f2045e9a"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "659f752b4ffc8590a9c7ff985d59fbe86ba82e8511b21042de578b477e188161",
+      "afterSha256": "88033d059a4b86907d94e21fd67b78237dc9e757b767bc054619661132026cb8"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "7a248e29b2dffe28e7f69b079dc6ab3c80f2055728bdfc8589932e61eb232816",
+      "afterSha256": "43bfce5c4ee1498d8e7f32b540d754b10bab8ad2d01d293fa3684b6bae5ead27"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "1130b65fa6ccdcc3262b18647cbb6a5ade84015acc99d771be03498288775e73",
+      "afterSha256": "19b1417dc9d3d4bbaad739159ab369b49e32e43f5145f5940c0ad7b69473955f"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "7f7693f4a4392c4e2b4604e42e6e244c1e18aed94975464edf4858dbc2dc69f5",
+      "afterSha256": "80da1566dc3b5c2095be2da7645b15cc949034f156820788b45fd204d2010604"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "cd85cb5c1d61efec087bb9f150bd9a40d6f498ad868651d655196c34bf935b08",
+      "afterSha256": "4d944113a9858cf8d7e3cac62d4a80bbe08a0d088814594d5b29060ef814bc44"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "938ce466b68f31c60fe5c8a66c467a8a520d1351596088c7dbc37cb80e0bd8ed",
+      "afterSha256": "99f11bd117a543cc5c5f87154690f65ae786db197b097a9c86fb7787ba10092a"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "ee71d09b54240f843e777f80e1788387c23d97a3e5419815ce7f754e86e9b3d3",
+      "afterSha256": "d41a6994e2e853bb8e2ecadef61159a74cd490ff9f70fb5624485f59589cc9d2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c49d9f4162da0bb6502a65cddcf1b0621d476205332362a8f106623cfceb5352",
+      "afterSha256": "74f899a1df0fc53c28c11bacbe8557d3c6a01b64168a6348995bc71e2c85d282"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "4ca8e00affbdbab38f2a08a346110ea6eeb656695d858876da022bee55d866b1",
+      "afterSha256": "707a89f96eb1a983cb84e563aff0d8013720b7eafc5d7dc7af3426bbaf4ac230"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "496dc63ed37d7141ca3b361085ff9f9893a17573b8b60ad9648eb24489f49433",
+      "afterSha256": "82a84ca1cb3dd0f050b305595a87fa450c42f790375bba9a2d0873fdbadf7e43"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "7ba1e435c57c1c86ef045fbc787cd142c4a653f5beb6cbebfb45a9844a690474",
+      "afterSha256": "45b885a2c5eedb384f5bcc8da57d5a9dc34de766c7963245a270ef0f6709e9a2"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "6e62a7a4b3f6fd4372d4d7dc4f0f5cb5dd69cf83e1c9093ed26bd90f828d3c5d",
+      "afterSha256": "d08f5fcaef4070cb207d48ae4b7d9eabdb6d9cffc965a70422d7fbc96a049829"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "6960be73b98aa6c6b782d944cf93f37c8321d3dae267547cd1872993e75a43c0",
+      "afterSha256": "767f3e8176040747a46346a11331626a9029d0549934fbdca8cd73e9f27a4c16"
+    },
+    {
+      "path": "scripts/test-reviewed-electric-guitar-parents.mjs",
+      "beforeSha256": "b278f2efa020341d8c0b2ccd448249ae3ce814e651b866268e244ea59c40a543",
+      "afterSha256": "42295519721d180cd2629a302faa9cbab8b5adc0e55fc63158e4bbfccfcc1065"
+    }
+  ]
+}
