@@ -26,14 +26,22 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium exact raw measured Discover intent
+          - group: Chromium core photo and private collection
             engine: chromium-container
             mode: app
-            suites: "measuredStandMixerDiscoverSearch measuredPublicLabelSearch"
-          - group: WebKit exact raw measured Discover intent
+            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts"
+          - group: Chromium Ledger and optional outbound source
+            engine: chromium-container
+            mode: app
+            suites: "ledgerSessionBoundary outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
+          - group: WebKit core photo and private collection
             engine: webkit-container
             mode: app
-            suites: "webkitMeasuredStandMixerDiscoverSearch webkitMeasuredPublicLabelSearch"
+            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts"
+          - group: WebKit Ledger and optional outbound source
+            engine: webkit-container
+            mode: app
+            suites: "webkitLedgerSessionBoundary webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2252,6 +2260,22 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact stand mixer exact raw Discover intent files.")
           PYOVERLAY
+      - name: Verify exact current core source and fixture witness
+        shell: bash
+        run: |
+          python3 - <<'PYWITNESS'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=pathlib.Path("bbt-ci/core-review/v1344-witness.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(p.read_bytes())=="7c9ced7207536c366446404689571b67bbe81ad4586324d7ccc1cd2758c49be5"
+          m=json.loads(p.read_text())
+          assert m["sourceCommit"]=="3c576b9b90ff376b18a2d6af9b90b338ae7a5357" and m["sourceTree"]=="cc2c598cdea94ec8240374b162890fffcd1e4b42" and len(m["files"])==29
+          for f in m["files"]:
+            src=root/f["path"]
+            assert src.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(src.read_bytes())==f["sha256"],f["path"]
+          print("Verified exact current core source witness: 3c576b9b90ff376b18a2d6af9b90b338ae7a5357 cc2c598cdea94ec8240374b162890fffcd1e4b42 29 runtime/fixture fingerprints.")
+          PYWITNESS
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2365,7 +2389,7 @@ jobs:
             fi
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs "${args[@]}"
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'

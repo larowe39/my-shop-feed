@@ -1,0 +1,163 @@
+{
+  "scope": "sanitized source replay; selected runtime and fixture fingerprints, not local clean-checkout attestation",
+  "sourceCommit": "3c576b9b90ff376b18a2d6af9b90b338ae7a5357",
+  "sourceTree": "cc2c598cdea94ec8240374b162890fffcd1e4b42",
+  "groups": [
+    {
+      "name": "Chromium core photo and private collection",
+      "engine": "chromium-container",
+      "suites": [
+        "cumulativeRootClassicalCollectionLifetime",
+        "cumulativeRootUnlistedCollectionLifetime",
+        "studioPublishEditViewerReceipts"
+      ]
+    },
+    {
+      "name": "Chromium Ledger and optional outbound source",
+      "engine": "chromium-container",
+      "suites": [
+        "ledgerSessionBoundary",
+        "outboundTelemetryFailure",
+        "photoDiscoveryKeepsSourceNotPrice",
+        "outboundIntent"
+      ]
+    },
+    {
+      "name": "WebKit core photo and private collection",
+      "engine": "webkit-container",
+      "suites": [
+        "webkitCumulativeRootClassicalCollectionLifetime",
+        "webkitCumulativeRootUnlistedCollectionLifetime",
+        "webkitParityStudioPublishEditViewerReceipts"
+      ]
+    },
+    {
+      "name": "WebKit Ledger and optional outbound source",
+      "engine": "webkit-container",
+      "suites": [
+        "webkitLedgerSessionBoundary",
+        "webkitOutboundTelemetryFailure",
+        "webkitParityPhotoDiscoveryKeepsSourceNotPrice",
+        "webkitParityExternalSourceSession"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "sha256": "7e34920e234347b362af54310ec421aeab097e1ff0de3ff8b736a62861abc0cb"
+    },
+    {
+      "path": "app/(tabs)/profile.tsx",
+      "sha256": "514f386c8cfbcf3eb863aa07cee3918236305a6c066b53f0b75645d7d3e6428e"
+    },
+    {
+      "path": "app/(tabs)/search.tsx",
+      "sha256": "e3b275184b3da03bab6b7882c323e64515c1782a27a5e167c06c128c096c4d64"
+    },
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "fb0edc8a1cfe55206d6e04354a314708003f44f846b75e5bef584d45278a642c"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    },
+    {
+      "path": "app/_layout.tsx",
+      "sha256": "2acdbb6a44e7592b883ecdc1e4aee631adc4df85a4049fad775d3853fefcf624"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "app/sign-in.tsx",
+      "sha256": "2de11526a2a4166e75d094598be7c2a43f1bf4cee2f9011d43cdfb5e4f5af544"
+    },
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "sha256": "01a747e32a4d1a54eb8eb38796776510c8c2452f93ec5c12f4fa8297ca15d3be"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "sha256": "b0afdf4f13d9fe1d29295ecd5b39a76e7a2d42ce41d70b02f4b33307e289f057"
+    },
+    {
+      "path": "components/ProductGrid.tsx",
+      "sha256": "15c1912874a5c72cab83bfb873bd06e46e66ddf723d324c2ba60e8bbd3aac8c8"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "8a04938d4d63a3ecbfd96ef0aa3d5db01c156cb3c4a91e730b54fee36788d60c"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "sha256": "fb7f81fff4f4c7ed8ed3aac1335ae04f8fa80f8ec0a46ab041e8128f08b7ca96"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "sha256": "938c044f7d2c034242543dad698051c76fefe1db9c9c7aba2911f54fd7f61cec"
+    },
+    {
+      "path": "lib/categoryPhotoSearch.ts",
+      "sha256": "1014e2c6bf129b0b44b68bffcc879b8abeddef88ba245908ee4baff09f91d451"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "sha256": "775d8f020cdc4126f62fdadd6acb079fb716684b5ba45b29830367b32ac3f366"
+    },
+    {
+      "path": "lib/measuredStandMixerName.ts",
+      "sha256": "1b8b83f2738394ac016e439c17a06deedd0bfbd478a8c559ca960066129d5f6a"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "sha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "sha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8"
+    },
+    {
+      "path": "lib/recentSearchStore.ts",
+      "sha256": "f5eb4c830243c398b778b0790a52b05c73fd3f4d116826345b6639fcd4c6b473"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "sha256": "2bfcb3dc9a24d521864ac5fbdab606f581654c73980b77e7fba1a8336c00bc97"
+    },
+    {
+      "path": "lib/storeLink.ts",
+      "sha256": "8dd264fb83c79e37429e7a160a0159ebfecc9b28a077895422802c9420b95c70"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "66f43997a06daad1e23a16c7221d1fa4b28c323c4e4cb1f146c7e944425203cd"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "14216aad3390c671ac6ed2df8a86ca5fc94d92fcc01a1c60851438500e92092c"
+    },
+    {
+      "path": "package.json",
+      "sha256": "46145dbcc48edeea4ceca5dd2ef8cf40bf7e82944b79261ef2afb752c4529cfb"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "sha256": "3ea154f7ac0ffa9f5b7bed04651839584a43ecd88b112cf5044475a1750fc52f"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "sha256": "8fde4eeeef9c8975bb0346afdfc0ba8a21f660669bc845dea92ef5a0a2253e25"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "sha256": "9b520b670212af40309a7d8cea31f8a0e37624808719a672c6bfe7f50a704d33"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "sha256": "e2bfd1a28189df31eefcfd457eb96cd83ed217f098c41fdaa8d6f62c39c5dfbc"
+    }
+  ]
+}
