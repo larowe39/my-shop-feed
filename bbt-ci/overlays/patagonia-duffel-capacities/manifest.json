@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "34b5a6f65a556334a664fb1eea191b0e4ce6aba4",
+  "baseSource": "96a5454913342fdc62cbd0f2147d490e34668500",
+  "baseOverlaySha256": "24191457db6869b11228488320d930992bd45095903bed53431a2519f9d4e865",
+  "patchSha256": "fda488e87cff865dfc996d15d1c1c2b854bddf2c3d161aef42df308d6536237b",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "3ad6a27457c374386c96f5ad9c3b5516d7104c1d2bdc278db802b0d77d5fb6d6",
+      "afterSha256": "da0621012d9af28ba6dc43b209d3b192443667617ae22ca13e55da89cb0bf5c6"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/patagonia.json",
+      "beforeSha256": null,
+      "afterSha256": "b04d0fc8d60f1ab27a63bad6c98873780b3730da6c7b496c4e8d6603b8cbe420"
+    },
+    {
+      "path": "catalog-data/fashion/zz-batch-2/patagonia.json",
+      "beforeSha256": "56d00a2a62ba8ee6f6f8e23ef67273836139b7e4877dfe483c5d163a6fa7801c",
+      "afterSha256": "af907e7650f902030e7c4982c89cb2c57bf1d6a2a0313e9ba0003669c1d4dc5a"
+    },
+    {
+      "path": "docs/patagonia-duffel-category-review.md",
+      "beforeSha256": null,
+      "afterSha256": "34342a13a94cb6eff4891de31e38f06e7bff9392fefeeabdc02eb31dd3551544"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "50f24bcb3ddc7a03b14153fd8141c26e34439d090630347ca1bcfca44492e48f",
+      "afterSha256": "533bfa2cccfeba7f818d69dfcd814ca79184b9f396aa2145749887c9cc4ffe61"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "0f94fc2e29d834b2cac565aff03fbc0e3c85020cab209f0c3cc99ed783786ba8",
+      "afterSha256": "41061d1715002e5d1b67b83bcc11fb0a5de81e1321c85a03f3d0be4f6a394ea9"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "77ab603328e64216fd553347e87a4b5a75b4bdf92fd4e15d65680cf064eb467b",
+      "afterSha256": "c39b92221b2e996587946541d2f1e06dbd531bba8300f05d79bcb2c70c4dead6"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "264b85888df58307127d7733a4b2f40bafec6b5b2fe181e4b7078207fdceede9",
+      "afterSha256": "aa2b8baa751267bd8ff3ea7409845321247acb85e1ec3c143ed481626c0fb3a4"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "3b9a22df4db8ae85100f7d9a6e2593eb659879afc5bac055976e49a2044ca7a9",
+      "afterSha256": "245b4cb120c196bda5444bfa6bf45ff0b5207a3168c2a3e1207a6196cc1fa79a"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ef69d4c834735ed137ccbafbb92b9c1ab09f644a199eb43bea7752bb2dbe0807",
+      "afterSha256": "4d1c5c1529fcd51d92aba24746bde30ccc8902bcdc975cfb2f5ac004c772ab19"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a624fec7104cab7d3f4351014e8417648193e526b532dd7affd390a211e5443b",
+      "afterSha256": "fdeb993ff7da6f198d7ea6993700c3439b7637db41272755db6993aa806f2728"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "5786b16b2838e0688fb140bc2e10de4149ead0ab5612449e30011cdf7c2e3e0c",
+      "afterSha256": "3b47ee8a3f9e6ef7cbcec30af4f209e3d2d57135dfc206c816935e4a423e8f50"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6e3ec555d219a4c0858fb15e464059e8d229408facf1793633b08fceebd71f7c",
+      "afterSha256": "cdcf69e53e8dbb66d6d30503dd2667cb917eb4c964ba8a90f6a7ae79ab50547a"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "29a32467b476d507f6f40a21d4f8a08d5e533f4bfa917f1108fef2810fa58e42",
+      "afterSha256": "c1604f57f9d108253ca16291b52d4f33ad6135bf03332fd58f967dc9d4ff6f44"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "73503abca82227b847b7d97cb7995d4466a042dab8b0fc2a85c8299593178efd",
+      "afterSha256": "1468f30d08d8e54798364e02fab522f01ef879f2f1a5eedae490a55580e76a52"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "0a9851da23123b5e1dee104144b8dbcbd3fa427a9c5bbc5e4a2733cfce6ae395",
+      "afterSha256": "280406bf02272468063bab4e6e6765a2f62b30c12caf89f5b1a8086577d1cea6"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "2521f1e7bc355a5f36a365e442c09dfc28f3f01a3cfe423b324795545f5e79ea",
+      "afterSha256": "35e734df2d50a71712b82ce3fe825126cbbbc2e2015ad894efe609df3cf99c23"
+    },
+    {
+      "path": "scripts/test-reviewed-patagonia-duffel-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "21aef6b16f903d5feae04cb4939808055ab87069e94e0fe55093aea807bf76cf"
+    }
+  ]
+}
