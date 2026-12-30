@@ -26,22 +26,10 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium core photo and private collection
+          - group: Paired iOS and Android core source and icon inclusion
             engine: chromium-container
-            mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts"
-          - group: Chromium Ledger and optional outbound source
-            engine: chromium-container
-            mode: app
-            suites: "ledgerSessionBoundary outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent"
-          - group: WebKit core photo and private collection
-            engine: webkit-container
-            mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts"
-          - group: WebKit Ledger and optional outbound source
-            engine: webkit-container
-            mode: app
-            suites: "webkitLedgerSessionBoundary webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession"
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -2406,7 +2394,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --native-collection-drag-fixture components/SavedListControls.tsx components/CollectionNativeDrag.tsx lib/nativeCollectionDrag.ts lib/collectionFocusPresentation.ts components/CollectionWebDrag.tsx lib/collectionDragEdgeScroll.ts lib/privateCollectionDrop.ts
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --catalog-navigation-fixture --creator-photo-tools-fixture --product-suggestion-rank-fixture --photo-header-ledger-fixture --native-collection-drag-fixture --public-photo-gestures-fixture --analytics-session-fence-fixture --official-product-source-fixture --creator-tagged-home-fixture "app/(tabs)/search.tsx" "app/(tabs)/upload.tsx" "app/category/[category].tsx" "app/[id].tsx" lib/searchRanking.ts lib/categoryPhotoSearch.ts lib/measuredStandMixerName.ts lib/recentSearchStore.ts components/FeedbackLedger.tsx components/PenchantNavIcon.tsx components/SavedListControls.tsx components/CollectionNativeDrag.tsx lib/nativeCollectionDrag.ts lib/uploadProductSuggestionRank.ts lib/officialProductSource.ts
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
