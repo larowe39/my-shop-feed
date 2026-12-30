@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "c5d1a007195c0a944372f5d181c365fd8a9062e9",
+  "baseSource": "8214699cf2c2f2744892d4aa580a13d55ac651c7",
+  "baseOverlaySha256": "33e2c2769f08965d36ea5e5eb7e3166fd8bd65b0814cae49620ad04e06365e6a",
+  "patchSha256": "79127cf0135dd9c413950d8657f4b1d139b321cd20d74df53b38bfee1a2667c2",
+  "files": [
+    {
+      "path": "docs/anker-power-charger-parent-review.md",
+      "beforeSha256": "2a45a88a2aaaa6590225fab2ba13d3539716399baeed7dd4568ff36484983d01",
+      "afterSha256": "bb52f42882d2ce95fcaa10abeaaafc2b177fb3ba5bebbac8f9cbeeea97f138d0"
+    },
+    {
+      "path": "docs/local-manufacturer-page-picker.md",
+      "beforeSha256": "a15229de3fd6de356f422166eec646c043d866cc789f843185aa66f57362d4f1",
+      "afterSha256": "5d4ca9bfa7ed478f4047d7e093b2f8ab5206a4d086885e52e8cfeeebfb15e798"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": null,
+      "afterSha256": "347b5912d2ea9ba922e9c2b680d708682ebb082fbf48ad8c7b682397fad34876"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "beforeSha256": "66be63c42ae0b5f968228c7e1c317dd140781a2ed819af3cd1cb24eb926745b1",
+      "afterSha256": "96b62785f6822607b514cb54669f39893938beb333fd28b186782edb6c715d2d"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "87ff29fcf80ca6ac18077dead7296da9374e17e9aecf20391a49be75d1bb18da",
+      "afterSha256": "c68766d5d3e5d543a8632f7793cb8475e82fbd0ad2c2ea61b5263f270eb1bd0e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "af7940a6331667d7f097c058652ce45a98f8802d22ad026532ae2b81b65c2777",
+      "afterSha256": "384501af70cfeab3c2bff2e47e414ff93d0405aa7f576574af2e06d1c53c3905"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "735a89ae959cac98745aa0151fc80df73d79a371be82aae5e04e65a09dfd73a5",
+      "afterSha256": "bf19ad01bafcadc7c4dadd45ab4dd01c043d18565f4b60a731ea1c596fc9f2cb"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "d1d5a1ea1277996a85b4f6cc4215c8d3a4c8f94b59569db0adddfd094a5731af",
+      "afterSha256": "784fdfcef5bdf4214095fccae108a8bfd6a109ad59764837ebf6326b90b11c4a"
+    }
+  ]
+}

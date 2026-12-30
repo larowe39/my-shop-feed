@@ -26,14 +26,14 @@ jobs:
             engine: none
             mode: policy
             suites: ""
-          - group: Chromium blank-maker private page plus maker-bound and off
+          - group: Chromium Anker identity-only global creator viewer
             engine: chromium-container
             mode: app
-            suites: "globalManufacturerPageCreatorViewer localManufacturerPageCreatorViewer reviewedLLBeanCreatorJourneyOn"
-          - group: WebKit blank-maker private page plus maker-bound
+            suites: "ankerGlobalIdentityPageCreatorViewer"
+          - group: WebKit Anker identity-only maker-bound creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitGlobalManufacturerPageCreatorViewer webkitLocalManufacturerPageCreatorViewer"
+            suites: "webkitAnkerBoundIdentityPageCreatorViewer"
           - group: Global manufacturer page paired native JS exports
             engine: webkit-container
             mode: native
@@ -2630,6 +2630,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact global manufacturer page native review profile files.")
           PYOVERLAY
+      - name: Verify exact identity-only Anker parent pages
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/identity-only-anker-pages')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='15ffe0f509f050490422078c43f420b727f9d4a529b9b0d111bea0d81e5ab05d'
+          assert m["sourceCommit"]=='c5d1a007195c0a944372f5d181c365fd8a9062e9' and m["baseSource"]=='8214699cf2c2f2744892d4aa580a13d55ac651c7'
+          assert m["baseOverlaySha256"]=='33e2c2769f08965d36ea5e5eb7e3166fd8bd65b0814cae49620ad04e06365e6a'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==8 and sha(patch)==m["patchSha256"]=='79127cf0135dd9c413950d8657f4b1d139b321cd20d74df53b38bfee1a2667c2'
+          assert [f["path"] for f in m["files"]]==['docs/anker-power-charger-parent-review.md', 'docs/local-manufacturer-page-picker.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedManufacturerPagePick.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact identity-only Anker parent pages files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2770,14 +2792,14 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1375-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1376-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='8ac6db07a9b41e48b3d94573a15872a0affd301cc99c051cee228c0c6e544577'
-          m=json.loads(p.read_bytes());assert m['sourceCommit']=='8214699cf2c2f2744892d4aa580a13d55ac651c7' and m['sourceTree']=='4db243be2d9315c18149d1e07ae3c951052f14b5'
-          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==8
+          assert sha(p.read_bytes())=='af35802601f899f3128a6627fdd2de1289d2ffdc856944fe8b4a5d639130195e'
+          m=json.loads(p.read_bytes());assert m['sourceCommit']=='c5d1a007195c0a944372f5d181c365fd8a9062e9' and m['sourceTree']=='a7e7fca5b4a205ffe043bc619a874d166f8d26ab'
+          assert len(m['explicitNativeSources'])==15 and len(m['exactDataInputs'])==9
           for f in m['explicitNativeSources']+m['exactDataInputs']:
             file=root/f['path'];assert file.is_relative_to(root) and sha(file.read_bytes())==f['sha256'],f['path']
-          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 8 exact local data inputs before export.")
+          print("Verified 15 exact native global manufacturer-page and microphone source fingerprints and 9 exact local data inputs before export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
