@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "fa2b58bee7c6e1ff1d6def7caa58c6052bcb7f39",
+  "baseSource": "a6e603e8543c5011add5eef34b6550e9bf3edddc",
+  "baseOverlaySha256": "b5601e6700c3246cc6862a3116d50f5d1ca14a5e6d3c9793c0595e2106ac37e3",
+  "patchSha256": "03de926f0f63e743fd9200ae5f5df8c798dd90669de4a09329d6cb7e79872568",
+  "files": [
+    {
+      "path": "components/SavedListControls.tsx",
+      "beforeSha256": "cab12e4cb4c0f79facc69846cec778bed169b0756e9e18a47410f26697fabb0f",
+      "afterSha256": "86c4dc4d5c8e274d55785062c5fea41766228b39fb0800a23f0bb20fd1c901dd"
+    },
+    {
+      "path": "hooks/AuthContext.tsx",
+      "beforeSha256": "925b126df2b16bc17167486b436107c3678190c176622aceee959127d42cfd5c",
+      "afterSha256": "fb7f81fff4f4c7ed8ed3aac1335ae04f8fa80f8ec0a46ab041e8128f08b7ca96"
+    },
+    {
+      "path": "hooks/usePhotoOrganizerScope.ts",
+      "beforeSha256": "a3a10788c0038c74b33a93e99fb9450b153bdb1a1ad3558fc5c6899a9d1daa38",
+      "afterSha256": "0be14d0c0926fd5a9dfbd56c4b7ea4afffd30033f356da424c80aaae7a568a7e"
+    },
+    {
+      "path": "lib/photoOrganizerCredentialReceipt.ts",
+      "beforeSha256": null,
+      "afterSha256": "ba0a2a1af83ce8823794b71a0c49214c62ce711f25b3c20f8bd06cfe9ff8142a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e1aca530916681d94c99881690826a23a397322ebd066671cd0c7efabb5fbe89",
+      "afterSha256": "d68ad8f6f2d2bbced0fb3dc515049cace722133772dbca12e1f70091104b5c94"
+    },
+    {
+      "path": "scripts/test-photo-organizer-credential-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "21167cb13e74bd8a64994bc00d3206d99086e11e6b52ef0d0987601063594979"
+    }
+  ]
+}
