@@ -22,9 +22,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact count-only robot vacuum scope and held-photo Ledger policies
+          - group: Exact AeroPress and ESPRO typed parents, source and private gate
             engine: none
             mode: policy
+            suites: ""
+          - group: chromium-container AeroPress source on and ESPRO off
+            engine: chromium-container
+            mode: app
+            suites: "aeropressManualCoffeeSourceCreatorViewer esproTypedManualCoffeeCreatorViewer"
+          - group: chromium-container ESPRO source on and AeroPress off
+            engine: chromium-container
+            mode: app
+            suites: "esproManualCoffeeSourceCreatorViewer aeropressTypedManualCoffeeCreatorViewer"
+          - group: webkit-container AeroPress source on and ESPRO off
+            engine: webkit-container
+            mode: app
+            suites: "webkitAeroPressManualCoffeeSourceCreatorViewer webkitEsproTypedManualCoffeeCreatorViewer"
+          - group: webkit-container ESPRO source on and AeroPress off
+            engine: webkit-container
+            mode: app
+            suites: "webkitEsproManualCoffeeSourceCreatorViewer webkitAeroPressTypedManualCoffeeCreatorViewer"
+          - group: Paired native manual coffee picker and funnel maps
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1897,6 +1917,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact private count-only feedback topic, operator report and fixture files.")
           PYOVERLAY
+      - name: Verify exact AeroPress and ESPRO parent and source boundaries
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/manual-coffee-typed-parents')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='7ed3e4d6ed566ac4396140436dadac84c0c6aba26a0df41a3c76635586824fa1'
+          assert m["sourceCommit"]=='c40f367f19cda3a9387fdd4b3835683250741847' and m["baseSource"]=='db9f42571d80223cfac3e1c9f0cc984f230e9320'
+          assert m["baseOverlaySha256"]=='20a866a53e3bea8eed7cc3a2b93014834d0d56dba3f8c023197c801d923ff488'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==24 and sha(patch)==m["patchSha256"]=='69281bddb215caa4fadb04b5f68efc4c9c7cac0155db8f5b29b761c173e09940'
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/aeropress.json', 'catalog-data/home/espro.json', 'docs/manual-coffee-brewer-parents.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/officialProductSource.ts', 'lib/reviewedOfficialProductPages.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/report-official-reference-coverage.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-product-source.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manual-coffee-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"])
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified twenty-four exact AeroPress and ESPRO typed parents, source, taxonomy and private gate files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1922,7 +1964,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/validate-catalog-data.js
-          node scripts/run-exact-policy-tests.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-private-operator-input-integrity.mjs scripts/test-private-ledger-window-snapshot.mjs
+          node scripts/run-exact-policy-tests.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-manual-coffee-parents.mjs scripts/test-official-product-source.mjs scripts/test-official-reference-coverage.mjs scripts/test-local-known-printed-brand.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-parent-readiness.mjs
+          EXPO_PUBLIC_PENCHANT_MANUAL_COFFEE_OFFICIAL_SOURCE_REVIEW=1 node scripts/run-exact-policy-tests.mjs scripts/test-reviewed-manual-coffee-parents.mjs scripts/test-official-product-source.mjs
           node scripts/test-for-you-v2.js
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
@@ -2043,4 +2086,4 @@ jobs:
         timeout-minutes: 12
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/photoGridTap.ts" "lib/photoOrganizerSelection.ts" "lib/relatedPhotoIdentity.ts"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "lib/creatorTaggedFitnessBrowse.ts" "lib/typedOnlyCatalogMakerEvidence.ts" "lib/officialProductSource.ts" "lib/uploadCatalog.ts"

@@ -1,0 +1,128 @@
+{
+  "sourceCommit": "c40f367f19cda3a9387fdd4b3835683250741847",
+  "baseSource": "db9f42571d80223cfac3e1c9f0cc984f230e9320",
+  "baseOverlaySha256": "20a866a53e3bea8eed7cc3a2b93014834d0d56dba3f8c023197c801d923ff488",
+  "patchSha256": "69281bddb215caa4fadb04b5f68efc4c9c7cac0155db8f5b29b761c173e09940",
+  "files": [
+    {
+      "path": "catalog-data/home/aeropress.json",
+      "beforeSha256": null,
+      "afterSha256": "3aeded5630b308dbcf4dc78722b92d247a0aac91d6a8e80ac64bf61ae89f1c26"
+    },
+    {
+      "path": "catalog-data/home/espro.json",
+      "beforeSha256": null,
+      "afterSha256": "e429b2ff2d3d5e0133cf2da56277edbe6a26ad2d12aed05a08b4279e96c37393"
+    },
+    {
+      "path": "docs/manual-coffee-brewer-parents.md",
+      "beforeSha256": null,
+      "afterSha256": "71cf562bcb952be947914cc3a034ee3df999a9eadd192ee1bdd51f42eebe651c"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "513a0a78e4c29eceaa7279469821a3d1aad2b78a5de122b3ea2d0a68a3a75b15",
+      "afterSha256": "00bdac03264ca4c2a77bca994b5b76698c0c2a8a06c93b0d4e6b67e7aa188bbf"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "3e538189e60f15253024fb492cf2fb733fbec3fed729c67c9a5d15d687a1c354",
+      "afterSha256": "675bb1dad43d6ad183314d9ae639d822b91771e8de33aee7d64035002a54e53c"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "b8c2a1a8ee673d7b5ecb00e6994f0002f4ca5621d2ffcb7c8caf7347c1552db0",
+      "afterSha256": "700b48f8bac8694e8d76e98d68a937b3575f067c7a1c73d32e7179cb49989edb"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "3ff20888d1424f73222b42c7ef50d30def38c69e1497234a5a1985862cf5a976",
+      "afterSha256": "906e6809dbbaabb603b2403b17720b9a5f78ef2571a077090abfc19cc8e9311e"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "2a99c9dcf7c26b09401cdc6a0e3b033dd3170400e7c7ae97956400571de656f3",
+      "afterSha256": "949d3622121e2f51abbfc0ffc741f284430255f2a795476dbac73b1bdf5aa775"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "57856c0d5bf275687ec9a70553b85cdd0aba6dbede16d386f2f21fe767d167f0",
+      "afterSha256": "82625d675fab97a008dc428e070a2357ae4e04ef12ae4c4a79c1386c551b3ef9"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "8ada93944337abb96696a59f23b0d019bdaaaba2963fbf07e6578a51c1aae4d0",
+      "afterSha256": "c9778d76d6e4424ebb3b0464e4739b41f374ecaf041cca3cb07839a84a24ddc7"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "5f42ba01fc000addbbe83a9b2c632a0adeae88f028cb0a484ee600c4d795203e",
+      "afterSha256": "446c32223a606c53bba61e52cc22f4d99652e6408ab88297efe3e511c88c4544"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "fa9642c1710426e674e94f48c8567621029b2d16e87e1f908fcb391bb0a73b8f",
+      "afterSha256": "33fc1ad623630ec5eabfd003f2e40fef35459978b65dbe03ddc0afc8e53957f9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5d89662519df465906abffbd7320dfeb16e27f5c7415154ce2bbffbb2be498ed",
+      "afterSha256": "63d511afc19afd5db1058887ca3ed1dfe8d8d4d8f304c1f99dd42962e6a22747"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f52681cadebebd307c18afc6ac59252f41d19db9c9d288fc42887f7dc9421f24",
+      "afterSha256": "5be6a646066f9bd958925716c4029f02069d35eb0f670c9b6074df32e40fc5db"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "d679d5550bd3bb034439eeb1d10c8249798042810a6c72b7b332b1d7eb3d3577",
+      "afterSha256": "0f41f7769aeabf96e17f3e99189adb0b331f22c76699cd65a7b9d6c86ccb2bb5"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "378392c7039e1bb2278fd58343898ce591c90157eec3f318a0ec48e75292aadc",
+      "afterSha256": "bc580519f92b48f9038478dc56478f56de19dfdc4340351a541913951c49d698"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "0b8efdd1cbf62502df8dc69d024657ff017e913ba7c3192b2b14555b756d86e2",
+      "afterSha256": "03bf80fa70d8f1bc228517d75162c20edd17af5bcd0b396e1adabf4e7ef0eae1"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "af19ce4e93c9b46eb9b56157702de8b7e6c555b00e8c7072184ddf40a160dc41",
+      "afterSha256": "579de49a65aba273466d6ad33f90c77e4c2d536ed77134fdaf0a6b89e96ca423"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "466116226f99fd6f4e8d1b586c6e7e484d6105b9c10d69838dd7fb084d388f9a",
+      "afterSha256": "3993167fce0e1e3142a33c881ea374f4e1fcf6f6e0a7f89247e6b807a41bc5cd"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "38a29859f84bdefd72d9058d3e53d0b5c4cb3917d05834a9670625e586ffa9e5",
+      "afterSha256": "0ed72c1e4ce29d8ce481fe6037c557d51832ecfc75d1a789218760603a0c7e44"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "db73990ab9a9e56e61c542a5a34451006af38efecfa7156ac1bf560ca1749116",
+      "afterSha256": "87cd1ed46eb82814673049bf90a7550b71ddcc8259352c807b244270663e3ce8"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "35b8ab778a41c61e1507be8af36b2c5c5de0a2094b89cdf12ddb91e00d9b42fe",
+      "afterSha256": "90c41fa509c8fd69ffd48e9956cd5b6eb1ee9e328b9edaa91fd8cbcfa2d4607d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "84a627af24a3d6bebef8e183ece10200b06b0433b367f1e1dfb874fc94fa8c4c",
+      "afterSha256": "4ccda4d83637b2011c7ab2615e5cb9ffd69b4580b5c1b60e07841b0d1a574c4e"
+    },
+    {
+      "path": "scripts/test-reviewed-manual-coffee-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "88da2c5907db020c37d2e7e8a81b420fa21b91abf7a3d14c78699e9e723926e2"
+    }
+  ]
+}
