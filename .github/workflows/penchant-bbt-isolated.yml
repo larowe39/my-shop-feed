@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Partial head product names and exact retry Chromium
+          - group: Signed-in head short partial and false empty recovery WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitSignedInHeadCatalogRangeRecovery"
+          - group: Required account setup partial row receipt recovery Chromium
             engine: chromium-container
             mode: app
-            suites: "signedInHeadSearchPartialMetadata"
-          - group: Category and parent taxonomy incomplete range retry WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitCanonicalCategoryRangeRecovery"
-          - group: Optional creator attribution with partial range WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitSignedInHeadSellerProfilePartialRange"
-          - group: Exact head names and category creator metadata policy
+            suites: "setupOwnRowRangeRecovery"
+          - group: Exact head setup and public share row range policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native head name category and creator metadata sources
+          - group: Paired offline native head setup and share metadata sources
             engine: none
             mode: native
             suites: ""
@@ -280,6 +276,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
+      - name: Verify complete head account setup and share row ranges
+        run: |
+          python3 - <<'PYSETUPRANGE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/head-setup-share-row-range")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="19c2d5bb6dd0898d988b1f6e368c67495d0df0ef236d2ae1a2fdc18d4ce3a500"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b959a58cdb96ff63792de44d61c6dd59553c2317e246b78528f436122e2da5e7"
+          assert m["baseRuntimeProjection"]=="d527b5b3bc0d4070a0e1f2c0aca62caa7edb91a20a1b191fe32e23c9e308ca74"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b"
+          assert [f["path"] for f in m["files"]]==['lib/boundedPhotoJsonResponse.ts', 'lib/ownerBoundCatalogHead.ts', 'lib/ownerBoundSearchTerms.ts', 'lib/ownerBoundTasteSetup.ts', 'lib/sharePublicPost.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-catalog-head.mjs', 'scripts/test-owner-bound-taste-setup.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-share-public-post.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified complete head, own-account setup and existing public share row-range overlay.")
+          PYSETUPRANGE
+      - name: Exact account setup and head recovery and existing share approval policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-share-public-post.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -428,7 +449,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
