@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Category visibility retry and funnel continuation Chromium
+          - group: Category and root directory continuation Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedViewerCategoryVisibilityRetry"
-          - group: Category visibility retry and funnel continuation WebKit
+            suites: "reviewedViewerCategoryVisibilityRetry rootCategoryDirectoryPaged rootCategoryDirectoryPagedSparse"
+          - group: Category and root directory continuation WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedViewerCategoryVisibilityRetry"
-          - group: Category review pagination paired native sources
+            suites: "webkitParityReviewedViewerCategoryVisibilityRetry webkitParityRootCategoryDirectoryPaged"
+          - group: Category and directory paired native sources
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Category review pagination exact policy
+          - group: Category and directory exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4804,6 +4804,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 4 exact Category photo review continuation fence files.")
           PYCATEGORYREVIEWCONT
+      - name: Verify exact root directory review continuation fence
+        run: |
+          python3 - <<'PYROOTDIRREVIEW'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/root-directory-review-pagination-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="663e6282480786a46a4fae307de5d728b726ad97abc163e8d82a9bcde2b34ddd"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="288176e38f6283cd9734f2396dcd1f9f2ec7091b24e964e525a16b6600eca515"
+          assert m["baseRuntimeProjection"]=="695e59b0c0d03963f536308069a648f44edbe236ae19ba13413f4894b5d67ae3"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="e08375a918425a561ea260374dd9e4ee8b277d0c50dc7a2080c7a26287ad68e5"
+          assert [f["path"] for f in m["files"]]==['components/CategoryDirectoryPhotoWall.tsx']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 1 exact root directory review continuation fence file.")
+          PYROOTDIRREVIEW
+      - name: Exact root directory continuation policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-category-sparse-continuation.mjs scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs
       - name: Exact Category review pagination and funnel scope policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5144,7 +5168,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-continuation-fixture "app/category/[category].tsx" "lib/categorySparseContinuation.ts" "hooks/useReviewedViewerOlderPages.ts" "hooks/useDiscoveryCatalogPages.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-continuation-fixture "components/CategoryDirectoryPhotoWall.tsx" "app/category/[category].tsx" "lib/categorySparseContinuation.ts" "hooks/useReviewedViewerOlderPages.ts" "hooks/useDiscoveryCatalogPages.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

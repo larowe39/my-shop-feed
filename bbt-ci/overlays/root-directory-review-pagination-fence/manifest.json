@@ -1,0 +1,13 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "695e59b0c0d03963f536308069a648f44edbe236ae19ba13413f4894b5d67ae3",
+  "candidateProjectionSha256": "e08375a918425a561ea260374dd9e4ee8b277d0c50dc7a2080c7a26287ad68e5",
+  "patchSha256": "288176e38f6283cd9734f2396dcd1f9f2ec7091b24e964e525a16b6600eca515",
+  "files": [
+    {
+      "path": "components/CategoryDirectoryPhotoWall.tsx",
+      "beforeSha256": "f60cc64babe474604d5bc310441c0a3e008e9f937983a71feaab89a45caef316",
+      "afterSha256": "f5d5a291ef37234d4b57aa56e4456d33b3cbc95281fbdb9d3a3d8b0c6f02ddc9"
+    }
+  ]
+}
