@@ -1,0 +1,93 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "2992b66dea34de376e35c33727ae2a49a6ca704447d361a67bbe990e960ce7e9",
+  "candidateProjectionSha256": "e8e2dc00cfa993b4808527fa78363a723bb061b0910ba86fbe7fb3a347b5bf68",
+  "patchSha256": "eb3b725bcd94b89a7f6e90632db802711db365a4bfd2e06d764603992c33af1a",
+  "files": [
+    {
+      "path": "catalog-data/accessories/zz-batch-2/osprey.json",
+      "beforeSha256": null,
+      "afterSha256": "766fbefe08815943c28769506754e1fc74e074da2d6d8745672b02356765ecc8"
+    },
+    {
+      "path": "catalog-data/outdoors/zz-batch-2/osprey.json",
+      "beforeSha256": "e189ff88129957d12bd088a6c521d2ff8af90584f0b9844b0be9ea85c4e409e4",
+      "afterSha256": "07d6d285fad9bbdd951341497a297f48ec863b14b552a3f139e60a4d72c57c3b"
+    },
+    {
+      "path": "docs/osprey-travel-pack-taxonomy-review.md",
+      "beforeSha256": null,
+      "afterSha256": "872d3be54593c2aac73d267d677aac3bfce540e919060624290a7a7350d188b2"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "218dde8624516eca754f41b4740dd0a09350397e78e788c58e711b70ef1323ca",
+      "afterSha256": "5fcca42156f5c2067b6f46cdb72106865ee9d944998f02102c6e0888ed638cc8"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "061a5c19b0beeaeee070186d9f171c2626dcbc23073e7427a49cf586937f1898",
+      "afterSha256": "6420f86393c90223a66f3b182c1fc110ce86ca54506e3b0ef2625e5115d52d6b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "776a136589602fc4d64b0dcda82d4549967790a0c37e41e1d56c0c8541b5c418",
+      "afterSha256": "bf27c0d919672dad91f6bc34cd8fe6c704e1defe70e4f4942013ec69abe232f7"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "936a8347e22b42b0055caef9d070965c5f30f317b253f3f4cbff03b4469d1ea9",
+      "afterSha256": "8e03a95d17b9c787102dc19a579a036c3a52dee798f402362bda21b7742b5573"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "d0b4049ef3d0d9836c4914e8e7399d640dd05c219aed19095b82fbd6420d1b64",
+      "afterSha256": "6332a722a340f54cc392a8852dc0dd1ba9c08fc310ea2b153baf522c6fb94389"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5477ffc1becacea1d9f5475eab42c24f2a776d5826997e4380445163f84078da",
+      "afterSha256": "2d885b89aeb6fa8cb0b086dc3aedc09ee2dea5741d68445e2f1ecfd75f492d11"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "9cc6d473c661673d1314044f9c3b45d6647d15f60a82f8648eea463105e2dbbf",
+      "afterSha256": "88f1076efa6615f5818c64d1ebcb76038de016130e0da22ba06ef95bc1cef99f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1f6a149123a6d3985349015878452d1f968c485b270d028c5807b5e123f5c159",
+      "afterSha256": "bd9a0e4c441f4accd61e6fa7d83ef29cebbbd60aa388d043c78c5f42d3080e4f"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "46395f593bcc09f86514b81f6a1a015f51af3b98b9a8f93e4e6217bb7effffbd",
+      "afterSha256": "8e57fe5b5a69de2d82c06d1490023f58d3ce165172759a4cf67b6a68cfdd3fe6"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "f68ae781df072c969942a96ee7d650fcfe0c831b6d84bb8f50a5d90096331df4",
+      "afterSha256": "e49e06451cf704e619da21a83bb4cb8de35be7a69c536c2a51fc58bc2eab76b1"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "d7d41a93be4e939f2c1002db93ecdcc7116d8f5177560eb0a8bd8ecd203de712",
+      "afterSha256": "291ff48472fe3dd8213e03adb2208226fa25d42a8fe84ea672f4563441796e64"
+    },
+    {
+      "path": "scripts/test-reviewed-osprey-travel-packs.mjs",
+      "beforeSha256": null,
+      "afterSha256": "955ae7d80820388700c430ac01f954fac5c0875b64d961d26acf376dce0cd0dc"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "016ea2ddcd5a4cad5cb2058399ea3266bc09fa4d7b48332ad5e7974d49df10ad",
+      "afterSha256": "06b97231d43843e8e5f7728a196eb87d14065de14860ff51f905da18f4220943"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "9f6fe1123e54885f8d4a440d412f652c9a4e3bcd075df1cbfd0c8042370a9d02",
+      "afterSha256": "1304e26c7b560d1a1930c359a24cfd5433284f0de3abc39c27d918018da1c3af"
+    }
+  ]
+}
