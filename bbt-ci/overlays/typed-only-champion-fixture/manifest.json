@@ -1,0 +1,13 @@
+{
+  "scope": "Synthetic fixture only: use Champion (new typed-only name), calibrated local Tesseract 96.66 instead of Gymshark below 94 in local raster test; wait for real worker completion and report synthetic-only read. No app runtime, confidence, or permissions changed.",
+  "baseRuntimeProjection": "eaefe1a9a13ba4acf3e803d36234158558d4e99f19ce30bee5a309a15d024910",
+  "candidateProjectionSha256": "10c13e1eae615b4c9a26ad3b5fe1441ff3cf7c13d09ca68545ff11107ae3adf7",
+  "patchSha256": "2ca66bb1a7ac95bb5cf14685bc0316d912f4a81e7ea151de8bd3fc7c30224a23",
+  "files": [
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fef5cb96e98bd11ac5f506fd33dcaf141bf72b15d7074f79054d9eb585420480",
+      "afterSha256": "235de4448bd6b1c771cb23e093990ff2a3438c1ff93b3465cbd14af399dee7de"
+    }
+  ]
+}

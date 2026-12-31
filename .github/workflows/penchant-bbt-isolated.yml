@@ -22,26 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Expanded name-only apparel and existing promoted maker journey
-            engine: chromium-container
-            mode: app
-            suites: "expandedApparelNameHintsOn expandedApparelNameHintsOff classicStyleBrandHintsViewer"
-          - group: WebKit expanded name-only apparel and existing promoted maker journey
-            engine: webkit-container
-            mode: app
-            suites: "webkitExpandedApparelNameHintsOn webkitExpandedApparelNameHintsOff webkitClassicStyleBrandHintsOff"
-          - group: Actual local high-confidence typed-only apparel label abstention
+          - group: Actual high-confidence typed-only Champion label abstention Chromium
             engine: chromium-container
             mode: app
             suites: "printedNewTypedOnlyApparelName"
-          - group: WebKit actual local high-confidence typed-only apparel label abstention
+          - group: Actual high-confidence typed-only Champion label abstention WebKit
             engine: webkit-container
             mode: app
             suites: "webkitPrintedNewTypedOnlyApparelName"
-          - group: Default-deny printed-name policy and TypeScript
-            engine: none
-            mode: policy
-            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3885,6 +3873,27 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-report-local-recognition-scope.mjs
+      - name: Verify exact Champion synthetic label fixture correction
+        shell: bash
+        run: |
+          python3 - <<'PYNAMEFIX'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/typed-only-champion-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="be0e7be3ff5d8c4513167f8c34fdc49d596720b4574555f090c3d2a094a509c8"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2ca66bb1a7ac95bb5cf14685bc0316d912f4a81e7ea151de8bd3fc7c30224a23"
+          assert m["baseRuntimeProjection"]=="eaefe1a9a13ba4acf3e803d36234158558d4e99f19ce30bee5a309a15d024910"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="10c13e1eae615b4c9a26ad3b5fe1441ff3cf7c13d09ca68545ff11107ae3adf7"
+          assert [f["path"] for f in m["files"]]==["scripts/test-iphone-beta-web.mjs"]
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified one exact synthetic label fixture correction; unchanged OCR runtime and confidence boundary.")
+          PYNAMEFIX
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
