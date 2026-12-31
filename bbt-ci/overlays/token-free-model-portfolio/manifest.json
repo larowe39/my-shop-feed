@@ -1,0 +1,34 @@
+{
+  "runtimeProjectionIdenticalTo": "6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd",
+  "priorReviewProjectionSha256": "3b1995e5923ff604f36cf1d9a0089b3bce4869f3926ee0700cebae1224838948",
+  "baseOverlaySha256": "990f97c91ca3730ad909329e9d5a473a1624d116c69e04f2254c4fdd3a6d9002",
+  "auditProjectionSha256": "201a9d3a5ab07a1a3589b9b22278f952a1f7062870d6465438aaff896b80d5bc",
+  "patchSha256": "75b170d4336a6d8e56fa0ffaa765cb64d9fa1bd37f4d87f7f7b8b282954b15cf",
+  "files": [
+    {
+      "path": "docs/token-free-model-portfolio.md",
+      "beforeSha256": null,
+      "afterSha256": "397c25463f8f0804d80fe9e89c9c715824bb37308b50732100f0061c09a0f0aa"
+    },
+    {
+      "path": "scripts/report-local-recognition-scope.mjs",
+      "beforeSha256": "8fba8ee996530e327ec98498595f1f364dc75dd6632699d5370019a2946de75e",
+      "afterSha256": "1f401fa5d07cf181467b72bb68cb44b5047ef171c4396ac2a57015e018dd9b1e"
+    },
+    {
+      "path": "scripts/report-token-free-exact-coverage.mjs",
+      "beforeSha256": "1d230e5ee3ce527c3a91f8d20159edcdf45ee9fdafd35603b07b73698589f877",
+      "afterSha256": "1d39158ae3b7ba6003dec5555fe8c1edcb5d1f5df4bdbc9bf9ca3d9c313f7eae"
+    },
+    {
+      "path": "scripts/report-token-free-model-portfolio.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f3bd02c79ffbc65cf334cbf889c58ac2247cdeff9a77532acd6a05d038994dcd"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": null,
+      "afterSha256": "92f8014c5c906047cb0e449a33eb0bfab86681c2f77eb3339f5656722895e8f0"
+    }
+  ]
+}

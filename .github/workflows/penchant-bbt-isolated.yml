@@ -22,13 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Eyewear explicit current private review profile and native receipt policy
+          - group: Distinct token-free code page model portfolio policy and both visibility modes
             engine: none
             mode: policy
-            suites: ""
-          - group: Eyewear exact paired native source and Accessories scope
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3264,6 +3260,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact review policy and native receipt inputs; application runtime and data unchanged.")
           PYOVERLAY
+      - name: Verify exact count-only token-free model portfolio source
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/token-free-model-portfolio')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c2aad1d18a53a9a23501c17235bf9d5975c7cd21d7b349ea2c948ffb7ee504c0'
+          assert m["runtimeProjectionIdenticalTo"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd' and m["baseOverlaySha256"]=='990f97c91ca3730ad909329e9d5a473a1624d116c69e04f2254c4fdd3a6d9002' and m["priorReviewProjectionSha256"]=='3b1995e5923ff604f36cf1d9a0089b3bce4869f3926ee0700cebae1224838948'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["auditProjectionSha256"]=='201a9d3a5ab07a1a3589b9b22278f952a1f7062870d6465438aaff896b80d5bc'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='75b170d4336a6d8e56fa0ffaa765cb64d9fa1bd37f4d87f7f7b8b282954b15cf'
+          assert [f["path"] for f in m["files"]]==['docs/token-free-model-portfolio.md', 'scripts/report-local-recognition-scope.mjs', 'scripts/report-token-free-exact-coverage.mjs', 'scripts/report-token-free-model-portfolio.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact count-only portfolio audit inputs; no application runtime or data changes.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3360,6 +3378,12 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
+      - name: Exact count-only portfolio tests in both visibility modes
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-token-free-model-portfolio.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-report-local-recognition-scope.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-model-portfolio.mjs
       - name: Pull exact official Playwright browser image instead of repeated apt upgrades
         if: matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container'
         timeout-minutes: 10
