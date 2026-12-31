@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "1b875cdf85ca5197f62094bdda4e6d34d6c45ed9be1171ac3d3281c6c84cc80e",
+  "candidateProjectionSha256": "808bc220ca1265443fc2f9e000d0f965beb4c08303a2df745d948e31efeef66f",
+  "patchSha256": "7fa5e6812c426b6c2fbce9a104751f0bfa1a84b59eae90ce03823d5bb1f2e5a7",
+  "files": [
+    {
+      "path": "docs/private-dyson-printed-maker-rehearsal.md",
+      "beforeSha256": null,
+      "afterSha256": "a98ee18dc453cb90ad29dc64e04df75021c3049f18f108d1e1191456adae4a6e"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "1f816f5fd6eeefb4de5f908bed0080f47a2b9ee207a4dedb30299dbf84a0c745",
+      "afterSha256": "51a09626853a8fc7b5b7c7937e6d94e8a8945db237176409d6ca7f29c7b320c2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "00fef7ba99fc97a6ce748a87761b05c86c21f3dd6e1dffeab79354a5c20342d7",
+      "afterSha256": "10ebf72eab60226a1873dce4b78095d33da7bc375cad135e3cdd5346b1c55372"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "dd75a24bf02b4b80a96c4e50bb2347a9766434c11938076a96427bb986a80684",
+      "afterSha256": "bb178f8a71d0804b8ee10b6c6ae8aa01f55585aedab5fdca7d74e6c3053489e9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d42990a362f9a049e9b8dec5ccc8271990f70f2cd7a0160526168c98f63682b8",
+      "afterSha256": "c23f60d0719c8a7d549303602653a4be0b82685e14319b4878a04ad11e5552b8"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "4baaea9becb8acc0dee503ea4ee537ebba5d425bf36bb5dd9440fb815b98ade6",
+      "afterSha256": "1cb73f883668e4d75e3b4eaa391a6ea0f24c15d6a13580193dfbe13e016a0a87"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d613b6f4616a756cfb9565f604b4a4e446cbcf93c691ae23352981eed8aa2160",
+      "afterSha256": "b6b22650b8932454dab412eecb371f6c8dbb34001de84db084947cf1d7c2888d"
+    }
+  ]
+}
