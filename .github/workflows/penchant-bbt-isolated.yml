@@ -3810,10 +3810,10 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/root-ledger-contact")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="9b581b236eb7e90baa272df5212c25cc5fe2ce757ec6e48b77effc0ea28f519e"
+          assert sha((o/"manifest.json").read_bytes())=="917fc0ff79e4de7cee39be90936a4c0de4d33fc213bccea278637eeeac2d58bc"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="e85010dfe81bef848453a276574377dda0fc56babc9dce9d9853ab902f297c55"
-          assert m["baseRuntimeProjection"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524" and m["candidateProjectionSha256"]=="a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c"
+          assert sha(patch)==m["patchSha256"]=="5bbb1ebe0b7262a618254423a3e42cfacdcc39f87562b2636d4444daedd3ef7c"
+          assert m["baseRuntimeProjection"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524" and m["candidateProjectionSha256"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
           assert [f["path"] for f in m["files"]]==['components/FeedbackLedger.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
@@ -4063,8 +4063,8 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           p=pathlib.Path("bbt-ci/overlays/root-ledger-contact/native-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=="d4a4ee315f96e9d3f22d1d7912eb235d31da9101157eb7ab4dcff59f22b69a00"
-          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=="a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c"
+          assert sha(p.read_bytes())=="8227bf8c2510787db46bef9064e9f4fa7c4a708150617de7887d9d5dbdf41a96"
+          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
           assert len(m["sources"])==11
           for f in m["sources"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
