@@ -22,14 +22,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fashion practice exact physical double-tap and collection
+          - group: Under Armour Fashion funnel and typed creator viewer
             engine: chromium-container
             mode: app
-            suites: "fashionPracticePhotoWall"
-          - group: WebKit Fashion practice exact keyboard and collection
+            suites: "sourceReviewedUnderArmourFashionFunnel underArmourTypedCreatorViewer"
+          - group: Lacoste Fashion funnel and typed creator viewer
+            engine: chromium-container
+            mode: app
+            suites: "sourceReviewedLacosteFashionFunnel lacosteTypedCreatorViewer"
+          - group: WebKit Under Armour Fashion and typed creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitFashionPracticePhotoWall"
+            suites: "webkitSourceReviewedUnderArmourFashionFunnel webkitUnderArmourTypedCreatorViewer"
+          - group: WebKit Lacoste Fashion and typed creator viewer
+            engine: webkit-container
+            mode: app
+            suites: "webkitSourceReviewedLacosteFashionFunnel webkitLacosteTypedCreatorViewer"
+          - group: Twelve reviewed Fashion parents, full policy and TypeScript
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3817,25 +3829,36 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified three exact global Ledger opener and held credential fixture files; no automatic report or receipt authority change.")
           PYOVERLAY
-      - name: Verify exact fixture-only Fashion practice contact correction
+      - name: Verify exact Under Armour and Lacoste reviewed typed garment parents
         shell: bash
         run: |
-          python3 - <<'PYFIX'
+          python3 - <<'PYAPPAREL'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          o=pathlib.Path("bbt-ci/fixtures/fashion-practice-contact")
+          o=pathlib.Path("bbt-ci/overlays/ua-lacoste-fashion-parents")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="65f4339a00bf9812e6e1d1a6a684ea4e9951a9f426c379396359c4573163086f"
-          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"fixture.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="9459b6ea3fd4019fdf230e09c8c925bac2e8b7796a7f67f10c4373c9f32651dd"
+          assert sha((o/"manifest.json").read_bytes())=="ac2fd3ac6d6ee3f785fbced7d6e76b2edc4f59644986c307a266560d15c85237"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="15d143471bf748973f754cc20d24cb4bb3156106e89736c8241b488f03bfbcb9"
           assert m["baseRuntimeProjection"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
-          assert [f["path"] for f in m["files"]]==["scripts/pilot-regressions.mjs","scripts/test-iphone-beta-web.mjs"]
-          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="3e9d0987dd7860c1bf2e36e70cbe8e9530fb10de7f48f906d2e5b8ea6151cac1"
+          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/lacoste.json', 'catalog-data/fashion/under-armour.json', 'docs/under-armour-lacoste-fashion-parent-review.md', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs', 'scripts/test-reviewed-under-armour-lacoste-fashion.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
-          print("Verified two exact fixture-only Fashion practice files; app runtime unchanged.")
-          PYFIX
+          print("Verified thirty exact catalog, readiness and fixture files; twelve typed-only Fashion parents, no new code or link offers.")
+          PYAPPAREL
+      - name: Exact apparel fast fingerprint and typed source boundary
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-reviewed-catalog-digests.mjs
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/build-reviewed-fashion-starter-details.mjs --check
+          node scripts/build-reviewed-fashion-readiness.mjs --check
+          node --test scripts/test-reviewed-under-armour-lacoste-fashion.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

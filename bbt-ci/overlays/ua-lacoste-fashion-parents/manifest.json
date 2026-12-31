@@ -1,0 +1,158 @@
+{
+  "scope": "Twelve manufacturer-reviewed Under Armour and Lacoste typed Fashion parent identities, exact source-held facets and creator-viewer journeys, no new codes/automatic visual evidence/optional source offers.",
+  "baseRuntimeProjection": "8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b",
+  "candidateProjectionSha256": "3e9d0987dd7860c1bf2e36e70cbe8e9530fb10de7f48f906d2e5b8ea6151cac1",
+  "patchSha256": "15d143471bf748973f754cc20d24cb4bb3156106e89736c8241b488f03bfbcb9",
+  "files": [
+    {
+      "path": "catalog-data/fashion/lacoste.json",
+      "beforeSha256": null,
+      "afterSha256": "584f1ee97b123c3c3b85446b665c8c2f7dd75d650ebd01dce5c6b56dfa80f9a5"
+    },
+    {
+      "path": "catalog-data/fashion/under-armour.json",
+      "beforeSha256": null,
+      "afterSha256": "14b391a677ec99eb1313ded3675897dd5866a65f8783f2e2eda44d1931cc2115"
+    },
+    {
+      "path": "docs/under-armour-lacoste-fashion-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "ecc0e806658e134a8632bb143447d2ab3e68a4c04648f8af0d9d8219f96d68e7"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "15141bcd54a74efcae6b938e7157057a3067587f6c12794dcaaa03a539d2dba1",
+      "afterSha256": "2a9dee5a3ff3560a66a10004231d5a4b9738bc8a677518f3452b397b481b87e6"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "dfbc87b4ea11273d1eaa658242b695aa4c6c08aa78a2cb4657eea4ee05655f06",
+      "afterSha256": "52dfa24356981a654cf3ea56f3fa78c04b1637587e2c143ff8b252610cb2ab92"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd",
+      "afterSha256": "ad5ec779be95c20262f157a7f65d2b7f4038e73f92843c624d4840ca1451ffc2"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86",
+      "afterSha256": "58494483c2f641a9546b690cef7798a80e327e4a3defa118d70f160f69caa8b5"
+    },
+    {
+      "path": "scripts/build-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "f6aac084099f797e431962f7ef092f85f28d43a5319f0cc5d51ede0a5c15acaa",
+      "afterSha256": "ca2c841e7692ce60385532da19c7c7907ce1ce3991e84626ffa8514b3b4e5264"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "ca3b4607643b36befc29d8909c775856d33ff59e1f3077d87ec89b6561d5cf00",
+      "afterSha256": "e9af0d33877b3fa4234b5c73110cfd09931418106bb41e6738cdce681b61b2a7"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ff14a1b8a9830d543c85a206147d73855c4f8d98d9b9dfe166c56b6cf805edbb",
+      "afterSha256": "9afac5a9f130acd37a9b9cd194dd84b6c6772e42972c961c8437f43927c4819a"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "26f86416cdddea05dc23ff13b0aaa4be1900789b28ef68a39462a83a802723d0",
+      "afterSha256": "4f4b165bc9ee0f2434e19a337f43fa3690c033b892c084715af48d4c552c4bac"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5f79518249f6ea4de17217e7fe521f2eb7feca3c3fd1a5606d67792c62ace355",
+      "afterSha256": "05cf00a374e75059b6b5478ab228924d356d9558b20b40fa402ce3239cf8dae2"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "4f81b350557d1d7c459197c28c39947a271d8110891733c366c74a404fa50238",
+      "afterSha256": "ad3d1a289f9316a4c743a3a1c8ef65a4d6ec19140f2bb6dcbc933a8b030457f6"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "4f95984fe7f18f3b85663837b00537ca9e50b4eee2868a3d5aa80fb84cb4b2a9",
+      "afterSha256": "0afb8f6b7e9fd1ec6ead1b9b307b1a123339aeddddddb42bbb2f059a6db03899"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "d38a90b09daed176ceda4747cbcefba522d142cda0e73ec7179aa12fc5be1e29",
+      "afterSha256": "fa4062ebbef4dc3f6b412365e01886fc84fb8ac1898289e3a012c4daf7f374c0"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f47f178a8cf99070e72ac53ac0641acea4b80f4cc350ecb5e986ae02a4ad3b30",
+      "afterSha256": "20ccab83fe81fa166aba079acc8cbd65797dadb5e3e5cd08fc124f3866e69c1f"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "c374f5502cf318255479a037c0dcc5707d08219e134d4b46cee58073230432ef",
+      "afterSha256": "11bf083812fb55ffad4fb4b1196055ed37195218dcbffb2e21785de70610fca1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b1a4e61e08386e819b05c53c09a11c95d679a0ccc62efcbc02827a619932fab3",
+      "afterSha256": "6d70319ff802d4d9aa61f751549dd6bc2bfc57eade7a0aa0924fbf2fa006454e"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "bcff2fd860112caa7c6843ffc50eb2006eb7074c969b5616330dc87407994aeb",
+      "afterSha256": "b37dffd6fb753b761e1552ebbd6fa4e75734addd76a60839a3c9bdf3da0f0f6b"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "9335f000907218465d527dba717dac24237e3f8f0af301e8a401b869ce1ad3a2",
+      "afterSha256": "c7963299617f5e6379fc1423e97680a97fd569d91137ee9519309514cbcdd2ce"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "39be5e7e62d9d67dc78412a8a03413fe65e0216ca3c25a77320b4e17b33c9358",
+      "afterSha256": "1b69eaaeab0cac6fa2311d6aaa1f0297c526352df409648e8cfc7eda5a980f74"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "1288c93034d3924771be0b05bf353019987e0d357bfe1d9b954781a3c764e449",
+      "afterSha256": "c4600a1aab55dda88c6d7f386655690ca33b2108052ee73b1c980b70d59e0b57"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "4451731743d38c1ece88082bc6542a13348baa131a92a1ab19fa3c23048a16df",
+      "afterSha256": "9c969f6bfde4e8be590413945ec240fbbea65b5c7e48f9aa9d97f14864404c9d"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "0aa7fd9b04b1c088210142d8e0a0279a775c1e252da18587ff4a691fbab1c02a",
+      "afterSha256": "24c5e8bdf4e150b313a14625c8d94357ef70ec9d24caadbee4895d9f809809af"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "3f9eb5df947a3aa96c0a37bc3f4f97e0397ec786f1aad90a65892ee6a5983dcf",
+      "afterSha256": "edae00ffc3e4cf1e4f68759e9aa81408a6c45440530997bfdebc0eca823419e7"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "1313b36454b456d340763a6aaaa0c57702e51ba9af34fd222d8ad453e95d0b96",
+      "afterSha256": "26810147215b57fc953c9fc778fb1d652e6f6b8b1d8df4f8d8e3555c5b03f999"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "8eb17b4154c2394f5b126da282ab883669e65e7a2a827bb71aae0fa55d866f3f",
+      "afterSha256": "9e1c5e51b1cc889ba3ddc2627e4f5ce15e0c980a9684cb00880d8f5a62de6ab3"
+    },
+    {
+      "path": "scripts/test-reviewed-under-armour-lacoste-fashion.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d028d081e818bb996874f6217976317cb9b879c99b8021c208a20545d909ca3b"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "aa4fe5d8ac0acfd327c31a6de7e1843641a32cdfa945fc39f12d62f3545a552e",
+      "afterSha256": "4978b7a43aa4deec9a17b1f01b1e7ba08a41e00651e5e6e99f019922e94f3a5b"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "cd54cb898c7bd78d331f44cfec3c2962d38832d996269c241e378b6916007e2f",
+      "afterSha256": "930205664cada92ada87cd010db733d42205219ebab105e23842a9072477aaec"
+    }
+  ]
+}
