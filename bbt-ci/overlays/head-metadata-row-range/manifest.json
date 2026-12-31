@@ -1,0 +1,53 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "1cd2f7e3dd0c378f86515b74e6b1c5aba5f91d05feab82f355a04df16d8123de",
+  "candidateProjectionSha256": "d527b5b3bc0d4070a0e1f2c0aca62caa7edb91a20a1b191fe32e23c9e308ca74",
+  "patchSha256": "bc4b68fc1c9a2dcd9260e45d24db4425f0e386c52fa91b83e1216cc658fb7826",
+  "files": [
+    {
+      "path": "lib/ownerBoundCategoryFacets.ts",
+      "beforeSha256": "d02f4a7e47bb7ec068e58a65f30c3541f04291c1e53a165557989942042ec70a",
+      "afterSha256": "e53a99ad7d9609ff44f1f357dec3380b19701c9230f85e46c9d266330951da45"
+    },
+    {
+      "path": "lib/ownerBoundSearchTerms.ts",
+      "beforeSha256": "1367ebceff1d95e202ce3114fd3669e47bd17601fdddd084773f8548276e0c52",
+      "afterSha256": "5e000ba5bc1b3a393eac8e2de751eb30a0e401b5b9769ac594cc51e6959d556a"
+    },
+    {
+      "path": "lib/ownerBoundSellerProfiles.ts",
+      "beforeSha256": "24f06f0a8a38354abb3656d98ad928e12a55f40ef117c9c38d4c9c28bd682976",
+      "afterSha256": "e015c8dc471356ae9d7728ded7ff987e6167a97fe79869c0881629ee08705749"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d47c245609a81060d7c3b5ca8a946d522830fa73e2b759409e034021c080c7d4",
+      "afterSha256": "b35aaaeb7d6e43e939eb60b63aae8b1f8edde0f67d15856471de5a53673b4ae0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cf773d4ef2934e228ac549d776976b85163a93b2a7d5e34085959cbf14b471ed",
+      "afterSha256": "d37fd293cc725b8757379f87c323ff5714ff0962091344dea1c7ee8eb4f8fccd"
+    },
+    {
+      "path": "scripts/test-owner-bound-category-facets.mjs",
+      "beforeSha256": "94b788e53fb5340cd330c44735cd766e2a5e3f949acd57f2adad8ec36b363c24",
+      "afterSha256": "50f6f80ba5044af29f645134cf91a34899153efd562b87660cea6df046cffe0c"
+    },
+    {
+      "path": "scripts/test-owner-bound-search-terms.mjs",
+      "beforeSha256": "6427cae2deece9bfbd4116685c2fd544f888c8b11278c28e724f4e2aa7391282",
+      "afterSha256": "00e2fb03c84aea4ee7be5b6eeaa45efd453388752de57c3ab463743e9ced6a47"
+    },
+    {
+      "path": "scripts/test-owner-bound-seller-profiles.mjs",
+      "beforeSha256": "ca1cc08ba5cd2f33a2723325999d07efe3bd605f208d1ee82510cdc02dd3a58e",
+      "afterSha256": "d8b1461d1f9f5fe7200ec85de76b38eeb21c241fc5096eef91e7f0e29b961701"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d3ecfa23a75bfdcdfd93a0919acc16b41c460525db563aa4b3dddea7bfb57fff",
+      "afterSha256": "896ce6878d0f8cb2f196c933e061db7e65faffb7b8772f139a678bcd38ea88b0"
+    }
+  ]
+}

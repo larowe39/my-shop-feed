@@ -22,19 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Older public product name partial success and retry Chromium
+          - group: Partial head product names and exact retry Chromium
             engine: chromium-container
             mode: app
-            suites: "olderProductLabelPartialRangeRecovery"
-          - group: Older public product name false-empty and retry WebKit
+            suites: "signedInHeadSearchPartialMetadata"
+          - group: Category and parent taxonomy incomplete range retry WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitOlderProductLabelFalseEmptyRangeRecovery"
-          - group: Exact older public product-name row range policy
+            suites: "webkitCanonicalCategoryRangeRecovery"
+          - group: Optional creator attribution with partial range WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitSignedInHeadSellerProfilePartialRange"
+          - group: Exact head names and category creator metadata policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native older public label and collection sources
+          - group: Paired offline native head name category and creator metadata sources
             engine: none
             mode: native
             suites: ""
@@ -251,6 +255,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-older-public-photo-label-hydration.mjs scripts/test-collection-public-terms.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
+      - name: Verify exact head search facet and creator row range
+        run: |
+          python3 - <<'PYHEADRANGE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/head-metadata-row-range")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="e2e61fb22731c6040d953468f1204a8678ff06ff164d125e413bd6eccfaf7707"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="bc4b68fc1c9a2dcd9260e45d24db4425f0e386c52fa91b83e1216cc658fb7826"
+          assert m["baseRuntimeProjection"]=="1cd2f7e3dd0c378f86515b74e6b1c5aba5f91d05feab82f355a04df16d8123de"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="d527b5b3bc0d4070a0e1f2c0aca62caa7edb91a20a1b191fe32e23c9e308ca74"
+          assert [f["path"] for f in m["files"]]==['lib/ownerBoundCategoryFacets.ts', 'lib/ownerBoundSearchTerms.ts', 'lib/ownerBoundSellerProfiles.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-category-facets.mjs', 'scripts/test-owner-bound-search-terms.mjs', 'scripts/test-owner-bound-seller-profiles.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact head names, facet and optional creator row-range overlay.")
+          PYHEADRANGE
+      - name: Exact search facet and optional creator metadata recovery policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -399,7 +428,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
