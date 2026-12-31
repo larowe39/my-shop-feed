@@ -22,11 +22,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Shared family accessory title and exact full TypeScript policy
+          - group: Selected family guidance SHOEI competing and weak manual
+            engine: chromium-container
+            mode: app
+            suites: "selectedHeldHelmetShoei selectedHeldHelmetCompeting selectedHeldHelmetWeakObserved"
+          - group: Selected family guidance footwear competing and photo retirement
+            engine: chromium-container
+            mode: app
+            suites: "selectedHeldFootwearCompeting selectedHeldFootwearRetiredPhoto"
+          - group: Shared index Saucony stale credential and helmet off
+            engine: webkit-container
+            mode: app
+            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearRetiredCredential webkitSelectedHeldHelmetOff"
+          - group: Selected eyewear fixed guidance and exact family
+            engine: chromium-container
+            mode: app
+            suites: "selectedHeldEyewearSutro selectedHeldEyewearCompeting selectedHeldEyewearCorrected"
+          - group: Selected eyewear Radar and disabled guidance
+            engine: webkit-container
+            mode: app
+            suites: "webkitSelectedHeldEyewearRadar webkitSelectedHeldEyewearOff"
+          - group: Selected helmet and eyewear private gate and guidance policy
             engine: none
             mode: policy
             suites: ""
-          - group: Shared family corrected accessory title paired native JS source
+          - group: All three family guidance and private gate native inputs
             engine: webkit-container
             mode: native
             suites: ""
@@ -3658,6 +3678,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified one exact shared Accessories category title correction; selected OCR, index, local evidence, and creator/viewer logic unchanged.")
           PYOVERLAY
+      - name: Verify exact selected family manual guidance and private evidence review policy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-family-complete-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8680098dc5f4645726a340aec12941d971824c473332149e928827ce248d2323'
+          assert m["baseRuntimeProjection"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2' and m["baseOverlaySha256"]=='4a01cea50a53c5a788f13f2bfe24f1e1da50fdbbe106aa393c59708e8ac896a0'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==12 and sha(patch)==m["patchSha256"]=='dce590d072696f6e8e6dac0078524c004869ba3efa89247d2e8abb7040910e0d'
+          assert [f["path"] for f in m["files"]]==['components/LocalNativeLabelReview.ios.tsx', 'components/LocalWebLabelReview.web.tsx', 'lib/reviewedSelectedHeldFamily.ts', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-selected-held-family-guidance.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified twelve exact selected-family manual guidance, deliberate correction and private review policy files; no automatic identity, raw OCR or hosted access.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3784,6 +3824,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-native-pilot-receipt.mjs scripts/test-check-native-pilot.mjs
+      - name: Exact selected helmet and eyewear platform plans and review evidence policy
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-native-pilot-receipt.mjs scripts/test-check-native-pilot.mjs scripts/test-selected-held-family-guidance.mjs scripts/test-selected-held-family-index.mjs scripts/test-selected-held-family-scope.mjs scripts/test-selected-held-footwear-parent.mjs scripts/test-selected-held-helmet-parent.mjs scripts/test-selected-held-eyewear-parent.mjs
       - name: Exact local footwear veto-only and native transient receipt tests
         if: matrix.mode == 'policy'
         run: |
@@ -3880,20 +3925,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact selected family accessory title paired native source witness
+      - name: Verify exact multi-family guidance and private gate native witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-family-accessory-title-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-family-complete-review-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='3276b2196261ef3800e86239583da24248d3de2204baef5f31d2a3da403f1c4b'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55' and m["candidateProjectionSha256"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2'
-          assert len(m["explicitNativeSources"])==13 and len(m["exactDataInputs"])==9
+          assert sha(p.read_bytes())=='5c796d028913ba8c72f1e8ed15ade1dc0216febe7e5849ead999ccc91dc4fb73'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2' and m["candidateProjectionSha256"]=='7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577'
+          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==5
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 13 exact shared selected family source fingerprints and 9 catalog inputs including corrected category title.")
+          print("Verified 16 exact multi-family private selected source fingerprints and 5 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3910,7 +3955,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture --selected-held-helmet-fixture --selected-held-eyewear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture --selected-held-helmet-fixture --selected-held-eyewear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
