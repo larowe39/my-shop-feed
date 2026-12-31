@@ -1,0 +1,133 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "539d770f5e3868e3901e5b3a4c0a4693345d68c760a4fe3c5cf91a9dee893e1c",
+  "candidateProjectionSha256": "59db92c657f2309b0fb4e50a134792d11959de2a163570b22afa10e002b7596e",
+  "patchSha256": "88d42d3504e0c3cf631bc5f2db873bb2d51634e57efd55dfc702cf3b0702c968",
+  "files": [
+    {
+      "path": "catalog-data/automotive/509.json",
+      "beforeSha256": null,
+      "afterSha256": "1d7446d7cdbcc102bb320a63538516b06551ba94136202021b7324bfe28bd8fa"
+    },
+    {
+      "path": "catalog-data/automotive/klim.json",
+      "beforeSha256": null,
+      "afterSha256": "346f5cf0497baebb56e81b73147e2699703d8c2b481070d219c4d62e60bf848c"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "d66a2eab2b075e5316b33458787044683e64de45ea6d252bd78bfb1e7d0cfc88",
+      "afterSha256": "1fdc39973e3c4d8bb20161be018d4ab867290826479535dd815e4fadd218bab3"
+    },
+    {
+      "path": "docs/snowmobile-helmet-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "c36a0b07053846361b6670fceda872f23948f69199d2479df1bfe740e65a7a0d"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5fcca42156f5c2067b6f46cdb72106865ee9d944998f02102c6e0888ed638cc8",
+      "afterSha256": "21a8434cc5f9017822e9ede8f73c4473e719d6f6fa0976be5e1fb404164c70ca"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "531b88e280649dab158b411fda105474490f24aaa93ff3f6f7e415ecccbaddbc",
+      "afterSha256": "d9c031fc381da598db22b3884536ab9bad350141ab678e1ffbb15bc70d44f893"
+    },
+    {
+      "path": "lib/typedOnlyCatalogMakerEvidence.ts",
+      "beforeSha256": "ce81a56cf3ce4a607b9a7137c101e1e2080a504ac5b37daaceb555b4dea12164",
+      "afterSha256": "5be3e9835079269ccef424517b7c0e3da95af184ed98ee85e08708ba2f033cb7"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "ff90610f2094bed36e9351c15231792e07aa6a139b4037304a36793e92a54f32",
+      "afterSha256": "8f54312c5044657edc65467845332b04ca78fe6eda2d0407ae70c73a9db71494"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "01365a7194129dd7410dfec25eb44da6a4f421a711bf17b1f0dfcdd6b53081b6",
+      "afterSha256": "2084a09ae742af3e2ac7eb61f023ef54e73f3bbab4bbb50b483628c7a4f0f61e"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "12eb2ad0492369b7ba8d482dc8213a891c2766264aeb1991b2755f630dc056c7",
+      "afterSha256": "b3863e57fc9efa8f6e0d22bde3f82a668a25971d1d75898c5aeb20fb67a3c680"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "acaae2a841042d95cbf889ec6771443c680514e61d4872ba424c48be2f2b8e7b",
+      "afterSha256": "a6f430011f7921aa2d96719ad386f484733d2fa2950d93c31a0053e961d18ff0"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9bd5a9a5486a34044605b982ada2b01c7c807cba67de1e86cc6f3845cf1240ae",
+      "afterSha256": "9509458f7aed7fd4c65eedb9d4896b83ae320483be290a9d6b55ad4037264e1f"
+    },
+    {
+      "path": "scripts/fixtures/web-riding-gear-creator-viewer.mjs",
+      "beforeSha256": "c5b5baa1e02a8858dd3320427c3eeaadb626c2a08b38291f8004e21d63f4b9dd",
+      "afterSha256": "b2c431f680a8ec6f94b8fdf5a809e8853033906af9014c0288af0c584e7a33c4"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "801aef63dbe5d84159aafbfcc1d3972653f4671ea6d1a7a395e7cb6091d69e3e",
+      "afterSha256": "b5cda12cbd96cdb55d13c175a66d900d798e130fb23165e5d8f003bd8115b362"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b7628ae561d3ba91733ca3ea71c478de31f7ab0c37dad5a7bb18d6ca022a1390",
+      "afterSha256": "e779714e0f58307a8d9015fc15e1f58ac28b340cd6b5d78c72a9ef34658f1684"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "64b466b9fe25d3f8673702cc0d8cffc224c736a68eb345c7466b9531666a9428",
+      "afterSha256": "10605dedec74125f40c9b933f9a4a7a5d23b14bfbdcee7e8ad2b1f89a9b83e3a"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "854dd8d542562983e4bdbc14b6ecd5ddc499e0456070a6a47c14cd43d2d2fe76",
+      "afterSha256": "47a040108ff262a3626c0e7d0a17d5485e3edc86d81aa440be0177eda2bc7835"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "637615826e4e4bb51edd8e32bbc56758724fa15e3010a1895b83e10b242981ac",
+      "afterSha256": "d6992eaa68e4287e703f2fb7115c7ec46b2f909a24299491c1f07c9c1c46a00b"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "980f4195009904f3f8f1e439435b767797eb69c611ab8b6803053e20f0396b9f",
+      "afterSha256": "52e9df4e7fdd50d45f5284a0824ab3a8c61c54915c2ef4ccfcd34f1a15a505c4"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "9a2ce0c86c5c89c9b6388df79a0725251bd4e7f959106345854a22709c481be3",
+      "afterSha256": "ec2af3682e09e157571d2024ae015c24f97c89e7093ea9ac716432128cc3b515"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "b742d4e18bced5930f7cbbc9dadf27d62864283d355b8138ca57762df7f34a48",
+      "afterSha256": "383549dbdc9391203faaa3e8b0a9198fa4ce887467086a62ecc3c61fc3b6d532"
+    },
+    {
+      "path": "scripts/test-reviewed-riding-gear-catalog.mjs",
+      "beforeSha256": "7f541e26daf1ff8b2268429e1566fc826ced3516e2999da02e178d7045d8d289",
+      "afterSha256": "f682a1525f0757730df3fd5e04eeefc686aade7cd4771143dbe8e853529e381f"
+    },
+    {
+      "path": "scripts/test-reviewed-snow-helmet-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d583818c252667647fb1fb9c6b6e8aa445db9eae13af85ad7b08afd87f717be6"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "8cb0f551b81c716fcb86e1318371731677ae318b7e3baaa34276563664f88d21",
+      "afterSha256": "84349e0eff4918b4217e114dc406c3d8138ffa97f94fc985fb37f31039359a52"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "486bf9dd391f0630eb13ec18b022d80f3ef1455b48aeb196da7c491875d4fe41",
+      "afterSha256": "86b7c8e35621bc9439fcb1aec4afa74ace622f7a726a9a1995876a7e9b36479c"
+    }
+  ]
+}

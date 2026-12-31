@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ryobi held sander paste creator and viewer Chromium
+          - group: 509 snowmobile helmet creator and viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "ryobiHeldPageSanderCreator"
-          - group: Ryobi held reciprocating saw paste creator and viewer WebKit
+            suites: "snow509GearCreatorViewer"
+          - group: KLIM snowmobile helmet creator and viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitRyobiHeldPageReciproCreator"
-          - group: Ryobi held exact page policy
+            suites: "webkitKlimSnowGearCreatorViewer"
+          - group: Snowmobile helmet exact taxonomy and PGlite policy
             engine: none
             mode: policy
             suites: ""
@@ -4940,6 +4940,35 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact held Ryobi local paste identity and distinct source guard.")
           PYRYOBIPAGES
+      - name: Verify exact source-reviewed snowmobile helmet choices and distinct leaf
+        run: |
+          python3 - <<'PYSNOWGEAR'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/snowmobile-helmet-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="29f2fc493d7ad3c936780a6c3e001baf462f74eef0af758ffe066394a4a59d8a"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="88d42d3504e0c3cf631bc5f2db873bb2d51634e57efd55dfc702cf3b0702c968"
+          assert m["baseRuntimeProjection"]=="539d770f5e3868e3901e5b3a4c0a4693345d68c760a4fe3c5cf91a9dee893e1c"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="59db92c657f2309b0fb4e50a134792d11959de2a163570b22afa10e002b7596e"
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/509.json', 'catalog-data/automotive/klim.json', 'catalog-data/taxonomy.json', 'docs/snowmobile-helmet-parent-review.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedOfficialReferenceHolds.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/fixtures/web-riding-gear-creator-viewer.mjs', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-riding-gear-catalog.mjs', 'scripts/test-reviewed-snow-helmet-parents.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact snowmobile helmet source review, distinct public-only leaf and synthetic browser creator routes.")
+          PYSNOWGEAR
+      - name: Exact snowmobile helmet typed-only makers, public leaf and source holds
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node scripts/check-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-reviewed-snow-helmet-parents.mjs scripts/test-reviewed-riding-gear-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-canonical-mode-routing.mjs scripts/test-pilot-regressions.mjs
+          node --check scripts/fixtures/web-riding-gear-creator-viewer.mjs
       - name: Exact held Ryobi local paste and no-outbound-offer policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
