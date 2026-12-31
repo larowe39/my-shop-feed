@@ -1,0 +1,108 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "808bc220ca1265443fc2f9e000d0f965beb4c08303a2df745d948e31efeef66f",
+  "candidateProjectionSha256": "8a2eda0ad9273abcd505530237398527c9bacce7f17f68413516eb6e9dae6577",
+  "patchSha256": "4b134f51f376840ef0a561c5e95737ffc2a1ef89875f393791cf85d31dc762b6",
+  "files": [
+    {
+      "path": "catalog-data/home/zz-batch-2/breville.json",
+      "beforeSha256": "c32846080724b77f66f82a66241b4d3a270f8dd26e59f269b1e7180cf5ce2325",
+      "afterSha256": "e4c9476823dd17b3ba04c826c19bd314fa9436752319be25adf473f80d88811d"
+    },
+    {
+      "path": "catalog-data/home/zz-batch-2/nespresso.json",
+      "beforeSha256": "622c403666878a4e4ae576bfbcc4ae8b3e3dd36797fc521ff759aed1834e0855",
+      "afterSha256": "035f8de42258299cff0f5448c38f9012c30e1fe11f2fa2402a8f8344a359ffe0"
+    },
+    {
+      "path": "catalog-data/home/zz-batch-2/technivorm.json",
+      "beforeSha256": "daf54cfd3129b53aa9797ee3e50ac91391f5eb648523c495e4f97e7b24bc38be",
+      "afterSha256": "50aa90a38d29ec156fe30339f35f92a02d2b3a658dffee97d17905e513f7bf4b"
+    },
+    {
+      "path": "docs/reviewed-legacy-coffee-creator-funnel.md",
+      "beforeSha256": null,
+      "afterSha256": "b60e71a5749660826b2685468ea436a0f68d11c817b64b2033bc0a78534e0460"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "655eedb96f12ca8acc0ae14d5dbe355e54269041dcf380719d975334ba23ce01",
+      "afterSha256": "43b86189eff35556f899e701b9f5332bd4b6e3dccb021531fc5e074f9fda6c85"
+    },
+    {
+      "path": "lib/reviewedLegacyCoffeeCreatorRoster.json",
+      "beforeSha256": null,
+      "afterSha256": "15b9296c1dece353bdd978beee93cb011c3446d39eca2c8e49f822e654d0e494"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "beforeSha256": "17d3f4e94861db96ca5553b3a872492360827dfb19829d7116ef9b95b36407aa",
+      "afterSha256": "137c57169ec65c4ecb4ff2cf386e58abb159e90869fabc39b034dab8f3bab214"
+    },
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": "35ce63e22fb831113eafdfef3ee7f8a21be67b8d30949c0a34c7fb49859534ce",
+      "afterSha256": "a62d2b3c845d7246f1a26e2368e9cd6b2e9b301aa2757ff4dcfd62a44d229700"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "51a09626853a8fc7b5b7c7937e6d94e8a8945db237176409d6ca7f29c7b320c2",
+      "afterSha256": "c0b341df5af724ff0b890eb2668f4b90ffc78347d448b1156058fe452668de14"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "a428f9b4928cfb1820aa603ccede223ca3ed3e15f11d645aeb4d48f696e8f911",
+      "afterSha256": "f569e675f2649bd5891fcc9b3ea4bfde2260da84efbf5a7e6d3e3921ff341723"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "10ebf72eab60226a1873dce4b78095d33da7bc375cad135e3cdd5346b1c55372",
+      "afterSha256": "7024954db96192a671c80eec98dcd25462c078ebbd79f1cc73997f7ed74c4edc"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "4ff8e756bd315c60e6e57d7c1296c896736fc8524d109166b72ba73067cf12ff",
+      "afterSha256": "c707de8b9b7821b5a6321fd0579ce106de31bb58f18f802294dff2c9962d321f"
+    },
+    {
+      "path": "scripts/sync-legacy-coffee-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "68dd622aa5a35ca8d2b4b0f3608c9ef397b579800eaf1958e1a0047e78b39ed0"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "bb178f8a71d0804b8ee10b6c6ae8aa01f55585aedab5fdca7d74e6c3053489e9",
+      "afterSha256": "cc046bf48d73b3231a108805faf46a3085a5ecf53108902726709e39c14f3f58"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": "a9b11dbda2dc0ef47f1986599ef7a9cd966dd5e16184580c27a06f3cbb1081c4",
+      "afterSha256": "d5cbbe71424abc4298861aa850d9eb58638ae5ecad65fbcc78dd59a24b3d8ed7"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c23f60d0719c8a7d549303602653a4be0b82685e14319b4878a04ad11e5552b8",
+      "afterSha256": "bf80b49a5b9554d3a5ead782a1d8ca062ceb24f14b98b20b0ddd7a9be5ce58d7"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "56e856916a4e5ddebfae5b372394d5d177f7c4e6035e4877ef0afa2e43242342",
+      "afterSha256": "d9baad79a2a5f1abf86bcf0c54bb2e9c24b3282686d3bf3b36c52b10cfd16ed5"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b6b22650b8932454dab412eecb371f6c8dbb34001de84db084947cf1d7c2888d",
+      "afterSha256": "3fcb93c3057a3671996a557661ec2fadd74e5e6d426e31df58ae82d4c8838328"
+    },
+    {
+      "path": "scripts/test-reviewed-legacy-coffee-creators.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7046f384a617fee6a1d36f11f3b80e986f0508041e782a3882f4c825e70d431f"
+    },
+    {
+      "path": "scripts/test-upload-brand-suggestion-rank.mjs",
+      "beforeSha256": "188b493bc082bd50295f1423995bb02122cbc435f0b68b3dbc98edbec6627abd",
+      "afterSha256": "b20494ee1440d039d71781fa61fd9e42f7e759e3d911e709fab4707028472d38"
+    }
+  ]
+}

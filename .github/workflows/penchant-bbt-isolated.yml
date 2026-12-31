@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local Dyson printed maker on and off Chromium
+          - group: Legacy coffee Breville Nespresso Technivorm ranked alias Chromium
             engine: chromium-container
             mode: app
-            suites: "dysonPrintedMakerCreatorViewer dysonPrintedMakerCreatorOff"
-          - group: Actual local Dyson printed maker on and off WebKit
+            suites: "brevilleLegacyCoffeeCreatorViewer nespressoLegacyCoffeeCreatorViewer technivormMoccamasterAliasCreatorViewer"
+          - group: Legacy coffee Breville Nespresso Technivorm legacy alias WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitDysonPrintedMakerCreatorViewer webkitDysonPrintedMakerCreatorOff"
-          - group: Exact local Dyson maker proposal conflict and manual product policy
+            suites: "webkitBrevilleLegacyCoffeeCreatorViewer webkitNespressoLegacyCoffeeCreatorViewer webkitTechnivormMoccamasterLegacyAliasCreatorViewer"
+          - group: Exact reviewed legacy coffee maker taxonomy and typed alias privacy policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native source for reviewed Dyson maker and creator photo
+          - group: Paired offline native source map legacy coffee creator and brand suggestions
             engine: none
             mode: native
             suites: ""
@@ -630,6 +630,32 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-dyson-home-families.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs
+      - name: Replay exact legacy coffee manufacturer classification and typed brand alias
+        run: |
+          python3 - <<'PYLEGACYCOFFEE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/legacy-coffee-catalog-alias")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="faaf850a16fa25fe340bc051f58e1481763bacf8b84f47d388883750e8c09cdd"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4b134f51f376840ef0a561c5e95737ffc2a1ef89875f393791cf85d31dc762b6"
+          assert m["baseRuntimeProjection"]=="808bc220ca1265443fc2f9e000d0f965beb4c08303a2df745d948e31efeef66f"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="8a2eda0ad9273abcd505530237398527c9bacce7f17f68413516eb6e9dae6577"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/zz-batch-2/breville.json', 'catalog-data/home/zz-batch-2/nespresso.json', 'catalog-data/home/zz-batch-2/technivorm.json', 'docs/reviewed-legacy-coffee-creator-funnel.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedLegacyCoffeeCreatorRoster.json', 'lib/uploadBrandSuggestionRank.ts', 'scripts/check-catalog-candidate-local.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/sync-legacy-coffee-creator-roster.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-legacy-coffee-creators.mjs', 'scripts/test-upload-brand-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified fourteen existing manual brewer identities and explicit Moccamaster typed suggestion; no new offer or canonical identity.")
+          PYLEGACYCOFFEE
+      - name: Exact coffee brewer creator, typed alias and generator gates
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-legacy-coffee-creators.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
