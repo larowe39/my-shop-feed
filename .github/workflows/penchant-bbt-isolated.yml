@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Search cache account retirement Chromium
+          - group: CHANNELLOCK and Estwing typed hand tool creator viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "photoSearchPreparationCacheAccountRetirement"
-          - group: Search cache account retirement WebKit
+            suites: "channellockWorkshopCreatorViewer estwingWorkshopCreatorViewer"
+          - group: CHANNELLOCK and Estwing typed hand tool creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPhotoSearchPreparationCacheAccountRetirement"
-          - group: Search cache enabled paired native source maps
+            suites: "webkitChannellockWorkshopCreatorViewer webkitEstwingWorkshopCreatorViewer"
+          - group: Hand tool taxonomy paired native workshop source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Search cache receipt and policy
+          - group: Hand tool taxonomy and catalog exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4584,6 +4584,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified five exact Search cache account retirement and native fixture files.")
           PYRETIRECACHE
+      - name: Verify exact typed CHANNELLOCK and Estwing hand tool catalog
+        run: |
+          python3 - <<'PYHANDTOOL'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/hand-tools-channellock-estwing")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="2865f278c00751c63a5a07496be02985baca2b5477cc440ae9a86f01cf850891"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ce168d5b25221a619b9e694eea78346f117727599eff4014925c726fef5ec1fa"
+          assert m["baseRuntimeProjection"]=="cf1f6cfee2aba81f9183cef1f0a740d7eb760cf6fc27cf259f5d26262f6a739d"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="36753903ea19ed3f551bdc3d4b9867a4e8e591e98caaecf881cf89ef1154a0b1"
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/channellock.json', 'catalog-data/automotive/estwing.json', 'catalog-data/taxonomy.json', 'docs/workshop-channellock-estwing-typed-catalog.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-hand-tools-catalog.mjs', 'scripts/test-reviewed-parent-readiness.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 26 exact typed hand tool source, taxonomy and fixture files.")
+          PYHANDTOOL
+      - name: Exact hand tool starter catalog and workshop taxonomy policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-hand-tools-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
       - name: Search cache account retirement and native receipt policies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4877,7 +4902,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --older-public-label-fixture "app/(tabs)/search.tsx" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "lib/searchRanking.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
