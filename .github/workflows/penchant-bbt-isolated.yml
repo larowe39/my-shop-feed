@@ -22,15 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Riding gear current default-off parity
+          - group: Ranked indexed starter and exact brand conflict
             engine: chromium-container
             mode: app
-            suites: "ridingGearCreatorViewerOff"
-          - group: Riding Gear private review and native receipt policy
+            suites: "starterBrandIdentityFence brandSuggestionCoherence brandCrossIndexConflict"
+          - group: Ranked indexed accent and same-name identity parity
+            engine: webkit-container
+            mode: app
+            suites: "webkitRankedSameNameIdentityChoices webkitLocalBrandSpellingReviewOn"
+          - group: Legacy no-rank and short exact ranked parity
+            engine: chromium-container
+            mode: app
+            suites: "legacyBrandCrossIndexConflict shortExactBrandIndexed shortBrandPrefixSearchOn"
+          - group: Immutable starter index differential and full policy
             engine: none
             mode: policy
             suites: ""
-          - group: Riding Gear exact paired category and related source exports
+          - group: Exact paired brand and composer source inclusion
             engine: webkit-container
             mode: native
             suites: ""
@@ -3356,6 +3364,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact Riding Gear review policy and native receipt inputs; runtime and data unchanged.")
           PYOVERLAY
+      - name: Verify exact immutable ranked starter brand index inputs
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/indexed-local-starter-brands')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='93bcb4b8510f9bf8a7246a0b72a249345d85d349f610a887e02c27eab1582d3b'
+          assert m["baseRuntimeProjection"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d' and m["baseReviewProjection"]=='a00f0e44acf39dbd01e61bbe1c97f00fb5ea5342a9c66ebc60fed0f3a3100862' and m["baseOverlaySha256"]=='75c19e4260d027ee1ea7412678653408f6ee31645c00d01fdb78e40146dd9539'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='2472a6fd649cba9cf30c2388189830fb433360bc40c2fbd14be32da382298c8e'
+          assert [f["path"] for f in m["files"]]==['docs/local-starter-brand-index.md', 'lib/uploadBrandSuggestionRank.ts', 'lib/uploadCatalog.ts', 'scripts/benchmark-local-starter-brand-index.mjs', 'scripts/test-upload-brand-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact ranked local starter brand index, differential tests and synthetic benchmark files.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3452,6 +3482,12 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
+      - name: Exact ranked starter differential and synthetic speed diagnostic
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-upload-brand-suggestion-rank.mjs
+          node scripts/benchmark-local-starter-brand-index.mjs
       - name: Exact count-only portfolio tests in both visibility modes
         if: matrix.mode == 'policy'
         run: |
@@ -3504,20 +3540,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Riding Gear private review native source-input witness
+      - name: Verify exact ranked starter brand native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/riding-gear-private-review-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/indexed-starter-brand-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='e702ee413f986f25c755f05dc9af63eee9af3c0ee5b179017f588b52a8c4a68c'
-          m=json.loads(p.read_bytes());assert m["runtimeProjectionIdenticalTo"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d' and m["reviewProjectionSha256"]=='a00f0e44acf39dbd01e61bbe1c97f00fb5ea5342a9c66ebc60fed0f3a3100862'
-          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==8
+          assert sha(p.read_bytes())=='d24a3f3730847b104b1f7d230185649a168b449081769b2c716fa8ae3f63e3c9'
+          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d'
+          assert len(m["explicitNativeSources"])==6 and len(m["exactDataInputs"])==4
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 16 exact Riding Gear native source fingerprints and 8 catalog data inputs before paired JS export.")
+          print("Verified 6 exact local brand and composer native fingerprints and 4 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3534,7 +3570,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-riding-gear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx" "components/RelatedPhotoWall.tsx" "lib/creatorLabelRelatedPhotos.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

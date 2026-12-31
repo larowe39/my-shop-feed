@@ -1,0 +1,34 @@
+{
+  "baseRuntimeProjection": "a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d",
+  "baseReviewProjection": "a00f0e44acf39dbd01e61bbe1c97f00fb5ea5342a9c66ebc60fed0f3a3100862",
+  "baseOverlaySha256": "75c19e4260d027ee1ea7412678653408f6ee31645c00d01fdb78e40146dd9539",
+  "candidateProjectionSha256": "5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d",
+  "patchSha256": "2472a6fd649cba9cf30c2388189830fb433360bc40c2fbd14be32da382298c8e",
+  "files": [
+    {
+      "path": "docs/local-starter-brand-index.md",
+      "beforeSha256": null,
+      "afterSha256": "037927a900e4795ade58596c717e98c57dc6feca0e7ddaaad6c084316adf4f62"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "beforeSha256": "5af9a68c4deaca6464db57b24b0befa2e4a51a0b88e4be9611ddf2513f573428",
+      "afterSha256": "17d3f4e94861db96ca5553b3a872492360827dfb19829d7116ef9b95b36407aa"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "66f43997a06daad1e23a16c7221d1fa4b28c323c4e4cb1f146c7e944425203cd",
+      "afterSha256": "b9644e85cd1a224ef29c680d1ee098505a45cb8ef207c2510595fbc02e7b8ca5"
+    },
+    {
+      "path": "scripts/benchmark-local-starter-brand-index.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9740fc8db5b49d78edc09bb4f1bf0cc7f3cb0983fd252cd9895dcf0a44ac9642"
+    },
+    {
+      "path": "scripts/test-upload-brand-suggestion-rank.mjs",
+      "beforeSha256": "dd29f1c3f82cf57a5cebf0d9c01444ed9b2282e1597cf70294e70c526a265f22",
+      "afterSha256": "188b493bc082bd50295f1423995bb02122cbc435f0b68b3dbc98edbec6627abd"
+    }
+  ]
+}
