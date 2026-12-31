@@ -1,0 +1,48 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "3ad0830d8da52c04e8ed1757d8a1d03fa90eeb5b61ad654c4be236c3f44fa1b3",
+  "candidateProjectionSha256": "381b629a564447ba0b90819319d3521e3900f908ef67d7268e6b7faf36799cc5",
+  "patchSha256": "2c418b2de786ef9a53e0d34f4d935c042405708d0f7351ca49cc661f52523fb0",
+  "files": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "beforeSha256": "4944918e24231fee5a0a458b07e625af761accb3adb77a300e22ad139abe90ef",
+      "afterSha256": "255fb52841af149dd24a368720775def44499b8da71c5ead58875dff860082f8"
+    },
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "c8d4d4db878bf6e20a988e22780b2980a8ef7fc7cdd4ac4709688d7b88702709",
+      "afterSha256": "8dfba27f8690c210114eb5cffe7bf1cacd67d32708d27be92d779e4ed152473a"
+    },
+    {
+      "path": "docs/personalized-continuation-ranking-cache.md",
+      "beforeSha256": null,
+      "afterSha256": "24c00429433ef40578360905200694717dad356a120b1b6917b5e575cea1fa5e"
+    },
+    {
+      "path": "lib/discoveryContinuationCuration.ts",
+      "beforeSha256": "83af858c348e037581908c2623879b8693268f08d2088b99b42067889a44dfb2",
+      "afterSha256": "7f3d6a1ec9833fd60f5360b0fdfbff4747701b7f37b76309e405c9c27a63727b"
+    },
+    {
+      "path": "lib/feedPagePresentation.ts",
+      "beforeSha256": "9d7ac654ad6046ee06460294d0af37284c684d92ceac8161df3026df190622c8",
+      "afterSha256": "c8a138c0dc6807148cdf9b574733068047a9e47bef0013dc56c70933234911f0"
+    },
+    {
+      "path": "scripts/benchmark-personalized-continuation-cache.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2376fd4484c663543f9cca0fc82b0224920cc373ef825abf64e9a5ee7b587918"
+    },
+    {
+      "path": "scripts/test-discovery-continuation-curation.mjs",
+      "beforeSha256": "aae9296e1cf5a1d75868feb5ff7b6e06de7f4bb2b12455679392d0389720caf8",
+      "afterSha256": "cdc2118922815b44538200e9069033d54f0068fb0dea508284f09a9bc0de9d48"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fdd5abc4471225ec0cf64d88439036d3bd14bbeedf5c72f9b44ec939a0cc6412",
+      "afterSha256": "e3e3834b6894cffa270d0436c47f72ab0df9437538d24f4a087b159fef717e1e"
+    }
+  ]
+}

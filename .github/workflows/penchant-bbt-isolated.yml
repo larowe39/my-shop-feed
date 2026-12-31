@@ -22,27 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Continuation niche exposure Feed on and off Chromium
+          - group: Cached Feed continuation Chromium relevance and exposure
             engine: chromium-container
             mode: app
-            suites: "continuationExposureFeedOn continuationExposureFeedOff"
-          - group: Continuation niche exposure Discover on and off Chromium
+            suites: "personalizedFeedContinuationOn continuationExposureFeedOn"
+          - group: Cached Discover continuation Chromium relevance and exposure
             engine: chromium-container
             mode: app
-            suites: "continuationExposureDiscoverOn continuationExposureDiscoverOff"
-          - group: Continuation niche exposure Feed on and off WebKit
+            suites: "personalizedDiscoverContinuationOn continuationExposureDiscoverOn"
+          - group: Cached Feed continuation WebKit relevance and exposure
             engine: webkit-container
             mode: app
-            suites: "webkitContinuationExposureFeedOn webkitContinuationExposureFeedOff"
-          - group: Continuation niche exposure Discover on and off WebKit
+            suites: "webkitPersonalizedFeedContinuationOn webkitContinuationExposureFeedOn"
+          - group: Cached Discover continuation WebKit relevance and exposure
             engine: webkit-container
             mode: app
-            suites: "webkitContinuationExposureDiscoverOn webkitContinuationExposureDiscoverOff"
-          - group: Continuation niche exposure paired native JS source maps
+            suites: "webkitPersonalizedDiscoverContinuationOn webkitContinuationExposureDiscoverOn"
+          - group: Cached continuation paired native JS source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Continuation niche exposure exact full policy
+          - group: Cached continuation exact policy and synthetic scale benchmark
             engine: none
             mode: policy
             suites: ""
@@ -4323,6 +4323,31 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-discovery-page-niche-mix.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js scripts/test-pilot-regressions.mjs
+      - name: Verify exact bounded personalized continuation rank cache source
+        run: |
+          python3 - <<'PYCACHE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/personalized-continuation-rank-cache")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="7069269a9542b0f9ae1a2f603d0bcdad3cdb58faa6081dfbbbdf35c84a040f40"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2c418b2de786ef9a53e0d34f4d935c042405708d0f7351ca49cc661f52523fb0"
+          assert m["baseRuntimeProjection"]=="3ad0830d8da52c04e8ed1757d8a1d03fa90eeb5b61ad654c4be236c3f44fa1b3"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="381b629a564447ba0b90819319d3521e3900f908ef67d7268e6b7faf36799cc5"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'app/(tabs)/search.tsx', 'docs/personalized-continuation-ranking-cache.md', 'lib/discoveryContinuationCuration.ts', 'lib/feedPagePresentation.ts', 'scripts/benchmark-personalized-continuation-cache.mjs', 'scripts/test-discovery-continuation-curation.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified eight exact bounded ranking cache and synthetic benchmark sources.")
+          PYCACHE
+      - name: Exact cache identity invalidation and window policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-discovery-continuation-curation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-feed-page-presentation.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-for-you-v2.js scripts/test-pilot-regressions.mjs
+          node scripts/benchmark-personalized-continuation-cache.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
