@@ -22,19 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Compact Home Cleaning and Lighting creator photo continuity Chromium
+          - group: Current private checklist account photo wall and manual publishing Chromium
             engine: chromium-container
             mode: app
-            suites: "roborockTypedRobotVacuumCreatorViewer goveeHomeCreatorOn"
-          - group: Compact Home Cleaning and Lighting creator photo continuity WebKit
+            suites: "accountGatedSignupConfirmation signedInFeedPinnedWordmarkReturnToTop typedPhotoSearchUsesThreeColumnWall canonicalCategoryBrowseDark studioUnreadableBarcodePhotoOnlyViewer"
+          - group: Current private checklist account photo wall and manual publishing WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitEufyTypedRobotVacuumCreatorViewer webkitHueHomeCreatorOn"
-          - group: Exact compact Cleaning and Lighting roster parity policy
+            suites: "webkitAccountGatedSignupConfirmation webkitParityPinnedWordmarkReturnToTop webkitParityTypedPhotoThreeColumns webkitParityCanonicalCategoryBrowseDark webkitParityStudioUnreadableBarcodePhotoOnlyViewer"
+          - group: Current private checklist editing collections product link and Ledger Chromium
+            engine: chromium-container
+            mode: app
+            suites: "studioPublishEditViewerReceipts cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime photoDiscoveryKeepsSourceNotPrice ledgerSessionBoundary"
+          - group: Current private checklist editing collections product link and Ledger WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityStudioPublishEditViewerReceipts webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitLedgerSessionBoundary"
+          - group: Exact current private phone checklist isolated policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline compact Cleaning Lighting creator and related photo native sources
+          - group: Paired offline native source verification for current checklist
             engine: none
             mode: native
             suites: ""
@@ -553,6 +561,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-check-catalog-candidate-local.mjs scripts/test-home-cleaning-lighting-creator-roster.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-reviewed-miele-cleaning-families.mjs scripts/test-reviewed-shark-cleaning-parents.mjs scripts/test-reviewed-govee-lighting.mjs scripts/test-reviewed-philips-hue-lighting.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
+      - name: Replay exact current private phone checklist source-only candidate
+        run: |
+          python3 - <<'PYCHECKLIST'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/current-private-phone-checklist")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="5edb92e719e8028dfece8b345be7ce688fad67b5173351bc932c8734b7921e64"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b25f6b48e19c91b73b785c5fae10c92aa3ed91003d67946baca0678947aaf9bd"
+          assert m["baseRuntimeProjection"]=="886b479196a5c8aa3933a303e21c926214482cd91386d59132d78dc9d77abf11"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="1c0e97788005f71387d27034447135b00bf2e4f7b37950bf64e0ed09ae4184de"
+          assert [f["path"] for f in m["files"]]==['docs/current-private-phone-checklist-browser-rehearsal.md', 'scripts/pilot-regressions.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact fixture-only twenty-suite current private checklist rehearsal.")
+          PYCHECKLIST
+      - name: Exact current phone checklist roster and offline environment policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-pilot-regressions.mjs
+          node scripts/pilot-regressions.mjs --group currentPrivatePhoneChecklistBrowserRehearsal --plan
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

@@ -1,0 +1,23 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "886b479196a5c8aa3933a303e21c926214482cd91386d59132d78dc9d77abf11",
+  "candidateProjectionSha256": "1c0e97788005f71387d27034447135b00bf2e4f7b37950bf64e0ed09ae4184de",
+  "patchSha256": "b25f6b48e19c91b73b785c5fae10c92aa3ed91003d67946baca0678947aaf9bd",
+  "files": [
+    {
+      "path": "docs/current-private-phone-checklist-browser-rehearsal.md",
+      "beforeSha256": null,
+      "afterSha256": "d8f4c294d1af20ba08980c62c3110be2d0bb33cebe485ab7cdfc0dd554390bb7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "88cdb841ad268a6844e36277f845af071baa2eb05620ea33930dfb4ccb8f5fe9",
+      "afterSha256": "1d9f423a6fe2efe9c268604e163c8748c5a9beb6c97879e205087002cad5cf1f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "10633c714d3026a552dfb6bfabb8b95784fe183dd38278c1b4f36b17face3fca",
+      "afterSha256": "4ffae56967edebf84663032907873a5a1c97696b27be2707a2b937ead090c7f4"
+    }
+  ]
+}
