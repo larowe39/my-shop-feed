@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium Search follow visit and renewal gate
+          - group: Ray-Ban maker-bound canonical encoded path creator viewer
             engine: chromium-container
             mode: app
-            suites: "searchFollowRetiredRoute searchFollowRetiredAccount searchFollowRetiredCredential searchFollow"
-          - group: WebKit Search follow visit and renewal gate
+            suites: "rayBanMakerCanonicalSpaceCreatorViewer"
+          - group: Ray-Ban global canonical encoded path creator viewer
             engine: webkit-container
             mode: app
-            suites: "webkitSearchFollowRetiredRoute webkitSearchFollowRetiredAccount webkitSearchFollowRetiredCredential"
-          - group: Current Search browsing and relationship recovery
-            engine: chromium-container
-            mode: app
-            suites: "searchControls photoDiscoveryKeepsSourceNotPrice followingDiscovery followStatusGuard"
-          - group: Current WebKit photo discovery parity
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPhotoDiscoveryKeepsSourceNotPrice"
-          - group: Search follow private evidence review policy
+            suites: "webkitRayBanGlobalCanonicalSpaceCreatorViewer"
+          - group: Exact canonical percent-space and held eyewear policy
             engine: none
             mode: policy
             suites: ""
-          - group: Search exact paired sources private review
+          - group: Eyewear exact paired native source exports
             engine: webkit-container
             mode: native
             suites: ""
@@ -3190,6 +3182,28 @@ jobs:
            f=root/row["path"];assert f.is_relative_to(root) and sha(f.read_bytes())==row["sha256"],row["path"]
           print("Verified 23 exact current Search review source inputs across twelve named browser suites.")
           PYCORE
+      - name: Verify exact eyewear canonical-space held identities and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/eyewear-canonical-percent-space')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='ea0e98ecd1c410498356525c6288b9c6099d0473dda1f0cd75c83b457a25e8e8'
+          assert m["sourceCommit"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["sourceTree"]=='3b1d50681131e5410e0609ee91e2694dc9b38b7f' and m["baseSource"]=='0ebcab1acff52696a0df10f21dfe4960b34b350a'
+          assert m["baseOverlaySha256"]=='bb0c7e5aca4e0589df8e9b4441c57db0c8784c4f99f21bcc14c6d646adfb146b'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='f36870e8405fb2aa3396941b23b0417d0de4aef0a8f5b8b7fd5327e85add37d5'
+          assert [f["path"] for f in m["files"]]==['docs/ray-ban-held-canonical-space-pages.md', 'docs/token-free-exact-assistance-coverage.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedManufacturerPagePick.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified ten exact eyewear held canonical-space source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3332,20 +3346,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Search follow review native source-input witness
+      - name: Verify exact eyewear held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1403-search-follow-review-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/v1405-eyewear-held-identity-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='9257b102e40f85654dda2689144b43133178cbabebb137e200bdc2713d19958a'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='0ebcab1acff52696a0df10f21dfe4960b34b350a' and m["sourceTree"]=='c1b1209ee8b663522fbcf8b3990ccb14086251f4'
-          assert len(m["explicitNativeSources"])==7 and len(m["exactDataInputs"])==0
+          assert sha(p.read_bytes())=='ad3b4f0c2fa4272f6bcf78539cd1f2707e7f8596efbe2a0f62f62abc5a49948e'
+          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["sourceTree"]=='3b1d50681131e5410e0609ee91e2694dc9b38b7f'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==5
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 7 exact Search follow visit native source fingerprints and 0 catalog data inputs before paired JS export.")
+          print("Verified 14 exact eyewear held identity native source fingerprints and 5 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3362,7 +3376,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --analytics-session-fence-fixture "app/(tabs)/search.tsx" "hooks/AuthContext.tsx" "hooks/ProductsContext.tsx" "lib/photoOrganizerCredentialReceipt.ts" "lib/searchRanking.ts" "lib/searchSuggestions.ts" "hooks/usePhotoOrganizerScope.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-accessories-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
