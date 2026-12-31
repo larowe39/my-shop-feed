@@ -1,0 +1,53 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "80eada1be29eae0111c96fdaeb109da76601ae00c18598fd50b82dc9d78296b0",
+  "candidateProjectionSha256": "5fd938cabe1274a4533fb47be3752c920ac027fcfaaa9a6f6d0f91dac4fc83b5",
+  "patchSha256": "8bdf0ee0e612772f1400276688c963e6b313d0a53ac2963eb3bc62d8b39be6a6",
+  "files": [
+    {
+      "path": "lib/listingDraft.ts",
+      "beforeSha256": "24252fbaaa7071b98683af65370caa44702fb4cbadb2f0e3f82339bc335745aa",
+      "afterSha256": "4ecf06e2f6ef00fbc4b620e3428913f149498bd79176a02e392a169de469d4b6"
+    },
+    {
+      "path": "lib/photoPostCaption.ts",
+      "beforeSha256": "5e3772909f030fc6b581ac7761df1209e48eed11a83cddae58c26c86b9fc8597",
+      "afterSha256": "5d801720a7fd017fd55fd2ed18a756ace51c23880d738eb5317a46cd551f42b3"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "beforeSha256": "4b567049e0b8f81ae84c2db7457071e06fecf4a2ef727df8a0fe0af3e2538fb1",
+      "afterSha256": "7f29616856cdb7d44e0b841364f61fc33718ed7d587c9009bb51b567e4afeaa8"
+    },
+    {
+      "path": "lib/visiblePhotoText.ts",
+      "beforeSha256": null,
+      "afterSha256": "58ea4fa2984dae8323809d2b792ee032322c5c698c3b3b7ceaedeade1e0fae9b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e712f2c2c0f92837f21845aaa48cf36cf279ef202a338764082c56dbb8968f39",
+      "afterSha256": "fba0d8b4fdeeede35aa2075da735290b4d125e83e2f33f90cfd68e30f2c65a87"
+    },
+    {
+      "path": "scripts/test-contextual-creator-photo-label-search.mjs",
+      "beforeSha256": "0771c91d90458a9c527a583aa82bf39103584046497da4ad51580acbd85642f5",
+      "afterSha256": "f3da3b7823173c867dc2f1df55cf24e8bc93bed01198c2a4482e97ee0ea9695e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "be896b559fe233015c9f18677981ff0afcf5277406618165f6e7230ade4dca81",
+      "afterSha256": "d1dc5a243143c7605aeb87a331cfd11095783e228d87a9c0d5793668407d4e2e"
+    },
+    {
+      "path": "scripts/test-listing-draft.mjs",
+      "beforeSha256": "b452b9f7c241aae22a0f0b51ddb55a375834d05e97df606d8fbd8168bc7abefe",
+      "afterSha256": "caaa49016b4f33c548cfc05333bd6a5844b4d12202e0e8cf6a6a41012846302c"
+    },
+    {
+      "path": "scripts/test-reviewed-private-story.mjs",
+      "beforeSha256": "d24aff74bb69fa59a401abb1d75334a4a851afca8154fbedeb38ac6f25d86db5",
+      "afterSha256": "7d1e6d4eb996535e55eae596f936238e4d2abfb4f52e3710ea385167c0fcad31"
+    }
+  ]
+}
