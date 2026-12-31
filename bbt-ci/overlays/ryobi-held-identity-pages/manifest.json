@@ -1,0 +1,58 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "84dda1ff6bb878b51343bc0d658ce778532166e0ecd1087b9f6106d649b41a0b",
+  "candidateProjectionSha256": "539d770f5e3868e3901e5b3a4c0a4693345d68c760a4fe3c5cf91a9dee893e1c",
+  "patchSha256": "7745c5ef969a9140cc0486e251dedfa5d961db7515b4f100f676068a522a717a",
+  "files": [
+    {
+      "path": "docs/ryobi-tool-parent-review.md",
+      "beforeSha256": "75f73e00bee215a12753c04db5aaefe4c8d9930494eb0c183d410c9d8dc45f45",
+      "afterSha256": "255003bc0b6553c9f57fb6eeee830a2efe3ce9c0ee5ed6515996766cab8a59a8"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "e8a4e12d3a0f339162eb8c37618af86223f39d3ded47add5e15f555b378b1a49",
+      "afterSha256": "f45c30440a6c34abd49db382f15782bcfac675c50558c0c2fc34f173e169db29"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "6420f86393c90223a66f3b182c1fc110ce86ca54506e3b0ef2625e5115d52d6b",
+      "afterSha256": "531b88e280649dab158b411fda105474490f24aaa93ff3f6f7e415ecccbaddbc"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a29de53ea40dbb2a9c6909feacd773ce4c0659a567f8059909f95b7a1472cbcc",
+      "afterSha256": "b7628ae561d3ba91733ca3ea71c478de31f7ab0c37dad5a7bb18d6ca022a1390"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "868ea48186b6fe534c704688f0a00c577f2b0fa0c057c263f90a2868f72d3aed",
+      "afterSha256": "16eaf6f006bb4501b52e231e441f87b4666b44d99937e0934f9ec7a0c4d99380"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "9642ab56b8bb2dc454c6875434e146a8da6ecc42099d2c82c7a18e3b1877e0c5",
+      "afterSha256": "637615826e4e4bb51edd8e32bbc56758724fa15e3010a1895b83e10b242981ac"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "f85b204050a755326d78251b2c1ccf60366448ecddc3a81a3ecbeaab94e1f97b",
+      "afterSha256": "8ef0d8a092b11d2c4c1293d9acefbad2ae9d85dd6ebf8c82132e0465be96df1b"
+    },
+    {
+      "path": "scripts/test-reviewed-ryobi-tool-parents.mjs",
+      "beforeSha256": "659af40b16ebf5ad4c9e4218c23a79c60bd837b8b975685483ac13cfadd2bac2",
+      "afterSha256": "6ef6c2aecde8fbdaea9b72c2320cd5df5791c247df56f5571ec8935c8dd53585"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "7ba95b9542d351f7d0ad6ace5d644dab46406468d27270c2a42739e03eda1831",
+      "afterSha256": "8cb0f551b81c716fcb86e1318371731677ae318b7e3baaa34276563664f88d21"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "d2d20848fa26a379836ed9ccfb9d55c4fa4c7f4c8d4a6bd40778fa57687dbfd3",
+      "afterSha256": "486bf9dd391f0630eb13ec18b022d80f3ef1455b48aeb196da7c491875d4fe41"
+    }
+  ]
+}

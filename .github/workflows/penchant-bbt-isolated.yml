@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ryobi sander creator and viewer Chromium
+          - group: Ryobi held sander paste creator and viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "ryobiSanderWorkshopCreator"
-          - group: Ryobi reciprocating saw creator and viewer WebKit
+            suites: "ryobiHeldPageSanderCreator"
+          - group: Ryobi held reciprocating saw paste creator and viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitRyobiReciproWorkshopCreator"
-          - group: Ryobi catalog and taxonomy PGlite policy
+            suites: "webkitRyobiHeldPageReciproCreator"
+          - group: Ryobi held exact page policy
             engine: none
             mode: policy
             suites: ""
@@ -4920,6 +4920,32 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact reviewed Ryobi data, Workshop taxonomy and synthetic creator workflow source.")
           PYRYOBITOOLS
+      - name: Verify exact Ryobi held local paste identity pages
+        run: |
+          python3 - <<'PYRYOBIPAGES'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/ryobi-held-identity-pages")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="c85b8347f70bdc56baf14184d407b310ad27e218dfa7b08c8bf881f39c817b01"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="7745c5ef969a9140cc0486e251dedfa5d961db7515b4f100f676068a522a717a"
+          assert m["baseRuntimeProjection"]=="84dda1ff6bb878b51343bc0d658ce778532166e0ecd1087b9f6106d649b41a0b"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="539d770f5e3868e3901e5b3a4c0a4693345d68c760a4fe3c5cf91a9dee893e1c"
+          assert [f["path"] for f in m["files"]]==['docs/ryobi-tool-parent-review.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-ryobi-tool-parents.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact held Ryobi local paste identity and distinct source guard.")
+          PYRYOBIPAGES
+      - name: Exact held Ryobi local paste and no-outbound-offer policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/report-local-identity-page-coverage.mjs
+          node --test scripts/test-reviewed-ryobi-tool-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Exact Ryobi typed catalog and Workshop creator policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
