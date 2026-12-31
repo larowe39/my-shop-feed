@@ -1,0 +1,24 @@
+{
+  "baseRuntimeProjection": "99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7",
+  "baseVerifierProjection": "aaba4846939a9052080d29ec50aaf50dadf7e73161458efc784c47d02a48e298",
+  "scope": "Current Search diagnostic open contact, private user action only; no report text, data or automatic sends changed",
+  "candidateProjectionSha256": "c3dd6c860583654b53e32cc68529764875cd1bc62d67165337c69956f69b71a9",
+  "patchSha256": "0bedc3530fa0acf7dedfa1722a80f856288ecaffbb612638b632b29f9d9b29bf",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "7c73953794f633da476232bf328c58fd208c64737edb5de2182ad9b87b6f877b",
+      "afterSha256": "6ec8e1221b329ec8633ca9b637544c480858f8c80203fa68fcbc1fde08e4b177"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "10978a0f4922f6585b9eca1e00072cc3fe6c0dd1be62f13611da48c0f6f95baf",
+      "afterSha256": "8a577bb46386f5163bf29fa823504233a900f69ce236a12be3a95704c0dbf2b5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f3657b379423c41bb711d84b60382f493aac910270a976570a4bea346e2670c6",
+      "afterSha256": "63ed52f9defb926fe08511422c3928238cb9dd02369608e6b625bcf5ea9f536e"
+    }
+  ]
+}

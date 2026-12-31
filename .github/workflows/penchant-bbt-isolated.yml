@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Shared web and native label receipt - policy and typecheck
+          - group: Search private Ledger held query and feature off
+            engine: chromium-container
+            mode: app
+            suites: "searchDiagnosticLedgerHeldQuery searchDiagnosticLedgerOff"
+          - group: Search diagnostic contact policy and TypeScript
             engine: none
             mode: policy
-            suites: ""
-          - group: Native rejected label recovery - paired JS source exports
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3759,6 +3759,25 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact two verifier-only receipt platform scope files; application runtime unchanged.")
+          PYOVERLAY
+      - name: Verify exact Search diagnostic contact and browser fixture sources
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/search-diagnostic-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="8adc84c1d93bc9b8e567ddd9d2ec60800245bcf8395b36a3c2eded47a6e03eb1"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0bedc3530fa0acf7dedfa1722a80f856288ecaffbb612638b632b29f9d9b29bf"
+          assert m["baseRuntimeProjection"]=="99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7" and m["candidateProjectionSha256"]=="c3dd6c860583654b53e32cc68529764875cd1bc62d67165337c69956f69b71a9"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact three Search diagnostic contact sources; private report content and automatic events unchanged.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
