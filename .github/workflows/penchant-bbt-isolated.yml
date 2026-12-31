@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Current private checklist account photo wall and manual publishing Chromium
+          - group: Dyson exact Air Purifiers Air Circulators and stick vacuum creator Chromium
             engine: chromium-container
             mode: app
-            suites: "accountGatedSignupConfirmation signedInFeedPinnedWordmarkReturnToTop typedPhotoSearchUsesThreeColumnWall canonicalCategoryBrowseDark studioUnreadableBarcodePhotoOnlyViewer"
-          - group: Current private checklist account photo wall and manual publishing WebKit
+            suites: "dysonPurifierCreatorViewer dysonFanCreatorViewer dysonVacuumCreatorViewer"
+          - group: Dyson exact Air Purifiers Air Circulators and stick vacuum creator WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitAccountGatedSignupConfirmation webkitParityPinnedWordmarkReturnToTop webkitParityTypedPhotoThreeColumns webkitParityCanonicalCategoryBrowseDark webkitParityStudioUnreadableBarcodePhotoOnlyViewer"
-          - group: Current private checklist editing collections product link and Ledger Chromium
-            engine: chromium-container
-            mode: app
-            suites: "studioPublishEditViewerReceipts cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime photoDiscoveryKeepsSourceNotPrice ledgerSessionBoundary"
-          - group: Current private checklist editing collections product link and Ledger WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityStudioPublishEditViewerReceipts webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitLedgerSessionBoundary"
-          - group: Exact current private phone checklist isolated policy
+            suites: "webkitDysonPurifierCreatorViewer webkitDysonFanCreatorViewer webkitDysonVacuumCreatorViewer"
+          - group: Dyson source reviewed home catalog typed only and privacy policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native source verification for current checklist
+          - group: Paired native source for Dyson and creator photo browse
             engine: none
             mode: native
             suites: ""
@@ -586,6 +578,33 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-pilot-regressions.mjs
           node scripts/pilot-regressions.mjs --group currentPrivatePhoneChecklistBrowserRehearsal --plan
+      - name: Replay exact reviewed Dyson Home manual classification overlay
+        run: |
+          python3 - <<'PYDYSON'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/dyson-home-family-classification")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="adfd651877bed966d261a5d73b3b8e70137383d4dc36e0392b790ff5f3eda7b9"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="bf7c6b031a93753da8872d06659aba9f8deb45811b6b53fd3bf41a7735b653af"
+          assert m["baseRuntimeProjection"]=="1c0e97788005f71387d27034447135b00bf2e4f7b37950bf64e0ed09ae4184de"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="1b875cdf85ca5197f62094bdda4e6d34d6c45ed9be1171ac3d3281c6c84cc80e"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/dyson.json', 'docs/reviewed-dyson-home-family-classification.md', 'lib/reviewedHomeAirImprovementCreatorRoster.json', 'lib/reviewedHomeCleaningLightingCreatorRoster.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/lib/reviewedDysonHomeParents.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/sync-home-air-improvement-creator-roster.mjs', 'scripts/sync-home-cleaning-lighting-creator-roster.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-home-air-improvement-creator-roster.mjs', 'scripts/test-home-cleaning-lighting-creator-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-dyson-home-families.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact Dyson corrections and eight reviewed manual family names, no offer or image identity.")
+          PYDYSON
+      - name: Exact reviewed Dyson manual identity and three Home creator leaves
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-dyson-home-families.mjs scripts/test-home-air-improvement-creator-roster.mjs scripts/test-home-cleaning-lighting-creator-roster.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

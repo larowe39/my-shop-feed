@@ -1,0 +1,123 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "1c0e97788005f71387d27034447135b00bf2e4f7b37950bf64e0ed09ae4184de",
+  "candidateProjectionSha256": "1b875cdf85ca5197f62094bdda4e6d34d6c45ed9be1171ac3d3281c6c84cc80e",
+  "patchSha256": "bf7c6b031a93753da8872d06659aba9f8deb45811b6b53fd3bf41a7735b653af",
+  "files": [
+    {
+      "path": "catalog-data/home/dyson.json",
+      "beforeSha256": "c85513af32f40d06ea1f8cd34b5a7a24734beb2fa5d1ba76d5cb5cf801a6f402",
+      "afterSha256": "235d777e5e03e96924fcc52677a406b3a92c61f53daf16a2131b322591cc09c2"
+    },
+    {
+      "path": "docs/reviewed-dyson-home-family-classification.md",
+      "beforeSha256": null,
+      "afterSha256": "f07280253c840eb3c63ef63cfb1c38f08814aec46dc5dc8868b9e965ad29e337"
+    },
+    {
+      "path": "lib/reviewedHomeAirImprovementCreatorRoster.json",
+      "beforeSha256": "28570b1f832385b3121bbef4fa0715925e149d907cd965856c11c0bcfa4ae8fa",
+      "afterSha256": "f78a85f76e9031a95b46e99d22a4b6c2485fba357120bc64b01e8754b33a6a11"
+    },
+    {
+      "path": "lib/reviewedHomeCleaningLightingCreatorRoster.json",
+      "beforeSha256": "59d4bba21fdb2df7a979c60466bb9044f2fc585f3b5f752656bf3b725afe517f",
+      "afterSha256": "883f0b95e6c59e3f55a618a949d0f3799dd43073680edcbbb1d7068e18167b3f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "5a5cf3f933f28f924eef9a996fcd21579e704fe5dc2fb60eca02ed5426c5903d",
+      "afterSha256": "a250f18e40cc66f0e63fd5023595ea0cc1cbc0aa958c95d013f92caf5181924c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a14e1b0dcaa830b509013c32ff740bece54cffb4497c893b3be5ee75743f6e23",
+      "afterSha256": "1f816f5fd6eeefb4de5f908bed0080f47a2b9ee207a4dedb30299dbf84a0c745"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b765a812d01981a070e0b44ea07a501a49b489505bc4ee81eb8da64bb41ddcbb",
+      "afterSha256": "a428f9b4928cfb1820aa603ccede223ca3ed3e15f11d645aeb4d48f696e8f911"
+    },
+    {
+      "path": "scripts/lib/reviewedDysonHomeParents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2d9ff3ddcef87e96aaf41b1d858ac1abb4b6723a6585f5dbb46705cd5e8ba551"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "1d9f423a6fe2efe9c268604e163c8748c5a9beb6c97879e205087002cad5cf1f",
+      "afterSha256": "00fef7ba99fc97a6ce748a87761b05c86c21f3dd6e1dffeab79354a5c20342d7"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "f80a32447e1a8edf6452ecb69b65c5d71024510c4f6c3f5cce2f2d72153f186d",
+      "afterSha256": "4ff8e756bd315c60e6e57d7c1296c896736fc8524d109166b72ba73067cf12ff"
+    },
+    {
+      "path": "scripts/sync-home-air-improvement-creator-roster.mjs",
+      "beforeSha256": "d9e4986ec242dec59b5ddffd8c6351ef731f326a8f4c090fe50c6778591316d0",
+      "afterSha256": "962e37a247a97b41c58a0a961c0af16c1f0a839e95ef351e43fc1931d95da6fb"
+    },
+    {
+      "path": "scripts/sync-home-cleaning-lighting-creator-roster.mjs",
+      "beforeSha256": "f5e1553de290022967b91c259d46fde0350f3f94dc9c1300f87cd6d3d822d19c",
+      "afterSha256": "fd0f25b1843ebe23bfc322bc871b6a448e8b24cac7530f57827e3d3852f2512a"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "8aa637bd6da87fb185bcc4df71418d2481e1a969f49edfd00990fa802c0ac914",
+      "afterSha256": "dd75a24bf02b4b80a96c4e50bb2347a9766434c11938076a96427bb986a80684"
+    },
+    {
+      "path": "scripts/test-home-air-improvement-creator-roster.mjs",
+      "beforeSha256": "31260457f80de15325feb128110d188ae0210bc6687551a6a6f94fb0caded08e",
+      "afterSha256": "77919bbe3ab40e84aced859529d3254fa58ed9fd869b8955bc48086189d142d6"
+    },
+    {
+      "path": "scripts/test-home-cleaning-lighting-creator-roster.mjs",
+      "beforeSha256": "e4170ca3fa99e19953ba335d26bf6c6c6ad5e21be2a42d128c73fe9c69ee3776",
+      "afterSha256": "41f4b8e079ad2d44ed897642d63ce071cb8a5d977b109041b6df7f91e998f569"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7c0d7790e0fd820bd7ad976cf2cc2d69691c6aa6bdf0756f093fb6e354f5372f",
+      "afterSha256": "d42990a362f9a049e9b8dec5ccc8271990f70f2cd7a0160526168c98f63682b8"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "0e42168b1852f09bbc96260ba37572b1aa3c82070aef8f21c9e5e7a09b4fdcf2",
+      "afterSha256": "56e856916a4e5ddebfae5b372394d5d177f7c4e6035e4877ef0afa2e43242342"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "9c571a99581f300df5179205fecfd5ac482062d7ba04a713825988ca2894f669",
+      "afterSha256": "a1b25b01b165fc2c67356f52d8d39f40e85ed8022e242540c641d84dccf3a418"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "4ffae56967edebf84663032907873a5a1c97696b27be2707a2b937ead090c7f4",
+      "afterSha256": "d613b6f4616a756cfb9565f604b4a4e446cbcf93c691ae23352981eed8aa2160"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "50b5d02e7707d332143d9eda0abb5bd4cfb6d5ea685acd4d5fda9f4b8af469fd",
+      "afterSha256": "1ccbf290fea41703c771a977828bae806047f64566c61c8e7be072dcb7284a6e"
+    },
+    {
+      "path": "scripts/test-reviewed-dyson-home-families.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f9fb552ec625071e5b10e4a966f8d5c3052030ec2cccde2436c1ec6e05bda1d0"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "2d26c2001510c237ce884b788c1c6798eefab7c339391688c2bcaedc79aa45d7",
+      "afterSha256": "1180b7645ac8f8fa294ae7b350596a30bc293292e99c630bbe76dffb76fa1c67"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "e2a5036be8a4a7d13aa2ad68a7d70ca073ffe80ecdd257aec9fd182b59227a26",
+      "afterSha256": "c453051f1e9418aa0cfbc40499725cb01003b0c226dcaa79e8be6bdf297aeb2a"
+    }
+  ]
+}
