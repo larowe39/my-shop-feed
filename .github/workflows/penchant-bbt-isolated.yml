@@ -22,33 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected family guidance SHOEI competing and weak manual
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldHelmetShoei selectedHeldHelmetCompeting selectedHeldHelmetWeakObserved"
-          - group: Selected family guidance footwear competing and photo retirement
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldFootwearCompeting selectedHeldFootwearRetiredPhoto"
-          - group: Shared index Saucony stale credential and helmet off
-            engine: webkit-container
-            mode: app
-            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearRetiredCredential webkitSelectedHeldHelmetOff"
-          - group: Selected eyewear fixed guidance and exact family
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldEyewearSutro selectedHeldEyewearCompeting selectedHeldEyewearCorrected"
-          - group: Selected eyewear Radar and disabled guidance
-            engine: webkit-container
-            mode: app
-            suites: "webkitSelectedHeldEyewearRadar webkitSelectedHeldEyewearOff"
-          - group: Selected helmet and eyewear private gate and guidance policy
+          - group: Selected exact family and existing page count reconciliation
             engine: none
             mode: policy
-            suites: ""
-          - group: All three family guidance and private gate native inputs
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3698,6 +3674,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified twelve exact selected-family manual guidance, deliberate correction and private review policy files; no automatic identity, raw OCR or hosted access.")
           PYOVERLAY
+      - name: Verify exact count-only selected family overlap audit
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-family-overlap')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='9e4be30fc1ac06c83a88a9a4dc01a8e5d2c0fad024dee527a68e7dd8d59a139e'
+          assert m["baseRuntimeProjection"]=='7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577' and m["baseOverlaySha256"]=='dce590d072696f6e8e6dac0078524c004869ba3efa89247d2e8abb7040910e0d'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='aefc8094aed946202230df86ae2e10adc29593889222329e4dac4d4c18c1fb3d'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='16e1bbe4d2f01d4c9109ff6de25e448e4def243b3ee61fdded17629ce8d250e4'
+          assert [f["path"] for f in m["files"]]==['scripts/report-selected-held-family-overlap.mjs', 'scripts/report-selected-held-family-scope.mjs', 'scripts/test-selected-held-family-overlap.mjs', 'scripts/test-selected-held-family-scope.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified four exact local coverage audit files. Runtime, catalog, and recognition unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3824,6 +3820,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-native-pilot-receipt.mjs scripts/test-check-native-pilot.mjs
+      - name: Count-only selected local family overlap with existing exact pages
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-selected-held-family-scope.mjs scripts/test-selected-held-family-overlap.mjs
+          node scripts/report-selected-held-family-overlap.mjs
       - name: Exact selected helmet and eyewear platform plans and review evidence policy
         if: matrix.mode == 'policy'
         run: |

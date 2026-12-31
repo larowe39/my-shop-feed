@@ -1,0 +1,28 @@
+{
+  "baseRuntimeProjection": "7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577",
+  "baseOverlaySha256": "dce590d072696f6e8e6dac0078524c004869ba3efa89247d2e8abb7040910e0d",
+  "candidateProjectionSha256": "aefc8094aed946202230df86ae2e10adc29593889222329e4dac4d4c18c1fb3d",
+  "patchSha256": "16e1bbe4d2f01d4c9109ff6de25e448e4def243b3ee61fdded17629ce8d250e4",
+  "files": [
+    {
+      "path": "scripts/report-selected-held-family-overlap.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2c0a5e0bb1649b872554a9aef356c76b504e3884ccb4e9e34c36de2dfc0fc62c"
+    },
+    {
+      "path": "scripts/report-selected-held-family-scope.mjs",
+      "beforeSha256": "d54a04d8d3e732e5afc73f8aa4bc7480ba4976db2d4cd2a40c554e930435a82f",
+      "afterSha256": "b161c7f84ddedd60c07eb467c207e3a25c55c41ce90fc5a6771dd2fa1741e1a0"
+    },
+    {
+      "path": "scripts/test-selected-held-family-overlap.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ca369ead2cfcbf4e9701de2213ff9f3073c4d13bbe488a746cbbd39eeff788fb"
+    },
+    {
+      "path": "scripts/test-selected-held-family-scope.mjs",
+      "beforeSha256": "ad1c418b9340609c3da622cfed81f8c9b1291095bfe8aca097934df7f180a09e",
+      "afterSha256": "eca5b642f5d78f2186edba60934054809b1edae198c9aae55da9323320154229"
+    }
+  ]
+}
