@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Public photo search preparation cache Chromium
+          - group: Search cache account retirement Chromium
             engine: chromium-container
             mode: app
-            suites: "photoSearchPreparationCacheOn photoSearchPreparationCacheOff"
-          - group: Public photo search preparation cache WebKit
+            suites: "photoSearchPreparationCacheAccountRetirement"
+          - group: Search cache account retirement WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPhotoSearchPreparationCacheOn webkitPhotoSearchPreparationCacheOff"
-          - group: Public search cache and exact policy
+            suites: "webkitPhotoSearchPreparationCacheAccountRetirement"
+          - group: Search cache enabled paired native source maps
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Search cache receipt and policy
             engine: none
             mode: policy
             suites: ""
@@ -4560,6 +4564,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified six exact public photo search preparation, browser and benchmark files.")
           PYCACHE
+      - name: Verify exact Search cache account retirement and native fixture
+        run: |
+          python3 - <<'PYRETIRECACHE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/search-cache-account-retirement")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="b962ebddfe253adaa4d6e834571ceb1266d9e83e567fa1451d7793e0ad1dd5f6"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="28d4c3d47de55e9f44e54f15e7f0baa5551bba3dc2cea5a7f6ba78eb6163270c"
+          assert m["baseRuntimeProjection"]=="40e323565e53e5ed46034c79c0e482097f61c8326321f7891fe106f4485fcbb1"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="cf1f6cfee2aba81f9183cef1f0a740d7eb760cf6fc27cf259f5d26262f6a739d"
+          assert [f["path"] for f in m["files"]]==['docs/photo-search-preparation-cache.md', 'scripts/check-native-pilot.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified five exact Search cache account retirement and native fixture files.")
+          PYRETIRECACHE
+      - name: Search cache account retirement and native receipt policies
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-native-pilot-receipt.mjs scripts/test-pilot-regressions.mjs scripts/test-photo-search-preparation-cache.mjs
       - name: Exact public photo search preparation policy and scale
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4849,7 +4877,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --older-public-label-fixture "app/(tabs)/search.tsx" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "lib/searchRanking.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
