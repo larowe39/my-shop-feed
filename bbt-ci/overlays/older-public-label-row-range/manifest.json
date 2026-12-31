@@ -1,0 +1,33 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "328c49f3fba7178367c7bcbec9eec9e5d5d4c95bd2c55a300aa1b0573ee75032",
+  "candidateProjectionSha256": "64cd03129cf04bd2a0def7084ef8f01d3bd174fe853618033a838e149860543a",
+  "patchSha256": "1d50e960f8e7b2bf98ff6f61d3479cfb99528656f424cf48045f0e2eed308441",
+  "files": [
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "beforeSha256": "50909b34d37f0bbd70591e4ea3ae4b3b1941f42432236db8a03b51c0d64035f8",
+      "afterSha256": "4b606eb4d0914f5409b28815b5a205127fbc5d8e99b8025b26b2c17c118a3e88"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "88f675ead9b24b2f22510fe094d2f95a3101b26e717c46f25ea268b761549862",
+      "afterSha256": "d47c245609a81060d7c3b5ca8a946d522830fa73e2b759409e034021c080c7d4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9bb91bebb522a9e8af715afe386e3900225f25fd3225dd44545da88bd5cc79d9",
+      "afterSha256": "9786f1a84df7290e13f738c701833dbc681e39b1fc3e50ccbac17e58718fd7e5"
+    },
+    {
+      "path": "scripts/test-older-public-photo-label-hydration.mjs",
+      "beforeSha256": "84e5c40189e20fd6edbd266c096fc51fc3eeaab200932f4f8c4c904e37d96b03",
+      "afterSha256": "ce9a09444a892a1e5f091398849ba665a3762b20b5336115cceb5ff4f9d1e6c9"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a1bd2a1560ec44f531d176af496489397880ed7ecc0c9b3448da004737d95cc1",
+      "afterSha256": "e0d0cbf06f8e8acf0cb9ce146fbe032407594de87b95a6535827c6849174108c"
+    }
+  ]
+}

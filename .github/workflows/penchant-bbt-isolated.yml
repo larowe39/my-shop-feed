@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired optional collection terms and fresh retry Chromium
+          - group: Older public product name partial success and retry Chromium
             engine: chromium-container
             mode: app
-            suites: "strictPrivateCollectionStalledTerms"
-          - group: Retired optional collection terms and fresh retry WebKit
+            suites: "olderProductLabelPartialRangeRecovery"
+          - group: Older public product name false-empty and retry WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitStrictPrivateCollectionStalledTerms"
-          - group: Exact collection photo and optional terms time budget policy
+            suites: "webkitOlderProductLabelFalseEmptyRangeRecovery"
+          - group: Exact older public product-name row range policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native collection photo and public terms sources
+          - group: Paired offline native older public label and collection sources
             engine: none
             mode: native
             suites: ""
@@ -226,6 +226,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-collection-public-terms.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-pilot-regressions.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-assess-private-pilot-evidence.mjs
+      - name: Verify exact older public product-name row range
+        run: |
+          python3 - <<'PYOLDLABEL'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/older-public-label-row-range")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="2178a50e6f5d2416adc52bbc067e3e1b2081208e6d62ddbdfa73c948eaaf504b"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1d50e960f8e7b2bf98ff6f61d3479cfb99528656f424cf48045f0e2eed308441"
+          assert m["baseRuntimeProjection"]=="328c49f3fba7178367c7bcbec9eec9e5d5d4c95bd2c55a300aa1b0573ee75032"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="64cd03129cf04bd2a0def7084ef8f01d3bd174fe853618033a838e149860543a"
+          assert [f["path"] for f in m["files"]]==['lib/olderPublicPhotoLabelHydration.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-older-public-photo-label-hydration.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact older public product-name row range and recovery overlay.")
+          PYOLDLABEL
+      - name: Exact older product-name transport and public search retry policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-older-public-photo-label-hydration.mjs scripts/test-collection-public-terms.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -374,7 +399,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
