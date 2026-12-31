@@ -1,0 +1,113 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "8013c37f2431064793b6e305149636f12feba7f07bc0eca23795ef763be73412",
+  "candidateProjectionSha256": "3f5af3295473c910aed2a8f762093ad62eddde1eab6998ae2aeb4f297a4dbdc4",
+  "patchSha256": "12e825dc297ebee8df27a9d02769c9f6c9ee95f5584453f7ca94d0fce6e9d1c2",
+  "files": [
+    {
+      "path": "catalog-data/home/fellow.json",
+      "beforeSha256": "63ecfae35f38248e70d317d289010da3c8c7914fa7e82b6707ac43fe944e66c2",
+      "afterSha256": "fef82fd36a946c06ff0d511b4a57e83bc9336ca78f6bf750e203c71509e02027"
+    },
+    {
+      "path": "catalog-data/home/le-creuset.json",
+      "beforeSha256": "9c5f7f5c92d28b7b4f113f10984c7017cf98200357a4dd0e3bfcd1c34494a20d",
+      "afterSha256": "be2a5ed22e64a65d545aa4d92806eaa7e4f5fa5713b9e2a82f569913c4213fea"
+    },
+    {
+      "path": "catalog-data/home/zz-batch-2/vitamix.json",
+      "beforeSha256": "fd0595d4108f855d4a4c43cd5032e6ea4109cef3dc8fc530599cfa18bbe3f57d",
+      "afterSha256": "3fc85a6b2a6888456dea3e5104d628de615a5440dd424c38cbf91248bbb13c86"
+    },
+    {
+      "path": "docs/reviewed-legacy-kitchen-creator-funnel.md",
+      "beforeSha256": null,
+      "afterSha256": "b308364274afc61efc889761194d3c5641c9799d99f4591e3ea13162146f5373"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "43b86189eff35556f899e701b9f5332bd4b6e3dccb021531fc5e074f9fda6c85",
+      "afterSha256": "71b0381ccf4c14428d637677fea69cc351a0258afb78123acd6bc3d38ad5a0d8"
+    },
+    {
+      "path": "lib/reviewedLegacyKitchenCreatorRoster.json",
+      "beforeSha256": null,
+      "afterSha256": "07ae4d818811778545916f808754879692ddb79e6ab4268139b0378a0db4135b"
+    },
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": "a62d2b3c845d7246f1a26e2368e9cd6b2e9b301aa2757ff4dcfd62a44d229700",
+      "afterSha256": "b88919ecfd4bad321e2b045957beb590c6a3711c04a6e054e33c2988f217a979"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c0b341df5af724ff0b890eb2668f4b90ffc78347d448b1156058fe452668de14",
+      "afterSha256": "a362d0b0245df460e6bcff1dc4f2914b3c77ddaaa8cfa502ecf38116dada5383"
+    },
+    {
+      "path": "scripts/fixtures/home-kitchen-category-facets.mjs",
+      "beforeSha256": "caf51da524ecf34c7c253ed41c26817acf35860dada645fce25e8bc0c89354f9",
+      "afterSha256": "153b559f96cf086a708e633a24c7d5042d0f64afe5c7cc415cd307338e372aff"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f569e675f2649bd5891fcc9b3ea4bfde2260da84efbf5a7e6d3e3921ff341723",
+      "afterSha256": "c71ecf2c044e4723657c59f4571e72b81f1f400e872aced776057304ab735a0e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "dbbcb786c2c2a348006bae308519c85c5c727888225a21a0c89e00e027e16bbb",
+      "afterSha256": "291cc4b28dc0df4e67410016d4a2316abb76dcc4a8d08ec29c38f072bcf51adf"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c707de8b9b7821b5a6321fd0579ce106de31bb58f18f802294dff2c9962d321f",
+      "afterSha256": "6088dbd5c50959a3415dcf1e763b51518e930ab889eb5f6d288319cbfb573cfe"
+    },
+    {
+      "path": "scripts/sync-legacy-kitchen-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "33350a5472dc6935acb49940ff63c9cedab10e3fb4eaf7c30719aeea78c309ec"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "cc046bf48d73b3231a108805faf46a3085a5ecf53108902726709e39c14f3f58",
+      "afterSha256": "d7fe26f53cbea3f2048f800ae6f764d3c60fe85dae1cfc1872b6c660ecfb91f3"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": "d5cbbe71424abc4298861aa850d9eb58638ae5ecad65fbcc78dd59a24b3d8ed7",
+      "afterSha256": "d7c52f8eb0ac0a092b387d0052e7be067d5c3e485a0f34c9b836e506f9a171f0"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "ae0412985525cf313b4b27050b208c2952ac697c470d50dcb1c7ab5411db7d5f",
+      "afterSha256": "0cd7c116868c4d389b55655cefc6b36abf6c5c522508f983be9cd9216bc7f83e"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d7c7dcd9229d8f134d7fb6f14420e9eae46c3b7abf3d10735e563544a2f57c6c",
+      "afterSha256": "5f94de2f2b1cccbce857890881f712aa9ed19993c1e15465a1930782b933810c"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "63d7c5be55a4f710a2970ae4b2f47d66b53e9fa2af9f1f0bcd9f6b8a0b6cd215",
+      "afterSha256": "60a3387a2fd18c13d5c943235c9f322e716d457a2c0ea9950962465232b7778d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "675503f8644e3c256ae1cf3fecc6c84e211cfb6c8d0d287d93836c4778658fee",
+      "afterSha256": "188ec5f4f3a78218badc68c99f167eb9c7b2e1034ef17ba6bd87f40e4d7304e3"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "cffa72a6ae5eb3ccf43e37b4abf6525ae626e47c25f9d86df107493eff017c0d",
+      "afterSha256": "625eeee8ada3167d1acb941477e86147910c6995d3da4627837b3f3cbe1047d4"
+    },
+    {
+      "path": "scripts/test-reviewed-legacy-kitchen-creators.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ddcda093a651a8ae78fd1670269e51ad40c6f99932e74ac723c8c0a7a56d9501"
+    }
+  ]
+}

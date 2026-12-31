@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit optional Breville family source and off control Chromium
+          - group: Exact reviewed kettle blender cookware creator Chromium
             engine: chromium-container
             mode: app
-            suites: "brevilleCoffeeFamilySourceCreatorViewer brevilleCoffeeFamilySourceOffCreatorViewer"
-          - group: Explicit optional Breville family source and off control WebKit
+            suites: "fellowLegacyKettleCreatorViewer vitamixLegacyBlenderCreatorViewer leCreusetLegacyCookwareCreatorViewer reviewedHomeKitchenCanonicalPhotoFunnel"
+          - group: Exact reviewed kettle blender cookware creator WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBrevilleCoffeeFamilySourceCreatorViewer webkitBrevilleCoffeeFamilySourceOffCreatorViewer"
-          - group: Exact source offer and separate local opt-in flag policy
+            suites: "webkitFellowLegacyKettleCreatorViewer webkitVitamixLegacyBlenderCreatorViewer webkitLeCreusetLegacyCookwareCreatorViewer webkitReviewedHomeKitchenCanonicalPhotoFunnel"
+          - group: Exact legacy kitchen manual identity and photo privacy policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native source for optional Breville family references
+          - group: Paired native source for kitchen creator taxonomy
             engine: none
             mode: native
             suites: ""
@@ -683,6 +683,36 @@ jobs:
           node --test scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-reviewed-legacy-coffee-creators.mjs scripts/test-official-reference-coverage.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs
           EXPO_PUBLIC_PENCHANT_BREVILLE_OFFICIAL_SOURCE_REVIEW=1 node --test scripts/test-official-product-source.mjs scripts/test-reviewed-legacy-coffee-creators.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+      - name: Replay exact legacy kitchen manual classification
+        run: |
+          python3 - <<'PYLEGACYKITCHEN'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/legacy-kitchen-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="38e4118130d3aa960072e1768b485228a6698ee6c85ef225fb62196c20f9be76"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="12e825dc297ebee8df27a9d02769c9f6c9ee95f5584453f7ca94d0fce6e9d1c2"
+          assert m["baseRuntimeProjection"]=="8013c37f2431064793b6e305149636f12feba7f07bc0eca23795ef763be73412"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="3f5af3295473c910aed2a8f762093ad62eddde1eab6998ae2aeb4f297a4dbdc4"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/fellow.json', 'catalog-data/home/le-creuset.json', 'catalog-data/home/zz-batch-2/vitamix.json', 'docs/reviewed-legacy-kitchen-creator-funnel.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedLegacyKitchenCreatorRoster.json', 'scripts/check-catalog-candidate-local.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/home-kitchen-category-facets.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/sync-legacy-kitchen-creator-roster.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-home-kitchen-catalog.mjs', 'scripts/test-reviewed-legacy-kitchen-creators.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified seven existing manual kitchen parent labels and three leaves; no new offer or private receipt scope.")
+          PYLEGACYKITCHEN
+      - name: Exact legacy kitchen taxonomy, held identity, public receipt and fixture policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-legacy-kitchen-creators.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
+      - name: Preserve prior Home kitchen metadata worksheet in disposable PGlite
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-staging-home-kitchen-catalog-readiness.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
