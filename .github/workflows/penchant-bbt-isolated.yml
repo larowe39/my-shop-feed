@@ -22,19 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected Personalized Discover continuation Chromium on and off
+          - group: Continuation niche exposure Feed on and off Chromium
             engine: chromium-container
             mode: app
-            suites: "personalizedDiscoverContinuationOn personalizedDiscoverContinuationOff"
-          - group: Corrected Personalized Discover continuation WebKit on and off
+            suites: "continuationExposureFeedOn continuationExposureFeedOff"
+          - group: Continuation niche exposure Discover on and off Chromium
+            engine: chromium-container
+            mode: app
+            suites: "continuationExposureDiscoverOn continuationExposureDiscoverOff"
+          - group: Continuation niche exposure Feed on and off WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPersonalizedDiscoverContinuationOn webkitPersonalizedDiscoverContinuationOff"
-          - group: Personalized continuation paired native JS source maps
+            suites: "webkitContinuationExposureFeedOn webkitContinuationExposureFeedOff"
+          - group: Continuation niche exposure Discover on and off WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitContinuationExposureDiscoverOn webkitContinuationExposureDiscoverOff"
+          - group: Continuation niche exposure paired native JS source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Personalized continuation corrected fixture and full policy
+          - group: Continuation niche exposure exact full policy
             engine: none
             mode: policy
             suites: ""
@@ -4291,6 +4299,30 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs scripts/test-discovery-continuation-curation.mjs
           node --test --test-name-pattern='personalized continuation native' scripts/test-check-native-pilot.mjs
+      - name: Verify exact continuation niche exposure source
+        run: |
+          python3 - <<'PYEXPOSURE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/continuation-niche-exposure-consistency")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="b8d8a532c8ef338a8e3de67237535b0d8877648afc144478b0a48311a9df365b"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2d4b0a474d87d2b82fe5a7582ad02403f4ef1c1e57b350bccb4ca6bcb7cdd506"
+          assert m["baseRuntimeProjection"]=="b256b7aef2dd8482ebc898757e67f7f9e3d45489d4c97fa806bdb341562cbc77"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="3ad0830d8da52c04e8ed1757d8a1d03fa90eeb5b61ad654c4be236c3f44fa1b3"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'docs/continuation-exposure-consistency.md', 'lib/discoveryContinuationCuration.ts', 'lib/discoveryPageNicheMix.ts', 'lib/feedPagePresentation.ts', 'lib/forYouV2.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-discovery-page-niche-mix.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 10 exact niche exposure source and fixture files; no new data or tracking.")
+          PYEXPOSURE
+      - name: Exact optional continuation exposure and verified taste policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-discovery-page-niche-mix.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-feed-page-presentation.mjs scripts/test-for-you-v2.js scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4540,7 +4572,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts" "lib/forYouV2.ts" "lib/discoveryPageNicheMix.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

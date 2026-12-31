@@ -1,0 +1,58 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "b256b7aef2dd8482ebc898757e67f7f9e3d45489d4c97fa806bdb341562cbc77",
+  "candidateProjectionSha256": "3ad0830d8da52c04e8ed1757d8a1d03fa90eeb5b61ad654c4be236c3f44fa1b3",
+  "patchSha256": "2d4b0a474d87d2b82fe5a7582ad02403f4ef1c1e57b350bccb4ca6bcb7cdd506",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "28151058e2cb3ed3805e83df87431ffcf37ea75caaa01fbd775fd29d7c949be0",
+      "afterSha256": "c8d4d4db878bf6e20a988e22780b2980a8ef7fc7cdd4ac4709688d7b88702709"
+    },
+    {
+      "path": "docs/continuation-exposure-consistency.md",
+      "beforeSha256": null,
+      "afterSha256": "2fb6b425f63878ca0a0f29db923058e55324e9ebb7833f8e376620b05b803a7c"
+    },
+    {
+      "path": "lib/discoveryContinuationCuration.ts",
+      "beforeSha256": "806491f2a5bc4b767ecbe8cd3fc687135a66444cc9e4b836c69a4dc04d0e261e",
+      "afterSha256": "83af858c348e037581908c2623879b8693268f08d2088b99b42067889a44dfb2"
+    },
+    {
+      "path": "lib/discoveryPageNicheMix.ts",
+      "beforeSha256": "8e1d2e7da06d4ee69e0cdea8df43159c7313ba4877e6f1a52dcec8b9ea2d65db",
+      "afterSha256": "99248616d74345ba144390e21ddb129dd57384e4804124407b7c6db8d34d6e93"
+    },
+    {
+      "path": "lib/feedPagePresentation.ts",
+      "beforeSha256": "ecbb019f53db1b947b26a0f813c6ef503d3ab5d4e7d945e814cc6acdaedca7cc",
+      "afterSha256": "9d7ac654ad6046ee06460294d0af37284c684d92ceac8161df3026df190622c8"
+    },
+    {
+      "path": "lib/forYouV2.ts",
+      "beforeSha256": "62dbe0d3d0d321d86dea477ac2e5a66fa673844ec6dae4eb939d8e770335c7b6",
+      "afterSha256": "809096b4ec2aecf80b8f0c4b887607259b6603d9a818e10f3538e5aae14ef93c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b971a6d678b0f0ba4dabf1b3a1e59b2b7e5af1f705e9235042bbf52b8d308a03",
+      "afterSha256": "10d98df4ad112c84eea9ebc3d3bd83e8c276112b0baf7923ebb32681ec095aa5"
+    },
+    {
+      "path": "scripts/test-discovery-page-niche-mix.mjs",
+      "beforeSha256": "a8cf62a58a7a76b958a530515bd09268ffb852da5590be765b497da3994d4fee",
+      "afterSha256": "73744f1f7c3d6fb27b1f5d5daf09954b91a28d9057a896efc62dbb86469deb74"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b7e352a6da1b64b20ebe475080b69225fe233b64cddad5b766ea17084711be16",
+      "afterSha256": "fdd5abc4471225ec0cf64d88439036d3bd14bbeedf5c72f9b44ec939a0cc6412"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "12c9187f980b1ba875b65cd848cc0e8976ff8b3f84c3fef9ba942f58ea6bbb37",
+      "afterSha256": "733f5a7d5134b978983766d5df3b7092aef03d439c2d566e40d2fcad7d8dbce6"
+    }
+  ]
+}
