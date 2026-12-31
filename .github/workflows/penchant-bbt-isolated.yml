@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Smartphone exact documentation correction and all policy
+          - group: Google Pixel exact smartphone creator Chromium
+            engine: chromium-container
+            mode: app
+            suites: "googleSmartphoneCreatorViewer"
+          - group: Google Pixel exact smartphone creator WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitGoogleSmartphoneCreatorViewer"
+          - group: Exact Pixel family and corrected typed model policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native source for Pixel exact creator categories
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -758,6 +770,31 @@ jobs:
           print("Corrected sole stale taxonomy count in docs; before="+sha(old)+" after="+sha(new))
           PYSMARTPHONEDOC
       - name: Exact smartphone local source, typed correction and photo lane policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-smartphone-creators.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
+      - name: Replay exact Pixel family and five model string corrections
+        run: |
+          python3 - <<'PYPIXELCREATOR'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/pixel-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="9c575e6916ae9470829c380a3b946c3d3383ed5a783fabd06ff44bc27471c98f"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="fe5e49dec2951253cd247d75f45918a1cc9914160673f379ee5461c2e76e2f49"
+          assert m["baseRuntimeProjection"]=="6a95579904f1d205c710bf552095cb956e81b9980151307eae9f105770ad32cb"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="c61ae71591950c59ede27621e65eb0cb67869128e59f8520e0b92b367ec53919"
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/google.json', 'docs/reviewed-pixel-smartphone-creators.md', 'lib/reviewedSmartphoneCreatorRoster.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/sync-smartphone-creator-roster.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-smartphone-creators.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified eight existing exact Pixel family labels and five documented typed regional model corrections; no new automatic identity.")
+          PYPIXELCREATOR
+      - name: Exact Pixel local source, typed correction and photo lane policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived

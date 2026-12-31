@@ -1,0 +1,78 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "6a95579904f1d205c710bf552095cb956e81b9980151307eae9f105770ad32cb",
+  "candidateProjectionSha256": "c61ae71591950c59ede27621e65eb0cb67869128e59f8520e0b92b367ec53919",
+  "patchSha256": "fe5e49dec2951253cd247d75f45918a1cc9914160673f379ee5461c2e76e2f49",
+  "files": [
+    {
+      "path": "catalog-data/electronics/google.json",
+      "beforeSha256": "a9f66b49091082e2b4efee89c1e9be8eb08410ea0cf34466e35f3908145aa748",
+      "afterSha256": "885fb9a47ae50ed38745637e9dea28e4aee37f2f8eadc4d731e74b2e233534e0"
+    },
+    {
+      "path": "docs/reviewed-pixel-smartphone-creators.md",
+      "beforeSha256": null,
+      "afterSha256": "cbb599e7c43e338d48c567651871881af014f81c8da9f5e27436ad6449f0ea18"
+    },
+    {
+      "path": "lib/reviewedSmartphoneCreatorRoster.json",
+      "beforeSha256": "9d978b5fd5e3cd22f06c0e485825493d46db4292fe2cb4332d4e3b162b52bd95",
+      "afterSha256": "a14d21d170453b862423b8dd54f5027ad68263445659c27f67b73c65c4ce4f77"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "d926ef3c2ec45b9952c6f2ef1e549041e26ab6fccf06b8bbed45eac987f2f84a",
+      "afterSha256": "86e081a504ccdb5155a595f2f3b84c907c06fc20a409a8fb1fd51a5efb95f59c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "99c41b688d03ac639928f955630aef5827c3bcaf85ee66282c6ec20093dfff72",
+      "afterSha256": "653afcb1b20beb44d6e4c0fae1e4ec24143760f602d8ecaddc2e3259db5fe839"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "300180e044a5ab7fe8e7c9806db08f74fe65c3dc25b671a9ee4f9f93fdd06817",
+      "afterSha256": "8f354ebd171977d7968b2443494a4317de8d9e6cfbbfa92ca3f12b68740db992"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8ce7826be2d962e33f155ebaadfc790f4017fc302e3f82758ef796f665fc2d9a",
+      "afterSha256": "f890d2ed88e228a14bba72b2e34cdb1b91f436292a5e1f702c22923937c46031"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "e234ccfa7d4b8cb74131b292f2e75e566a748cf96debfaef9671e9b7452c1ba4",
+      "afterSha256": "b5e66f792cd595ffcc892813f16901e015ba1b745984ab424567ce215e9533e3"
+    },
+    {
+      "path": "scripts/sync-smartphone-creator-roster.mjs",
+      "beforeSha256": "52007fc311fef91ee6e686f51165b35fa8296d1f7d31599be1fc0e61d0cc35c3",
+      "afterSha256": "da0c7394805f612dc9b4dd0ffb23c3578860851788c3d514f87fa8357ce9e1af"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "3ac3b52512dff2467c496f783e13607db354c737fc3d7f8b674cf4f058eb7617",
+      "afterSha256": "1d1b55a5fecec4ad9a9164bde143af66dfa5c86b90cd9c4308e3fce0696663bf"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6582b800783241a5e89407c30d600685a97e3af60babc0c30273aced17512b8c",
+      "afterSha256": "1e6b7bec5e26ab9d21ac9e716cde99c9bb2a705e128e0faef9f215ef70526f44"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "838cb62f7246c963c032c0efd5008ac74c05b97ec0618a753d3a0e3906c6badd",
+      "afterSha256": "e2b0c4875608c9864a0c364d640c51230f48895ad0939753999f650ed91fe574"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d1cf860a167944c9dfbcd45cc2f954a0e0b8ba88434596f3ef2246f19a3cb3d0",
+      "afterSha256": "813df9c86458080f4040c4f66dd9865a43aed8b8a12849a08515e7a4c8f84979"
+    },
+    {
+      "path": "scripts/test-reviewed-smartphone-creators.mjs",
+      "beforeSha256": "7f07917cf5fbd5e5891f969cd8614c2de60c1b9cae0237e3794fcf26f62f34c1",
+      "afterSha256": "746367109740754c86d0c2b264f931c7fdec7010edd5f911f0c18a14753bdb65"
+    }
+  ]
+}
