@@ -1,0 +1,84 @@
+{
+  "baseRuntimeProjection": "5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d",
+  "baseReviewProjection": "c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3",
+  "baseOverlaySha256": "cd85ea46506f05e740871439e439d1c540c983e11b6c19850869c769d779bec4",
+  "candidateProjectionSha256": "cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223",
+  "patchSha256": "7f75c8d18506c6229ca03f3aa232bf7dab9e8a6e61f182e177f9475093fcbf76",
+  "files": [
+    {
+      "path": "catalog-data/electronics/sony.json",
+      "beforeSha256": "fc94d255824c778422345107a96a4639f11899ad25273d1d6909429ab2a73584",
+      "afterSha256": "bb3ddc5a7af37047cdd862071b9d883de4a175f34189b68a42f93c5d603e333b"
+    },
+    {
+      "path": "docs/sony-held-identity-review.md",
+      "beforeSha256": null,
+      "afterSha256": "b0e4eefb694f8cb560320acecdbdae4b3dffaefa8fc622ec5541a12ed76d34e3"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "62f6b4971605776be5746d206d7c3993d2a942bd344e5c43cfe9c72f8c79c484",
+      "afterSha256": "5610f91680863a931f4d85f7922a988db1c9f92606c1fa4e86b03e8a56c6d5a1"
+    },
+    {
+      "path": "docs/token-free-model-portfolio.md",
+      "beforeSha256": "2dcb43d2d572cd0417a9baef1154407ac122c16c816d2baa6669e50659428ea7",
+      "afterSha256": "d1ef9ce47b3530c368519bf782dd8bd1eb8d0e7d3b50a327d89c27aee404201a"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "cba2d96c4c87f05f77030c8bd6a2914a8c4747528c6587c5c39873c9b538754b",
+      "afterSha256": "355fd0910015dd68eddd292dd0e20ff79c9dba5b456ef56c5157bc98dc474c4b"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "0f0d5226bac92d521d210a41901208731eb1754f535b63ba3b8b5e16bbbda0b9",
+      "afterSha256": "aaea46d887ce051caf1bbd3fdcbdf794ebfb797b2d82bff4d37180e96f9d29ed"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "f69b6695ac18e03dc444ce2e19e52b0e4e27c15e36c5c53a5dbe94fc763ad33b",
+      "afterSha256": "d2945adbfefe623721c9e582b878c98918621770ec133c3d41557f08d15d11d6"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "c2b76b43b6c065a4860fed4a2bb0a2ed3488e6ba3fd0fddecaf95c355a32664d",
+      "afterSha256": "de2d20940e2a43f20646b95eef5cf7f2b62aeddbacd88e25a441620f439a5889"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "796e72eebd2d084845417ffcbed8ecccd4faab7c9e45775256285d8b7b260bc4",
+      "afterSha256": "125c25a6373be91157fd587e139db2885e93c802e64c0a789a8aa9acb8d02490"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "d113496fe94499377a0f877586fdd635c883b0dc6df5361c57a5bd06ce205596",
+      "afterSha256": "545ef16633b4ea6a75a6898b49e7e13af6be8b3d8b6697c67e732920327606c3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d75379dd748c57b4b23cdb2871c8bd56b7b8a663ca93585f8bcfe07c4fb4e34c",
+      "afterSha256": "33ef88fd985f3531199222c503a5fc89c517baba69b2263031c11cd6bbeb0757"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "0b3a2f834d8b6f03577b7f5d0cffc8908383d70a79a2d58b2adcef919d5f74f5",
+      "afterSha256": "1a83d3d64971957842a6603e9c5df60982ac620f193aa3e64fe2b6614b482e4e"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "4d87de62af886c43ae0377c7af4549a06dc3f4a6b1a29d244d79f5792f0fb44e",
+      "afterSha256": "bb9e0db4be0ead83ab6f28cfd2cf29428d2ccdd9ed01c3c59fb4cf729a9888f8"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "a75430abb9c5b2a231a259d6a1fba7a669f9a31d45f6bdd740c25cfef46c54bd",
+      "afterSha256": "6ff120b95c4fed9c06dec15b34313ded1d7cff257e86990e7c2c482167df5c15"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "8d908f27653922f88c757a347094f076f52870c27d4ac593ed20b45d7072dd21",
+      "afterSha256": "8c3a498160672ce537263b5ef5e5c8ab2fd49f1284194701fb50c02c33ec8b0f"
+    }
+  ]
+}

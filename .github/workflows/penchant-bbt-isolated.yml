@@ -22,11 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ranked local starter review and exact native fixture receipt policy
+          - group: Sony camera maker-bound and audio global exact parent journeys
+            engine: chromium-container
+            mode: app
+            suites: "sonyCameraMakerHeldPageCreatorViewer sonyAudioGlobalHeldPageCreatorViewer"
+          - group: Sony camera global and audio maker-bound exact parent journeys
+            engine: webkit-container
+            mode: app
+            suites: "webkitSonyCameraGlobalHeldPageCreatorViewer webkitSonyAudioMakerHeldPageCreatorViewer"
+          - group: Sony exact held page and distinct eligibility audit policy
             engine: none
             mode: policy
             suites: ""
-          - group: Ranked local starter explicit enabled paired source exports
+          - group: Sony exact paired native local page and Electronics source inputs
             engine: webkit-container
             mode: native
             suites: ""
@@ -3396,6 +3404,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified six exact ranked-starter source-review and native-receipt inputs; app runtime unchanged.")
           PYOVERLAY
+      - name: Verify exact Sony held parent page data and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/sony-held-parent-page')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='7f6da1b8a2de35d48375094ea444354b93a0da6f6c0bdfeb56c61d371faf3379'
+          assert m["baseRuntimeProjection"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["baseReviewProjection"]=='c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3' and m["baseOverlaySha256"]=='cd85ea46506f05e740871439e439d1c540c983e11b6c19850869c769d779bec4'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==15 and sha(patch)==m["patchSha256"]=='7f75c8d18506c6229ca03f3aa232bf7dab9e8a6e61f182e177f9475093fcbf76'
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/sony.json', 'docs/sony-held-identity-review.md', 'docs/token-free-exact-assistance-coverage.md', 'docs/token-free-model-portfolio.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified fifteen exact Sony parent identity, count and creator-viewer source files; no new codes or optional source offers.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3492,6 +3522,13 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
+      - name: Exact Sony held page identity and count policy in both visibility modes
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-official-reference-coverage.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+          node scripts/report-local-identity-page-coverage.mjs
       - name: Exact ranked starter differential and synthetic speed diagnostic
         if: matrix.mode == 'policy'
         run: |
@@ -3550,20 +3587,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact ranked starter enabled-mode native source-input witness
+      - name: Verify exact Sony held parent identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/ranked-starter-private-review-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/sony-held-parent-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='247fdc268c21a3557a74a6a4b13d7402456f5f2959566711450fa038f41a2094'
-          m=json.loads(p.read_bytes());assert m["runtimeProjectionIdenticalTo"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["reviewProjectionSha256"]=='c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3'
-          assert len(m["explicitNativeSources"])==6 and len(m["exactDataInputs"])==4
+          assert sha(p.read_bytes())=='04b01d47f5d0822dcbd4c98b6c4bb3c7ccb559bcb51cf46dd3805099a0939085'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["candidateProjectionSha256"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==7
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 6 exact ranked-starter enabled native source fingerprints and 4 catalog data inputs before paired JS export.")
+          print("Verified 14 exact Sony identity native source fingerprints and 7 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3580,7 +3617,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ranked-starter-brand-index-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --creator-tagged-electronics-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

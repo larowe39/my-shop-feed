@@ -1,0 +1,93 @@
+{
+  "baseRuntimeProjection": "5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d",
+  "candidateProjectionSha256": "cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "sha256": "aa6b68df46909a6eca713fd54bfcd014b4cdc535c9b405dc5e61b886404b627d"
+    },
+    {
+      "path": "lib/localManualPageRecognitionFence.ts",
+      "sha256": "3ee5ff8efc520143279a62eb2a405f6b46868311db4d4bdf87e41e9e03211224"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "b9644e85cd1a224ef29c680d1ee098505a45cb8ef207c2510595fbc02e7b8ca5"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    },
+    {
+      "path": "lib/storeLink.ts",
+      "sha256": "8dd264fb83c79e37429e7a160a0159ebfecc9b28a077895422802c9420b95c70"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "sha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "sha256": "d840762140dcd73f0d81e3bc735f9c0037420abe7fad268a4141c51482cabf4e"
+    },
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "sha256": "e04ebe7a16430ae3a0cc3dc08d34ccd779f64d5e87295480cccdc31362d9b391"
+    },
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "sha256": "50909b34d37f0bbd70591e4ea3ae4b3b1941f42432236db8a03b51c0d64035f8"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "sha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "sha256": "355fd0910015dd68eddd292dd0e20ff79c9dba5b456ef56c5157bc98dc474c4b"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "sha256": "1a1cb01368dd3e2d5eff5eb938814fa1ffab78b509ab16d0a433587fbaa6e59c"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "sha256": "aaea46d887ce051caf1bbd3fdcbdf794ebfb797b2d82bff4d37180e96f9d29ed"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "catalog-data/electronics/sony.json",
+      "sha256": "bb3ddc5a7af37047cdd862071b9d883de4a175f34189b68a42f93c5d603e333b"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "sha256": "de2d20940e2a43f20646b95eef5cf7f2b62aeddbacd88e25a441620f439a5889"
+    }
+  ],
+  "scope": "Exact paired iOS and Android JavaScript source export inclusion only; no physical/native Swift test"
+}
