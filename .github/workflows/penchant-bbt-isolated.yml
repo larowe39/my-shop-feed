@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fellow ordinary word and corroborated maker Chromium
+          - group: Apple and Nothing exact smartphone creator Chromium
             engine: chromium-container
             mode: app
-            suites: "fellowContextMakerCreatorViewer fellowContextMakerCreatorOff"
-          - group: Fellow ordinary word and corroborated maker WebKit
+            suites: "appleSmartphoneCreatorViewer nothingSmartphoneCreatorViewer"
+          - group: Apple and Nothing exact smartphone creator WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitFellowContextMakerCreatorViewer webkitFellowContextMakerCreatorOff"
-          - group: Exact context and competing-maker recognition policy
+            suites: "webkitAppleSmartphoneCreatorViewer webkitNothingSmartphoneCreatorViewer"
+          - group: Exact smartphone taxonomy and corrected local Apple model policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native source for local maker safety
+          - group: Paired native source for smartphone creator categories
             engine: none
             mode: native
             suites: ""
@@ -734,6 +734,31 @@ jobs:
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-home-appliance-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-native-vision-label-policy.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-typed-only-contained-maker.mjs
           EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs
+      - name: Replay exact smartphone creator and taxonomy correction
+        run: |
+          python3 - <<'PYSMARTPHONE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/smartphone-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="dd9029e7085833c959f0097971c44b010a678c098f0daa3724285ad9c5f33d46"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="92901f690dca43163d62e93988c44148efe70a1ef81eebd18b60da6a41b8846a"
+          assert m["baseRuntimeProjection"]=="6501f592bf5bfac357707b4f358ce85d7358d518496a7a701d8bc92c8857bd51"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="6a95579904f1d205c710bf552095cb956e81b9980151307eae9f105770ad32cb"
+          assert [f["path"] for f in m["files"]]==['catalog-data/electronics/apple.json', 'catalog-data/electronics/zz-batch-2/apple.json', 'catalog-data/electronics/zz-batch-2/nothing.json', 'catalog-data/taxonomy.json', 'docs/reviewed-smartphone-creator-funnel.md', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedSmartphoneCreatorRoster.json', 'lib/uploadCatalogProducts.json', 'scripts/check-catalog-candidate-local.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/sync-smartphone-creator-roster.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-smartphone-creators.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified twenty reviewed existing smartphone parent labels and corrected two local Apple model strings; new exact child leaf, no new auto identity.")
+          PYSMARTPHONE
+      - name: Exact smartphone local source, typed correction and photo lane policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-smartphone-creators.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-official-reference-coverage.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
