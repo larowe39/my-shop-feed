@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "b36f0351837390f73545f5cdb4ec3d671f0f22bb0383eeb4480a483713396cb7",
+  "candidateProjectionSha256": "b256b7aef2dd8482ebc898757e67f7f9e3d45489d4c97fa806bdb341562cbc77",
+  "patchSha256": "0efb2f5c8be8b5cc5ea3eb7e6329b64680b1b71097f080307c71ad06b43e69f9",
+  "files": [
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "75f07c13c3ba75b6e8cf7fa51999662491af101076b6156434b5b72f7e01cb70",
+      "afterSha256": "80e0a63dd66415ef806f2266f0f512fa03ec1baf87aaf3688ed7d559edd7e71e"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "d5aaf3a196c38132d0fadb1f163d53a2f0f5a51d8fc2e69d6f86095f4a4183e6",
+      "afterSha256": "45cb281217d315c3e2c8418ecc16977d30936b172a56bb78954bdd1e89358495"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "98ebf86d215ae9bc1feca3c2047e9dd99228b8bab4ba80c7c62ae728d974ce57",
+      "afterSha256": "b971a6d678b0f0ba4dabf1b3a1e59b2b7e5af1f705e9235042bbf52b8d308a03"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "f9fe6b18d294973c0f32e95faa28d2987cdfbb84029af56c14cf7f97599c86ba",
+      "afterSha256": "f433305d60eb99581b8643fd2ac50a295bac8aea2221262ae31c397be79445da"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "47fffca2320dc36c9097ab669bf658df2e6abe675da61127c648ffce240f33b0",
+      "afterSha256": "b7e352a6da1b64b20ebe475080b69225fe233b64cddad5b766ea17084711be16"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "741b9964b397ab77b99168e80153c3e699b5486069d9907e09ccd71284e9e894",
+      "afterSha256": "1fb220b4cede44107f234e7c8834f54ea301c87d5f5d49a9f40cc51a0a9cbc3d"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "ce978c1dd54e4a1d3234f2ba41d45746b7ef960daad43328da7188276c22891f",
+      "afterSha256": "12c9187f980b1ba875b65cd848cc0e8976ff8b3f84c3fef9ba942f58ea6bbb37"
+    }
+  ]
+}

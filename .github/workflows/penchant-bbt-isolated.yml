@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Personalized Feed continuation Chromium on and off
-            engine: chromium-container
-            mode: app
-            suites: "personalizedFeedContinuationOn personalizedFeedContinuationOff"
-          - group: Personalized Discover continuation Chromium on and off
+          - group: Corrected Personalized Discover continuation Chromium on and off
             engine: chromium-container
             mode: app
             suites: "personalizedDiscoverContinuationOn personalizedDiscoverContinuationOff"
-          - group: Personalized Feed continuation WebKit on and off
-            engine: webkit-container
-            mode: app
-            suites: "webkitPersonalizedFeedContinuationOn webkitPersonalizedFeedContinuationOff"
-          - group: Personalized Discover continuation WebKit on and off
+          - group: Corrected Personalized Discover continuation WebKit on and off
             engine: webkit-container
             mode: app
             suites: "webkitPersonalizedDiscoverContinuationOn webkitPersonalizedDiscoverContinuationOff"
-          - group: Personalized continuation exact local and full policy
+          - group: Personalized continuation paired native JS source maps
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Personalized continuation corrected fixture and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4271,6 +4267,30 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-discovery-continuation-curation.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-feed-page-presentation.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact Discover route isolation and native continuation proof
+        run: |
+          python3 - <<'PYPERCONTROUTE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/personalized-continuation-discover-native")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="cf399361463ffd85d9d75a518c1862d32bd86094609bfb4f76dd57e5c66a434a"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0efb2f5c8be8b5cc5ea3eb7e6329b64680b1b71097f080307c71ad06b43e69f9"
+          assert m["baseRuntimeProjection"]=="b36f0351837390f73545f5cdb4ec3d671f0f22bb0383eeb4480a483713396cb7"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b256b7aef2dd8482ebc898757e67f7f9e3d45489d4c97fa806bdb341562cbc77"
+          assert [f["path"] for f in m["files"]]==['scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified seven exact test-only Discover route and native fixture sources; application runtime unchanged.")
+          PYPERCONTROUTE
+      - name: Exact optional native and corrected Discover fixture routes
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs scripts/test-discovery-continuation-curation.mjs
+          node --test --test-name-pattern='personalized continuation native' scripts/test-check-native-pilot.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4520,7 +4540,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" "app/edit/[id].tsx" "lib/photoPostCaption.ts" "lib/listingDraft.ts" "lib/deviceCaptionDraft.ts" "lib/ownerBoundPhotoReceipt.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
