@@ -1,0 +1,18 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "dd8d9ac743614667e60f8d80644987cde580efa4ae6db283437f397bb9653f19",
+  "candidateProjectionSha256": "86852a5c9119a92e9afb9f04eeb48ffa72f0601eccb31b270a8145c364b81c5e",
+  "patchSha256": "2f8fdbf44bfa19894414523f0e64acab6c96d2afc1a4b65f7384fc857ffe5b9f",
+  "files": [
+    {
+      "path": "docs/workshop-channellock-estwing-typed-catalog.md",
+      "beforeSha256": "3e45e4ab4901544d121bfe79c844a61de424b911abf1531a713ff39b2aa07aee",
+      "afterSha256": "bbcde2e3c47cf8ba895f24cff4ea0e32394334e5e7d344801fbd79dc42fbf6e3"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "49b4ed4505743f9477643efd19cf2672bc2098b05c0c6e86369b6e2ae7698a46",
+      "afterSha256": "71e8ff17e8757046e3301066668c31535a83c43f079dad133b0ec2251d493073"
+    }
+  ]
+}

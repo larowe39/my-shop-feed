@@ -4624,6 +4624,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified six exact typed hand tool maker scope, promoted hint policy and fixture files.")
           PYSCOPE
+      - name: Verify corrected actual and controlled typed maker fixture
+        run: |
+          python3 - <<'PYSTRONG'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/hand-tool-controlled-maker-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6572c51450aad5258246ff5c300a0304f0a836ea96496151b90580b244579592"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2f8fdbf44bfa19894414523f0e64acab6c96d2afc1a4b65f7384fc857ffe5b9f"
+          assert m["baseRuntimeProjection"]=="dd8d9ac743614667e60f8d80644987cde580efa4ae6db283437f397bb9653f19"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="86852a5c9119a92e9afb9f04eeb48ffa72f0601eccb31b270a8145c364b81c5e"
+          assert [f["path"] for f in m["files"]]==['docs/workshop-channellock-estwing-typed-catalog.md', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified two exact typed maker actual OCR and controlled high-confidence fixture files.")
+          PYSTRONG
       - name: Exact typed hand tool maker and unaffected reviewed OCR policies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4926,7 +4946,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --foreground-printed-product-fixture "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --foreground-printed-product-fixture "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
