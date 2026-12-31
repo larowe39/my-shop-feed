@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Compact Home roster Air Quality creator and Search continuity Chromium
+          - group: Compact Home Cleaning and Lighting creator photo continuity Chromium
             engine: chromium-container
             mode: app
-            suites: "cowayCreatorHomeAndGlobalSearchReturn mideaDehumidifierCreatorViewer"
-          - group: Compact Home roster stale receipt and legacy heater creator continuity WebKit
+            suites: "roborockTypedRobotVacuumCreatorViewer goveeHomeCreatorOn"
+          - group: Compact Home Cleaning and Lighting creator photo continuity WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSmartDoorLockOlderCreatorLabelSwitch webkitMrHeaterGarageCreatorViewer"
-          - group: Exact compact Home roster parity source and privacy policy
+            suites: "webkitEufyTypedRobotVacuumCreatorViewer webkitHueHomeCreatorOn"
+          - group: Exact compact Cleaning and Lighting roster parity policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline compact Home creator and related photo native sources
+          - group: Paired offline compact Cleaning Lighting creator and related photo native sources
             engine: none
             mode: native
             suites: ""
@@ -521,6 +521,38 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-check-catalog-candidate-local.mjs scripts/test-home-air-improvement-creator-roster.mjs scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-mr-heater-catalog.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
+      - name: Replay compact Home Cleaning and Lighting roster and compare prior exact runtime
+        run: |
+          python3 - <<'PYCLEANLIGHTROSTER'
+          import hashlib,json,pathlib,os,subprocess,gzip,shutil
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/home-clean-light-creator-roster")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="d463d07a61f28048083b561534f22e14dd6c8ddee917d8e7d3b111a372432f47"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2ca106d8511f99515c12ed1e53cd33a1fb62fa5e2f6b521cf989cc0ab2b268a2"
+          assert m["baseRuntimeProjection"]=="30f387ff3266c95c2d0c05c0eac0e3c38bd184a2a541be12b1bb53b175080620"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="886b479196a5c8aa3933a303e21c926214482cd91386d59132d78dc9d77abf11"
+          assert [f["path"] for f in m["files"]]==['lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedHomeCleaningLightingCreatorRoster.json', 'scripts/check-catalog-candidate-local.mjs', 'scripts/compare-home-cleaning-lighting-creator-runtime.mjs', 'scripts/sync-home-cleaning-lighting-creator-roster.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-home-cleaning-lighting-creator-roster.mjs', 'scripts/test-reviewed-shark-cleaning-parents.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          before=root/"lib/.bbt-home-creator-before.ts"
+          assert not before.exists()
+          shutil.copyfile(root/"lib/creatorTaggedFitnessBrowse.ts",before)
+          try:
+            subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+            subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+            for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+            subprocess.run(["node","scripts/compare-home-cleaning-lighting-creator-runtime.mjs"],cwd=root,check=True)
+          finally:
+            before.unlink()
+          print("Verified exact compact reviewed Home creator roster and unchanged runtime classification/privacy parity.")
+          PYCLEANLIGHTROSTER
+      - name: Exact compact Cleaning Lighting roster generation and unchanged creator/source boundaries
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-check-catalog-candidate-local.mjs scripts/test-home-cleaning-lighting-creator-roster.mjs scripts/test-reviewed-robot-vacuum-parents.mjs scripts/test-reviewed-miele-cleaning-families.mjs scripts/test-reviewed-shark-cleaning-parents.mjs scripts/test-reviewed-govee-lighting.mjs scripts/test-reviewed-philips-hue-lighting.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

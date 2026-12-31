@@ -1,0 +1,48 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "30f387ff3266c95c2d0c05c0eac0e3c38bd184a2a541be12b1bb53b175080620",
+  "candidateProjectionSha256": "886b479196a5c8aa3933a303e21c926214482cd91386d59132d78dc9d77abf11",
+  "patchSha256": "2ca106d8511f99515c12ed1e53cd33a1fb62fa5e2f6b521cf989cc0ab2b268a2",
+  "files": [
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "fa0cd0d3094644bd0b8dee8fadb2908553ff2973b59385eb63504a9ea9eb9d3e",
+      "afterSha256": "655eedb96f12ca8acc0ae14d5dbe355e54269041dcf380719d975334ba23ce01"
+    },
+    {
+      "path": "lib/reviewedHomeCleaningLightingCreatorRoster.json",
+      "beforeSha256": null,
+      "afterSha256": "59d4bba21fdb2df7a979c60466bb9044f2fc585f3b5f752656bf3b725afe517f"
+    },
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": "00fad340d84865dd644e116d751e7c127c25e6f5e2e8b97c473b76a5b0d787af",
+      "afterSha256": "35ce63e22fb831113eafdfef3ee7f8a21be67b8d30949c0a34c7fb49859534ce"
+    },
+    {
+      "path": "scripts/compare-home-cleaning-lighting-creator-runtime.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9d5ef001193632ee398fb27f483717d251954a9ab80d90c6204d7814eff13cc8"
+    },
+    {
+      "path": "scripts/sync-home-cleaning-lighting-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f5e1553de290022967b91c259d46fde0350f3f94dc9c1300f87cd6d3d822d19c"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": "4664b3ef2a046ce71e53b54f12bdeaca6c5f3a6ffac4bd2fd697b0689dbe2e79",
+      "afterSha256": "a9b11dbda2dc0ef47f1986599ef7a9cd966dd5e16184580c27a06f3cbb1081c4"
+    },
+    {
+      "path": "scripts/test-home-cleaning-lighting-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e4170ca3fa99e19953ba335d26bf6c6c6ad5e21be2a42d128c73fe9c69ee3776"
+    },
+    {
+      "path": "scripts/test-reviewed-shark-cleaning-parents.mjs",
+      "beforeSha256": "afdfe3a00ad2b3d4a6846c1ce7b4404fce99ad875e1df5c6349c00730c3c5324",
+      "afterSha256": "6d88f963033da90688fb5739d957d2b7f092487e8a25ac80809b04bfb6b424cd"
+    }
+  ]
+}
