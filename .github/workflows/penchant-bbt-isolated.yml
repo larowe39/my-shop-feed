@@ -233,11 +233,11 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/older-public-label-row-range")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="2178a50e6f5d2416adc52bbc067e3e1b2081208e6d62ddbdfa73c948eaaf504b"
+          assert sha((o/"manifest.json").read_bytes())=="986fe907698819edf5ab58459a31f4febebe226efeac88e535f6c660625d14a9"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="1d50e960f8e7b2bf98ff6f61d3479cfb99528656f424cf48045f0e2eed308441"
+          assert sha(patch)==m["patchSha256"]=="35be47318a38b790b71da5d412cada8e08332a28698d7c1de432cfdc2e3d85cb"
           assert m["baseRuntimeProjection"]=="328c49f3fba7178367c7bcbec9eec9e5d5d4c95bd2c55a300aa1b0573ee75032"
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="64cd03129cf04bd2a0def7084ef8f01d3bd174fe853618033a838e149860543a"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="1cd2f7e3dd0c378f86515b74e6b1c5aba5f91d05feab82f355a04df16d8123de"
           assert [f["path"] for f in m["files"]]==['lib/olderPublicPhotoLabelHydration.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-older-public-photo-label-hydration.mjs', 'scripts/test-pilot-regressions.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]

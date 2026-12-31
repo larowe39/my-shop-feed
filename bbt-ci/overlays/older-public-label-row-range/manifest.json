@@ -1,8 +1,8 @@
 {
   "schema": "penchant-bbt-exact-source-overlay-v1",
   "baseRuntimeProjection": "328c49f3fba7178367c7bcbec9eec9e5d5d4c95bd2c55a300aa1b0573ee75032",
-  "candidateProjectionSha256": "64cd03129cf04bd2a0def7084ef8f01d3bd174fe853618033a838e149860543a",
-  "patchSha256": "1d50e960f8e7b2bf98ff6f61d3479cfb99528656f424cf48045f0e2eed308441",
+  "candidateProjectionSha256": "1cd2f7e3dd0c378f86515b74e6b1c5aba5f91d05feab82f355a04df16d8123de",
+  "patchSha256": "35be47318a38b790b71da5d412cada8e08332a28698d7c1de432cfdc2e3d85cb",
   "files": [
     {
       "path": "lib/olderPublicPhotoLabelHydration.ts",
@@ -17,7 +17,7 @@
     {
       "path": "scripts/test-iphone-beta-web.mjs",
       "beforeSha256": "9bb91bebb522a9e8af715afe386e3900225f25fd3225dd44545da88bd5cc79d9",
-      "afterSha256": "9786f1a84df7290e13f738c701833dbc681e39b1fc3e50ccbac17e58718fd7e5"
+      "afterSha256": "cf773d4ef2934e228ac549d776976b85163a93b2a7d5e34085959cbf14b471ed"
     },
     {
       "path": "scripts/test-older-public-photo-label-hydration.mjs",
@@ -27,7 +27,7 @@
     {
       "path": "scripts/test-pilot-regressions.mjs",
       "beforeSha256": "a1bd2a1560ec44f531d176af496489397880ed7ecc0c9b3448da004737d95cc1",
-      "afterSha256": "e0d0cbf06f8e8acf0cb9ce146fbe032407594de87b95a6535827c6849174108c"
+      "afterSha256": "d3ecfa23a75bfdcdfd93a0919acc16b41c460525db563aa4b3dddea7bfb57fff"
     }
   ]
 }
