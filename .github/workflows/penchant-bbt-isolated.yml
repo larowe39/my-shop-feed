@@ -22,9 +22,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Distinct token-free code page model portfolio policy and both visibility modes
+          - group: SHOEI maker-bound local family creator to independent viewer
+            engine: chromium-container
+            mode: app
+            suites: "shoeiMakerHeldFamilyPageCreatorViewer"
+          - group: SHOEI global local family creator to independent viewer
+            engine: webkit-container
+            mode: app
+            suites: "webkitShoeiGlobalHeldFamilyPageCreatorViewer"
+          - group: Riding gear default-off and existing typed parity
+            engine: chromium-container
+            mode: app
+            suites: "ridingGearCreatorViewerOff ridingGearCreatorViewerOn"
+          - group: SHOEI held family and distinct eligibility audit policy
             engine: none
             mode: policy
+            suites: ""
+          - group: SHOEI exact paired native riding gear and identity source inputs
+            engine: webkit-container
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3282,6 +3298,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact count-only portfolio audit inputs; no application runtime or data changes.")
           PYOVERLAY
+      - name: Verify exact SHOEI held family page data and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/shoei-held-family-page')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e87036b9972cf183ce7147697c1ccadd1cd3f3c2f4f171d31c2213ac468ff622'
+          assert m["baseRuntimeProjection"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd' and m["baseAuditProjection"]=='201a9d3a5ab07a1a3589b9b22278f952a1f7062870d6465438aaff896b80d5bc' and m["baseOverlaySha256"]=='75b170d4336a6d8e56fa0ffaa765cb64d9fa1bd37f4d87f7f7b8b282954b15cf'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==14 and sha(patch)==m["patchSha256"]=='06236f3b94227d56a0a8ac0a3df67794078aebca2695cd81f16382b682b53a3e'
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/shoei.json', 'docs/shoei-held-identity-review.md', 'docs/token-free-exact-assistance-coverage.md', 'docs/token-free-model-portfolio.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/fixtures/web-riding-gear-creator-viewer.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified fourteen exact SHOEI held family source, audit and creator-viewer files; no optional source offers or safety claims.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3430,20 +3468,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Oakley held identity native source-input witness
+      - name: Verify exact SHOEI held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/oakley-held-parent-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/shoei-held-family-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='0ea066cfb8d69a6c59aa52d600192ffc2c39907397e457a571452e71834d2121'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeSource"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["candidateProjectionSha256"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==6
+          assert sha(p.read_bytes())=='a26da051c3f514151929a54e1510237f8e6dda1ff4ee6cacaafe291da5205370'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd' and m["candidateProjectionSha256"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==7
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact Oakley held identity native source fingerprints and 6 catalog data inputs before paired JS export.")
+          print("Verified 14 exact SHOEI held identity native source fingerprints and 7 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3460,7 +3498,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-accessories-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-riding-gear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
