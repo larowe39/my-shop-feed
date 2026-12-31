@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Full Unicode caption backup and publish Chromium
+          - group: Lands End exact six garment funnel and creator journeys Chromium
             engine: chromium-container
             mode: app
-            suites: "unicodeCaptionBackup captionBackupRetiredRestore"
-          - group: Full Unicode caption backup and publish WebKit
+            suites: "sourceReviewedLandsEndFashionFunnel landsEndTypedCreatorViewer landsEndWebsiteIdCreatorViewer"
+          - group: Lands End exact six garment funnel and creator journeys WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitUnicodeCaptionBackup webkitCaptionBackupRetiredRestore"
-          - group: Paired native caption authoring and receipt source maps
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Unicode caption input and backup full policy
+            suites: "webkitSourceReviewedLandsEndFashionFunnel webkitLandsEndTypedCreatorViewer webkitLandsEndWebsiteIdCreatorViewer"
+          - group: Lands End catalog and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4178,6 +4174,30 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-private-story.mjs scripts/test-photo-catalog-caption.mjs scripts/test-listing-draft.mjs scripts/test-device-caption-draft.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact Lands End apparel source overlay
+        run: |
+          python3 - <<'PYLANDSEND'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/lands-end-fashion-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="2cd2fdc9ecc4ded6a676ee3126b1a9deecfe0f00d34eb2dcd83c82cc470872c1"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0b2127ee100d59cf8e41e75245eb7639ff4176e66c7f6d55e2cb8a606883258b"
+          assert m["baseRuntimeProjection"]=="205c11f7e72ca50cbbbf87b04f73389025ae4a089d27ecbab5fee92bf370c0b1"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="d2e031949431015e01e9e2bac6feacb192ef7ebe5e2034837d9e34fd096033fa"
+          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/lands-end.json', 'docs/lands-end-fashion-parent-review.md', 'lib/reviewedFashionSourceTokens.json', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/typedOnlyCatalogMakerEvidence.ts', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/review-parent-catalog-metadata.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-source-tokens.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs', 'scripts/test-reviewed-lands-end-fashion.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 32 exact Lands End typed parent and fixture sources; no image, price, variant, barcode or automatic link claim.")
+          PYLANDSEND
+      - name: Exact Lands End Fashion policy and source token boundaries
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-lands-end-fashion.mjs scripts/test-reviewed-fashion-source-tokens.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
