@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected SHOEI exact local helmet and competing parent
+          - group: Selected SHOEI complete name competing and weak observed manual fallback
             engine: chromium-container
             mode: app
-            suites: "selectedHeldHelmetShoei selectedHeldHelmetCompeting"
-          - group: Selected Arai exact local helmet and off
+            suites: "selectedHeldHelmetShoei selectedHeldHelmetCompeting selectedHeldHelmetWeakObserved"
+          - group: Selected Arai and SHOEI manual off
             engine: webkit-container
             mode: app
             suites: "webkitSelectedHeldHelmetArai webkitSelectedHeldHelmetOff"
-          - group: Selected held helmet veto-only source and safety-label policy
+          - group: Selected helmet exact fixture routes and unchanged policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Selected held helmet paired native JS source inputs
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3605,6 +3601,26 @@ jobs:
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified sixteen exact selected held helmet parent source and fixture files; no inferred fit, certification, protective ability, source or hosted access.")
+          PYOVERLAY
+      - name: Verify exact selected local helmet synthetic fixture correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-helmet-ocr-fixture')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e1aba5101c487efdb05fe6c90d00fbf06f9e618bff93d24d75794ec1e8af3a35'
+          assert m["baseRuntimeProjection"]=='4b6b820775ec2f2701569983d94fa09ac69235d86bdae51cb9327a9fc6766ed3' and m["baseOverlaySha256"]=='af5306e324cc87cc58d78346fccd2895a467af4375ba945732dd321365109464'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='f9b6b981f920d427f350975d9633e4be725a80eb690f9b36144fbff4f2e2d4bb'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='628aa2d26902c25ab3d36d4d5501f855da076afadd9eb5bbee0bc15834729875'
+          assert [f["path"] for f in m["files"]]==['scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified four exact helmet browser fixture and terminal route files; runtime and label thresholds unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
