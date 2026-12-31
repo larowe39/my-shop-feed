@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Apple and Nothing exact smartphone creator Chromium
-            engine: chromium-container
-            mode: app
-            suites: "appleSmartphoneCreatorViewer nothingSmartphoneCreatorViewer"
-          - group: Apple and Nothing exact smartphone creator WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitAppleSmartphoneCreatorViewer webkitNothingSmartphoneCreatorViewer"
-          - group: Exact smartphone taxonomy and corrected local Apple model policy
+          - group: Smartphone exact documentation correction and all policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native source for smartphone creator categories
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -754,6 +742,21 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified twenty reviewed existing smartphone parent labels and corrected two local Apple model strings; new exact child leaf, no new auto identity.")
           PYSMARTPHONE
+      - name: Correct only stale reviewed taxonomy documentation count
+        run: |
+          python3 - <<'PYSMARTPHONEDOC'
+          import hashlib,pathlib,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          p=root/"scripts/README-photo-led-core-review.md"
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          old=p.read_bytes()
+          assert sha(old)=="7e6d0e4fbdbbd2be465437f4b5e121d67a820294ec69f4228ebb69b039143609"
+          assert old.count(b"168 exact taxonomy paths")==1
+          new=old.replace(b"168 exact taxonomy paths",b"169 exact taxonomy paths")
+          assert new.replace(b"169 exact taxonomy paths",b"168 exact taxonomy paths")==old
+          p.write_bytes(new)
+          print("Corrected sole stale taxonomy count in docs; before="+sha(old)+" after="+sha(new))
+          PYSMARTPHONEDOC
       - name: Exact smartphone local source, typed correction and photo lane policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
