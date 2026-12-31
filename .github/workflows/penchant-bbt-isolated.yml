@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Smart Door Lock maker-scoped typed and exact local page choices Chromium
+          - group: Schlage creator exact local page publish and independent viewer Home funnel Chromium
             engine: chromium-container
             mode: app
-            suites: "smartDoorLockMakerTypedPagePicker"
-          - group: Smart Door Lock global and maker-scoped typed page choices WebKit
+            suites: "schlageSmartDoorLockCreatorViewer"
+          - group: Kwikset creator typed parent publish and independent viewer Home funnel WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSmartDoorLockGlobalTypedPagePicker"
-          - group: Exact Smart Door Lock picker and fixture range policy
+            suites: "webkitKwiksetSmartDoorLockCreatorViewer"
+          - group: Exact public Smart Door Lock creator classification and related photo policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired offline native Home creator and related photo sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -352,6 +356,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
+      - name: Replay exact public Home Smart Door Lock creator classification
+        run: |
+          python3 - <<'PYSMARTCREATOR'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/smart-door-lock-creator")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="ea2870584d598e6cc1ef44321fe68de1be960bad546ec044334fce4cb94d6223"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e18186f350201a91431b7882d82d554640b18cc552743a15f8787c59e803fca8"
+          assert m["baseRuntimeProjection"]=="a3c09ae5e254072401790a2cea4586c2043236ac4707ecbbf5256354640c1d1d"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="5c91abbfa4b4970bdee2a441eda448691fd361a2870385d48a1c79837f86eb0a"
+          assert [f["path"] for f in m["files"]]==['lib/creatorTaggedFitnessBrowse.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-smart-door-lock-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact public Smart Door Lock creator-label classification and synthetic viewer journey overlay.")
+          PYSMARTCREATOR
+      - name: Exact Smart Door Lock creator public receipt and independent viewer policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -500,7 +529,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture lib/reviewedManufacturerPagePick.ts lib/uploadProductSuggestionRank.ts components/TaggedUploadFields.tsx lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --creator-tagged-home-fixture --creator-label-related-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/category/[category].tsx' lib/reviewedManufacturerPagePick.ts lib/uploadProductSuggestionRank.ts components/TaggedUploadFields.tsx lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |

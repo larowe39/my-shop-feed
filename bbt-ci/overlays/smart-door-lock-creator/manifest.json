@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "a3c09ae5e254072401790a2cea4586c2043236ac4707ecbbf5256354640c1d1d",
+  "candidateProjectionSha256": "5c91abbfa4b4970bdee2a441eda448691fd361a2870385d48a1c79837f86eb0a",
+  "patchSha256": "e18186f350201a91431b7882d82d554640b18cc552743a15f8787c59e803fca8",
+  "files": [
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "21a8434cc5f9017822e9ede8f73c4473e719d6f6fa0976be5e1fb404164c70ca",
+      "afterSha256": "13fbdccf81dc88e71e15f62afbd9605ba4f691ed60971fba88d013084a707f3f"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a6f430011f7921aa2d96719ad386f484733d2fa2950d93c31a0053e961d18ff0",
+      "afterSha256": "1594a94c5290cea9515f487441a50fabc994cf959d80a041de4f6f94f79ea5ad"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8506605b048c9481024f3529b5ff9a7fad60c13f554de2db7c95c01cff105424",
+      "afterSha256": "5261861b5c88ed7a20c9ed5adb4cc134b7cee0c0e91f6551139c553a8df2b62b"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "d55a48e646bfd87e18723438ab99c797e4f299bcae7c0bcc38e023243edbbc91",
+      "afterSha256": "621f3ac1debd8f9a03ee437753fd91114c626f1fe547e57189858adf1c627804"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a43ec959cede4b5adbed2b73165423b4b0ee4f30b379dd3b70ec370ca90b1fc9",
+      "afterSha256": "f30b393f7e506068fbc3593f674580e58c0d881ee8bd151b4ad7df7d2d940217"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "cd4ee77b533d8a0ec26820ff58c3d8a5e1e1309aaf20c453c588e62bc052adea",
+      "afterSha256": "d05d050fc29ec8bed68012ff80f4a67ae9e873ee6fb9a7ef571c9e6b75a12146"
+    },
+    {
+      "path": "scripts/test-reviewed-smart-door-lock-catalog.mjs",
+      "beforeSha256": "a3eed976b640b43e1b2c993418946be8ee7c62b483b534b12048554ed389a05a",
+      "afterSha256": "25965753906dfc6e0bb3b4c43d59efb9a47bdc93ba91c5624421a87e7dc09bf9"
+    }
+  ]
+}
