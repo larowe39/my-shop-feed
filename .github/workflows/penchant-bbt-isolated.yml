@@ -3567,16 +3567,16 @@ jobs:
           overlay=pathlib.Path('bbt-ci/overlays/selected-held-footwear-review-gate')
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert sha((overlay/"manifest.json").read_bytes())=='8e99285e03ba2571ce90b4074384f8f09130cf11a52f18cec13a05200e3f202d'
+          assert sha((overlay/"manifest.json").read_bytes())=='a471ae8a1337ff2cfb10fe23c8145bee047803150e1bf95376d2e58fece09f1b'
           assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["baseOverlaySha256"]=='b1aa351c4567714db16852318bcea52b52598d4121fc3431412c1ffd68b385fb'
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='50b9fded06483286c65585b5a4d62c1a8a388069138d701ef01d1327dc068ec4'
-          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='758f63c1117974dc6fbf077d91317805f2c507aa47068d069f1eb63616757613'
-          assert [f["path"] for f in m["files"]]==['docs/private-pilot-evidence-review.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='bd31c5d4e13cd745d579ad16865d2b447644e2941e3480bf2807cd9f8c645bba'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
-          print("Verified five exact selected footwear private review and platform gate files; application runtime/data unchanged.")
+          print("Verified four exact selected footwear private review and platform gate files; application runtime/data unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
@@ -3796,8 +3796,8 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-private-review-gate-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='01066ec1d13adcf6e3d78e002b315598643dd31ec0c830b57ba47675f21af78f'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["candidateProjectionSha256"]=='50b9fded06483286c65585b5a4d62c1a8a388069138d701ef01d1327dc068ec4'
+          assert sha(p.read_bytes())=='1cdab535c457613de818458058bdc669d91f412ba8852acd1232abc1abc6c216'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["candidateProjectionSha256"]=='58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260'
           assert len(m["explicitNativeSources"])==12 and len(m["exactDataInputs"])==5
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]

@@ -1,14 +1,9 @@
 {
   "baseRuntimeProjection": "e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef",
   "baseOverlaySha256": "b1aa351c4567714db16852318bcea52b52598d4121fc3431412c1ffd68b385fb",
-  "candidateProjectionSha256": "50b9fded06483286c65585b5a4d62c1a8a388069138d701ef01d1327dc068ec4",
-  "patchSha256": "758f63c1117974dc6fbf077d91317805f2c507aa47068d069f1eb63616757613",
+  "candidateProjectionSha256": "58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260",
+  "patchSha256": "bd31c5d4e13cd745d579ad16865d2b447644e2941e3480bf2807cd9f8c645bba",
   "files": [
-    {
-      "path": "docs/private-pilot-evidence-review.md",
-      "beforeSha256": "99f5634413a26a71c6a471563a35c1374e4c1aa2313af701b2e7b709a7ba5e22",
-      "afterSha256": "4532edb3385d278c1ec825012e83b7232521893f7a2da87b29518f7bc0ea0c48"
-    },
     {
       "path": "scripts/assess-pilot-flag-plan.mjs",
       "beforeSha256": "496d60773669f7feebcc72ea095b939071187b9e331c068311da785fde9179f1",
