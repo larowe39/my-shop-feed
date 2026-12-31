@@ -1,0 +1,33 @@
+{
+  "scope": "Use shared exact-approved 280-Unicode-code-point caption policy for fresh scoped collection metadata, keep overlength and unauthorized claims withheld. Actual separate fresh-suffix and malformed receipt recovery browser cases. No schema, hosted or catalog change.",
+  "baseRuntimeProjection": "86242eca98db74a5af97a44ec092cea97d2422f277aabb0ff2eab18e6cfb9008",
+  "candidateProjectionSha256": "178c05a86ccfdd5363028b31988f5ed92a11f9973c6b7d2964a31ba0078a22e2",
+  "patchSha256": "089ab815e9f7b092345e63d17348d8b3b770bb0d9d26d5373b57b98f171325ee",
+  "files": [
+    {
+      "path": "lib/collectionPublicTerms.ts",
+      "beforeSha256": "636645ac99062fe75c725db79eb28cb7a1b119651445d49dcbfac6bd350afddf",
+      "afterSha256": "dc004d1c1599c30ca53559c3e53e659633f1cdc1e25a7fa6b751f0f333b41263"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d15488c3d4b64834bb80478eb7c29a015fc20ac9e127c9cc7be7bb8ad74d1b02",
+      "afterSha256": "e5940b1ba94878c5f1d233ab8fbcdc6939172bc84a70569ad8c7594238106e39"
+    },
+    {
+      "path": "scripts/test-collection-public-terms.mjs",
+      "beforeSha256": "100283b32b3c068bd9c98b336bffc2357973140607144be4edffa19d762db814",
+      "afterSha256": "4ee2a1fd05b48b2e747c1c45a4d419a3c44d1c07c0a4b78ad45b05ac1da14ff9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "755bd9c8cc3e6e107a0529e6f6dd03ecff8d89b1b6e36b7028eaf5a0be21e9dc",
+      "afterSha256": "72f35e715ef33be369a940e899bbf68d5567c6b16458acd5d7a9f613f9740c9b"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d25ad2e016f00e4c0e81a09660e9d67bb263ada0ca72af55c7e45462550cb6cd",
+      "afterSha256": "b2314c1bd359af5399391de3701d61613da82eafe37c4b67816389ba06ecc4c7"
+    }
+  ]
+}
