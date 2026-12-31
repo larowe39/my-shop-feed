@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Kreg and BESSEY typed workshop creator viewer Chromium
+          - group: Public photo search preparation cache Chromium
             engine: chromium-container
             mode: app
-            suites: "kregWorkshopCreatorViewer besseyWorkshopCreatorViewer"
-          - group: Kreg and BESSEY typed workshop creator viewer WebKit
+            suites: "photoSearchPreparationCacheOn photoSearchPreparationCacheOff"
+          - group: Public photo search preparation cache WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitKregWorkshopCreatorViewer webkitBesseyWorkshopCreatorViewer"
-          - group: Kreg and BESSEY paired native workshop source maps
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Woodworking taxonomy and catalog exact policy
+            suites: "webkitPhotoSearchPreparationCacheOn webkitPhotoSearchPreparationCacheOff"
+          - group: Public search cache and exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4544,6 +4540,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 26 exact Kreg and BESSEY typed catalog and workshop source/fixture files.")
           PYWOODWORK
+      - name: Verify exact bounded photo search preparation cache
+        run: |
+          python3 - <<'PYCACHE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/photo-search-preparation-cache")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="c7835ac26353ac035f9aee8d563fd031f9f84ae001dd75df14ac03b5403573c6"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2c15befc89b5f487c1e7059cd28de8be6b3ccc7e0f210ba2562a529ff2888bf1"
+          assert m["baseRuntimeProjection"]=="630994f0c58e7b8ac8ea7bc7d53fc1fdc4d41d741685eb55a0b087f94dc74f33"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="40e323565e53e5ed46034c79c0e482097f61c8326321f7891fe106f4485fcbb1"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/search.tsx', 'docs/photo-search-preparation-cache.md', 'lib/searchRanking.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-photo-search-preparation-cache.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified six exact public photo search preparation, browser and benchmark files.")
+          PYCACHE
+      - name: Exact public photo search preparation policy and scale
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-photo-search-preparation-cache.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-photo-product-label-search.mjs scripts/test-indexed-public-label-search.mjs scripts/test-pilot-regressions.mjs scripts/test-measured-creator-label-search.mjs
       - name: Exact woodworking starter catalog and workshop taxonomy policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
