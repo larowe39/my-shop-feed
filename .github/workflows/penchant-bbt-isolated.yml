@@ -22,11 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected exact footwear private release review gate
+          - group: Selected SHOEI exact local helmet and competing parent
+            engine: chromium-container
+            mode: app
+            suites: "selectedHeldHelmetShoei selectedHeldHelmetCompeting"
+          - group: Selected Arai exact local helmet and off
+            engine: webkit-container
+            mode: app
+            suites: "webkitSelectedHeldHelmetArai webkitSelectedHeldHelmetOff"
+          - group: Selected held helmet veto-only source and safety-label policy
             engine: none
             mode: policy
             suites: ""
-          - group: Selected held footwear private gate paired native shared sources
+          - group: Selected held helmet paired native JS source inputs
             engine: webkit-container
             mode: native
             suites: ""
@@ -3578,6 +3586,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified four exact selected footwear private review and platform gate files; application runtime/data unchanged.")
           PYOVERLAY
+      - name: Verify exact selected local held helmet candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-helmet')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='080b9af9c0044d16e9f50e529a5e3ceb5bc536bd053fcc242f31e4a1460f2620'
+          assert m["baseRuntimeProjection"]=='58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260' and m["baseOverlaySha256"]=='bd31c5d4e13cd745d579ad16865d2b447644e2941e3480bf2807cd9f8c645bba'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='4b6b820775ec2f2701569983d94fa09ac69235d86bdae51cb9327a9fc6766ed3'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==16 and sha(patch)==m["patchSha256"]=='af5306e324cc87cc58d78346fccd2895a467af4375ba945732dd321365109464'
+          assert [f["path"] for f in m["files"]]==['components/LocalNativeLabelReview.ios.tsx', 'components/LocalWebLabelReview.web.tsx', 'docs/selected-held-helmet-parent-review.md', 'lib/localWebLabelSuggestion.ts', 'lib/nativeVisionLabelPolicy.ts', 'lib/reviewedSelectedHeldHelmetParent.ts', 'scripts/check-native-pilot.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-native-vision-label-policy.mjs', 'scripts/test-selected-held-helmet-parent.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified sixteen exact selected held helmet parent source and fixture files; no inferred fit, certification, protective ability, source or hosted access.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3687,6 +3715,12 @@ jobs:
           node --test scripts/test-on-held-sneaker-parents.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
+      - name: Exact selected helmet parent, veto-only native receipt and category endpoint policy
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-selected-held-helmet-parent.mjs scripts/test-selected-held-footwear-parent.mjs scripts/test-canonical-mode-routing.mjs scripts/test-native-vision-label-policy.mjs scripts/test-check-native-pilot.mjs scripts/test-native-pilot-receipt.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_SELECTED_HELD_HELMET_PARENT_REVIEW=1 node --test --test-name-pattern='native selected held helmet' scripts/test-native-vision-label-policy.mjs
       - name: Exact selected held footwear platform plans and complete review evidence policy
         if: matrix.mode == 'policy'
         run: |
@@ -3788,20 +3822,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact selected held footwear private gate native witness
+      - name: Verify exact selected held helmet native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-private-review-gate-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-helmet-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='1cdab535c457613de818458058bdc669d91f412ba8852acd1232abc1abc6c216'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["candidateProjectionSha256"]=='58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260'
-          assert len(m["explicitNativeSources"])==12 and len(m["exactDataInputs"])==5
+          assert sha(p.read_bytes())=='68d6f9516c19c6d5635172abe5a8bb154a63b6e5f10b025033971b8e1660d50d'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260' and m["candidateProjectionSha256"]=='4b6b820775ec2f2701569983d94fa09ac69235d86bdae51cb9327a9fc6766ed3'
+          assert len(m["explicitNativeSources"])==11 and len(m["exactDataInputs"])==8
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 12 exact private selected footwear source fingerprints and 5 catalog data inputs before paired JS export.")
+          print("Verified 11 exact selected held helmet source fingerprints and 8 exact catalog inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3818,7 +3852,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-helmet-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

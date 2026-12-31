@@ -1,0 +1,88 @@
+{
+  "baseRuntimeProjection": "58327993a15b8870a304f9641d217371a8171ea0192d09beda326e88354e1260",
+  "baseOverlaySha256": "bd31c5d4e13cd745d579ad16865d2b447644e2941e3480bf2807cd9f8c645bba",
+  "candidateProjectionSha256": "4b6b820775ec2f2701569983d94fa09ac69235d86bdae51cb9327a9fc6766ed3",
+  "patchSha256": "af5306e324cc87cc58d78346fccd2895a467af4375ba945732dd321365109464",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "58b2b30701185af1c9d5bd73baa717030907e8d770c234d03dc92730b38c6c08",
+      "afterSha256": "4cd4c4bdb67b8c7a079fab34c9f3d6628e0ce43b096c4200d69cbe9ce63d697c"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "713229990ff9882acf45deb82d226aa2fc98ff6e43c4587c14aba09f4d6bc58c",
+      "afterSha256": "5df5447616ba62d6cbd04f676498935ca32c24486b48189949a0493b2ceab2dc"
+    },
+    {
+      "path": "docs/selected-held-helmet-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "c7112a1604b21ab49c5d5e97d0df3b5187e35f9ac95caf982731c5ed31557f0f"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "8a9603046a657f8345dcaf281d03033f7688bedb5a03f5464226c4d276b6dc0e",
+      "afterSha256": "694b74f3317d81836bdb4059cdacd7e78406fa0d4f47d087d9f5a293ac3dc7b2"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "cc8854b9001176eace39ad82a820cf84841e3958c1b7e85fbc860308f3f069db",
+      "afterSha256": "7a53e8f272ce54e9cb4f6a88bbe35fd76b099543ac8f475d31a807f89a722009"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldHelmetParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "c0873f7818a0979c86dea0434c9c4ed0c89adef44120cf3f779e78100decb02d"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "815dcd9b0db43c81ffffc1efef6fd6b6e7c54f857628554c058b42d0ff7249b6",
+      "afterSha256": "81fe1338ed6c7bc64150f85b490d76e35c5e3125961e70900972e2d13d4be25f"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "86fa507a8aa15ffd2ebaef7631356ecdf4474d82d5a98425ac43661566e58564",
+      "afterSha256": "8f985ae485adbf08bc2e79ca9202340652df737d0c34e2945d4cc0b3b15c24d3"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "366ed5162d6c671e3f5665392e7a5fd10d737345197890223fc2f4ce7068f047",
+      "afterSha256": "69dd1fb9d9c00abe087ff90a5be02de29f933bc9c47fb85f8d165ddacef226e4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "778e1b8c8ef7eac74eed86f8e296981a6d1badb26aaa105f8376b44b6e73df82",
+      "afterSha256": "21555358bdfc86728615b789d2ba55614cbf370b496165d835f0aa1905edb05f"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "a471d78395b4d7d5a57ef304f2225c066d66452a4c59377bc12a8c91438245b9",
+      "afterSha256": "14f62090a04f58d776ec6c661777e5748e20067e60433d0e90c4fc3582c71cb3"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "fc3f9b6f5f990e8ac17bcd7743247ee6f2cdb28b060c58351b7f475cc699d956",
+      "afterSha256": "54de6e619811468d0b8a19bdbbff320f3ef944e4719b2ec09136ec249e093db1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6d5630882485ba9fd3dd29abfbd92cbead60a0a4ebc68dad2274cc8ae23f9b1d",
+      "afterSha256": "75bd78e5be1cbd341daea4c1506d310a6995c921c6f2ea8eace25885e9930cb4"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "2bb425222463fdf6994848682d278a846e8a34013edd4579ad3fcf5f0e0b8835",
+      "afterSha256": "c978b9165261912ee9422264784033c97005ab4a3bd98ecff2f8759636cd9455"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "135e88a262c90f8642ec025ea4c8a4c02bfde692473ad3f145a9a1b4b59f3293",
+      "afterSha256": "9e7dae3bdd55c6c1895bdca5246790abce558e84d8f51e745a0bd529433c9c4f"
+    },
+    {
+      "path": "scripts/test-selected-held-helmet-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "06195c79fc9d0b07e56581b37f792dee49a8a2895e8911969a87e1f6494a16bb"
+    }
+  ]
+}
