@@ -1,0 +1,113 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "5c91abbfa4b4970bdee2a441eda448691fd361a2870385d48a1c79837f86eb0a",
+  "candidateProjectionSha256": "0975cb4d32bf6d46cbc4f08d8cfbea20b8fa1969d536ae6e584a3eef87fb51f4",
+  "patchSha256": "dab124d211088f33dce2028b4c4eadf2e76008b2de0f9f411b7a2296eade2ab6",
+  "files": [
+    {
+      "path": "catalog-data/home/coway.json",
+      "beforeSha256": null,
+      "afterSha256": "da78b72c0660f2d8ece22a55ffbe245b067b51f9d574f351bc2992bb071938c8"
+    },
+    {
+      "path": "catalog-data/home/winix.json",
+      "beforeSha256": null,
+      "afterSha256": "e8257c740bc74f9dd98b9cc9f8a7cf339c1d4101aa9332abac466140a5fa9fd2"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "13fbdccf81dc88e71e15f62afbd9605ba4f691ed60971fba88d013084a707f3f",
+      "afterSha256": "37e59530830e9be8174af7dd513206f0a1d49bc1aa495bc98e882056cdd10566"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "b54f5f3d9c9240d578f364159ef0867e851406b09b6c298cb66fd8ece35e8823",
+      "afterSha256": "65c95e38ea3ed7461f06c96e684843ab322e4648dc0e88081ec083f692cc7ebb"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "3b41fcf0e5429498f7c258bd1a2a2d42563c578f5ce88989dd2980fd237b3187",
+      "afterSha256": "408ca9aaba447a615246fdc98bb678593c55f45cc8d5f82feb23a60637acae54"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "abb11fb375ae3af3fcfb6ca3c117ce5a994847c7367e35a527b7a79f1b4a418e",
+      "afterSha256": "6d636d49845375345de3c027bc5a4a4cc3cb20aabd94003e125881c5ee463714"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "4331cd74995a212a38fddf97458bea4fe2f2c414d390d55f44bda3de1dafbd56",
+      "afterSha256": "82db2b81bbbc634c61b30aad42d1cf20c0c1951e225efbbd61320ed9bcfd93d6"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "1594a94c5290cea9515f487441a50fabc994cf959d80a041de4f6f94f79ea5ad",
+      "afterSha256": "41a19b2569087ec35bb8f6b3a35e3155591af960517ad1150f3077268b4d196c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "cd4f0e8068adf79db8b8505c6b685fa94679d437ba6a8f373e785d8eec0ab41d",
+      "afterSha256": "a3f91a90061221238114894d9bd2dace513a01619993fa6d0ed002580466a77f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5261861b5c88ed7a20c9ed5adb4cc134b7cee0c0e91f6551139c553a8df2b62b",
+      "afterSha256": "bc498595245bbd8d49e972933375ee69f7df05dbbdaaced4346212bbbc445b70"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "e97bcb7e0da89a79944102bd05fc397e45dff7aa02ed575e13df0fd6cae49803",
+      "afterSha256": "5f252d98623575ba1074b3cf5e27eae226d7227ce96939d58e8a08f90bccfb07"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "621f3ac1debd8f9a03ee437753fd91114c626f1fe547e57189858adf1c627804",
+      "afterSha256": "4f77dede732fea81a91f6af84d118ccf0b654de225c154ac06bb4c8aac44c2a6"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f30b393f7e506068fbc3593f674580e58c0d881ee8bd151b4ad7df7d2d940217",
+      "afterSha256": "d9ed02cf995eef4599857fb8db5acbd2e01cf8d85ea7acb68ed86e48aa17de60"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "4b3963d33aa0202646175b6544ecba8b0781b977fd4a8e008d705a73591f7ebc",
+      "afterSha256": "34086e71b368f2948ab095278b7acb71d375d27795639d378b70761b26193814"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "e3b2dc77809a0b1daa71128ab8a5887c58b6f71e0d1c282fc5bd37add624a0d9",
+      "afterSha256": "8e368f64114cd25e0928d456c33fc1555a3d31e927842d02e5d49c34b7dc6336"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "d05d050fc29ec8bed68012ff80f4a67ae9e873ee6fb9a7ef571c9e6b75a12146",
+      "afterSha256": "a3a648f97db32a6d73ab35f480a1c2307daacafd2106863a3fd2afad616ee752"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "fe53f8655f664a4bd4bde42a8a82741a7f815575b235ce55c199ef67378964ac",
+      "afterSha256": "dff781379089ec873940ca2dae484fcd9029957ca4e3ba3044513e370b532206"
+    },
+    {
+      "path": "scripts/test-reviewed-coway-winix-air-purifiers.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6cc2e5bb3d399148601d481ee17ea3cafae205fb6f2288bfb036e65cbb045088"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "215ba3f9a076e29f0f1e62e2a48b321cde021289f8e435e3698ba1797160a7a8",
+      "afterSha256": "cde4fbd437f7c4bd2f34d15fbc0592a36c0019e47fba895500118a8de97e5df4"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "13d59b5cd92058c831bef7a7f215344f68a0db0a1342f691eb4d73a9ac8f11e3",
+      "afterSha256": "57a5dd8bcafe5b6d1bbdd34047036155c20dabc5fbc68ea2d3b18f89aaf9d08a"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "2e10397a596aefb627f7b2d3f940823434a0e3140215a7ea7cf6ad7c814b1faf",
+      "afterSha256": "ce436a92409ad5e88f6a4368878f96bbd48e1f10ed07b3ea5115958c262ad779"
+    }
+  ]
+}

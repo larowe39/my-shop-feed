@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Schlage creator exact local page publish and independent viewer Home funnel Chromium
+          - group: Coway creator exact local page publish and independent viewer Air Purifiers Chromium
             engine: chromium-container
             mode: app
-            suites: "schlageSmartDoorLockCreatorViewer"
-          - group: Kwikset creator typed parent publish and independent viewer Home funnel WebKit
+            suites: "cowayAirPurifierCreatorViewer"
+          - group: Winix typed parent publish and independent viewer Air Purifiers WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitKwiksetSmartDoorLockCreatorViewer"
-          - group: Exact public Smart Door Lock creator classification and related photo policy
+            suites: "webkitWinixAirPurifierCreatorViewer"
+          - group: Eight reviewed Air Purifier identities and public photo funnel policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native Home creator and related photo sources
+          - group: Paired offline native Air Purifier creator sources
             engine: none
             mode: native
             suites: ""
@@ -381,6 +381,35 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+      - name: Replay eight reviewed Air Purifier parents and public creator labels
+        run: |
+          python3 - <<'PYAIRPURIFIER'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/air-purifier-catalog")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="3e3bbd4c1322cba1656e78655ded9955c9dfa03a0bea577da4a0bc5fb1892d70"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="dab124d211088f33dce2028b4c4eadf2e76008b2de0f9f411b7a2296eade2ab6"
+          assert m["baseRuntimeProjection"]=="5c91abbfa4b4970bdee2a441eda448691fd361a2870385d48a1c79837f86eb0a"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="0975cb4d32bf6d46cbc4f08d8cfbea20b8fa1969d536ae6e584a3eef87fb51f4"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/coway.json', 'catalog-data/home/winix.json', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-coway-winix-air-purifiers.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact eight manufacturer-reviewed manual Air Purifier parent choices and public creator funnel overlay.")
+          PYAIRPURIFIER
+      - name: Exact reviewed purifier catalog, held identities and creator routes
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/validate-catalog-data.js
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+          node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
