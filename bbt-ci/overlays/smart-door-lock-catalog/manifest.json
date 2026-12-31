@@ -1,8 +1,8 @@
 {
   "schema": "penchant-bbt-exact-source-overlay-v1",
   "baseRuntimeProjection": "f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b",
-  "candidateProjectionSha256": "b936b043c3f8edab5443023fefb2b9db7f2ba661db5b5a98ed301c22c72b6104",
-  "patchSha256": "e701ca20bb6bf0057e6bae639af47b4cf5fc97dde12fcbab331b7a46a5154f3a",
+  "candidateProjectionSha256": "39cc1fd7b8847f96c3d0088231119db16ca254868e4cec19d22804b7c5fe29f7",
+  "patchSha256": "87817a1e63964ce7e2b624ae5c56798e0c9af268784aeb5a008e6fffd0d73106",
   "files": [
     {
       "path": "catalog-data/home/kwikset.json",
@@ -45,6 +45,11 @@
       "afterSha256": "4331cd74995a212a38fddf97458bea4fe2f2c414d390d55f44bda3de1dafbd56"
     },
     {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "b3863e57fc9efa8f6e0d22bde3f82a668a25971d1d75898c5aeb20fb67a3c680",
+      "afterSha256": "9707272efb857c3ba438c80ca1cbb7e09eceda4222c07f5dcb6be09ca64ddb2e"
+    },
+    {
       "path": "scripts/fixtures/reviewed-catalog-baseline.json",
       "beforeSha256": "9509458f7aed7fd4c65eedb9d4896b83ae320483be290a9d6b55ad4037264e1f",
       "afterSha256": "cd4f0e8068adf79db8b8505c6b685fa94679d437ba6a8f373e785d8eec0ab41d"
@@ -77,7 +82,7 @@
     {
       "path": "scripts/test-photo-led-core-review.mjs",
       "beforeSha256": "ec2af3682e09e157571d2024ae015c24f97c89e7093ea9ac716432128cc3b515",
-      "afterSha256": "8d6315b4d30ffdfb44dd13a692b5cfc402de2d2ff92117693b6c5cc7ad190ec4"
+      "afterSha256": "5df4ebc73ed63c2527652fc91199d1a041c582b18f0616d5ccdd2ef1f1319e37"
     },
     {
       "path": "scripts/test-report-local-recognition-scope.mjs",
