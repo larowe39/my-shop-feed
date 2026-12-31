@@ -1,8 +1,8 @@
 {
   "scope": "Twelve manufacturer-reviewed Under Armour and Lacoste typed Fashion parent identities, exact source-held facets and creator-viewer journeys, no new codes/automatic visual evidence/optional source offers.",
   "baseRuntimeProjection": "8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b",
-  "candidateProjectionSha256": "3e9d0987dd7860c1bf2e36e70cbe8e9530fb10de7f48f906d2e5b8ea6151cac1",
-  "patchSha256": "15d143471bf748973f754cc20d24cb4bb3156106e89736c8241b488f03bfbcb9",
+  "candidateProjectionSha256": "db45038ecf97df2c1f898de3a508b50c5bf5522d6ad842e404df345fd7a95daa",
+  "patchSha256": "8945afca79aa46752f5a69de6a11acf2ba02ba4f1ef7241f2d4e528e1536333e",
   "files": [
     {
       "path": "catalog-data/fashion/lacoste.json",
@@ -17,7 +17,12 @@
     {
       "path": "docs/under-armour-lacoste-fashion-parent-review.md",
       "beforeSha256": null,
-      "afterSha256": "ecc0e806658e134a8632bb143447d2ab3e68a4c04648f8af0d9d8219f96d68e7"
+      "afterSha256": "a8afc02d2987d83b6facdc0cf2124706854993e9e04753a1fb9d5e01389cad58"
+    },
+    {
+      "path": "lib/reviewedFashionSourceTokens.json",
+      "beforeSha256": "c72d866b524d9a9d971c616c71469c7e7f1d33b4a156aee49fe54bbd8c696356",
+      "afterSha256": "c99980bcf685b4b99631dc3216cd5d878d01c625da5b45d162d65d124db6b45e"
     },
     {
       "path": "lib/reviewedFashionStarterDetails.json",
@@ -47,7 +52,7 @@
     {
       "path": "scripts/fixtures/canonical-mode-routing.mjs",
       "beforeSha256": "ca3b4607643b36befc29d8909c775856d33ff59e1f3077d87ec89b6561d5cf00",
-      "afterSha256": "e9af0d33877b3fa4234b5c73110cfd09931418106bb41e6738cdce681b61b2a7"
+      "afterSha256": "dc139af7d094debd53c4960b73c6206a086a84775ef4cce8f18ab0a9630f6abb"
     },
     {
       "path": "scripts/fixtures/reviewed-catalog-baseline.json",
@@ -62,7 +67,7 @@
     {
       "path": "scripts/pilot-regressions.mjs",
       "beforeSha256": "5f79518249f6ea4de17217e7fe521f2eb7feca3c3fd1a5606d67792c62ace355",
-      "afterSha256": "05cf00a374e75059b6b5478ab228924d356d9558b20b40fa402ce3239cf8dae2"
+      "afterSha256": "e4760d1c3e853dcc22cab38082430c44cce2da7f1097e0d65ab3d139f20d4c63"
     },
     {
       "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
@@ -82,7 +87,7 @@
     {
       "path": "scripts/test-canonical-mode-routing.mjs",
       "beforeSha256": "f47f178a8cf99070e72ac53ac0641acea4b80f4cc350ecb5e986ae02a4ad3b30",
-      "afterSha256": "20ccab83fe81fa166aba079acc8cbd65797dadb5e3e5cd08fc124f3866e69c1f"
+      "afterSha256": "6171c73420807e8a59e3cdb865f68446397e93cb77cca5d30f4e640cc518c274"
     },
     {
       "path": "scripts/test-creator-tagged-fitness-browse.mjs",
@@ -92,7 +97,7 @@
     {
       "path": "scripts/test-iphone-beta-web.mjs",
       "beforeSha256": "b1a4e61e08386e819b05c53c09a11c95d679a0ccc62efcbc02827a619932fab3",
-      "afterSha256": "6d70319ff802d4d9aa61f751549dd6bc2bfc57eade7a0aa0924fbf2fa006454e"
+      "afterSha256": "7cdcd64f8c5033f33b677ea629dde9f29de472c4536fa58778d71fb682601c61"
     },
     {
       "path": "scripts/test-official-reference-coverage.mjs",
@@ -107,7 +112,7 @@
     {
       "path": "scripts/test-pilot-regressions.mjs",
       "beforeSha256": "39be5e7e62d9d67dc78412a8a03413fe65e0216ca3c25a77320b4e17b33c9358",
-      "afterSha256": "1b69eaaeab0cac6fa2311d6aaa1f0297c526352df409648e8cfc7eda5a980f74"
+      "afterSha256": "35200fcc255468a214edcb9d7df8c3ba56a45298f190db99e876233357026dc5"
     },
     {
       "path": "scripts/test-report-local-recognition-scope.mjs",
@@ -133,6 +138,11 @@
       "path": "scripts/test-reviewed-fashion-source-facets.mjs",
       "beforeSha256": "1313b36454b456d340763a6aaaa0c57702e51ba9af34fd222d8ad453e95d0b96",
       "afterSha256": "26810147215b57fc953c9fc778fb1d652e6f6b8b1d8df4f8d8e3555c5b03f999"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-tokens.mjs",
+      "beforeSha256": "e96b4187b506c07700b81639fb4e48c7457ccb15e8730dfa06d02825a5061578",
+      "afterSha256": "bb51da0acc4a26f9a6acad2e8ee6826abc929e82ace27756e171dd8503e4c5fe"
     },
     {
       "path": "scripts/test-reviewed-fashion-starter-details.mjs",
