@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired owned model photo label Chromium on off
+          - group: Older model exact contact Chromium
             engine: chromium-container
             mode: app
-            suites: "kennedyRetiredLabelOn kennedyRetiredLabelOff"
-          - group: Retired owned model photo label WebKit on off
+            suites: "retiredOwnedModelContact"
+          - group: Older model exact contact WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitKennedyRetiredLabelOn webkitKennedyRetiredLabelOff"
-          - group: Retired owned model guard and full policy
+            suites: "webkitRetiredOwnedModelContact"
+          - group: Older model paired native JS source maps
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Older model contact native receipt and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4440,6 +4444,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified seven exact older owned-object label source and fixture files; no active product or commerce link.")
           PYRETIREDMODEL
+      - name: Verify exact older model contact and paired native fixture
+        run: |
+          python3 - <<'PYRETIREDCONTACT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/reviewed-retired-model-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="65b17ac82790ad7e09c3a24961bde6b5dc4d74045f6ac5f97bc6fb8e67a53da1"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c5b0958be9dc4f85063dbc997ed0ddf7ab15d461e11d00af96ffe0c44452ec28"
+          assert m["baseRuntimeProjection"]=="bb17bd67d48776a98566c1e554a6666a8e014d4306af4ac9d201f28e5b0780b2"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="2a5e3e68009f67b6f59c47c8d8535ce9624deead5c4c834c54407f4281d6beb3"
+          assert [f["path"] for f in m["files"]]==['scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-reviewed-retired-model-label.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified seven exact test-only older item contact and paired native source fixture files.")
+          PYRETIREDCONTACT
       - name: Retired exact typed model optional label policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4708,7 +4732,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --retired-model-label-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedRetiredModelLabel.ts" "lib/photoProductLabel.ts" "lib/optionalCatalogChoiceContact.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

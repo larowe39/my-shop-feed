@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "bb17bd67d48776a98566c1e554a6666a8e014d4306af4ac9d201f28e5b0780b2",
+  "candidateProjectionSha256": "2a5e3e68009f67b6f59c47c8d8535ce9624deead5c4c834c54407f4281d6beb3",
+  "patchSha256": "c5b0958be9dc4f85063dbc997ed0ddf7ab15d461e11d00af96ffe0c44452ec28",
+  "files": [
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "80e0a63dd66415ef806f2266f0f512fa03ec1baf87aaf3688ed7d559edd7e71e",
+      "afterSha256": "7b72335ca2ab3a063ab5276188e76e0a9049b309c3122a118e75a60ff2327f8b"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "45cb281217d315c3e2c8418ecc16977d30936b172a56bb78954bdd1e89358495",
+      "afterSha256": "ef84ec3f16287e9825ea94987670ad07971d7e6f3e07eecdce4871e16f96c595"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "83474f963725fd508784b37a44be6b3df0ae514f14eb5163f38bf71f9e255466",
+      "afterSha256": "ad20e39f769733d16a01be7f7cc191d19d85ea8c25b9931b6910cf902695b9af"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "f433305d60eb99581b8643fd2ac50a295bac8aea2221262ae31c397be79445da",
+      "afterSha256": "dced2c291fc3ec2bbe119793ff223866575b955c0cc8bb09863c95bf8d3f0974"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7fb64022dd3046f9f51de24e9c7c91868ca610463441274c3b068d83f897bb68",
+      "afterSha256": "dc11f9a44b988d8ff414fa840faebb55056c702dd3a75f675c1b7736c689b549"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "1fb220b4cede44107f234e7c8834f54ea301c87d5f5d49a9f40cc51a0a9cbc3d",
+      "afterSha256": "dfae20039066dcc121669b0102cecca7bb3cc38ad0f4040a72ad48aec17a3949"
+    },
+    {
+      "path": "scripts/test-reviewed-retired-model-label.mjs",
+      "beforeSha256": "d20680d24c23b2bf76787866db834e198fc103521c6629dfb0ffa77d2c187fbb",
+      "afterSha256": "50b5d956f43c5570053a9f485c97f845fc55dfe76abf8f5f5bf6ac4a7e152ee8"
+    }
+  ]
+}
