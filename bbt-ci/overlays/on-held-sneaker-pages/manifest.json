@@ -1,0 +1,93 @@
+{
+  "baseRuntimeProjection": "2f2417db368172ffcdf04b76b99e85f7c69748789013b0759af7cf203318a6e8",
+  "baseOverlaySha256": "b134f3f2090a99c353f0eec78cb5ea7c537d39eae795742a62977ff52973e92e",
+  "candidateProjectionSha256": "a86852ab882657236739b26ab55bf37f13928f0fdbc8462618295d05e8869442",
+  "patchSha256": "fc0e017752c54d62a51ff886374f1f08803707a6b3d0c25912aff4513aeb94bf",
+  "files": [
+    {
+      "path": "catalog-data/shoes/zz-batch-2/on.json",
+      "beforeSha256": "4dd25c9ce91277ab7945c00dd377395663a038760d5409714f4c2570d6cc7f07",
+      "afterSha256": "d2715c399a9e5722125444a968182280b110ec339c234daf123cbbbd5123c5bf"
+    },
+    {
+      "path": "docs/on-held-sneaker-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "682860f1c2ab60a4490fec6baec92fb300f1cb92df51e0946c01e398aa6fd32c"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "5610f91680863a931f4d85f7922a988db1c9f92606c1fa4e86b03e8a56c6d5a1",
+      "afterSha256": "b8f616ba91947dacbb55d7c0ab7c2b875acaac923b08277999313eb3ce2b81df"
+    },
+    {
+      "path": "docs/token-free-model-portfolio.md",
+      "beforeSha256": "d1ef9ce47b3530c368519bf782dd8bd1eb8d0e7d3b50a327d89c27aee404201a",
+      "afterSha256": "6ba767e962d44aaa7f681b8b9c90e6934a56770eb388d9a002b2b275328348af"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d840762140dcd73f0d81e3bc735f9c0037420abe7fad268a4141c51482cabf4e",
+      "afterSha256": "2ff7fcd9cc1e01b1d707738deeaeaba46d77d499518aa110f67513e8da9ac7f7"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "355fd0910015dd68eddd292dd0e20ff79c9dba5b456ef56c5157bc98dc474c4b",
+      "afterSha256": "4ed4ec107bd9ab19da343be7dd1641827a6b9903fdb6ce40b47aa7d7dace9547"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "aaea46d887ce051caf1bbd3fdcbdf794ebfb797b2d82bff4d37180e96f9d29ed",
+      "afterSha256": "01b317930af8ac7427e5f096997dc9ae5c8cb86c7ee7cf07f6eeb966d675ed9c"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d2945adbfefe623721c9e582b878c98918621770ec133c3d41557f08d15d11d6",
+      "afterSha256": "6b72b29842d1d266f2376f1cc9b6103a37e420500ecb44d9c88edb03cae2910c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "de2d20940e2a43f20646b95eef5cf7f2b62aeddbacd88e25a441620f439a5889",
+      "afterSha256": "f47ad215e49b3ee27656edfcb5c09e0fae591ee7df225e94c5c1ce389d993a55"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0c0d57a124ef766e35ce6bb63176ac8cd1be7924663020a2fca7dee3a7ff294b",
+      "afterSha256": "6ca6a9311e66378819217eb09a74f42c75c06c3abc4a3d048206c69d3c6fd339"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "5bd386709788c9e046216d8540a6dd88663034b71106d5a52ddb8e0d3337caa9",
+      "afterSha256": "7f2244c86840400a2099a09898e9045018a23618e1bf6848be2c0f79926352d4"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3d68680707e1e2164500a284bdf904be71bd08f271db748818193199da9b5425",
+      "afterSha256": "2f9e72e165a69c7f3a3a18410b9fc128d2d91d391fda4410d431bc1b42d54bd5"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "1a83d3d64971957842a6603e9c5df60982ac620f193aa3e64fe2b6614b482e4e",
+      "afterSha256": "afca09c3ab875c5c612fc397c40e562023326de1b9e18f0c316d173b06ca13bf"
+    },
+    {
+      "path": "scripts/test-on-held-sneaker-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "be4d6268be8055fc93f7174113a43bd222e4f297eee064f880c41aca6e698260"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "bb9e0db4be0ead83ab6f28cfd2cf29428d2ccdd9ed01c3c59fb4cf729a9888f8",
+      "afterSha256": "54208e3f64bf5dbe3c1426ae15f360fab6fc74c1e88a9af6298c6c504bfd3726"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "6ff120b95c4fed9c06dec15b34313ded1d7cff257e86990e7c2c482167df5c15",
+      "afterSha256": "b2dda5b70b9089f3460d237c81a94c6cf74fe8e45111d43016a1d1e92a554b76"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "8c3a498160672ce537263b5ef5e5c8ab2fd49f1284194701fb50c02c33ec8b0f",
+      "afterSha256": "5850ff6aa8885ffc1a614146173a6247194a0f41a8d1877c912e3c4e955c1add"
+    }
+  ]
+}
