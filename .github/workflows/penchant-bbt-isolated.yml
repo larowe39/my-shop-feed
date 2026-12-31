@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Columbia canonical apparel and typed creator viewer Chromium
+          - group: Local quick recognition retry Chromium and retire held sparse worker
             engine: chromium-container
             mode: app
-            suites: "sourceReviewedColumbiaFashionFunnel columbiaTypedCreatorViewer"
-          - group: Columbia canonical apparel and typed creator viewer WebKit
+            suites: "quickCurvedSparseRecovery quickCurvedSparseCancellation"
+          - group: Local quick recognition retry WebKit and retire held sparse worker
             engine: webkit-container
             mode: app
-            suites: "webkitSourceReviewedColumbiaFashionFunnel webkitColumbiaTypedCreatorViewer"
-          - group: Columbia exact typed website ID Chromium
-            engine: chromium-container
-            mode: app
-            suites: "columbiaWebsiteIdCreatorViewer"
-          - group: Columbia exact typed website ID WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitColumbiaWebsiteIdCreatorViewer"
-          - group: Columbia full source generator and policy gate
+            suites: "webkitQuickCurvedSparseRecovery webkitQuickCurvedSparseCancellation"
+          - group: Quick recognition independent deadline policy and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3986,6 +3978,31 @@ jobs:
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node scripts/check-catalog-candidate-local.mjs
           node --test scripts/test-reviewed-columbia-fashion.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-fashion-source-tokens.mjs
+      - name: Verify exact bounded quick local recognition retirement files
+        shell: bash
+        run: |
+          python3 - <<'PYQUICKRETIRE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/quick-local-recognition-retirement")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="55a52ef442ba4b5beb2951713e2547904a6b4ccb6f00e39bdba23468d3c3b2a2"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="dfbd531245da4fd134d20442dabe05f0fe826615f5b3c5dfce2651d49479c4f5"
+          assert m["baseRuntimeProjection"]=="5aee08915abc0fcb0c70d9e95c961b738dadd2bc862de34cd70168eb80e19a15"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="53b74a90eb84a399d8693ddf8ad3f07abbc0d596fd26a579b1f7008b51e47f2c"
+          assert [f["path"] for f in m["files"]]==['lib/quickPrintedBrandReview.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-quick-printed-brand-review.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact quick recognition deadline and retirement boundary; no recognition threshold or provider change.")
+          PYQUICKRETIRE
+      - name: Exact quick local recognition stall and late rejection policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-quick-printed-brand-review.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

@@ -1,0 +1,28 @@
+{
+  "scope": "Quick on-device browser colored-label review independent abort/deadline settlement if a local canvas or OCR stage stalls; late success/rejection cannot continue; no recognition confidence or catalog changes. Actual replacement photo recovery in both engines while previous worker remains held.",
+  "baseRuntimeProjection": "5aee08915abc0fcb0c70d9e95c961b738dadd2bc862de34cd70168eb80e19a15",
+  "candidateProjectionSha256": "53b74a90eb84a399d8693ddf8ad3f07abbc0d596fd26a579b1f7008b51e47f2c",
+  "patchSha256": "dfbd531245da4fd134d20442dabe05f0fe826615f5b3c5dfce2651d49479c4f5",
+  "files": [
+    {
+      "path": "lib/quickPrintedBrandReview.ts",
+      "beforeSha256": "826b4f2215873adf07d30390c3be3c9f12dc78648abc57c9da99063fcae4bbbb",
+      "afterSha256": "fedc3a28bf0e8be210d97793eda4b43fe292f7a35b668f8312904cda919232e6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d654f5ef7be1774d41fdadc6e05969f0d40181b8afc3f0170b7acd8248e9790f",
+      "afterSha256": "8cb449b58fc96b388cb1972d9aae9dfa1a5f888de525ccd56c115da40b4c2629"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a03d65f0e9dbb82e65516ea0d17dfed1a5318e7b83fd0a190b58f6d8755a89c3",
+      "afterSha256": "f8819e21d8878ed4ee120b33f934b671fc7296eb9a5d5d8c5422038d6508ce38"
+    },
+    {
+      "path": "scripts/test-quick-printed-brand-review.mjs",
+      "beforeSha256": "e97fcf8abc6dc3d529f2a03a8e3a10dff6e4a6e11b401f0976614cd883888745",
+      "afterSha256": "515fe4a5c929639930e8ea2c2c8fbb21b2e61e20b01806b00662ed90c7818e16"
+    }
+  ]
+}
