@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Gallery review controls Chromium
+          - group: Paged detail route retirement Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedCreatorOlderVisibilityRetry reviewedBrandOlderVisibilityRetry"
-          - group: Gallery review controls WebKit
+            suites: "reviewedViewerOlderDetailOpen reviewedViewerOlderDetailDenied reviewedViewerDirectoryVisibilityRetry"
+          - group: Paged detail route retirement WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedCreatorOlderVisibilityRetry webkitParityReviewedBrandOlderVisibilityRetry"
-          - group: Gallery review controls paired native
+            suites: "webkitParityReviewedViewerDiscoverOlderOn webkitParityReviewedViewerDirectoryVisibilityRetry"
+          - group: Paged detail route retirement paired native
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Gallery review controls exact policy
+          - group: Paged detail route retirement exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4884,6 +4884,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified four exact committed gallery review control files.")
           PYGALLERYREVIEW
+      - name: Verify exact paged detail committed route retirement
+        run: |
+          python3 - <<'PYPAGEDDETAIL'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/paged-detail-route-retirement")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6fd100ec0fd369e3ab59ab71f6e1490f59a5e05488ab676be06ed83c6014a975"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f2795f26b423468651669fe6c25bd28950d2173d6b43a684f6fefdd68c61c732"
+          assert m["baseRuntimeProjection"]=="192f62548fdb0ed71815e220993a6f6895a2eb4cdfa18ce4e421fc1b6fa45855"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="329eacd66565eda8e7de865ce4d8b5a7f26346bcc83774d49585a31ba222d6a7"
+          assert [f["path"] for f in m["files"]]==['hooks/usePagedDiscoveryPhoto.ts', 'scripts/test-catalog-read-deadline.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified two exact paged detail route retirement files.")
+          PYPAGEDDETAIL
+      - name: Exact route-bound detail cancellation and policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-catalog-read-deadline.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-root-category-continuation.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs
       - name: Exact creator and brand review interval policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5241,7 +5265,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --creator-wall-fixture --creator-wall-expansion-fixture --creator-wall-server-pages-fixture --brand-wall-fixture --brand-wall-server-pages-fixture "app/brand/[brand].tsx" "app/seller/[userId].tsx" "lib/creatorPhotoWall.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --creator-wall-fixture --creator-wall-expansion-fixture --creator-wall-server-pages-fixture --brand-wall-fixture --brand-wall-server-pages-fixture "hooks/usePagedDiscoveryPhoto.ts" "lib/catalogReadDeadline.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
