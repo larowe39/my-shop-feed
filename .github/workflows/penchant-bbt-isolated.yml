@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact Smart Door Lock typed and held manufacturer page catalog policy
-            engine: none
-            mode: policy
-            suites: ""
-          - group: Existing manufacturer page picker regression Chromium
+          - group: Smart Door Lock maker-scoped typed and exact local page choices Chromium
             engine: chromium-container
             mode: app
-            suites: "rayBanMakerCanonicalSpaceCreatorViewer"
-          - group: Existing manufacturer page picker regression WebKit
+            suites: "smartDoorLockMakerTypedPagePicker"
+          - group: Smart Door Lock global and maker-scoped typed page choices WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSkilMakerHeldIdentityPageCreatorViewer"
-          - group: Paired offline native catalog and identity picker sources
+            suites: "webkitSmartDoorLockGlobalTypedPagePicker"
+          - group: Exact Smart Door Lock picker and fixture range policy
             engine: none
-            mode: native
+            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -331,6 +327,31 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+      - name: Replay exact isolated Smart Door Lock picker journeys
+        run: |
+          python3 - <<'PYSMARTUI'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/smart-door-lock-ui")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="39163ddbf9426c3aaf191967d47894b5eb423be38741f003f3ada83c98321788"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4cce59a1aafed85a29792f754a63cb7d75899fb18e39ebcaca5729cd28f566f8"
+          assert m["baseRuntimeProjection"]=="39cc1fd7b8847f96c3d0088231119db16ca254868e4cec19d22804b7c5fe29f7"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="a3c09ae5e254072401790a2cea4586c2043236ac4707ecbbf5256354640c1d1d"
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact isolated smart door lock local picker journey source overlay.")
+          PYSMARTUI
+      - name: Exact Smart Door Lock picker registration and policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
