@@ -1,0 +1,17 @@
+{
+  "scope": "Fixture-only Fashion practice undefined doubleTap repair and explicit WebKit keyboard parity; no runtime changes.",
+  "baseRuntimeProjection": "8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b",
+  "patchSha256": "9459b6ea3fd4019fdf230e09c8c925bac2e8b7796a7f67f10c4373c9f32651dd",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5f79518249f6ea4de17217e7fe521f2eb7feca3c3fd1a5606d67792c62ace355",
+      "afterSha256": "af2d8753105b3cd3917f782d1aa75b6ccd0cc7375dbfb09d2580b543525b889c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b1a4e61e08386e819b05c53c09a11c95d679a0ccc62efcbc02827a619932fab3",
+      "afterSha256": "2ffef43738ef71fa75fde682c5415ac602bd3c17c41d0ccafd5ecbcf3c7d6c30"
+    }
+  ]
+}

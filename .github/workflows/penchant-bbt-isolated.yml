@@ -22,30 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Creator post and recognition continuity
+          - group: Fashion practice exact physical double-tap and collection
             engine: chromium-container
             mode: app
-            suites: "creatorTaggedEnergyRedBullJourney studioPublishEditViewerReceipts studioUnreadableBarcodePhotoOnlyViewer"
-          - group: WebKit creator post and recognition continuity
+            suites: "fashionPracticePhotoWall"
+          - group: WebKit Fashion practice exact keyboard and collection
             engine: webkit-container
             mode: app
-            suites: "webkitRedBullCreatorViewer webkitParityStudioPublishEditViewerReceipts webkitParityStudioUnreadableBarcodePhotoOnlyViewer"
-          - group: Visual discovery and private collections
-            engine: chromium-container
-            mode: app
-            suites: "signedInFeedPinnedWordmarkReturnToTop typedPhotoSearchUsesThreeColumnWall fashionPracticePhotoWall touchMainFeedLikesAndCollectsSamePhoto"
-          - group: WebKit visual discovery and collection accessibility
-            engine: webkit-container
-            mode: app
-            suites: "webkitParityPinnedWordmarkReturnToTop webkitParityTypedPhotoThreeColumns webkitParityCanonicalCategoryBrowseDark webkitCollectionFocusKeyboardAcrossSurfaces"
-          - group: Private feedback across account and photo surfaces
-            engine: chromium-container
-            mode: app
-            suites: "accountAuthFeedbackRecoversToSignIn photoHeaderLedgerFeedOn weeklyLedgerSnapshotTriage ledgerOpenerRace"
-          - group: WebKit private feedback across account and photo surfaces
-            engine: webkit-container
-            mode: app
-            suites: "webkitAccountAuthFeedbackRecoversToSignIn webkitParityPhotoHeaderLedgerSearchOn webkitWeeklyLedgerSnapshotTriage webkitLedgerOpenerRace"
+            suites: "webkitFashionPracticePhotoWall"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3833,6 +3817,25 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified three exact global Ledger opener and held credential fixture files; no automatic report or receipt authority change.")
           PYOVERLAY
+      - name: Verify exact fixture-only Fashion practice contact correction
+        shell: bash
+        run: |
+          python3 - <<'PYFIX'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/fixtures/fashion-practice-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="65f4339a00bf9812e6e1d1a6a684ea4e9951a9f426c379396359c4573163086f"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"fixture.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9459b6ea3fd4019fdf230e09c8c925bac2e8b7796a7f67f10c4373c9f32651dd"
+          assert m["baseRuntimeProjection"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
+          assert [f["path"] for f in m["files"]]==["scripts/pilot-regressions.mjs","scripts/test-iphone-beta-web.mjs"]
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified two exact fixture-only Fashion practice files; app runtime unchanged.")
+          PYFIX
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
