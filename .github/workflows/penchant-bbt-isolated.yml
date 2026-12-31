@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Retired local photo stream and responsive barcode creator Chromium
+          - group: Native collection drag current photo scope and paired JS exports
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Native collection feature web exclusion Chromium
             engine: chromium-container
             mode: app
-            suites: "realWebResponsiveBarcodeDraftRetirement"
-          - group: Retired local photo stream and responsive barcode creator WebKit
+            suites: "nativeCollectionDragWebBoundary"
+          - group: Focused collection keyboard continuity WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitResponsiveBarcodeDraftRetirement"
-          - group: Direct local photo cancellation and full policy
+            suites: "webkitCollectionFocusKeyboardAcrossSurfaces"
+          - group: Native collection drag fresh scope and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4078,6 +4082,30 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-local-picked-response-identity.mjs scripts/test-web-picked-photo-read.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact native collection drag contact scope
+        run: |
+          python3 - <<'PYNATIVESCOPE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/native-collection-scope-retirement")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="16e2ba3ca72798941e597f088c2d6592dd4f00254e0e6a59f95f95946e49e18c"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c85868d3be8f46f944df5cda322e9fe901b330d1bfe7f66cfca74656ed2903e3"
+          assert m["baseRuntimeProjection"]=="b9c62957ae01883a6825b9322a7b4fe663e210ea2dbb3370d4ca647ce4f60ed8"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="db629d5100da55e573fff1d9b8f0b124de90ab9342d2405906258d3ac344a25d"
+          assert [f["path"] for f in m["files"]]==['components/CollectionNativeDrag.tsx', 'lib/nativeCollectionDrag.ts', 'scripts/test-native-collection-drag.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact native collection scope driver, hook and seven direct policy fixtures.")
+          PYNATIVESCOPE
+      - name: Exact native contact retirement and collection drop policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-native-collection-drag.mjs scripts/test-private-collection-drop.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4308,26 +4336,10 @@ jobs:
               export PENCHANT_LOCAL_LABEL_WEBKIT_PATH="$(node --input-type=module -e '\''import {webkit} from "playwright-core"; console.log(webkit.executablePath())'\'')"
               test -x "$PENCHANT_LOCAL_LABEL_WEBKIT_PATH"
             fi
-            timeout --kill-after=10s 90s node --test scripts/test-browser-picked-photo-transport.mjs
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact shared private Ledger surface native witness
-        if: matrix.mode == 'native'
-        run: |
-          python3 - <<'PYNATIVE'
-          import hashlib,json,pathlib,os
-          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/overlays/root-ledger-contact/native-witness.json")
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=="8227bf8c2510787db46bef9064e9f4fa7c4a708150617de7887d9d5dbdf41a96"
-          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
-          assert len(m["sources"])==11
-          for f in m["sources"]:
-            file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 11 exact shared Ledger native source fingerprints; paired JS export only.")
-          PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
         timeout-minutes: 12
@@ -4343,7 +4355,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-community-photo-fixture --search-ledger-fixture --category-ledger-fixture --photo-visibility-ledger-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" "components/FeedbackLedger.tsx" "components/PhotoVisibilityFeedbackAction.tsx" "hooks/LedgerEntryContext.tsx" "lib/searchDiagnosticLedger.ts" "lib/categoryDiagnosticLedger.ts" "lib/photoVisibilityDiagnosticLedger.ts" "components/ReviewedHeadPhotoStatus.tsx" "lib/feedbackLedger.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --native-collection-drag-fixture "components/SavedListControls.tsx" "components/CollectionNativeDrag.tsx" "lib/nativeCollectionDrag.ts" "lib/privateCollectionDrop.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

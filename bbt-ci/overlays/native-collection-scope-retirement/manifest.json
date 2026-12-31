@@ -1,0 +1,23 @@
+{
+  "scope": "Native collection focused drag must retain originating photo and picker scope through move, asynchronous target measurement and release; fresh deliberate contact remains usable. Guard before layout event continuation. No device, hosted, web drag or membership policy change.",
+  "baseRuntimeProjection": "b9c62957ae01883a6825b9322a7b4fe663e210ea2dbb3370d4ca647ce4f60ed8",
+  "candidateProjectionSha256": "db629d5100da55e573fff1d9b8f0b124de90ab9342d2405906258d3ac344a25d",
+  "patchSha256": "c85868d3be8f46f944df5cda322e9fe901b330d1bfe7f66cfca74656ed2903e3",
+  "files": [
+    {
+      "path": "components/CollectionNativeDrag.tsx",
+      "beforeSha256": "7bdba93a2d1feb7f904baaca6884394d13de7ce0b7776ef587a15932d69163f3",
+      "afterSha256": "cbfa1198caf56306e569b614803576af460cb8900f6d0853749e6c5ab9509167"
+    },
+    {
+      "path": "lib/nativeCollectionDrag.ts",
+      "beforeSha256": "f2a22cfb373264148a8ea71bccb1241b01e31d7b1dd89d3e69c347632d5b73f4",
+      "afterSha256": "56da9321115c97f68a99768d0ca07955d8bc6049f9a0597e40fc52ee12e06f55"
+    },
+    {
+      "path": "scripts/test-native-collection-drag.mjs",
+      "beforeSha256": "64a504709139ec44574d31895294d3c2fb901e730a0b366490b15e5872012ef3",
+      "afterSha256": "332d0ccbfac1565429fcf16b26023ddeca413a37aa7d20a9b4f157ece9f8a5e5"
+    }
+  ]
+}
