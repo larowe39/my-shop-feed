@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: CHANNELLOCK and Estwing typed hand tool creator viewer Chromium
+          - group: Complete typed hand tool maker guard Chromium
             engine: chromium-container
             mode: app
-            suites: "channellockWorkshopCreatorViewer estwingWorkshopCreatorViewer"
-          - group: CHANNELLOCK and Estwing typed hand tool creator viewer WebKit
+            suites: "channellockWorkshopTypedPrintScope estwingWorkshopTypedPrintScope"
+          - group: Complete typed hand tool maker guard WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitChannellockWorkshopCreatorViewer webkitEstwingWorkshopCreatorViewer"
-          - group: Hand tool taxonomy paired native workshop source maps
+            suites: "webkitChannellockWorkshopTypedPrintScope webkitEstwingWorkshopTypedPrintScope"
+          - group: Typed maker scope paired native source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Hand tool taxonomy and catalog exact policy
+          - group: Typed maker proposal policy and exact regression
             engine: none
             mode: policy
             suites: ""
@@ -4604,6 +4604,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 26 exact typed hand tool source, taxonomy and fixture files.")
           PYHANDTOOL
+      - name: Verify exact typed hand tool maker print scope
+        run: |
+          python3 - <<'PYSCOPE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/hand-tool-typed-print-scope")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="93941e207dc3c26e84500af23d0c41240d3507d013092b30e7baad4477d8fea4"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e243da3dcd22a2473ddeb0044de313bb70247b7ee8381a31a8f1f68f68cf7afb"
+          assert m["baseRuntimeProjection"]=="36753903ea19ed3f551bdc3d4b9867a4e8e591e98caaecf881cf89ef1154a0b1"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="dd8d9ac743614667e60f8d80644987cde580efa4ae6db283437f397bb9653f19"
+          assert [f["path"] for f in m["files"]]==['docs/workshop-channellock-estwing-typed-catalog.md', 'lib/typedOnlyCatalogMakerEvidence.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-typed-only-contained-maker.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified six exact typed hand tool maker scope, promoted hint policy and fixture files.")
+          PYSCOPE
+      - name: Exact typed hand tool maker and unaffected reviewed OCR policies
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-typed-only-contained-maker.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-reviewed-hand-tools-catalog.mjs scripts/test-pilot-regressions.mjs
       - name: Exact hand tool starter catalog and workshop taxonomy policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4902,7 +4926,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --foreground-printed-product-fixture "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
