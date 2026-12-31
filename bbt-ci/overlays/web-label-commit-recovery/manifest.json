@@ -1,0 +1,28 @@
+{
+  "baseRuntimeProjection": "7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577",
+  "baseAuditProjection": "aefc8094aed946202230df86ae2e10adc29593889222329e4dac4d4c18c1fb3d",
+  "candidateProjectionSha256": "a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517",
+  "patchSha256": "c89ee6ab31dafa5cda34679adc9f21b2e0bdf8c6d8c93d47c75f6410465ec840",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545",
+      "afterSha256": "4b4aa20de09ef409ce880724970cf9ad8c8967d3f45e872acda4d55d8684e340"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "143a51c4f354d7e4c941bab939be6f87581076241d44dd827985c3d602c38b53",
+      "afterSha256": "db04ebf69d196f6995918ac99a3f0222687d868228eb1381c56c309f4d7d73a1"
+    },
+    {
+      "path": "lib/localWebLabelCommit.ts",
+      "beforeSha256": null,
+      "afterSha256": "38d0400f02d8cff9972fd1d2fa9f3835a9868688ca62b4f3f13083148f7d72bf"
+    },
+    {
+      "path": "scripts/test-local-web-label-commit.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c3949872238644c22b279689bd85e545e5ff629a438cf425277ef406470a0abb"
+    }
+  ]
+}
