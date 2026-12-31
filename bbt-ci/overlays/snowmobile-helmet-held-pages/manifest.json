@@ -1,0 +1,53 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "59db92c657f2309b0fb4e50a134792d11959de2a163570b22afa10e002b7596e",
+  "candidateProjectionSha256": "8a3d262523285f8c3557716c02d0acae45d752de7e1351ffb3a7065fb7db3478",
+  "patchSha256": "92840a4c91391d14acd5fafb759b09a4b2799989ad866ef2b0169b343ee080fb",
+  "files": [
+    {
+      "path": "docs/snowmobile-helmet-parent-review.md",
+      "beforeSha256": "c36a0b07053846361b6670fceda872f23948f69199d2479df1bfe740e65a7a0d",
+      "afterSha256": "ea2cefba3c6c66207e8ee7717b74411825618660e3f7b54cc699a91f987f1569"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "f45c30440a6c34abd49db382f15782bcfac675c50558c0c2fc34f173e169db29",
+      "afterSha256": "c320e629058a4fcfbcd0ceededdec6778d9df9ca0b9217b7ec7a2ee4f1a5a58e"
+    },
+    {
+      "path": "scripts/fixtures/web-riding-gear-creator-viewer.mjs",
+      "beforeSha256": "b2c431f680a8ec6f94b8fdf5a809e8853033906af9014c0288af0c584e7a33c4",
+      "afterSha256": "3e4676acae9f3389c632764d5be12be4582e68deef6a57c66c0a972f7ba96050"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e779714e0f58307a8d9015fc15e1f58ac28b340cd6b5d78c72a9ef34658f1684",
+      "afterSha256": "7d5cf27fa07c922faf5042f61e94b58cd59739defc1b884517c52b5b9f004986"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "d6992eaa68e4287e703f2fb7115c7ec46b2f909a24299491c1f07c9c1c46a00b",
+      "afterSha256": "e4a9f0d7fae2c8d759194bac5dfc127ee71e2982fbf095db0b908d920e8a695a"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "8ef0d8a092b11d2c4c1293d9acefbad2ae9d85dd6ebf8c82132e0465be96df1b",
+      "afterSha256": "2f89ee6cc91eaaf8d4852af4c4373a7366c3950aafa3ed702fbd9bdc8731b7d8"
+    },
+    {
+      "path": "scripts/test-reviewed-snow-helmet-parents.mjs",
+      "beforeSha256": "d583818c252667647fb1fb9c6b6e8aa445db9eae13af85ad7b08afd87f717be6",
+      "afterSha256": "5cbe1dbbbcef7d6c519cb5a248bcfd1b201b615c35ccd3f23b3d6371b87380a7"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "84349e0eff4918b4217e114dc406c3d8138ffa97f94fc985fb37f31039359a52",
+      "afterSha256": "5e15b8fd212836109fd93953b5576ea0279d7cb45abf493268d56ab59f9afb0d"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "86b7c8e35621bc9439fcb1aec4afa74ace622f7a726a9a1995876a7e9b36479c",
+      "afterSha256": "c048029ab68d5f0ad74230d576bca5387103ef9263a83a91af097282bdb50662"
+    }
+  ]
+}

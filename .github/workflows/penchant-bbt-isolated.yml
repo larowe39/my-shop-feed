@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: 509 snowmobile helmet creator and viewer Chromium
+          - group: 509 held maker-bound page creator and viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "snow509GearCreatorViewer"
-          - group: KLIM snowmobile helmet creator and viewer WebKit
+            suites: "snow509MakerHeldFamilyCreatorViewer"
+          - group: KLIM held global page creator and viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitKlimSnowGearCreatorViewer"
-          - group: Snowmobile helmet exact taxonomy and PGlite policy
+            suites: "webkitKlimGlobalHeldFamilyCreatorViewer"
+          - group: Snowmobile held exact page policy
             engine: none
             mode: policy
             suites: ""
@@ -4960,6 +4960,32 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact snowmobile helmet source review, distinct public-only leaf and synthetic browser creator routes.")
           PYSNOWGEAR
+      - name: Verify exact held snowmobile helmet local paste identities
+        run: |
+          python3 - <<'PYSNOWPAGES'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/snowmobile-helmet-held-pages")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="33857effb08d4fe22533dfcdfd1d33115ebf87abd6e87e20c48a2056fb5ffac2"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="92840a4c91391d14acd5fafb759b09a4b2799989ad866ef2b0169b343ee080fb"
+          assert m["baseRuntimeProjection"]=="59db92c657f2309b0fb4e50a134792d11959de2a163570b22afa10e002b7596e"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="8a3d262523285f8c3557716c02d0acae45d752de7e1351ffb3a7065fb7db3478"
+          assert [f["path"] for f in m["files"]]==['docs/snowmobile-helmet-parent-review.md', 'lib/reviewedLocalIdentityPages.json', 'scripts/fixtures/web-riding-gear-creator-viewer.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-snow-helmet-parents.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact held snowmobile helmet paste-only identities and distinct source hold.")
+          PYSNOWPAGES
+      - name: Exact held snowmobile family page identity policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/report-local-identity-page-coverage.mjs
+          node --test scripts/test-reviewed-snowmobile-helmet-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Exact snowmobile helmet typed-only makers, public leaf and source holds
         run: |
           cd "$RUNNER_TEMP/penchant-source"
