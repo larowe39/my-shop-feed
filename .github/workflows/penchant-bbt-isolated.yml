@@ -4360,6 +4360,26 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-local-direct-crop-recovery.mjs scripts/test-local-label-frame-hints.mjs scripts/test-pilot-regressions.mjs
+      - name: Route brand-only crop creator through existing account gate
+        run: |
+          python3 - <<'PYBRANDGATE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/brand-only-crop-fixture-signin")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="c7c6a387134acef3631ba1de95962473f220968ddfe17d75a9bdd5df4998d44c"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c26a8cceec24c005be91cbeb8d75af716b64c270576c7171360e26bd2b546f9c"
+          assert m["baseRuntimeProjection"]=="9cc8599ec2929b5cf857f59f62d2c36d556135cad5d2b328a064627ff6b3e5d6"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="a2dc471960207d129a4bfe97c9f90ba529499e5a6ef461731b7641ea77477183"
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            q=root/f["path"];assert q.is_relative_to(root) and sha(q.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact fixture-only account gate route; no app change.")
+          PYBRANDGATE
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
