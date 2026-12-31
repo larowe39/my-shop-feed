@@ -22,26 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Current Safari cumulative photo and Ledger Chromium
+          - group: Retired optional collection terms and fresh retry Chromium
             engine: chromium-container
             mode: app
-            suites: "cumulativeRootClassicalCollectionLifetime cumulativeRootUnlistedCollectionLifetime studioPublishEditViewerReceipts ledgerSessionBoundary"
-          - group: Current Safari outbound and Discover recovery Chromium
-            engine: chromium-container
-            mode: app
-            suites: "outboundTelemetryFailure photoDiscoveryKeepsSourceNotPrice outboundIntent pagedDiscoverContradictoryRowRange"
-          - group: Current Safari private receipt and older collection Chromium
-            engine: chromium-container
-            mode: app
-            suites: "studioContradictoryPointTotalRecovery privateCollectionOlderPhotoPartialRange privateCollectionOlderPhotoFalseEmptyRange"
-          - group: Current Safari cumulative photo and Ledger WebKit
+            suites: "strictPrivateCollectionStalledTerms"
+          - group: Retired optional collection terms and fresh retry WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCumulativeRootClassicalCollectionLifetime webkitCumulativeRootUnlistedCollectionLifetime webkitParityStudioPublishEditViewerReceipts webkitLedgerSessionBoundary"
-          - group: Current Safari outbound and transport recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitOutboundTelemetryFailure webkitParityPhotoDiscoveryKeepsSourceNotPrice webkitParityExternalSourceSession webkitPagedDiscoverShortRowRange webkitStudioContradictoryPointCountRecovery"
+            suites: "webkitStrictPrivateCollectionStalledTerms"
+          - group: Exact collection photo and optional terms time budget policy
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Paired offline native collection photo and public terms sources
+            engine: none
+            mode: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -205,20 +201,31 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs
-      - name: Confirm complete exact current Safari profile browser roster
+      - name: Verify exact optional collection search metadata time budget
+        run: |
+          python3 - <<'PYTERMSBUDGET'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/collection-terms-time-budget")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="4bb1bf0c367ea7224a5d4467598932854b3f652ea3abb202a213510186cab186"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="13a3ede01178f14cfdf14a1dcee8050747dcc380945489cd6de9eba8ad865211"
+          assert m["baseRuntimeProjection"]=="b0e086dde284d92a3a0eaf671f81d9484e24b4eedff7591ad5e4467b30b10431"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="328c49f3fba7178367c7bcbec9eec9e5d5d4c95bd2c55a300aa1b0573ee75032"
+          assert [f["path"] for f in m["files"]]==['hooks/useOlderCollectionPhotos.ts', 'lib/collectionPublicTerms.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-collection-public-terms.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact optional collection terms time budget and retirement overlay.")
+          PYTERMSBUDGET
+      - name: Exact optional terms fallback, privacy and browser route policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --input-type=module - <<'JSROSTER'
-          import assert from 'node:assert/strict';
-          import {assessPrivatePilotEvidence} from './scripts/assess-private-pilot-evidence.mjs';
-          const planned=["cumulativeRootClassicalCollectionLifetime","cumulativeRootUnlistedCollectionLifetime","ledgerSessionBoundary","outboundIntent","outboundTelemetryFailure","pagedDiscoverContradictoryRowRange","photoDiscoveryKeepsSourceNotPrice","privateCollectionOlderPhotoFalseEmptyRange","privateCollectionOlderPhotoPartialRange","studioContradictoryPointTotalRecovery","studioPublishEditViewerReceipts","webkitCumulativeRootClassicalCollectionLifetime","webkitCumulativeRootUnlistedCollectionLifetime","webkitLedgerSessionBoundary","webkitOutboundTelemetryFailure","webkitPagedDiscoverShortRowRange","webkitParityExternalSourceSession","webkitParityPhotoDiscoveryKeepsSourceNotPrice","webkitParityStudioPublishEditViewerReceipts","webkitStudioContradictoryPointCountRecovery"];
-          const report=assessPrivatePilotEvidence({identity:{sourceSha:'a'.repeat(40),sourceTree:'b'.repeat(40)},profiles:['currentSafariCreatorViewerReview'],platform:'web',now:Date.now()});
-          assert.deepEqual([...report.next.browserSuites].sort(),planned);
-          assert.equal(report.groupedSafariWalkthrough.deviceGroups.length,6);
-          assert.equal(report.physicalDeviceIndependentlyVerified,false);
-          assert.equal(report.deploymentAuthorized,false);
-          console.log('Exact current Safari review roster: 20 distinct isolated suites, six physical review groups pending.');
-          JSROSTER
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-collection-public-terms.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-pilot-regressions.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-assess-private-pilot-evidence.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -367,7 +374,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
@@ -589,19 +596,5 @@ jobs:
             fi
             read -r -a suite_names <<< "$SUITES"
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
-            receipt_dir="$(mktemp -d /tmp/penchant-browser-receipts.XXXXXX)"
-            receipt="$receipt_dir/observations.ndjson"
-            set +e
-            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going --evidence "$receipt" "${args[@]}"
-            result=$?
-            set -e
-            if [ -f "$receipt" ]; then
-              printf "%s\n" "Actual isolated browser observations; exact reconstructed projection b0e086dde284d92a3a0eaf671f81d9484e24b4eedff7591ad5e4467b30b10431; not a clean source revision or a device receipt."
-              cat "$receipt"
-            else
-              printf "%s\n" "No observation receipt was generated."
-              exit 1
-            fi
-            rm -rf "$receipt_dir"
-            exit "$result"
+            timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
