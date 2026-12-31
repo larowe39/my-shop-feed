@@ -1,0 +1,53 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "b3ff51ef7f4174ad8a75ba7ce78fd35cc1c49667be2864deb7487fe932b582ac",
+  "candidateProjectionSha256": "30f387ff3266c95c2d0c05c0eac0e3c38bd184a2a541be12b1bb53b175080620",
+  "patchSha256": "ae12ce3033e2bbbb953cd09d243f8b6bf0107763951d8abf9d6a2792816f5465",
+  "files": [
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "0d4bc2e4a0a78983cf5fe2bdac5ded1ff62389d8d9c23248b8cc06c830664a60",
+      "afterSha256": "fa0cd0d3094644bd0b8dee8fadb2908553ff2973b59385eb63504a9ea9eb9d3e"
+    },
+    {
+      "path": "lib/reviewedHomeAirImprovementCreatorRoster.json",
+      "beforeSha256": null,
+      "afterSha256": "28570b1f832385b3121bbef4fa0715925e149d907cd965856c11c0bcfa4ae8fa"
+    },
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": "5d9e553aef3e3c53b5f36a4c9b4b4a9d4f3fcdae6d4779fd8493940859ddde85",
+      "afterSha256": "00fad340d84865dd644e116d751e7c127c25e6f5e2e8b97c473b76a5b0d787af"
+    },
+    {
+      "path": "scripts/compare-home-air-improvement-creator-runtime.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9cfb155613fc227ab5ceec80dac02ca66abc17e3d51e3a387b4ff317f35d1b82"
+    },
+    {
+      "path": "scripts/sync-home-air-improvement-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d9e4986ec242dec59b5ddffd8c6351ef731f326a8f4c090fe50c6778591316d0"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": "e3c4f450bc53e2db5212c3187850f9b54ab7b0885c874d22398358549ca66d4a",
+      "afterSha256": "4664b3ef2a046ce71e53b54f12bdeaca6c5f3a6ffac4bd2fd697b0689dbe2e79"
+    },
+    {
+      "path": "scripts/test-home-air-improvement-creator-roster.mjs",
+      "beforeSha256": null,
+      "afterSha256": "31260457f80de15325feb128110d188ae0210bc6687551a6a6f94fb0caded08e"
+    },
+    {
+      "path": "scripts/test-reviewed-garage-opener-catalog.mjs",
+      "beforeSha256": "1e6170fc865b310a80f94980c73bcdc370ffaeb22de4bc1732738d24002dae34",
+      "afterSha256": "c4605d6e92bde6339ab92ffefc9507ead0e12181e5286ce60c6e384b1bbbf957"
+    },
+    {
+      "path": "scripts/test-reviewed-mr-heater-catalog.mjs",
+      "beforeSha256": "6742c77e22ebdbdb7a47d49598ca454433d62909a008d028cf29c7a04303feab",
+      "afterSha256": "c6bf3c429a0f50cc991d59267a98916c370fb18787cc8008bbb2edaa1b5f80d1"
+    }
+  ]
+}

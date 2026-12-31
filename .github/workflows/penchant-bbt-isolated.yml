@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Midea manual page identity publish and independent viewer Dehumidifiers Chromium
+          - group: Compact Home roster Air Quality creator and Search continuity Chromium
             engine: chromium-container
             mode: app
-            suites: "mideaDehumidifierCreatorViewer"
-          - group: GE Appliances typed parent publish and independent viewer Dehumidifiers WebKit
+            suites: "cowayCreatorHomeAndGlobalSearchReturn mideaDehumidifierCreatorViewer"
+          - group: Compact Home roster stale receipt and legacy heater creator continuity WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitGEDehumidifierCreatorViewer"
-          - group: Exact seven reviewed Dehumidifier parents and separate public Home taxonomy policy
+            suites: "webkitSmartDoorLockOlderCreatorLabelSwitch webkitMrHeaterGarageCreatorViewer"
+          - group: Exact compact Home roster parity source and privacy policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native Dehumidifier Home creator sources
+          - group: Paired offline compact Home creator and related photo native sources
             engine: none
             mode: native
             suites: ""
@@ -489,6 +489,38 @@ jobs:
           node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-photo-led-price-free-shape.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
+      - name: Replay compact Home creator roster and compare prior exact runtime
+        run: |
+          python3 - <<'PYHOMEROSTER'
+          import hashlib,json,pathlib,os,subprocess,gzip,shutil
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/home-compact-creator-roster")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="9424e7e569222afc0839c8591022bfc309d031b79a1e24b6489f9d32b62065cc"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ae12ce3033e2bbbb953cd09d243f8b6bf0107763951d8abf9d6a2792816f5465"
+          assert m["baseRuntimeProjection"]=="b3ff51ef7f4174ad8a75ba7ce78fd35cc1c49667be2864deb7487fe932b582ac"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="30f387ff3266c95c2d0c05c0eac0e3c38bd184a2a541be12b1bb53b175080620"
+          assert [f["path"] for f in m["files"]]==['lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedHomeAirImprovementCreatorRoster.json', 'scripts/check-catalog-candidate-local.mjs', 'scripts/compare-home-air-improvement-creator-runtime.mjs', 'scripts/sync-home-air-improvement-creator-roster.mjs', 'scripts/test-check-catalog-candidate-local.mjs', 'scripts/test-home-air-improvement-creator-roster.mjs', 'scripts/test-reviewed-garage-opener-catalog.mjs', 'scripts/test-reviewed-mr-heater-catalog.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          before=root/"lib/.bbt-home-creator-before.ts"
+          assert not before.exists()
+          shutil.copyfile(root/"lib/creatorTaggedFitnessBrowse.ts",before)
+          try:
+            subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+            subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+            for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+            subprocess.run(["node","scripts/compare-home-air-improvement-creator-runtime.mjs"],cwd=root,check=True)
+          finally:
+            before.unlink()
+          print("Verified exact compact reviewed Home creator roster and unchanged runtime classification/privacy parity.")
+          PYHOMEROSTER
+      - name: Exact compact roster generation and unchanged Home creator/source boundaries
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-check-catalog-candidate-local.mjs scripts/test-home-air-improvement-creator-roster.mjs scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-mr-heater-catalog.mjs scripts/test-reviewed-garage-opener-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
