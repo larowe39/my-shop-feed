@@ -1,0 +1,118 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "a2dc471960207d129a4bfe97c9f90ba529499e5a6ef461731b7641ea77477183",
+  "candidateProjectionSha256": "0011c0f5d54837a0479107e705f05612fa341b969bd8f7e60a7fd34bf8fe034a",
+  "patchSha256": "975c97bdfc6899d6aa27042b3a5a9796a71b9f222302aa8be96850bf68e43347",
+  "files": [
+    {
+      "path": "catalog-data/automotive/kennedy.json",
+      "beforeSha256": null,
+      "afterSha256": "27c96216dbaa0456b2d87a09d19f490229873beda44a1bdc022b38a9587abe8a"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "2f0c2da1d7c9dee1a36fd4869c4b5bbe177c94bc23ed40aa1d52567d379bc50b",
+      "afterSha256": "a4b9e2fd14aea464f97ff92b03198358cbb5680e923d13b9ad900e801b9466ee"
+    },
+    {
+      "path": "docs/kennedy-tool-storage-typed-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "2762ee2b49c7beb17b8017f20d47decfe58b4c8954145e2681bf5c69d2c34f9f"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "3ef0a001e0980ae3270eb20271d1ba162e8a37aefb1d5e861ab8714cd6f28f65",
+      "afterSha256": "4efd4cc6c20b6911e828877d8e8e21f1cb05e21d83d45e49c108f51ba31ca1d6"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "5aa48a58e56afd364c03d3ead5dc7242ad44ec5aa7572aacf607ffa291dc1ed2",
+      "afterSha256": "a3ab30eb89739181e626be8400fcfbe4f6a68359fc895183631f10a62fe59473"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a9610770953f323160a2743f7d234dfa92ee3d1c7d380bf050c19e27f55f30f6",
+      "afterSha256": "334208b77c72fb7fad40dc7faf9d052de3c0b384d9d59fcb77ac97157149026b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "7c3ec3af8ef437d80762f09115c0d9fb719d61baabe7d10dd54703d56457b699",
+      "afterSha256": "46cfeb32dd36d44832e05b253df2d2d045797157f82eede41f7245379cd6faee"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "cfd1186eb58c0afd61896f55413d76635c99feade4f3f33416db167f07a9e233",
+      "afterSha256": "fc2e83a994b54f5b51e8449c1895c39e83f3dbae71544c8fb46c8eb10e3d277c"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "1bb199c512b9d15166c5ddf3f223c84ddcc42d7206f2bae88ffb21df2fd5ffba",
+      "afterSha256": "24422d546d5cb02b05034cf57b601e6a870047c10f17c568aee2faac73cc7e38"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f1ba3e4b9b54d26b4b6aabcb29dddfbdb9f3e7585bcfa4834640862e27144614",
+      "afterSha256": "675062c4a095871fda0d34024c18137a1ebd1cc2a16339abe4f4b22cb43647d5"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "e0d32407b097d5ed3a67b91c6f6abaebf96fad811a964382de5a19360f7a50c8",
+      "afterSha256": "0871b033d28a538dea8d1ebfc786b0f98b3d544cce764a18fed39e78ad6d9b93"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "02bb121d5851d8658b727bc6f565d79f422975eebea32deb73d20cdbbeff233f",
+      "afterSha256": "36d18e3e7114a1c02c3ee9b56a37322d47de8616f8fd2f6f9ee31d7e4a5176d4"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "37684921f51a7e52034ada7e507ff4f527132fd0e75262b829fe9eddae48e34a",
+      "afterSha256": "f851836930b039c0a94722894751844f74df3c160b06c2cf7a54625970aa9500"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "a931060e4b904dc597d2b9218a4d6de614bbdab9e5b47e6cca6407c19c7f0849",
+      "afterSha256": "dff2e67c9a197faab0857eaec634bd40d73d7254edd1bbebfa6fd94611327b87"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "05e4ba313477c0a1e06ab36f9f1ab78128b945f2467d65416c6bc72d728a1747",
+      "afterSha256": "a0c23271b9363c2690c52404606616a32b6f2367f309d53150de0a4b2f1e40da"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "8417bf18854b79f7239566ffd61188d5d7462aed69b7f307364d7895f7f4a697",
+      "afterSha256": "72e8ebe1c243d2ca5301e8fe346f4aa6bd2e524c546e726f950ed7a018270210"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "d6012d2b7e787d18ac761acfeb5d9717854143a56eea797fdf45dfca696b3a88",
+      "afterSha256": "00dfca604ced3397f64426a1f9c297eb057011bc262b6ca3b617602905feda6a"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "9ac92efe35c11f92aadae3365b50875a4a839c7cb48cfdd1af313409530abd89",
+      "afterSha256": "8e549edff48529d8a0f94660ce8d1e29f783e749f56e497d0b5c6bb5b8b66298"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "ad072e0ff0553e05fec2b962af91857c6914920f6e7dad454d98980c1a87091a",
+      "afterSha256": "f6c833b542b7cf064610e7ad08f77a695b9bbc8e8e1cc2a1181cdefeb8446db6"
+    },
+    {
+      "path": "scripts/test-reviewed-kennedy-tool-storage.mjs",
+      "beforeSha256": null,
+      "afterSha256": "835f4be932be7c0ee0d5608a716ad230b51ccea728292c27c73e38fa634a7c1e"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "07f05d95ecbd9d0c1c481662421e5ba88e5258d87b09f93c6c56cedf6c38f5fb",
+      "afterSha256": "f7f3031b60e19036de927d434759f6cee2472e2860e186effc87971bc34f2add"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "f6f58fa3bf1ce1bd13b40cc69cec9a09757fd9755424188b907c50081355faed",
+      "afterSha256": "74587ca482ef3302576df35f3c2f5ed9cdfe0c25a22bde84f5687932c151b692"
+    }
+  ]
+}

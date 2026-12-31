@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Brand-only local label crop and original photo Chromium
+          - group: Kennedy exact cabinet creator viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "brandChoiceCropCreatorViewer directLocalCropRecoveryOn"
-          - group: Brand-only local label crop and original photo WebKit
+            suites: "kennedyWorkshopCreatorViewer"
+          - group: Kennedy exact cabinet creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitBrandChoiceCropCreatorViewer webkitDirectLocalCropRecoveryOn"
-          - group: Brand-only local crop exact policy
+            suites: "webkitKennedyWorkshopCreatorViewer"
+          - group: Kennedy workshop paired native JS source maps
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Kennedy exact catalog and read-only taxonomy policy
             engine: none
             mode: policy
             suites: ""
@@ -4380,10 +4384,44 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact fixture-only account gate route; no app change.")
           PYBRANDGATE
+      - name: Verify exact manufacturer-backed Kennedy typed cabinet source
+        run: |
+          python3 - <<'PYKENNEDY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/kennedy-typed-tool-storage")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="92e8372ddfee0c6a08c894ea83f2071f874def115fab8f21c7cadf4f31d16d75"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="975c97bdfc6899d6aa27042b3a5a9796a71b9f222302aa8be96850bf68e43347"
+          assert m["baseRuntimeProjection"]=="a2dc471960207d129a4bfe97c9f90ba529499e5a6ef461731b7641ea77477183"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="0011c0f5d54837a0479107e705f05612fa341b969bd8f7e60a7fd34bf8fe034a"
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/kennedy.json', 'catalog-data/taxonomy.json', 'docs/kennedy-tool-storage-typed-catalog.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-kennedy-tool-storage.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 22 exact Kennedy typed cabinet catalog, photo funnel, and source-only readiness files.")
+          PYKENNEDY
+      - name: Kennedy exact typed product and count-only policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node --test scripts/test-reviewed-kennedy-tool-storage.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify new workshop taxonomy leaf in synthetic PGlite
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-photo-led-core-review.mjs scripts/test-photo-led-price-free-shape.mjs
       - name: Install pinned Playwright WebKit
         timeout-minutes: 8
         if: matrix.engine == 'webkit'
@@ -4629,7 +4667,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts" "lib/forYouV2.ts" "lib/discoveryPageNicheMix.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
