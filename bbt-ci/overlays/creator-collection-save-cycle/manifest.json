@@ -1,0 +1,23 @@
+{
+  "scope": "Test-only integrated newly published manual-label photo -> independent viewer Like/collection -> failed Save and retry -> failed Remove and retry -> persisted collection/unchanged Like after reload and account isolation, across two product niches and both engines. No app runtime or hosted change.",
+  "baseRuntimeProjection": "db629d5100da55e573fff1d9b8f0b124de90ab9342d2405906258d3ac344a25d",
+  "candidateProjectionSha256": "86242eca98db74a5af97a44ec092cea97d2422f277aabb0ff2eab18e6cfb9008",
+  "patchSha256": "066fd45633db534ac00a78870edfdb1c60df2979a3c442ecad6e42bbe45280a5",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "70034f5be7307db40f671d2adb7723ecb25eca52e7056328e01d871b4cef8c1c",
+      "afterSha256": "d15488c3d4b64834bb80478eb7c29a015fc20ac9e127c9cc7be7bb8ad74d1b02"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "26520b97348dc9515e1533d1fb9437f4435fb131b328ee65721d9acb990c180a",
+      "afterSha256": "755bd9c8cc3e6e107a0529e6f6dd03ecff8d89b1b6e36b7028eaf5a0be21e9dc"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "06b17a283aeae948a67b81e86df675f28e88100652d9539b7694a783c592768b",
+      "afterSha256": "d25ad2e016f00e4c0e81a09660e9d67bb263ada0ca72af55c7e45462550cb6cd"
+    }
+  ]
+}
