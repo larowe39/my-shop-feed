@@ -22,7 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Catalog derived source diagnostic and ordinary local preflight
+          - group: Actual Unicode caption tail Search Chromium
+            engine: chromium-container
+            mode: app
+            suites: "approvedPhotoCaptionSearch"
+          - group: Actual Unicode caption tail Search WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitApprovedPhotoCaptionSearch"
+          - group: Actual Unicode caption category and brand Chromium
+            engine: chromium-container
+            mode: app
+            suites: "collectionCaptionSearch"
+          - group: Actual Unicode caption category and brand WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitCollectionCaptionSearch"
+          - group: Unicode caption search scope and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3917,6 +3933,31 @@ jobs:
           node --test scripts/test-check-catalog-candidate-local.mjs
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node scripts/check-catalog-candidate-local.mjs
+      - name: Verify exact Unicode caption keyword and excerpt scope
+        shell: bash
+        run: |
+          python3 - <<'PYUNICODECAPTION'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/unicode-caption-search")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="84256871cb041bd1cdc27865e141c4c0fe80142d705a5edeb22a660379f68618"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="959243dc27acd3bbe2d4d356fe8adb46e126ddd39e97f4676c4f8f9a7dda79da"
+          assert m["baseRuntimeProjection"]=="0181d92ed9db537ba72a95c98bb77d06ed3b8c1d1ca00830826045e87482a1b9"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="7f3640c471065fb5a1111fafb537b3fae5ddb8d0d69e8da0fe9edf934eebe20f"
+          assert [f["path"] for f in m["files"]]==['lib/searchRanking.ts', 'scripts/test-search-ranking.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact three Unicode caption files; no caption writes, private caption index, or hosted changes.")
+          PYUNICODECAPTION
+      - name: Exact Unicode caption discovery and saved keyword boundaries
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-search-ranking.mjs scripts/test-saved-collection.mjs scripts/test-brand-post-search.mjs scripts/test-measured-creator-label-search.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

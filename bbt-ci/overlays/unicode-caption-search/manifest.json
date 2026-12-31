@@ -1,0 +1,23 @@
+{
+  "scope": "Search and collection keyword and excerpt correction for valid pre-existing captions with supplementary Unicode characters. Use full already-approved caption (max 280 code points); preserve moderation/private/whole-word/opt-in boundaries; code-point safe excerpt; no changes to input, caption writes, or privacy.",
+  "baseRuntimeProjection": "0181d92ed9db537ba72a95c98bb77d06ed3b8c1d1ca00830826045e87482a1b9",
+  "candidateProjectionSha256": "7f3640c471065fb5a1111fafb537b3fae5ddb8d0d69e8da0fe9edf934eebe20f",
+  "patchSha256": "959243dc27acd3bbe2d4d356fe8adb46e126ddd39e97f4676c4f8f9a7dda79da",
+  "files": [
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "5ef909ca51a153db19fff1ef15fe5e8f0eb564a7b1de91160b05b43801ce9bb8",
+      "afterSha256": "6069ec9a32aa9969a9077843e49ac84962394bbd71eada112b0e7060cc401559"
+    },
+    {
+      "path": "scripts/test-search-ranking.mjs",
+      "beforeSha256": "ba95fceb661b1713943a3114d54fddb4ddc1db382fd545475a256a54ce044e7e",
+      "afterSha256": "dc7fad8a3ef3c9f02a6dae2b45a65a970329c7f701f1132e4fd1699315c5d342"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "235de4448bd6b1c771cb23e093990ff2a3438c1ff93b3465cbd14af399dee7de",
+      "afterSha256": "9c98028fe7b1a9b282baecae921e88db9c774b975fbec8683eaf680893ea7fa8"
+    }
+  ]
+}
