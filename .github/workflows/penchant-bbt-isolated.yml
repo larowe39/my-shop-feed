@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Paged detail route retirement Chromium
+          - group: Ryobi sander creator and viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedViewerOlderDetailOpen reviewedViewerOlderDetailDenied reviewedViewerDirectoryVisibilityRetry"
-          - group: Paged detail route retirement WebKit
+            suites: "ryobiSanderWorkshopCreator"
+          - group: Ryobi reciprocating saw creator and viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedViewerDiscoverOlderOn webkitParityReviewedViewerDirectoryVisibilityRetry"
-          - group: Paged detail route retirement paired native
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Paged detail route retirement exact policy
+            suites: "webkitRyobiReciproWorkshopCreator"
+          - group: Ryobi catalog and taxonomy PGlite policy
             engine: none
             mode: policy
             suites: ""
@@ -4904,6 +4900,36 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified two exact paged detail route retirement files.")
           PYPAGEDDETAIL
+      - name: Verify exact reviewed Ryobi tools and new Workshop leaves
+        run: |
+          python3 - <<'PYRYOBITOOLS'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/ryobi-tool-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="1ae9907859cb2b1a3f519bb2884b514d77ca10ef7c87fa1e3704d343f53a7a68"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="60bf5a0e756a6bc4412e22c4bc3d96d0334c938dfb26198725107f662d6ed3a2"
+          assert m["baseRuntimeProjection"]=="329eacd66565eda8e7de865ce4d8b5a7f26346bcc83774d49585a31ba222d6a7"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="84dda1ff6bb878b51343bc0d658ce778532166e0ecd1087b9f6106d649b41a0b"
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/ryobi.json', 'catalog-data/taxonomy.json', 'docs/ryobi-tool-parent-review.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-ryobi-tool-parents.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact reviewed Ryobi data, Workshop taxonomy and synthetic creator workflow source.")
+          PYRYOBITOOLS
+      - name: Exact Ryobi typed catalog and Workshop creator policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/sync-creator-tagged-workshop-roster.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
+          node scripts/check-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-reviewed-ryobi-tool-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Exact route-bound detail cancellation and policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5015,6 +5041,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify reviewed parent metadata worksheet in synthetic PGlite
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-parent-readiness.mjs
       - name: Verify new workshop taxonomy leaf in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |

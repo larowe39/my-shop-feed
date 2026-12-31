@@ -1,0 +1,113 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "329eacd66565eda8e7de865ce4d8b5a7f26346bcc83774d49585a31ba222d6a7",
+  "candidateProjectionSha256": "84dda1ff6bb878b51343bc0d658ce778532166e0ecd1087b9f6106d649b41a0b",
+  "patchSha256": "60bf5a0e756a6bc4412e22c4bc3d96d0334c938dfb26198725107f662d6ed3a2",
+  "files": [
+    {
+      "path": "catalog-data/automotive/ryobi.json",
+      "beforeSha256": "3454e23f728405184280e95df666914b4f282d69b452fc590af2b6d413aea9f2",
+      "afterSha256": "ed2ba0b3feef0b1e8109871a34c9e84ce3f99f2663ad5d677d0caec282601cb9"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "1cb3fa2a26ac0df2eea88e2c7c1d74e2b37e0db5925a3a619b5d32ae818e408e",
+      "afterSha256": "d66a2eab2b075e5316b33458787044683e64de45ea6d252bd78bfb1e7d0cfc88"
+    },
+    {
+      "path": "docs/ryobi-tool-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "75f73e00bee215a12753c04db5aaefe4c8d9930494eb0c183d410c9d8dc45f45"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "d8cba3a07d979978dad8bed8a0cfd45b8a62adc876777572522e802f680c691e",
+      "afterSha256": "80e308e23193e751d72419ba9e30fad82132b44469f3530fda41531420badb33"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "bf27c0d919672dad91f6bc34cd8fe6c704e1defe70e4f4942013ec69abe232f7",
+      "afterSha256": "01365a7194129dd7410dfec25eb44da6a4f421a711bf17b1f0dfcdd6b53081b6"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "a8b8962bc66d2bdd12afbbb2344aa3f3adf7fa9aca0e2d5ad8add22957a1d225",
+      "afterSha256": "12eb2ad0492369b7ba8d482dc8213a891c2766264aeb1991b2755f630dc056c7"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "8e03a95d17b9c787102dc19a579a036c3a52dee798f402362bda21b7742b5573",
+      "afterSha256": "acaae2a841042d95cbf889ec6771443c680514e61d4872ba424c48be2f2b8e7b"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6332a722a340f54cc392a8852dc0dd1ba9c08fc310ea2b153baf522c6fb94389",
+      "afterSha256": "9bd5a9a5486a34044605b982ada2b01c7c807cba67de1e86cc6f3845cf1240ae"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "792c1204f1a858f5be498adfa7b16a32a478488108fd97d2c966801f7a0d258e",
+      "afterSha256": "801aef63dbe5d84159aafbfcc1d3972653f4671ea6d1a7a395e7cb6091d69e3e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "17697abafbfe6c4e5673a491bd6c221e50b7932f4eb9cfb1b82b22bdd5918cc7",
+      "afterSha256": "a29de53ea40dbb2a9c6909feacd773ce4c0659a567f8059909f95b7a1472cbcc"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "88f1076efa6615f5818c64d1ebcb76038de016130e0da22ba06ef95bc1cef99f",
+      "afterSha256": "64b466b9fe25d3f8673702cc0d8cffc224c736a68eb345c7466b9531666a9428"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "b61ea4e46d621430976e634ae036fe533217ed2026f56524891bacf62de57f5e",
+      "afterSha256": "854dd8d542562983e4bdbc14b6ecd5ddc499e0456070a6a47c14cd43d2d2fe76"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "412e31ca83367afda4ba9e731485341810774da45aa1eb0ef407a42f45d700bf",
+      "afterSha256": "6787b618466da4d9382f79eae72e67c67dad294de4c01de030421e9fa486a34c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "990b8ff83b4674d4e1b7e8642ee678cc940d2cc11f7230853a052991fb70c213",
+      "afterSha256": "868ea48186b6fe534c704688f0a00c577f2b0fa0c057c263f90a2868f72d3aed"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "8e57fe5b5a69de2d82c06d1490023f58d3ce165172759a4cf67b6a68cfdd3fe6",
+      "afterSha256": "9642ab56b8bb2dc454c6875434e146a8da6ecc42099d2c82c7a18e3b1877e0c5"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "e49e06451cf704e619da21a83bb4cb8de35be7a69c536c2a51fc58bc2eab76b1",
+      "afterSha256": "980f4195009904f3f8f1e439435b767797eb69c611ab8b6803053e20f0396b9f"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "0b5734e1ebfb7b4cdc5f45df76042fabbea5562817b199f80d4ae93e4cd5178a",
+      "afterSha256": "9a2ce0c86c5c89c9b6388df79a0725251bd4e7f959106345854a22709c481be3"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "291ff48472fe3dd8213e03adb2208226fa25d42a8fe84ea672f4563441796e64",
+      "afterSha256": "b742d4e18bced5930f7cbbc9dadf27d62864283d355b8138ca57762df7f34a48"
+    },
+    {
+      "path": "scripts/test-reviewed-ryobi-tool-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "659af40b16ebf5ad4c9e4218c23a79c60bd837b8b975685483ac13cfadd2bac2"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "06b97231d43843e8e5f7728a196eb87d14065de14860ff51f905da18f4220943",
+      "afterSha256": "7ba95b9542d351f7d0ad6ace5d644dab46406468d27270c2a42739e03eda1831"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "1304e26c7b560d1a1930c359a24cfd5433284f0de3abc39c27d918018da1c3af",
+      "afterSha256": "d2d20848fa26a379836ed9ccfb9d55c4fa4c7f4c8d4a6bd40778fa57687dbfd3"
+    }
+  ]
+}
