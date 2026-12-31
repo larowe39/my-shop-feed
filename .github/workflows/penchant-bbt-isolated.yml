@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sony package code review and separate held page on-off
+          - group: Terminal accent product choices both ranking modes
             engine: chromium-container
             mode: app
-            suites: "realWebReviewedSonyPackages realWebReviewedSonyPackagesOff"
-          - group: Sony exact package provenance full revised policy
+            suites: "accentedProductChoiceRanked accentedProductChoiceLegacy"
+          - group: Terminal accent product choices both WebKit modes
+            engine: webkit-container
+            mode: app
+            suites: "webkitAccentedProductChoiceRanked webkitAccentedProductChoiceLegacy"
+          - group: Product choice identity, exact alias and full policy
             engine: none
             mode: policy
             suites: ""
-          - group: Sony exact paired native reviewed held and separate package data
+          - group: Exact paired native product choice and unchanged lookup source
             engine: webkit-container
             mode: native
             suites: ""
@@ -3442,6 +3446,46 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified four exact Sony package and held parent reconciliation source files; distinct package UPC evidence unchanged.")
           PYOVERLAY
+      - name: Verify exact Sony previously reviewed model roster provenance reconciliation
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/sony-held-model-bridge')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='157128e552f236daee9c7e1d72520e132b0d7406ee17ccef47d14f50daf4d1e4'
+          assert m["basePartialProjection"]=='d5fc6744db10ab75fca7ae91e0d0a2cfd730d9719199456b7d062c22525209b8' and m["baseOverlaySha256"]=='2440a5bfde8381ad7eaa2789294ba79a49c037a5daa8c37287706b4a31f552e0'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='590776e27daa4953047c44e3d30ba8726f26d967692a7d2bfc4f0fada7610db3'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='603a24b7e6f864b840f402e1836a1d54bf48c1f4c362fdb4b4325994de609afd'
+          assert [f["path"] for f in m["files"]]==['docs/sony-held-identity-review.md', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/test-sony-held-model-provenance.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified three exact Sony held model roster provenance files; prior 138 model parents unchanged.")
+          PYOVERLAY
+      - name: Verify exact terminal accent choice identity and isolated fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/product-accent-choice-identity')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='75c62d7a8a0646275d53b29afa315cbea2e63c0faa8565872b4f62eb251efb90'
+          assert m["baseRuntimeProjection"]=='590776e27daa4953047c44e3d30ba8726f26d967692a7d2bfc4f0fada7610db3' and m["baseOverlaySha256"]=='603a24b7e6f864b840f402e1836a1d54bf48c1f4c362fdb4b4325994de609afd'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='2f2417db368172ffcdf04b76b99e85f7c69748789013b0759af7cf203318a6e8'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='b134f3f2090a99c353f0eec78cb5ea7c537d39eae795742a62977ff52973e92e'
+          assert [f["path"] for f in m["files"]]==['docs/local-product-choice-accent-identity.md', 'lib/uploadProductSuggestionRank.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-upload-product-suggestion-rank.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified six exact terminal accent choice and fixture files; historical catalog lookup normalization unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3538,6 +3582,17 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
+      - name: Exact Sony held parent model roster provenance and denied changes
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/build-reviewed-manufacturer-model-roster.mjs --check
+          node --test scripts/test-sony-held-model-provenance.mjs scripts/test-sony-held-package-provenance.mjs scripts/test-reviewed-manufacturer-model-text.mjs scripts/test-report-local-recognition-scope.mjs
+      - name: Exact terminal accent choice and existing alias capacity policy
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-upload-product-suggestion-rank.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-upload-capacity-bag-suggestions.mjs
       - name: Exact Sony distinct package provenance and unchanged code generator
         if: matrix.mode == 'policy'
         run: |
@@ -3609,20 +3664,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Sony package review native source-input witness
+      - name: Verify exact terminal accent product choice native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/sony-held-package-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/product-accent-choice-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='9b1a3241095348058397b164580819fb8d4da1c666371802b1081fe9a5bd8e9b'
-          m=json.loads(p.read_bytes());assert m["basePartialProjection"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223' and m["candidateProjectionSha256"]=='d5fc6744db10ab75fca7ae91e0d0a2cfd730d9719199456b7d062c22525209b8'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==10
+          assert sha(p.read_bytes())=='f65b6b05fa548aa7aaf40d643208aaac9577b1caaf019c300a6d0d3aba01b8d8'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='590776e27daa4953047c44e3d30ba8726f26d967692a7d2bfc4f0fada7610db3' and m["candidateProjectionSha256"]=='2f2417db368172ffcdf04b76b99e85f7c69748789013b0759af7cf203318a6e8'
+          assert len(m["explicitNativeSources"])==7 and len(m["exactDataInputs"])==4
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact Sony native source fingerprints and 10 separate held and package data inputs before paired JS export.")
+          print("Verified 7 exact terminal-accent product native source fingerprints and 4 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3639,7 +3694,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --creator-tagged-electronics-fixture --official-product-source-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts" "lib/catalogMatching.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

@@ -1,0 +1,23 @@
+{
+  "basePartialProjection": "d5fc6744db10ab75fca7ae91e0d0a2cfd730d9719199456b7d062c22525209b8",
+  "baseOverlaySha256": "2440a5bfde8381ad7eaa2789294ba79a49c037a5daa8c37287706b4a31f552e0",
+  "candidateProjectionSha256": "590776e27daa4953047c44e3d30ba8726f26d967692a7d2bfc4f0fada7610db3",
+  "patchSha256": "603a24b7e6f864b840f402e1836a1d54bf48c1f4c362fdb4b4325994de609afd",
+  "files": [
+    {
+      "path": "docs/sony-held-identity-review.md",
+      "beforeSha256": "f468c251f3317de97d2aabe930403ce3810bd873d23652215e7c10f428de988b",
+      "afterSha256": "9bf51d8cc4cd65eca60a9edec8b595fab1c85bcee8a3c02d4afe1046b00935e1"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "c0bb74335e48baae9aa4d0ce1982f09e963c418f1167049aa8c775cd46b9f4e0",
+      "afterSha256": "1bb199c512b9d15166c5ddf3f223c84ddcc42d7206f2bae88ffb21df2fd5ffba"
+    },
+    {
+      "path": "scripts/test-sony-held-model-provenance.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9b323a8fc17b3768e354d779ebab74cac19dd4cc90c776a4f14c6605bcb678c8"
+    }
+  ]
+}
