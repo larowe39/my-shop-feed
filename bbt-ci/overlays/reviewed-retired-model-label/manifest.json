@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "2011a015b8f485e2d924bd65621edc66efaf466471cb8b0af9b1f409f0344dfa",
+  "candidateProjectionSha256": "bb17bd67d48776a98566c1e554a6666a8e014d4306af4ac9d201f28e5b0780b2",
+  "patchSha256": "100b3543d155e889d0513fb1e55e40ce7223461cc11e814057412d269e526b58",
+  "files": [
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "beforeSha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0",
+      "afterSha256": "2d584d44fd5c1d1b9605a5d57be527a8328567c46c5654569ccc0c042ab2ba3e"
+    },
+    {
+      "path": "docs/kennedy-tool-storage-typed-catalog.md",
+      "beforeSha256": "2762ee2b49c7beb17b8017f20d47decfe58b4c8954145e2681bf5c69d2c34f9f",
+      "afterSha256": "c7fcbf73144e6f76f856c72508f7a33a838e85bc5d15e92eb3143a466c1d07db"
+    },
+    {
+      "path": "lib/reviewedRetiredModelLabel.ts",
+      "beforeSha256": null,
+      "afterSha256": "76068857464a5aa11a5de478f17713356f2a6e70801a2a771079ed51e9aaba48"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "421d4218be5fd9002834b20c275622dcdea092ee6e4f2b41bab5242e9c5789fc",
+      "afterSha256": "d9769475b9d187b3ed3d4a24f484ef541d5dc2520cf82650663d65bfd2b29a35"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "36d18e3e7114a1c02c3ee9b56a37322d47de8616f8fd2f6f9ee31d7e4a5176d4",
+      "afterSha256": "83474f963725fd508784b37a44be6b3df0ae514f14eb5163f38bf71f9e255466"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a0c23271b9363c2690c52404606616a32b6f2367f309d53150de0a4b2f1e40da",
+      "afterSha256": "7fb64022dd3046f9f51de24e9c7c91868ca610463441274c3b068d83f897bb68"
+    },
+    {
+      "path": "scripts/test-reviewed-retired-model-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d20680d24c23b2bf76787866db834e198fc103521c6629dfb0ffa77d2c187fbb"
+    }
+  ]
+}
