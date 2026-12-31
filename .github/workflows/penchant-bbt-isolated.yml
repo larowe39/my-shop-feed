@@ -22,19 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Category private Ledger held filters and selected creator
+          - group: Global Ledger opener and draft credential retirement
             engine: chromium-container
             mode: app
-            suites: "categoryDiagnosticLedgerHeldQuery categoryDiagnosticCreatorSelection"
-          - group: Private visibility feedback held route and recovery
-            engine: chromium-container
-            mode: app
-            suites: "privatePhotoVisibilityLedgerHeldRoute"
-          - group: WebKit current category diagnostic and visibility feature off
-            engine: webkit-container
-            mode: app
-            suites: "webkitCategoryDiagnosticLedgerCurrent webkitPrivatePhotoVisibilityLedgerSearchOff"
-          - group: Private diagnostic surface contact policy and TypeScript
+            suites: "ledgerOpenerContactScope"
+          - group: Private Ledger opener policy and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3805,6 +3797,25 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified four exact category and photo visibility Ledger contact source and fixture files; no report content or automatic events changed.")
+          PYOVERLAY
+      - name: Verify exact global Ledger opener contact source and regression
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/root-ledger-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="85c3c46a707430b7859861175a5bb705e17c63be7f3e223b219e78b8b2c29c2d"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f9f65b944ff1344c455dd821e105083c5336087c69db0feaa7384354282d69e2"
+          assert m["baseRuntimeProjection"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524" and m["candidateProjectionSha256"]=="3e8c21c857afca638d1795ae73457e4c70a5e02af640efb0646c13843b41fa5a"
+          assert [f["path"] for f in m["files"]]==['components/FeedbackLedger.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified three exact global Ledger opener and held credential fixture files; no automatic report or receipt authority change.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

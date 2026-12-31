@@ -1,0 +1,23 @@
+{
+  "baseRuntimeProjection": "b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524",
+  "scope": "Global and setup Ledger held opener retirement; no automatic report, selection or send change",
+  "candidateProjectionSha256": "3e8c21c857afca638d1795ae73457e4c70a5e02af640efb0646c13843b41fa5a",
+  "patchSha256": "f9f65b944ff1344c455dd821e105083c5336087c69db0feaa7384354282d69e2",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "01a747e32a4d1a54eb8eb38796776510c8c2452f93ec5c12f4fa8297ca15d3be",
+      "afterSha256": "8d708e051200259782c045ba72448c1d989914084dd3767cdd75bdb680850be7"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e109133037ff657905451205ee2ef3fb3c01b8915a93bb295b6012833b0d6f2b",
+      "afterSha256": "5f79518249f6ea4de17217e7fe521f2eb7feca3c3fd1a5606d67792c62ace355"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "1207117ee07ad42f6c3e3b81d381b5ce75fabcc5d2ea4c989245e10bdde20449",
+      "afterSha256": "fcbad6a804bf67e47058336e2ec57c750767757ee876ba13930eff9ef847d99d"
+    }
+  ]
+}
