@@ -22,19 +22,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Photo-first taste signed-in ranking and fallback Chromium
+          - group: Personalized continuation ranking Chromium
             engine: chromium-container
             mode: app
-            suites: "photoFirstTasteAccountRanking photoFirstTasteAccountMissing photoFirstTasteAccountIncomplete photoFirstTasteAccountRetired"
-          - group: Photo-first taste signed-in ranking and fallback WebKit
+            suites: "personalizedFeedContinuationOn personalizedFeedContinuationOff personalizedDiscoverContinuationOn personalizedDiscoverContinuationOff"
+          - group: Personalized continuation exposure Chromium
+            engine: chromium-container
+            mode: app
+            suites: "continuationExposureFeedOn continuationExposureFeedOff continuationExposureDiscoverOn continuationExposureDiscoverOff"
+          - group: Personalized continuation ranking WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPhotoFirstTasteAccountRanking webkitPhotoFirstTasteAccountMissing webkitPhotoFirstTasteAccountIncomplete webkitPhotoFirstTasteAccountRetired"
-          - group: Photo-first taste paired native account source maps
+            suites: "webkitPersonalizedFeedContinuationOn webkitPersonalizedFeedContinuationOff webkitPersonalizedDiscoverContinuationOn webkitPersonalizedDiscoverContinuationOff"
+          - group: Personalized continuation exposure WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitContinuationExposureFeedOn webkitContinuationExposureFeedOff webkitContinuationExposureDiscoverOn webkitContinuationExposureDiscoverOff"
+          - group: Personalized and photo-first exact paired native sources
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Photo-first taste private evidence and replay policy
+          - group: Personalized continuation exact review and receipt policy
             engine: none
             mode: policy
             suites: ""
@@ -4724,6 +4732,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 10 exact photo-first taste signed-in fixture and private review files.")
           PYPHOTOTASTE
+      - name: Verify exact personalized continuation review and receipt fence
+        run: |
+          python3 - <<'PYPERSONALCONT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/personalized-continuation-private-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="49e4d42a6732d620df7c1978bb8b7fdf88c9a798ebc0085d040b83f784fe1f82"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="cd050708304affd3fa13b738f63f4ab154c681b1b634ba8db4b200d4dbe53321"
+          assert m["baseRuntimeProjection"]=="ea65a8f14722817c7a7c4bde725ef9ccdd4f2559315d214b170f5ce0136c87ca"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="4761db2dbdf220838596f92a2dd1d1fe19fddd2d794d1c48f11f903f1caae6fa"
+          assert [f["path"] for f in m["files"]]==['docs/continuation-exposure-consistency.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 8 exact personalized continuation and source receipt fence files.")
+          PYPERSONALCONT
+      - name: Exact personalized continuation private review and receipt policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
+          node --test --test-name-pattern="personalized continuation|photo-first affinity" scripts/test-check-native-pilot.mjs
       - name: Exact photo-first taste signed-in review and replay policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5044,7 +5077,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --photo-first-affinity-fixture "hooks/ProductsContext.tsx" "lib/photoFirstAffinityRead.ts" "lib/tasteAffinities.ts" "lib/forYouV2.ts" "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/_layout.tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture --photo-first-affinity-fixture "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts" "lib/discoveryPageNicheMix.ts" "hooks/ProductsContext.tsx" "lib/photoFirstAffinityRead.ts" "lib/tasteAffinities.ts" "lib/forYouV2.ts" "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/_layout.tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
