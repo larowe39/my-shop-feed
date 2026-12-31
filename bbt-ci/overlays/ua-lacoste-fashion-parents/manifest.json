@@ -1,8 +1,8 @@
 {
   "scope": "Twelve manufacturer-reviewed Under Armour and Lacoste typed Fashion parent identities, exact source-held facets and creator-viewer journeys, no new codes/automatic visual evidence/optional source offers.",
   "baseRuntimeProjection": "8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b",
-  "candidateProjectionSha256": "db45038ecf97df2c1f898de3a508b50c5bf5522d6ad842e404df345fd7a95daa",
-  "patchSha256": "8945afca79aa46752f5a69de6a11acf2ba02ba4f1ef7241f2d4e528e1536333e",
+  "candidateProjectionSha256": "357a972c2409e625b8a01cc2368db21da2b1468f3dc3f831b044e3bdc3fdf11c",
+  "patchSha256": "5ea049aa31e09b3b582fbcb9d5ed6009d339a3b2411c4c0d22e8698aa9507f4f",
   "files": [
     {
       "path": "catalog-data/fashion/lacoste.json",
@@ -70,6 +70,11 @@
       "afterSha256": "e4760d1c3e853dcc22cab38082430c44cce2da7f1097e0d65ab3d139f20d4c63"
     },
     {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "191ae15acb0baa4531c606ccde382d39bcd371327d62f314472fe53556c9d19c",
+      "afterSha256": "8dcf8cdcb1b3edc625429345be083503d8c1d0008ac6f9531adfe41f73d4bffe"
+    },
+    {
       "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
       "beforeSha256": "4f81b350557d1d7c459197c28c39947a271d8110891733c366c74a404fa50238",
       "afterSha256": "ad3d1a289f9316a4c743a3a1c8ef65a4d6ec19140f2bb6dcbc933a8b030457f6"
@@ -98,6 +103,11 @@
       "path": "scripts/test-iphone-beta-web.mjs",
       "beforeSha256": "b1a4e61e08386e819b05c53c09a11c95d679a0ccc62efcbc02827a619932fab3",
       "afterSha256": "7cdcd64f8c5033f33b677ea629dde9f29de472c4536fa58778d71fb682601c61"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "84f0b17c105ef75fcf05e6085291e08b8a9668153b86a66421423271079ac6a6",
+      "afterSha256": "4baaea9becb8acc0dee503ea4ee537ebba5d425bf36bb5dd9440fb815b98ade6"
     },
     {
       "path": "scripts/test-official-reference-coverage.mjs",
@@ -132,7 +142,7 @@
     {
       "path": "scripts/test-reviewed-fashion-readiness.mjs",
       "beforeSha256": "3f9eb5df947a3aa96c0a37bc3f4f97e0397ec786f1aad90a65892ee6a5983dcf",
-      "afterSha256": "edae00ffc3e4cf1e4f68759e9aa81408a6c45440530997bfdebc0eca823419e7"
+      "afterSha256": "b9b553ec225b3eca9c3d0c376a9f1a6f3ab18ac49c1aff313688a300d9d1c705"
     },
     {
       "path": "scripts/test-reviewed-fashion-source-facets.mjs",

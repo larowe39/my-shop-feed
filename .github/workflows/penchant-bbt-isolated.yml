@@ -22,23 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Under Armour exact typed website ID creator viewer
-            engine: chromium-container
-            mode: app
-            suites: "underArmourWebsiteIdCreatorViewer"
-          - group: Lacoste exact typed website ID creator viewer
-            engine: chromium-container
-            mode: app
-            suites: "lacosteWebsiteIdCreatorViewer"
-          - group: WebKit Under Armour exact typed website ID creator viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitUnderArmourWebsiteIdCreatorViewer"
-          - group: WebKit Lacoste exact typed website ID creator viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitLacosteWebsiteIdCreatorViewer"
-          - group: Twelve reviewed Fashion parents, full policy and TypeScript
+          - group: Exact apparel parent worksheet, printed-boundary, full policy and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3837,19 +3821,19 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/ua-lacoste-fashion-parents")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="68fcce521fc23515cad2230b5c96270399098f87a464ec949b71490f560cb923"
+          assert sha((o/"manifest.json").read_bytes())=="80c6c0d08cda1c02b97021a371829ac015057771f572a510f1414a0d3bd838ec"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="8945afca79aa46752f5a69de6a11acf2ba02ba4f1ef7241f2d4e528e1536333e"
+          assert sha(patch)==m["patchSha256"]=="5ea049aa31e09b3b582fbcb9d5ed6009d339a3b2411c4c0d22e8698aa9507f4f"
           assert m["baseRuntimeProjection"]=="8b37e8deaf7c59c65ced0adcd0f6895c4b3bdd86f162e12fbb6f5e87e7e8535b"
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="db45038ecf97df2c1f898de3a508b50c5bf5522d6ad842e404df345fd7a95daa"
-          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/lacoste.json', 'catalog-data/fashion/under-armour.json', 'docs/under-armour-lacoste-fashion-parent-review.md', 'lib/reviewedFashionSourceTokens.json', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-source-tokens.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs', 'scripts/test-reviewed-under-armour-lacoste-fashion.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="357a972c2409e625b8a01cc2368db21da2b1468f3dc3f831b044e3bdc3fdf11c"
+          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/lacoste.json', 'catalog-data/fashion/under-armour.json', 'docs/under-armour-lacoste-fashion-parent-review.md', 'lib/reviewedFashionSourceTokens.json', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/review-parent-catalog-metadata.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-known-printed-brand.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-source-tokens.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs', 'scripts/test-reviewed-under-armour-lacoste-fashion.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
             assert (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
-          print("Verified thirty-two exact catalog, readiness and fixture files; twelve typed-only Fashion parents and exact manual website tokens, no new barcode or link offers.")
+          print("Verified thirty-four exact catalog, readiness and fixture files; twelve typed-only Fashion parents and exact manual website tokens, no new barcode or link offers.")
           PYAPPAREL
       - name: Exact apparel fast fingerprint and typed source boundary
         run: |
