@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: ASICS exact maker held sneaker creator viewer
+          - group: ASICS selected local printed sneaker creator viewer and competing veto
             engine: chromium-container
             mode: app
-            suites: "asicsMakerHeldSneakerCreatorViewer"
-          - group: Saucony exact global named sneaker creator viewer
+            suites: "selectedHeldFootwearAsics selectedHeldFootwearCompeting"
+          - group: Saucony selected local printed sneaker creator viewer and off
             engine: webkit-container
             mode: app
-            suites: "webkitSauconyGlobalHeldSneakerCreatorViewer"
-          - group: ASICS Saucony three held sneaker and read-only parent metadata policy
+            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearOff"
+          - group: Selected held footwear independent policy and receipt
             engine: none
             mode: policy
             suites: ""
-          - group: ASICS Saucony exact paired native Shoes source inputs
+          - group: Selected held footwear paired native JS export inputs
             engine: webkit-container
             mode: native
             suites: ""
@@ -3526,6 +3526,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified eighteen exact ASICS and Saucony named sneaker identity, count, read-only metadata and creator-viewer files; no variant claims or source offers.")
           PYOVERLAY
+      - name: Verify exact selected local printed footwear candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-footwear')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2a8e8e4929e092dfb7f0c80df8bab57d508dcf62e75cd45e82b2ec2cadd2d83b'
+          assert m["baseRuntimeProjection"]=='1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b' and m["baseOverlaySha256"]=='63c560068520db99cebba3c1e82a6b5283fd007487c37c17bd7c55f02bbe4c8c'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==14 and sha(patch)==m["patchSha256"]=='4de9855a05297d1ddad93caa23ad7d32ddc862d8d126ea05b7ebfd3d202e9b1b'
+          assert [f["path"] for f in m["files"]]==['components/LocalNativeLabelReview.ios.tsx', 'components/LocalWebLabelReview.web.tsx', 'docs/selected-held-footwear-parent-review.md', 'lib/localWebLabelSuggestion.ts', 'lib/reviewedSelectedHeldFootwearParent.ts', 'scripts/check-native-pilot.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-check-native-pilot.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-selected-held-footwear-parent.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified fourteen exact selected held footwear source and fixture files; no hosted, automatic, size, variant, or source claims.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3635,6 +3655,12 @@ jobs:
           node --test scripts/test-on-held-sneaker-parents.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
+      - name: Exact selected local held footwear pairs and creator terminal policy
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-selected-held-footwear-parent.mjs scripts/test-canonical-mode-routing.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-selected-held-footwear-parent.mjs
       - name: Exact ASICS Saucony named sneaker local identity and read-only readiness policy
         if: matrix.mode == 'policy'
         run: |
@@ -3718,20 +3744,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact ASICS Saucony sneaker identity native source-input witness
+      - name: Verify exact selected local footwear native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/asics-saucony-held-sneaker-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='14651578cbc3e1810a6cb4b157f732a23227720753dafff0af10fac416b7f0c0'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='a86852ab882657236739b26ab55bf37f13928f0fdbc8462618295d05e8869442' and m["candidateProjectionSha256"]=='1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b'
-          assert len(m["explicitNativeSources"])==15 and len(m["exactDataInputs"])==9
+          assert sha(p.read_bytes())=='d1f221b25b4a1ade8e2d4d6367f1897c37c73aeac31f3488c197bfc9a0de9119'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b' and m["candidateProjectionSha256"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c'
+          assert len(m["explicitNativeSources"])==10 and len(m["exactDataInputs"])==9
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 15 exact ASICS and Saucony local identity native source fingerprints and 9 catalog/read-only data inputs before paired JS export.")
+          print("Verified 10 exact selected local footwear source fingerprints and 9 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3748,7 +3774,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --creator-tagged-shoes-fixture --official-product-source-fixture --ranked-starter-brand-index-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
