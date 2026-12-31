@@ -22,18 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Creator web label commit, Red Bull and selected eyewear correction
+          - group: Forced composer refusal - Chromium deliberate photo-only viewer
             engine: chromium-container
             mode: app
-            suites: "creatorTaggedEnergyRedBullJourney selectedHeldEyewearCorrected selectedHeldHelmetWeakObserved"
-          - group: WebKit exact label commit and manual fallback
+            suites: "forcedWebLabelCommitRefusalContinue"
+          - group: Forced composer refusal - WebKit manual entry returning viewer
             engine: webkit-container
             mode: app
-            suites: "webkitRedBullCreatorViewer webkitSelectedHeldEyewearRadar webkitCrowdedLocalLabelManualPublishViewer"
-          - group: Web label acceptance receipt and full policy
-            engine: none
-            mode: policy
-            suites: ""
+            suites: "webkitForcedWebLabelCommitRefusalManual"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3726,6 +3722,25 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-reviewed-catalog-digests.mjs
+      - name: Inject exact synthetic refusal into disposable browser fixture only
+        shell: bash
+        run: |
+          python3 - <<'PYFIXTURE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/fixtures/forced-web-label-refusal")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="8e6af0b4365f50e3b1e7cfc6f4ecbcc3f7b7b65b17f08c390a63a9cbf7204720"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"fixture.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="60378c5b8c2c1329f6cea8db7986144637462b9c36d8b45794432fa722fd6598"
+          assert m["baseRuntimeProjection"]=="a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact synthetic refusal fixture. Deliberately modified disposable composer only; no runtime promotion.")
+          PYFIXTURE
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
