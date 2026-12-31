@@ -1,0 +1,97 @@
+{
+  "baseRuntimeProjection": "d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55",
+  "candidateProjectionSha256": "19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "sha256": "aa6b68df46909a6eca713fd54bfcd014b4cdc535c9b405dc5e61b886404b627d"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "sha256": "03fcacc7b1fda2c035fccc44c24e7029553ed5c582b474cfa76eb3b6ef2ce121"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "sha256": "a8afecf94537e48b75baa362697e5237f7c0823a3f317bb89fb288a1f8d523c6"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "sha256": "abbbb65bd4b54a1ac4160edac180de9060fff66fcce151f255340176e9aa7bcd"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "sha256": "6b215d790c1a5935f7a06efe6b7d1e7fa18b167ffde3b94110643cdcacde95cb"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldHelmetParent.ts",
+      "sha256": "549d2ad9ef8d04ae23c855bf49015dd7b28b6335deeee1604744d85b8265ac61"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFootwearParent.ts",
+      "sha256": "fad367da9701d7279f0ec341470918b45a340528d6d2e675e5a47b8ec7f5ff01"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldEyewearParent.ts",
+      "sha256": "0c50d1116325446e3b62a415dfb25bfd3e8e1fbe816f72a9d74aeece4906a83f"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFamily.ts",
+      "sha256": "4fc1f1d8044e6cd195150ef2eefd5aec96969da72a060b0c94eb65ec497fadd6"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "sha256": "4c899bfe6f8ec7a0038ff04a01aae1c4645a5c6dc3f2cabcca55b2a377596698"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "sha256": "d5aaf3a196c38132d0fadb1f163d53a2f0f5a51d8fc2e69d6f86095f4a4183e6"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "sha256": "e8a4e12d3a0f339162eb8c37618af86223f39d3ded47add5e15f555b378b1a49"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "sha256": "dfbc87b4ea11273d1eaa658242b695aa4c6c08aa78a2cb4657eea4ee05655f06"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "sha256": "ee8c6908c145e652ad4aa73f71f54dee4321ab08d65c002acc7f07fb5f74b21b"
+    },
+    {
+      "path": "catalog-data/automotive/arai.json",
+      "sha256": "6a33f89e44ba64372b6bdbfb92eac4971df456d3a8b94fdb65744f71f03dd59a"
+    },
+    {
+      "path": "catalog-data/automotive/shoei.json",
+      "sha256": "d5a08a5ffdd5b71feb00eaec1be661da8d00ede755f00f72f8adb246c23d1ee3"
+    },
+    {
+      "path": "catalog-data/accessories/zz-batch-2/oakley.json",
+      "sha256": "bd492262e32172ac3309e38011963ce71875bdced0b15c78c9512b8662014bc9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "sha256": "ff14a1b8a9830d543c85a206147d73855c4f8d98d9b9dfe166c56b6cf805edbb"
+    }
+  ],
+  "scope": "Exact shared category title correction and paired native JS source only; no physical or hosted verification"
+}

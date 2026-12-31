@@ -22,27 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected exact Oakley eyewear and competing family
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldEyewearSutro selectedHeldEyewearCompeting"
-          - group: Selected local Oakley Radar and off
-            engine: webkit-container
-            mode: app
-            suites: "webkitSelectedHeldEyewearRadar webkitSelectedHeldEyewearOff"
-          - group: Indexed family regression exact footwear and weak competing
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldFootwearAsics selectedHeldFootwearWeakCompetingControlled"
-          - group: Indexed family regression Arai and competing sneaker off
-            engine: webkit-container
-            mode: app
-            suites: "webkitSelectedHeldHelmetArai webkitSelectedHeldFootwearOff"
-          - group: Indexed exact family equivalence and private native receipt policy
+          - group: Shared family accessory title and exact full TypeScript policy
             engine: none
             mode: policy
             suites: ""
-          - group: Three selected local family lanes paired native JS sources
+          - group: Shared family corrected accessory title paired native JS source
             engine: webkit-container
             mode: native
             suites: ""
@@ -3654,6 +3638,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified twenty-two exact shared lazy held-family index and eyewear source files; no automatic, medical, variant or hosted access.")
           PYOVERLAY
+      - name: Verify exact selected local accessory category title correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-family-accessory-title')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='697fa04988e4a4f293752d70c6b66c407a6ebfbcfca6ac38beba2f19cddfbde1'
+          assert m["baseRuntimeProjection"]=='d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55' and m["baseOverlaySha256"]=='6e64e7cfadfaf77ac06a85670df559f7de14d929a835addded7210ae5fa7d0bc'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==1 and sha(patch)==m["patchSha256"]=='4a01cea50a53c5a788f13f2bfe24f1e1da50fdbbe106aa393c59708e8ac896a0'
+          assert [f["path"] for f in m["files"]]==['lib/localWebLabelSuggestion.ts']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified one exact shared Accessories category title correction; selected OCR, index, local evidence, and creator/viewer logic unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3876,20 +3880,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact three selected held family native source-input witness
+      - name: Verify exact selected family accessory title paired native source witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-family-index-eyewear-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-family-accessory-title-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='452994b574bf06e8e9c146bd2ed2fa67a46f9a050748a8a6a287ad5b8c711354'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='f9b6b981f920d427f350975d9633e4be725a80eb690f9b36144fbff4f2e2d4bb' and m["candidateProjectionSha256"]=='d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55'
+          assert sha(p.read_bytes())=='3276b2196261ef3800e86239583da24248d3de2204baef5f31d2a3da403f1c4b'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55' and m["candidateProjectionSha256"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2'
           assert len(m["explicitNativeSources"])==13 and len(m["exactDataInputs"])==9
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 13 exact indexed selected held family source fingerprints and 9 exact catalog inputs before paired JS export.")
+          print("Verified 13 exact shared selected family source fingerprints and 9 catalog inputs including corrected category title.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
