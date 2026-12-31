@@ -1,0 +1,18 @@
+{
+  "scope": "Read-only catalog source preflight: nine exact generators and 17 selected policy files; separate bounded diagnosis mode reports all stale generators without any source writes, raw SQL output, policy claim or deployment.",
+  "baseRuntimeProjection": "10c13e1eae615b4c9a26ad3b5fe1441ff3cf7c13d09ca68545ff11107ae3adf7",
+  "candidateProjectionSha256": "0181d92ed9db537ba72a95c98bb77d06ed3b8c1d1ca00830826045e87482a1b9",
+  "patchSha256": "ba9d467344dcf76e5d5a1cba199a961ac0f59ec01a444415b0ee2494d0b7249a",
+  "files": [
+    {
+      "path": "scripts/check-catalog-candidate-local.mjs",
+      "beforeSha256": "8c8f3ec9674a712c9a688b5b0500e8d7a4383917fe4772008b6a22ac58f7ca5e",
+      "afterSha256": "5d9e553aef3e3c53b5f36a4c9b4b4a9d4f3fcdae6d4779fd8493940859ddde85"
+    },
+    {
+      "path": "scripts/test-check-catalog-candidate-local.mjs",
+      "beforeSha256": "3775793d22201a27722d5ff079cbe79256707851a90d3a0da30c9a122fd1d34f",
+      "afterSha256": "e3c4f450bc53e2db5212c3187850f9b54ab7b0885c874d22398358549ca66d4a"
+    }
+  ]
+}

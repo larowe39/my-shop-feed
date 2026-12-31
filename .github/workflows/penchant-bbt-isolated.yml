@@ -22,14 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual high-confidence typed-only Champion label abstention Chromium
-            engine: chromium-container
-            mode: app
-            suites: "printedNewTypedOnlyApparelName"
-          - group: Actual high-confidence typed-only Champion label abstention WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitPrintedNewTypedOnlyApparelName"
+          - group: Catalog derived source diagnostic and ordinary local preflight
+            engine: none
+            mode: policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3894,6 +3890,33 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified one exact synthetic label fixture correction; unchanged OCR runtime and confidence boundary.")
           PYNAMEFIX
+      - name: Verify exact read-only derived catalog preflight
+        shell: bash
+        run: |
+          python3 - <<'PYPREFLIGHT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/catalog-derived-preflight")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="b6e61ba7c579264f3b6b12a09f9d19c311b656cea26723a25375a4f8729f3161"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ba9d467344dcf76e5d5a1cba199a961ac0f59ec01a444415b0ee2494d0b7249a"
+          assert m["baseRuntimeProjection"]=="10c13e1eae615b4c9a26ad3b5fe1441ff3cf7c13d09ca68545ff11107ae3adf7"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="0181d92ed9db537ba72a95c98bb77d06ed3b8c1d1ca00830826045e87482a1b9"
+          assert [f["path"] for f in m["files"]]==['scripts/check-catalog-candidate-local.mjs', 'scripts/test-check-catalog-candidate-local.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified two exact read-only preflight script files; no runtime app source changes.")
+          PYPREFLIGHT
+      - name: Verify explicit derived generator diagnostic and fixture policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-check-catalog-candidate-local.mjs
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node scripts/check-catalog-candidate-local.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
