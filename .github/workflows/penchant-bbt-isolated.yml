@@ -25,11 +25,11 @@ jobs:
           - group: Forced composer refusal - Chromium deliberate photo-only viewer
             engine: chromium-container
             mode: app
-            suites: "forcedWebLabelCommitRefusalContinue"
+            suites: "forcedWebLabelCommitRefusalContinue forcedWebLabelCommitRefusalDiagnosticContinue"
           - group: Forced composer refusal - WebKit manual entry returning viewer
             engine: webkit-container
             mode: app
-            suites: "webkitForcedWebLabelCommitRefusalManual"
+            suites: "webkitForcedWebLabelCommitRefusalManual webkitForcedWebLabelCommitRefusalDiagnosticManual"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3728,11 +3728,11 @@ jobs:
           python3 - <<'PYFIXTURE'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          o=pathlib.Path("bbt-ci/fixtures/forced-web-label-refusal")
+          o=pathlib.Path("bbt-ci/fixtures/forced-web-label-refusal-corrected")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="8e6af0b4365f50e3b1e7cfc6f4ecbcc3f7b7b65b17f08c390a63a9cbf7204720"
+          assert sha((o/"manifest.json").read_bytes())=="7577e7b9de15b79b72af1c526ab925d39a948ee6fa259357bdac6b7c00d677a4"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"fixture.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="60378c5b8c2c1329f6cea8db7986144637462b9c36d8b45794432fa722fd6598"
+          assert sha(patch)==m["patchSha256"]=="e783dc9ff826f8a0ac81e1fd8fcadb42e2960a862c713596a707e733fcd4e48b"
           assert m["baseRuntimeProjection"]=="a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517"
           assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
