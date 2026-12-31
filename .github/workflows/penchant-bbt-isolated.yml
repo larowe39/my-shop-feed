@@ -22,18 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Global Ledger opener and draft credential retirement
+          - group: Creator post and recognition continuity
             engine: chromium-container
             mode: app
-            suites: "ledgerOpenerContactScope"
-          - group: Paired private Ledger surface source exports
+            suites: "creatorTaggedEnergyRedBullJourney studioPublishEditViewerReceipts studioUnreadableBarcodePhotoOnlyViewer"
+          - group: WebKit creator post and recognition continuity
+            engine: webkit-container
+            mode: app
+            suites: "webkitRedBullCreatorViewer webkitParityStudioPublishEditViewerReceipts webkitParityStudioUnreadableBarcodePhotoOnlyViewer"
+          - group: Visual discovery and private collections
             engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Private Ledger opener policy and TypeScript
-            engine: none
-            mode: policy
-            suites: ""
+            mode: app
+            suites: "signedInFeedPinnedWordmarkReturnToTop typedPhotoSearchUsesThreeColumnWall fashionPracticePhotoWall touchMainFeedLikesAndCollectsSamePhoto"
+          - group: WebKit visual discovery and collection accessibility
+            engine: webkit-container
+            mode: app
+            suites: "webkitParityPinnedWordmarkReturnToTop webkitParityTypedPhotoThreeColumns webkitParityCanonicalCategoryBrowseDark webkitCollectionFocusKeyboardAcrossSurfaces"
+          - group: Private feedback across account and photo surfaces
+            engine: chromium-container
+            mode: app
+            suites: "accountAuthFeedbackRecoversToSignIn photoHeaderLedgerFeedOn weeklyLedgerSnapshotTriage ledgerOpenerRace"
+          - group: WebKit private feedback across account and photo surfaces
+            engine: webkit-container
+            mode: app
+            suites: "webkitAccountAuthFeedbackRecoversToSignIn webkitParityPhotoHeaderLedgerSearchOn webkitWeeklyLedgerSnapshotTriage webkitLedgerOpenerRace"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
