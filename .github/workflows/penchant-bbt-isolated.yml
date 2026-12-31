@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Contradictory Discover row count and Feed continuation Chromium
+          - group: Contradictory owner receipt total and draft preservation Chromium
             engine: chromium-container
             mode: app
-            suites: "pagedDiscoverContradictoryRowRange continuousFeedReviewBoundary"
-          - group: Short Discover row range and category wall WebKit
+            suites: "studioContradictoryPointTotalRecovery studioAmbiguousOwnerReceiptRecovery"
+          - group: Contradictory owner receipt count and draft preservation WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPagedDiscoverShortRowRange webkitParityCategoryPagedWall"
-          - group: Discover row range and cursor policy
+            suites: "webkitStudioContradictoryPointCountRecovery webkitStudioAmbiguousCaptionReceiptRecovery"
+          - group: Exact earlier post row range and caption backup policy
             engine: none
             mode: policy
             suites: ""
@@ -123,6 +123,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-discovery-catalog-page-adapter.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-feed-page-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact earlier post receipt row range
+        run: |
+          python3 - <<'PYPOINT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/owner-point-row-range")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="a0c4dfdf862628834a07a6ff03ec9ee9fa5386c4867adb889189c2a948878a2a"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="7d75d88b2f7f91aecd2b21065afaa9b960afd26b3fb3a26b2fc42517bfc305eb"
+          assert m["baseRuntimeProjection"]=="c56d2cef01390641017d38781174987a44d40d9f78123dc7df4bc63c4de32eaf"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="0638e841d47b182890f4f72a36be8cd846ddf78842e40a9697e894ab5e515321"
+          assert [f["path"] for f in m["files"]]==['lib/ownerBoundPhotoReceipt.ts', 'scripts/fixtures/studio-publish-receipt-deadline.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-owner-bound-photo-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact earlier post receipt row range overlay.")
+          PYPOINT
+      - name: Exact earlier post row range and private caption backup policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/fixtures/studio-publish-receipt-deadline.mjs
+          node --test scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-earlier-post-lookup.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-pilot-regressions.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

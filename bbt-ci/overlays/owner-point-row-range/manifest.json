@@ -1,0 +1,33 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "c56d2cef01390641017d38781174987a44d40d9f78123dc7df4bc63c4de32eaf",
+  "candidateProjectionSha256": "0638e841d47b182890f4f72a36be8cd846ddf78842e40a9697e894ab5e515321",
+  "patchSha256": "7d75d88b2f7f91aecd2b21065afaa9b960afd26b3fb3a26b2fc42517bfc305eb",
+  "files": [
+    {
+      "path": "lib/ownerBoundPhotoReceipt.ts",
+      "beforeSha256": "993ce3906b794ef4b9d2bc3b121b2d9d67e56c7032702958b06bbde67f9932af",
+      "afterSha256": "d8a018aa437a2f090bb5f5df0f557171d0e007477b39486a2691442ff5b4a83b"
+    },
+    {
+      "path": "scripts/fixtures/studio-publish-receipt-deadline.mjs",
+      "beforeSha256": "b8bdcb6fd3b57995d51d8f11a939cff0264c3d847067729c3c292a6fd54813f1",
+      "afterSha256": "ec56b980f744e7ad665ba906ba902e67a2efc8440d5c330d1e3648995fe79661"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "db21dbeea20015a6d0e2d4a2c2c879ba0d61b7713f7ab69fa0bc395a677844eb",
+      "afterSha256": "ac4798b3adf92335fa9c1c50584d3be97b5a197efe887c92728e76af22c5f89f"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-receipt.mjs",
+      "beforeSha256": "0cdbd9411e3742222969f1e5c7799021e83ce48dda08c9605464e8170c4b2c57",
+      "afterSha256": "bb26eb722d7094be0804cf3111307ec0a340f592f7e02ced3bc097133ed6443e"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "a44459d73c6b62de9f2d99a58f5e2e67fbf5519064b4578ac4c5a4a93dcbaa71",
+      "afterSha256": "6746c210ab52b063411566ca3bea8c93737595f166b4e6204061d18a94dad98a"
+    }
+  ]
+}
