@@ -22,23 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Committed cursor gallery and credential recovery Chromium
+          - group: Root directory held older review Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedCreatorOlderVisibilityRetry reviewedBrandOlderVisibilityRetry discoverReturnCredentialFence"
-          - group: Committed cursor gallery and credential recovery WebKit
+            suites: "reviewedViewerDirectoryVisibilityRetry"
+          - group: Root directory held older review WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedCreatorOlderVisibilityRetry webkitParityReviewedBrandOlderVisibilityRetry webkitDiscoverReturnCredentialFence"
-          - group: Committed cursor disposable word and label search Chromium
-            engine: chromium-container
-            mode: app
-            suites: "loopbackPhotoWordScan indexedPublicLabelSession"
-          - group: Committed cursor paired native sources
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Committed cursor exact request policy
+            suites: "webkitParityReviewedViewerDirectoryVisibilityRetry"
+          - group: Root directory isolated route policy
             engine: none
             mode: policy
             suites: ""
@@ -4848,6 +4840,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 5 exact committed cursor request interval fence files.")
           PYCOMMITTEDPAGE
+      - name: Verify exact directory held private review browser fixtures
+        run: |
+          python3 - <<'PYDIRECTORYHELD'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/root-directory-held-review-fixtures")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="da737724e48a665f05eab494807b8ad9ef04085e8576af78bc2bb072f54680cd"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1b13f6234107409aefc4273334d313e35a8f7f6bfd0aa8ed0822e648ec04deb2"
+          assert m["baseRuntimeProjection"]=="adc24c2641f2ef17d5fe852c2b0f41d03220de9076e21a0b18ab90591ed2c827"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="9de03cbf37b73c3f8668228c2628b8a069c3f3237d360f71065f4a1da81afe67"
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified three exact directory held review fixture files.")
+          PYDIRECTORYHELD
+      - name: Exact directory held review fixture route policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-pilot-regressions.mjs
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Exact committed cursor request interval and recovery policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
