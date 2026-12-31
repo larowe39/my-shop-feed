@@ -74,6 +74,7 @@ jobs:
           print("Verified exact caption continuity fixture approval identity; no application source changes.")
           PYCAPTION
       - name: Caption approval and exact public search policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -99,6 +100,7 @@ jobs:
           print("Verified exact bounded JSON transport identity and regression source.")
           PYMETADATA
       - name: Exact authenticated metadata completeness and recovery policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-bounded-photo-json-retirement.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-share-public-post.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs
@@ -123,6 +125,7 @@ jobs:
           print("Verified exact row range and cursor continuity overlay.")
           PYRANGE
       - name: Exact Discover row-range, cursor and browser fixture policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -173,6 +176,7 @@ jobs:
           print("Verified exact signed-in older photo and optional terms row range overlay.")
           PYEXACTREAD
       - name: Exact authenticated older photo and optional terms completeness policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -198,6 +202,7 @@ jobs:
           print("Verified exact private pilot review requirement coverage; no app runtime changes.")
           PYHANDOFF
       - name: Exact range evidence and grouped physical review policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs
@@ -222,6 +227,7 @@ jobs:
           print("Verified exact optional collection terms time budget and retirement overlay.")
           PYTERMSBUDGET
       - name: Exact optional terms fallback, privacy and browser route policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -247,6 +253,7 @@ jobs:
           print("Verified exact older public product-name row range and recovery overlay.")
           PYOLDLABEL
       - name: Exact older product-name transport and public search retry policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -272,6 +279,7 @@ jobs:
           print("Verified exact head names, facet and optional creator row-range overlay.")
           PYHEADRANGE
       - name: Exact search facet and optional creator metadata recovery policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -297,6 +305,7 @@ jobs:
           print("Verified complete head, own-account setup and existing public share row-range overlay.")
           PYSETUPRANGE
       - name: Exact account setup and head recovery and existing share approval policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -352,6 +361,7 @@ jobs:
           print("Verified exact isolated smart door lock local picker journey source overlay.")
           PYSMARTUI
       - name: Exact Smart Door Lock picker registration and policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -377,6 +387,7 @@ jobs:
           print("Verified exact public Smart Door Lock creator-label classification and synthetic viewer journey overlay.")
           PYSMARTCREATOR
       - name: Exact Smart Door Lock creator public receipt and independent viewer policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -431,6 +442,7 @@ jobs:
           print("Verified exact Home creator global Search and preserved Save return fixture overlay.")
           PYHOMESEARCH
       - name: Exact Home creator-label category, Search ranking and return policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -456,6 +468,7 @@ jobs:
           print("Verified exact new Home older creator label pagination, retry and account retirement fixture overlay.")
           PYHOMEOLDER
       - name: Exact Home older public label hydration and account-bound search policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
@@ -517,6 +530,7 @@ jobs:
           print("Verified exact compact reviewed Home creator roster and unchanged runtime classification/privacy parity.")
           PYHOMEROSTER
       - name: Exact compact roster generation and unchanged Home creator/source boundaries
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -549,6 +563,7 @@ jobs:
           print("Verified exact compact reviewed Home creator roster and unchanged runtime classification/privacy parity.")
           PYCLEANLIGHTROSTER
       - name: Exact compact Cleaning Lighting roster generation and unchanged creator/source boundaries
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -599,6 +614,7 @@ jobs:
           print("Verified exact Dyson corrections and eight reviewed manual family names, no offer or image identity.")
           PYDYSON
       - name: Exact reviewed Dyson manual identity and three Home creator leaves
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -626,6 +642,7 @@ jobs:
           print("Verified exact synthetic Dyson maker proposal/conflict/retirement fixture; no runtime change.")
           PYDYSONPRINTED
       - name: Exact existing maker review rules and actual fixture controls
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-dyson-home-families.mjs
@@ -651,6 +668,7 @@ jobs:
           print("Verified fourteen existing manual brewer identities and explicit Moccamaster typed suggestion; no new offer or canonical identity.")
           PYLEGACYCOFFEE
       - name: Exact coffee brewer creator, typed alias and generator gates
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -677,6 +695,7 @@ jobs:
           print("Verified five exact optional family source rows, separate default-off flag and viewer scope; no merchant traffic.")
           PYBREVILLESOURCE
       - name: Exact Breville optional source and local page picker policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -704,6 +723,7 @@ jobs:
           print("Verified seven existing manual kitchen parent labels and three leaves; no new offer or private receipt scope.")
           PYLEGACYKITCHEN
       - name: Exact legacy kitchen taxonomy, held identity, public receipt and fixture policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -729,6 +749,7 @@ jobs:
           print("Verified ordinary-word hold and exact aligned context for manual Fellow maker only; no product inference.")
           PYFELLOWCONTEXT
       - name: Exact Fellow maker context, native policy and quick recovery
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -770,6 +791,7 @@ jobs:
           print("Corrected sole stale taxonomy count in docs; before="+sha(old)+" after="+sha(new))
           PYSMARTPHONEDOC
       - name: Exact smartphone local source, typed correction and photo lane policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
@@ -831,37 +853,45 @@ jobs:
           node --test scripts/test-reviewed-ryobi-tool-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
           node --check scripts/test-iphone-beta-web.mjs
       - name: Exact route-bound detail cancellation and policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-catalog-read-deadline.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-root-category-continuation.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs
       - name: Exact creator and brand review interval policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-creator-photo-wall.mjs scripts/test-brand-photo-wall.mjs scripts/test-committed-page-request.mjs
       - name: Exact directory held review fixture route policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-pilot-regressions.mjs
           node --check scripts/test-iphone-beta-web.mjs
       - name: Exact committed cursor request interval and recovery policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-committed-page-request.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-feed-page-continuation.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-private-photo-word-flow.mjs scripts/test-loopback-photo-word-reader.mjs scripts/test-indexed-public-label-search.mjs scripts/test-loopback-public-label-index-reader.mjs
       - name: Exact root directory continuation policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-category-sparse-continuation.mjs scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs
       - name: Exact Category review pagination and funnel scope policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-category-sparse-continuation.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-feed-page-continuation.mjs
           node --check scripts/test-iphone-beta-web.mjs
       - name: Exact Discover review pagination and independent cursor policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-discover-sparse-continuation.mjs scripts/test-feed-page-continuation.mjs scripts/test-discovery-continuation-curation.mjs
           node --check scripts/test-iphone-beta-web.mjs
       - name: Exact Feed review pagination and sparse continuation policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-feed-page-continuation.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-discover-sparse-continuation.mjs
@@ -872,58 +902,71 @@ jobs:
           node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-pilot-regressions.mjs scripts/test-native-pilot-receipt.mjs
           node --test --test-name-pattern="personalized continuation|photo-first affinity" scripts/test-check-native-pilot.mjs
       - name: Exact photo-first taste signed-in review and replay policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-pilot-regressions.mjs scripts/test-photo-first-replay-candidate.mjs
       - name: Exact Osprey source classified travel pack policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-osprey-travel-packs.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-photo-led-artifact-reproducibility.mjs
       - name: Exact private source and physical evidence review
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs
       - name: Exact American Giant local garment catalog and photo funnel policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-american-giant-fashion.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs
       - name: Exact typed hand tool maker and unaffected reviewed OCR policies
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-typed-only-contained-maker.mjs scripts/test-local-known-printed-brand.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-reviewed-hand-tools-catalog.mjs scripts/test-pilot-regressions.mjs
       - name: Exact hand tool starter catalog and workshop taxonomy policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-hand-tools-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
       - name: Search cache account retirement and native receipt policies
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-pilot-receipt.mjs scripts/test-pilot-regressions.mjs scripts/test-photo-search-preparation-cache.mjs
       - name: Exact public photo search preparation policy and scale
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-photo-search-preparation-cache.mjs scripts/test-search-ranking.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-photo-product-label-search.mjs scripts/test-indexed-public-label-search.mjs scripts/test-pilot-regressions.mjs scripts/test-measured-creator-label-search.mjs
       - name: Exact woodworking starter catalog and workshop taxonomy policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-woodworking-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
       - name: Visible brand and shared Unicode policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-listing-draft.mjs scripts/test-photo-product-label.mjs scripts/test-reviewed-private-story.mjs scripts/test-contextual-creator-photo-label-search.mjs
       - name: Visible caption and shared Unicode policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-listing-draft.mjs scripts/test-photo-product-label.mjs scripts/test-reviewed-private-story.mjs scripts/test-photo-product-label-search.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-creator-post-search.mjs
       - name: Visible creator label publish edit and search policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-creator-post-search.mjs
       - name: Retired exact typed model optional label policy
+        if: matrix.mode == 'policy'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-retired-model-label.mjs scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-optional-catalog-choice-contact.mjs
@@ -937,6 +980,23 @@ jobs:
           node scripts/build-reviewed-parent-readiness.mjs --check
           node --test scripts/test-reviewed-kennedy-tool-storage.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+      - name: Verify exact final public text source in every matrix lane
+        run: |
+          python3 - <<'PYFINALTEXT'
+          import hashlib,json,pathlib,os
+          manifest=pathlib.Path("bbt-ci/proofs/pixel-final-source-manifest.json")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(manifest.read_bytes())=="ef24c3b859f359ac505e124eb9cb6148e02644c856aa8ece0afa08f779bd6f0b"
+          m=json.loads(manifest.read_bytes())
+          assert m["schema"]=="penchant-exact-public-text-source-review-v1" and m["projection"]=="c61ae71591950c59ede27621e65eb0cb67869128e59f8520e0b92b367ec53919"
+          assert len(m["files"])==2530 and len({f["path"] for f in m["files"]})==2530
+          root=(pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source").resolve()
+          for f in m["files"]:
+            rel=pathlib.PurePosixPath(f["path"]);p=root/rel
+            assert not rel.is_absolute() and ".." not in rel.parts and p.resolve().is_relative_to(root) and not p.is_symlink() and p.is_file(),f["path"]
+            assert p.stat().st_size==f["bytes"] and sha(p.read_bytes())==f["sha256"],f["path"]
+          print("Verified 2530 exact reviewed public text source files in this matrix lane; binary fixtures have their existing separate verification.")
+          PYFINALTEXT
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
