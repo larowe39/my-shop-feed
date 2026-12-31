@@ -22,19 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: ASICS selected local printed sneaker creator viewer and competing veto
+          - group: Selected footwear fresh exact ASICS and competing
             engine: chromium-container
             mode: app
             suites: "selectedHeldFootwearAsics selectedHeldFootwearCompeting"
-          - group: Saucony selected local printed sneaker creator viewer and off
+          - group: Selected footwear controlled weak exact veto and retired photo contact
+            engine: chromium-container
+            mode: app
+            suites: "selectedHeldFootwearWeakCompetingControlled selectedHeldFootwearRetiredPhoto"
+          - group: Selected footwear Saucony off and retired credential contact
             engine: webkit-container
             mode: app
-            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearOff"
-          - group: Selected held footwear independent policy and receipt
+            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearOff webkitSelectedHeldFootwearRetiredCredential"
+          - group: Selected footwear veto-only privacy and exact routing policy
             engine: none
             mode: policy
             suites: ""
-          - group: Selected held footwear paired native JS export inputs
+          - group: Selected footwear veto-only paired native exports
             engine: webkit-container
             mode: native
             suites: ""
@@ -3546,6 +3550,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified fourteen exact selected held footwear source and fixture files; no hosted, automatic, size, variant, or source claims.")
           PYOVERLAY
+      - name: Verify exact selected local footwear veto-only and stale-contact candidate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-footwear-veto')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='e366e0a96d48edf7807744822496627669e285a7cbf0417aba92fb7909e16858'
+          assert m["baseRuntimeProjection"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c' and m["baseOverlaySha256"]=='4de9855a05297d1ddad93caa23ad7d32ddc862d8d126ea05b7ebfd3d202e9b1b'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==11 and sha(patch)==m["patchSha256"]=='b1aa351c4567714db16852318bcea52b52598d4121fc3431412c1ffd68b385fb'
+          assert [f["path"] for f in m["files"]]==['components/LocalNativeLabelReview.ios.tsx', 'components/LocalWebLabelReview.web.tsx', 'docs/selected-held-footwear-parent-review.md', 'lib/nativeVisionLabelPolicy.ts', 'lib/reviewedSelectedHeldFootwearParent.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-vision-label-policy.mjs', 'scripts/test-selected-held-footwear-parent.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified eleven exact selected held footwear veto-only and stale-contact source files; no promotion or hosted access.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3655,6 +3679,13 @@ jobs:
           node --test scripts/test-on-held-sneaker-parents.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
+      - name: Exact local footwear veto-only and native transient receipt tests
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-selected-held-footwear-parent.mjs scripts/test-canonical-mode-routing.mjs
+          node --test scripts/test-native-vision-label-policy.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_SELECTED_HELD_FOOTWEAR_PARENT_REVIEW=1 node --test --test-name-pattern='selected held footwear veto-only' scripts/test-native-vision-label-policy.mjs
       - name: Exact selected local held footwear pairs and creator terminal policy
         if: matrix.mode == 'policy'
         run: |
@@ -3744,16 +3775,16 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact selected local footwear native source-input witness
+      - name: Verify exact selected local footwear veto native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-veto-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='d1f221b25b4a1ade8e2d4d6367f1897c37c73aeac31f3488c197bfc9a0de9119'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b' and m["candidateProjectionSha256"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c'
+          assert sha(p.read_bytes())=='ca880b1333eb722eaac96077b578cf9e813c5e77bffd4908c93843594ce7aa8d'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c' and m["candidateProjectionSha256"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef'
           assert len(m["explicitNativeSources"])==10 and len(m["exactDataInputs"])==9
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]

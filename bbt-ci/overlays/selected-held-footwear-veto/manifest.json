@@ -1,0 +1,63 @@
+{
+  "baseRuntimeProjection": "1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c",
+  "baseOverlaySha256": "4de9855a05297d1ddad93caa23ad7d32ddc862d8d126ea05b7ebfd3d202e9b1b",
+  "candidateProjectionSha256": "e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef",
+  "patchSha256": "b1aa351c4567714db16852318bcea52b52598d4121fc3431412c1ffd68b385fb",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "3a6d2001d5855fd246eb751910778023646e720caa821000e3272b31060adef3",
+      "afterSha256": "58b2b30701185af1c9d5bd73baa717030907e8d770c234d03dc92730b38c6c08"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "9086f155f422e79c501c4de4bab129c26e23b3d5b95096ea030d76fe4be1913c",
+      "afterSha256": "713229990ff9882acf45deb82d226aa2fc98ff6e43c4587c14aba09f4d6bc58c"
+    },
+    {
+      "path": "docs/selected-held-footwear-parent-review.md",
+      "beforeSha256": "28f2ea66cffb39b713d450ac555b304f477c9a9bcbc8925599dec53428978ed9",
+      "afterSha256": "604403797fbb64e3788def10784dc069a69696e920f806831a3eedd83225307a"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "0d87685b27b241fd81ed538d15824b4944b7ec13399cf3e02c3e62f6c02045ce",
+      "afterSha256": "cc8854b9001176eace39ad82a820cf84841e3958c1b7e85fbc860308f3f069db"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFootwearParent.ts",
+      "beforeSha256": "899621539f693e2657f7a31932a0937f5849257a18bb70d08d04ca0b3e5a47d0",
+      "afterSha256": "122e53f7f687102d275d368a94e34af2d50f0faf7b60c3cfb5cc8a41bf8eabc0"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "73e5fed7b1894c9ff1d6d2dbeecabaee03ba375f7d335e814a7d291ed1e536ba",
+      "afterSha256": "86fa507a8aa15ffd2ebaef7631356ecdf4474d82d5a98425ac43661566e58564"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "58e67df9a82e3b2d269d5546d8a45d72fa4bc679282f1286e5b65824ab52b915",
+      "afterSha256": "778e1b8c8ef7eac74eed86f8e296981a6d1badb26aaa105f8376b44b6e73df82"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "0033eb8b431e4491828a9409a42ba6cc7d0380d88a1ca5a9ccab74ad63d425d3",
+      "afterSha256": "a471d78395b4d7d5a57ef304f2225c066d66452a4c59377bc12a8c91438245b9"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6d5c57d617d3e5aa265f750edf77787254135b061b3f906dcb42839e2d008f8a",
+      "afterSha256": "6d5630882485ba9fd3dd29abfbd92cbead60a0a4ebc68dad2274cc8ae23f9b1d"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "009e0f851e566b70e515d24df25ea08fa8a97ba3b140b1b65c0c5f299266a24c",
+      "afterSha256": "135e88a262c90f8642ec025ea4c8a4c02bfde692473ad3f145a9a1b4b59f3293"
+    },
+    {
+      "path": "scripts/test-selected-held-footwear-parent.mjs",
+      "beforeSha256": "da8324b9bcd05b580c9bf20568d9fdc82f2ae837badb360d87d2b6a6b726080f",
+      "afterSha256": "164c40b141357c752ec226f87166d1d9d04011d6d7c8a51848baa9054bd91833"
+    }
+  ]
+}
