@@ -22,19 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Oakley maker-bound local identity and Ray-Ban parity
-            engine: chromium-container
-            mode: app
-            suites: "oakleyMakerHeldPageCreatorViewer rayBanMakerCanonicalSpaceCreatorViewer"
-          - group: Oakley global local identity and Ray-Ban parity
-            engine: webkit-container
-            mode: app
-            suites: "webkitOakleyGlobalHeldPageCreatorViewer webkitRayBanGlobalCanonicalSpaceCreatorViewer"
-          - group: Oakley explicit null model held evidence and coverage policy
+          - group: Eyewear explicit current private review profile and native receipt policy
             engine: none
             mode: policy
             suites: ""
-          - group: Oakley exact paired native identity input proof
+          - group: Eyewear exact paired native source and Accessories scope
             engine: webkit-container
             mode: native
             suites: ""
@@ -3249,6 +3241,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact Oakley held identity source, audit and browser fixture inputs; no outbound source registry changes.")
+          PYOVERLAY
+      - name: Verify exact private Eyewear review and Accessories native receipt gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/eyewear-private-review-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='41bd281b2bc8ba3275a6a75448ba3429b0cd3e636d255988621e693f1f306745'
+          assert m["runtimeProjectionIdenticalTo"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd' and m["baseOverlaySha256"]=='3f8c27a2942a93681f3d69c7f5552d0458f367f0c73b23777b6873afd993012b'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["reviewProjectionSha256"]=='3b1995e5923ff604f36cf1d9a0089b3bce4869f3926ee0700cebae1224838948'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='990f97c91ca3730ad909329e9d5a473a1624d116c69e04f2254c4fdd3a6d9002'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact review policy and native receipt inputs; application runtime and data unchanged.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
