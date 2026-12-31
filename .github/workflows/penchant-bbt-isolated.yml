@@ -4213,6 +4213,24 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/build-reviewed-parent-readiness.mjs --check
+      - name: Verify exact Fashion drift fixture count correction
+        run: |
+          python3 - <<'PYLANDSCOUNT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/lands-end-drift-fixture-count")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6544a6a13b7551a0311aa4756c52830b6763c5908de700f15d839d76bdbc5736"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3299019a21443331d4ccdfd4b21339e4e8cb49a7d17a57d94f00a38ff54eb23a"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="2e578d244ea80f054c7189276c8d9323b409178daf4c0cf520278e4d244d353a"
+          assert [f["path"] for f in m["files"]]==["scripts/test-review-parent-catalog-metadata.mjs"]
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Exact test-only correction: 172 reviewed Fashion parents minus two independently asserted drift rows.")
+          PYLANDSCOUNT
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
