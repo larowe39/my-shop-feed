@@ -1,0 +1,23 @@
+{
+  "baseRuntimeProjection": "a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517",
+  "scope": "Native low-risk acceptance and fixed recovery parity; no actual iPhone proof",
+  "patchSha256": "775ede6de6e2f621757d6cc0142286b7c76914e6307fd36eb57cadb2380dd8b5",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "a3abf5cf03abe905941d3ee10ea56d25f2c11c2b0d765bbdf401c07f345d9655",
+      "afterSha256": "d50a4d84f1bbef5cefb221a6a9cbeac288eb6e5d1c25569d162206166ed35904"
+    },
+    {
+      "path": "lib/localWebLabelCommit.ts",
+      "beforeSha256": "38d0400f02d8cff9972fd1d2fa9f3835a9868688ca62b4f3f13083148f7d72bf",
+      "afterSha256": "5ef369edb427b4d69e932a4b51cae7fdecaf6d3e0fee45b78b16505629f73f4c"
+    },
+    {
+      "path": "scripts/test-local-web-label-commit.mjs",
+      "beforeSha256": "c3949872238644c22b279689bd85e545e5ff629a438cf425277ef406470a0abb",
+      "afterSha256": "87b5d35db8b786d6823a5a99d872667e77ea8857d5ff49ee379f7f1596c669ce"
+    }
+  ],
+  "candidateProjectionSha256": "99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7"
+}

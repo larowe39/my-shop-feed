@@ -22,14 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Forced composer refusal - Chromium deliberate photo-only viewer
+          - group: Shared web and native label receipt - policy and typecheck
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Native rejected label recovery - paired JS source exports
+            engine: webkit-container
+            mode: native
+            suites: ""
+          - group: Shared receipt normal web acceptance - Chromium
             engine: chromium-container
             mode: app
-            suites: "forcedWebLabelCommitRefusalContinue forcedWebLabelCommitRefusalDiagnosticContinue"
-          - group: Forced composer refusal - WebKit manual entry returning viewer
-            engine: webkit-container
-            mode: app
-            suites: "webkitForcedWebLabelCommitRefusalManual webkitForcedWebLabelCommitRefusalDiagnosticManual"
+            suites: "creatorTaggedEnergyRedBullJourney"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         timeout-minutes: 5
@@ -3722,25 +3726,25 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-reviewed-catalog-digests.mjs
-      - name: Inject exact synthetic refusal into disposable browser fixture only
+      - name: Verify exact native and shared label acceptance receipt overlay
         shell: bash
         run: |
-          python3 - <<'PYFIXTURE'
+          python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess,gzip
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          o=pathlib.Path("bbt-ci/fixtures/forced-web-label-refusal-corrected")
+          o=pathlib.Path("bbt-ci/overlays/native-label-commit-recovery")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="7577e7b9de15b79b72af1c526ab925d39a948ee6fa259357bdac6b7c00d677a4"
-          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"fixture.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="e783dc9ff826f8a0ac81e1fd8fcadb42e2960a862c713596a707e733fcd4e48b"
-          assert m["baseRuntimeProjection"]=="a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517"
-          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          assert sha((o/"manifest.json").read_bytes())=="1bdb61f0e1f229f6b1481838cc2bd023340e615cc6d23a76f4fc57aed9680773"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="775ede6de6e2f621757d6cc0142286b7c76914e6307fd36eb57cadb2380dd8b5"
+          assert m["baseRuntimeProjection"]=="a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517" and m["candidateProjectionSha256"]=="99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7"
+          assert [f["path"] for f in m["files"]]==['components/LocalNativeLabelReview.ios.tsx', 'lib/localWebLabelCommit.ts', 'scripts/test-local-web-label-commit.mjs']
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
-          print("Verified exact synthetic refusal fixture. Deliberately modified disposable composer only; no runtime promotion.")
-          PYFIXTURE
+          print("Verified three exact native receipt/shared policy sources; no device or automatic recognition expansion.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3981,14 +3985,14 @@ jobs:
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-family-complete-review-witness.json")
+          p=pathlib.Path("bbt-ci/overlays/native-label-commit-recovery/native-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='5c796d028913ba8c72f1e8ed15ade1dc0216febe7e5849ead999ccc91dc4fb73'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='19098e3888956763bf9db028067dc6312c2255da620d3730662552e85e8bb8b2' and m["candidateProjectionSha256"]=='7e804344a34584565e1299c4bbb4f8627658b094f1c2f1c401cdc7a398488577'
-          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==5
+          assert sha(p.read_bytes())=='0ec506b8361a7ac47be75c90237323aef83a8103fa26927b7886684271f078ce'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517' and m["candidateProjectionSha256"]=='99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7'
+          assert len(m["explicitNativeSources"])==17 and len(m["exactDataInputs"])==5
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 16 exact multi-family private selected source fingerprints and 5 catalog data inputs before paired JS export.")
+          print("Verified 17 exact native/shared receipt and multi-family source fingerprints and 5 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -4005,7 +4009,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture --selected-held-helmet-fixture --selected-held-eyewear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture --selected-held-helmet-fixture --selected-held-eyewear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts" "lib/localWebLabelCommit.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

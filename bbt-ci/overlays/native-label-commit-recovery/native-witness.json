@@ -1,0 +1,97 @@
+{
+  "baseRuntimeProjection": "a6e55a43a12c469d0531aa6be7c0a1900d84fd989a4b257ddd5d7c67a48e1517",
+  "candidateProjectionSha256": "99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "4b4aa20de09ef409ce880724970cf9ad8c8967d3f45e872acda4d55d8684e340"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "sha256": "aa6b68df46909a6eca713fd54bfcd014b4cdc535c9b405dc5e61b886404b627d"
+    },
+    {
+      "path": "lib/nativeVisionMode.ts",
+      "sha256": "d3ca6fb75fcb0a1666c1e51e2063b92182ed4944c558a456c0b8a5eec418b8f1"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "sha256": "d50a4d84f1bbef5cefb221a6a9cbeac288eb6e5d1c25569d162206166ed35904"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "sha256": "db04ebf69d196f6995918ac99a3f0222687d868228eb1381c56c309f4d7d73a1"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "sha256": "abbbb65bd4b54a1ac4160edac180de9060fff66fcce151f255340176e9aa7bcd"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFootwearParent.ts",
+      "sha256": "fad367da9701d7279f0ec341470918b45a340528d6d2e675e5a47b8ec7f5ff01"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldHelmetParent.ts",
+      "sha256": "549d2ad9ef8d04ae23c855bf49015dd7b28b6335deeee1604744d85b8265ac61"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldEyewearParent.ts",
+      "sha256": "0c50d1116325446e3b62a415dfb25bfd3e8e1fbe816f72a9d74aeece4906a83f"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFamily.ts",
+      "sha256": "33c81871fce4363e5d0fe521275cc479874f914dbf2a1c16c68931bbda2476a7"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "sha256": "6b215d790c1a5935f7a06efe6b7d1e7fa18b167ffde3b94110643cdcacde95cb"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "sha256": "4c899bfe6f8ec7a0038ff04a01aae1c4645a5c6dc3f2cabcca55b2a377596698"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "sha256": "d5aaf3a196c38132d0fadb1f163d53a2f0f5a51d8fc2e69d6f86095f4a4183e6"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "sha256": "f276c8275c0b3c7662e52af096a6bc59fa8e790ac548a81b1f1aff791c1ab561"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "sha256": "7550b91a906a495901e1432857e795cc43eaccc27bacb38a5994ce5dca1f9dd0"
+    },
+    {
+      "path": "lib/localWebLabelCommit.ts",
+      "sha256": "5ef369edb427b4d69e932a4b51cae7fdecaf6d3e0fee45b78b16505629f73f4c"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "sha256": "e8a4e12d3a0f339162eb8c37618af86223f39d3ded47add5e15f555b378b1a49"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "sha256": "dfbc87b4ea11273d1eaa658242b695aa4c6c08aa78a2cb4657eea4ee05655f06"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "sha256": "ee8c6908c145e652ad4aa73f71f54dee4321ab08d65c002acc7f07fb5f74b21b"
+    }
+  ],
+  "scope": "Policy/source fingerprints and paired export verification; no physical iPhone, hosted authorization, automatic or remote recognition"
+}
