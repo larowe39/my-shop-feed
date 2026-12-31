@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Discover ordinary and matching visibility retry Chromium
+          - group: Category visibility retry and funnel continuation Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedViewerDiscoverVisibilityRetry scopedTypedDiscoverPrivatePhotos"
-          - group: Discover ordinary and matching visibility retry WebKit
+            suites: "reviewedViewerCategoryVisibilityRetry"
+          - group: Category visibility retry and funnel continuation WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedViewerDiscoverVisibilityRetry webkitScopedTypedPrivatePhotos"
-          - group: Discover review pagination paired native sources
+            suites: "webkitParityReviewedViewerCategoryVisibilityRetry"
+          - group: Category review pagination paired native sources
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Discover review pagination exact policy
+          - group: Category review pagination exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4784,6 +4784,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 4 exact Discover ordinary and matching review continuation fence files.")
           PYDISCOVERREVIEWCONT
+      - name: Verify exact Category photo review continuation fence
+        run: |
+          python3 - <<'PYCATEGORYREVIEWCONT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/category-review-pagination-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6972bd3275652f3588a9cdd66637b16d9521f69bdb0d438ced323bd942562406"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="002dd7ac84e158da6e745505dabf6a334d1c250107933aa0d715ec7cedd692aa"
+          assert m["baseRuntimeProjection"]=="63f588f175d20c25882982209adb7cc0967484fff477d04a83f64777f2ae83d4"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="695e59b0c0d03963f536308069a648f44edbe236ae19ba13413f4894b5d67ae3"
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'lib/categorySparseContinuation.ts', 'scripts/test-category-sparse-continuation.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 4 exact Category photo review continuation fence files.")
+          PYCATEGORYREVIEWCONT
+      - name: Exact Category review pagination and funnel scope policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-category-sparse-continuation.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-feed-page-continuation.mjs
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Exact Discover review pagination and independent cursor policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5119,7 +5144,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --scoped-typed-discover-fixture "app/(tabs)/search.tsx" "lib/discoverSparseContinuation.ts" "hooks/useReviewedViewerOlderPages.ts" "hooks/useDiscoveryCatalogPages.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-continuation-fixture "app/category/[category].tsx" "lib/categorySparseContinuation.ts" "hooks/useReviewedViewerOlderPages.ts" "hooks/useDiscoveryCatalogPages.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
