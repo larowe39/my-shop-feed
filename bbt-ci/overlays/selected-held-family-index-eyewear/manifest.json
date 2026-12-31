@@ -1,0 +1,118 @@
+{
+  "baseRuntimeProjection": "f9b6b981f920d427f350975d9633e4be725a80eb690f9b36144fbff4f2e2d4bb",
+  "baseOverlaySha256": "628aa2d26902c25ab3d36d4d5501f855da076afadd9eb5bbee0bc15834729875",
+  "candidateProjectionSha256": "d0f4fbe00bad4d08de57a61c0f95f4924b90524c4513e22fcdf7e6c906a4ca55",
+  "patchSha256": "6e64e7cfadfaf77ac06a85670df559f7de14d929a835addded7210ae5fa7d0bc",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "4cd4c4bdb67b8c7a079fab34c9f3d6628e0ce43b096c4200d69cbe9ce63d697c",
+      "afterSha256": "03fcacc7b1fda2c035fccc44c24e7029553ed5c582b474cfa76eb3b6ef2ce121"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "5df5447616ba62d6cbd04f676498935ca32c24486b48189949a0493b2ceab2dc",
+      "afterSha256": "a8afecf94537e48b75baa362697e5237f7c0823a3f317bb89fb288a1f8d523c6"
+    },
+    {
+      "path": "docs/selected-held-family-index-eyewear.md",
+      "beforeSha256": null,
+      "afterSha256": "67a63c3139bd95d8a2e4bbc798d1805a544df894e0b67e4741d17756a22481b8"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "694b74f3317d81836bdb4059cdacd7e78406fa0d4f47d087d9f5a293ac3dc7b2",
+      "afterSha256": "b6e7a073133debe316ad79e417844ac570aadf54e2723628322de105dc6b61b3"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "7a53e8f272ce54e9cb4f6a88bbe35fd76b099543ac8f475d31a807f89a722009",
+      "afterSha256": "6b215d790c1a5935f7a06efe6b7d1e7fa18b167ffde3b94110643cdcacde95cb"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldEyewearParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "0c50d1116325446e3b62a415dfb25bfd3e8e1fbe816f72a9d74aeece4906a83f"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFamily.ts",
+      "beforeSha256": null,
+      "afterSha256": "4fc1f1d8044e6cd195150ef2eefd5aec96969da72a060b0c94eb65ec497fadd6"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldFootwearParent.ts",
+      "beforeSha256": "122e53f7f687102d275d368a94e34af2d50f0faf7b60c3cfb5cc8a41bf8eabc0",
+      "afterSha256": "fad367da9701d7279f0ec341470918b45a340528d6d2e675e5a47b8ec7f5ff01"
+    },
+    {
+      "path": "lib/reviewedSelectedHeldHelmetParent.ts",
+      "beforeSha256": "c0873f7818a0979c86dea0434c9c4ed0c89adef44120cf3f779e78100decb02d",
+      "afterSha256": "549d2ad9ef8d04ae23c855bf49015dd7b28b6335deeee1604744d85b8265ac61"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "81fe1338ed6c7bc64150f85b490d76e35c5e3125961e70900972e2d13d4be25f",
+      "afterSha256": "4c899bfe6f8ec7a0038ff04a01aae1c4645a5c6dc3f2cabcca55b2a377596698"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "c43b9a9a514035c69ba0f8bfa1528d50e28b943566fdcf2b6960c22329a38d61",
+      "afterSha256": "97beaededed33ceca7bc16aa863edffb4a0dbaa9391fdea57196502f0d60b308"
+    },
+    {
+      "path": "scripts/native-pilot-receipt.mjs",
+      "beforeSha256": "69dd1fb9d9c00abe087ff90a5be02de29f933bc9c47fb85f8d165ddacef226e4",
+      "afterSha256": "d5aaf3a196c38132d0fadb1f163d53a2f0f5a51d8fc2e69d6f86095f4a4183e6"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ae2d878396ecd96b89d71a217e611c70938db41a5e1a252a04260113c57cc5e5",
+      "afterSha256": "0cfe2454747798488321001ee97fc4071d73b76f86b8f658af35ec71ca361b11"
+    },
+    {
+      "path": "scripts/report-selected-held-family-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d54a04d8d3e732e5afc73f8aa4bc7480ba4976db2d4cd2a40c554e930435a82f"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "a5b89ebfcda37aee0cd0ba6507a9232be5360b3e53ddbe53bf297aa960f07083",
+      "afterSha256": "cd7866a7220f4c14a1f8bade53823a6713b10a4942e350628f8cd6ee9f56e38a"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "54de6e619811468d0b8a19bdbbff320f3ef944e4719b2ec09136ec249e093db1",
+      "afterSha256": "00d325fb8cd70cbf1fb52912b84ae3b6f3dbdd1723740188ce218277537f52f0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c04efed9a5b8dbd070300d9ec2898418ffadbb88fb22d681cf1fe4f6ea768e1b",
+      "afterSha256": "25082fefa6597499149056615072d8fdde0cd6c3dd7e097af3d969434b6b1fc6"
+    },
+    {
+      "path": "scripts/test-native-pilot-receipt.mjs",
+      "beforeSha256": "c978b9165261912ee9422264784033c97005ab4a3bd98ecff2f8759636cd9455",
+      "afterSha256": "741b9964b397ab77b99168e80153c3e699b5486069d9907e09ccd71284e9e894"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "9e7dae3bdd55c6c1895bdca5246790abce558e84d8f51e745a0bd529433c9c4f",
+      "afterSha256": "08b80d09ecf198e9d426fd388160d3e9849d658221525b238ce8f644b04b94cf"
+    },
+    {
+      "path": "scripts/test-selected-held-eyewear-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "44abb042506d3b3c734c32faff0fc5d3a5a81e4d71f2dff1db80147236785314"
+    },
+    {
+      "path": "scripts/test-selected-held-family-index.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e8b7e7e0a1688d49e7710719c993645af4167aefd4354f1f73c794102e898b57"
+    },
+    {
+      "path": "scripts/test-selected-held-family-scope.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ad1c418b9340609c3da622cfed81f8c9b1291095bfe8aca097934df7f180a09e"
+    }
+  ]
+}
