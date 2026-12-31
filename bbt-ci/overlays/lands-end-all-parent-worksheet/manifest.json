@@ -1,0 +1,13 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "d2e031949431015e01e9e2bac6feacb192ef7ebe5e2034837d9e34fd096033fa",
+  "candidateProjectionSha256": "e842fcb0bf27ea58dd32f52e27b769be4548822298ece00dedbb7eb557467524",
+  "patchSha256": "ef5153a1decaa563faf0d9c40cd741b934af55bc1f119463d91624df648258b6",
+  "files": [
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "939d00ba7a37952c29d5d115c53e6e6a1466040e0eacb924dd5530387ca21215",
+      "afterSha256": "936575516b723325a4f179a40bc4581ba30c3b7de80d9581437cdf79710fb294"
+    }
+  ]
+}

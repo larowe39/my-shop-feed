@@ -22,15 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Lands End exact six garment funnel and creator journeys Chromium
-            engine: chromium-container
-            mode: app
-            suites: "sourceReviewedLandsEndFashionFunnel landsEndTypedCreatorViewer landsEndWebsiteIdCreatorViewer"
-          - group: Lands End exact six garment funnel and creator journeys WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitSourceReviewedLandsEndFashionFunnel webkitLandsEndTypedCreatorViewer webkitLandsEndWebsiteIdCreatorViewer"
-          - group: Lands End catalog and full policy
+          - group: Lands End corrected all-manufacturer metadata and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4198,6 +4190,29 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-lands-end-fashion.mjs scripts/test-reviewed-fashion-source-tokens.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify corrected all-manufacturer read-only worksheet
+        run: |
+          python3 - <<'PYLANDSCORRECT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/lands-end-all-parent-worksheet")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="5053d5ab2c601cd260f59696548df381f0d17febb9b34a7b19a8f5741302b87b"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ef5153a1decaa563faf0d9c40cd741b934af55bc1f119463d91624df648258b6"
+          assert m["baseRuntimeProjection"]=="d2e031949431015e01e9e2bac6feacb192ef7ebe5e2034837d9e34fd096033fa"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="e842fcb0bf27ea58dd32f52e27b769be4548822298ece00dedbb7eb557467524"
+          assert [f["path"] for f in m["files"]]==["scripts/staging/read-all-reviewed-parent-metadata.sql"]
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified one exact corrected manufacturer metadata worksheet; runtime and browser fixture unchanged.")
+          PYLANDSCORRECT
+      - name: Check exact regenerated all-manufacturer metadata worksheet
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/build-reviewed-parent-readiness.mjs --check
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
