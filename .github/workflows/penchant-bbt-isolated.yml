@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Correct dependency order for prior and current kitchen metadata policy
+          - group: Fellow ordinary word and corroborated maker Chromium
+            engine: chromium-container
+            mode: app
+            suites: "fellowContextMakerCreatorViewer fellowContextMakerCreatorOff"
+          - group: Fellow ordinary word and corroborated maker WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitFellowContextMakerCreatorViewer webkitFellowContextMakerCreatorOff"
+          - group: Exact context and competing-maker recognition policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired native source for local maker safety
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -696,6 +708,32 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-legacy-kitchen-creators.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
+      - name: Replay exact Fellow ordinary word maker guard
+        run: |
+          python3 - <<'PYFELLOWCONTEXT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/fellow-context-maker")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="ddf80ebee5ca670c2888ce4f3e826ef43775a2de4d1a8178b228d3b07bba64be"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="acf9b614a519c42520ae40ac792ec60e0f65989ac03f7dee28632300ae018581"
+          assert m["baseRuntimeProjection"]=="3f5af3295473c910aed2a8f762093ad62eddde1eab6998ae2aeb4f297a4dbdc4"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="6501f592bf5bfac357707b4f358ce85d7358d518496a7a701d8bc92c8857bd51"
+          assert [f["path"] for f in m["files"]]==['docs/reviewed-fellow-context-maker.md', 'lib/localKnownPrintedBrand.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-known-printed-brand.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-quick-printed-brand-review.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified ordinary-word hold and exact aligned context for manual Fellow maker only; no product inference.")
+          PYFELLOWCONTEXT
+      - name: Exact Fellow maker context, native policy and quick recovery
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-home-appliance-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-native-vision-label-policy.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-typed-only-contained-maker.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
