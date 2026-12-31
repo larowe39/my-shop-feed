@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Frozen replay current photo and collection continuity Chromium
+          - group: Exact caption author and independent discovery Chromium
             engine: chromium-container
             mode: app
-            suites: "photoDiscoveryToPrivateCollection captionEditDiscoveryContinuity"
-          - group: Frozen replay current Red Bull and crop creator-viewer WebKit
-            engine: webkit-container
+            suites: "captionEditDiscoveryContinuity"
+          - group: Exact caption author and category Chromium
+            engine: chromium-container
             mode: app
-            suites: "webkitRedBullCreatorViewer webkitBrandChoiceCropCreatorViewer"
-          - group: Frozen replay exact catalog and authorization policy
+            suites: "captionEditCollectionContinuity workshopCategoryHandoff"
+          - group: Exact caption author and Saved refresh Chromium
+            engine: chromium-container
+            mode: app
+            suites: "savedCaptionEditRefresh"
+          - group: Exact caption approval policy and native readiness
             engine: none
             mode: policy
             suites: ""
@@ -49,6 +53,31 @@ jobs:
           echo "cde4fe7b5a21cab2e6c5db776891ca50aea0b6cea214f07b6dc72cf7abb4cc20  bbt-ci/replay/frozen-replay-v1.txt" | sha256sum -c -
           python3 bbt-ci/replay/run-frozen-replay.py verify
           python3 bbt-ci/replay/run-frozen-replay.py run
+      - name: Verify exact caption fixture approval identity
+        run: |
+          python3 - <<'PYCAPTION'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/caption-fixture-approval")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="8977903b749e239d87c24bb2c6c3e009b84b1ac37dbdf17c4f93548f1beca5da"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="bede6975ff3eeca7e9af0855a1b052feb9b69192537c92b7d6b585aee56aaa83"
+          assert m["baseRuntimeProjection"]=="8a3d262523285f8c3557716c02d0acae45d752de7e1351ffb3a7065fb7db3478"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="54f65c3646617c79a92c32ae77369d9896d8cbad9893f880b038dbc00e0eaa23"
+          assert [f["path"] for f in m["files"]]==['scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact caption continuity fixture approval identity; no application source changes.")
+          PYCAPTION
+      - name: Caption approval and exact public search policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-search-ranking.mjs scripts/test-creator-post-search.mjs scripts/test-related-listings.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

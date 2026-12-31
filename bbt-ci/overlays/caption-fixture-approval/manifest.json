@@ -1,0 +1,13 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "8a3d262523285f8c3557716c02d0acae45d752de7e1351ffb3a7065fb7db3478",
+  "candidateProjectionSha256": "54f65c3646617c79a92c32ae77369d9896d8cbad9893f880b038dbc00e0eaa23",
+  "patchSha256": "bede6975ff3eeca7e9af0855a1b052feb9b69192537c92b7d6b585aee56aaa83",
+  "files": [
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "16eaf6f006bb4501b52e231e441f87b4666b44d99937e0934f9ec7a0c4d99380",
+      "afterSha256": "3795ac30357340b3960b978bbb3570d52e7d20a947b7424d3730abc1c65dbb1b"
+    }
+  ]
+}
