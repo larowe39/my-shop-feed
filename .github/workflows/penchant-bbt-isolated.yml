@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Older exact Air Purifier creator labels with retry and category search Chromium
+          - group: Midea manual page identity publish and independent viewer Dehumidifiers Chromium
             engine: chromium-container
             mode: app
-            suites: "airPurifierOlderCreatorLabelSearch"
-          - group: Smart Door Lock older-label held receipt across account switch WebKit
+            suites: "mideaDehumidifierCreatorViewer"
+          - group: GE Appliances typed parent publish and independent viewer Dehumidifiers WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitSmartDoorLockOlderCreatorLabelSwitch"
-          - group: Exact new Home older creator label receipt and search policy
+            suites: "webkitGEDehumidifierCreatorViewer"
+          - group: Exact seven reviewed Dehumidifier parents and separate public Home taxonomy policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Paired offline native Dehumidifier Home creator sources
+            engine: none
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -456,6 +460,35 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-pilot-regressions.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-category-photo-search.mjs
+      - name: Replay seven reviewed Dehumidifier parents and exact Home taxonomy
+        run: |
+          python3 - <<'PYDEHUM'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/dehumidifier-catalog")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="812bbf37467ec2a6f9d05a35889d9af1cd2f4397f17123d1506f55296cdc0d49"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="bb70f75ea7de9503817a5cff0b98afe38f8f46966df099f0bb7111cc69dfecd2"
+          assert m["baseRuntimeProjection"]=="9c07ed2716b69fc7f3aae7c31aa8fe190af34d08e36f778f61923ec517ca385e"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b3ff51ef7f4174ad8a75ba7ce78fd35cc1c49667be2864deb7487fe932b582ac"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/ge-appliances.json', 'catalog-data/home/midea.json', 'catalog-data/taxonomy.json', 'lib/creatorTaggedFitnessBrowse.ts', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-midea-ge-dehumidifiers.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact seven manufacturer-reviewed manual Dehumidifier parent names and Home creator funnel overlay.")
+          PYDEHUM
+      - name: Exact Dehumidifier catalog, generated metadata, public labels and proof policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/validate-catalog-data.js
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-photo-led-price-free-shape.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
+          node --test scripts/test-reviewed-midea-ge-dehumidifiers.mjs scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

@@ -1,0 +1,138 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "9c07ed2716b69fc7f3aae7c31aa8fe190af34d08e36f778f61923ec517ca385e",
+  "candidateProjectionSha256": "b3ff51ef7f4174ad8a75ba7ce78fd35cc1c49667be2864deb7487fe932b582ac",
+  "patchSha256": "bb70f75ea7de9503817a5cff0b98afe38f8f46966df099f0bb7111cc69dfecd2",
+  "files": [
+    {
+      "path": "catalog-data/home/ge-appliances.json",
+      "beforeSha256": null,
+      "afterSha256": "b3b8cb91e83cd8941099a24cdb1d8861cabcb8ffed61da798da41be259ce320c"
+    },
+    {
+      "path": "catalog-data/home/midea.json",
+      "beforeSha256": null,
+      "afterSha256": "2f355bb0ecb63e471c0fa0281f17b437472ae21560607e576e3d9fe17c15c4be"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "79c4824253032050a5e1e2dbc9ae55af5eac4cdc5abf9014bbda1f16944c3f7d",
+      "afterSha256": "c070178244e3fe0a3404782f04cb9554d154fa2af7515ade5ebd6943ec83c7ce"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "37e59530830e9be8174af7dd513206f0a1d49bc1aa495bc98e882056cdd10566",
+      "afterSha256": "0d4bc2e4a0a78983cf5fe2bdac5ded1ff62389d8d9c23248b8cc06c830664a60"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "65c95e38ea3ed7461f06c96e684843ab322e4648dc0e88081ec083f692cc7ebb",
+      "afterSha256": "877017205fb7619778e427e5a6147f094cc225c4e6daca59aa59354ad370b16c"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "408ca9aaba447a615246fdc98bb678593c55f45cc8d5f82feb23a60637acae54",
+      "afterSha256": "10f05abde09c2275c8982b056629c450bd5a56ec9bccfc142eec7ba649a8b2a1"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "6d636d49845375345de3c027bc5a4a4cc3cb20aabd94003e125881c5ee463714",
+      "afterSha256": "cc1b93c84bdb090acf0f81d3848aa9a4e3637cfa2992963a5f7a3da9d992c501"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "82db2b81bbbc634c61b30aad42d1cf20c0c1951e225efbbd61320ed9bcfd93d6",
+      "afterSha256": "5a5cf3f933f28f924eef9a996fcd21579e704fe5dc2fb60eca02ed5426c5903d"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "9707272efb857c3ba438c80ca1cbb7e09eceda4222c07f5dcb6be09ca64ddb2e",
+      "afterSha256": "7e6d0e4fbdbbd2be465437f4b5e121d67a820294ec69f4228ebb69b039143609"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "41a19b2569087ec35bb8f6b3a35e3155591af960517ad1150f3077268b4d196c",
+      "afterSha256": "a14e1b0dcaa830b509013c32ff740bece54cffb4497c893b3be5ee75743f6e23"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "a3f91a90061221238114894d9bd2dace513a01619993fa6d0ed002580466a77f",
+      "afterSha256": "b765a812d01981a070e0b44ea07a501a49b489505bc4ee81eb8da64bb41ddcbb"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "7a75b697070e0ce9b410369ec8dca1ca8d1e071c357184548ad576d5d087bfc7",
+      "afterSha256": "dfb7fe7ffb8ff6c8724ef394a8cc2191e822795740d113cb52809d226efc1d14"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "b5cc598fe73b2dcc323503f0df50478dd919639efff0bb00f3902ada438396fc",
+      "afterSha256": "88cdb841ad268a6844e36277f845af071baa2eb05620ea33930dfb4ccb8f5fe9"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "5f252d98623575ba1074b3cf5e27eae226d7227ce96939d58e8a08f90bccfb07",
+      "afterSha256": "f80a32447e1a8edf6452ecb69b65c5d71024510c4f6c3f5cce2f2d72153f186d"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "9df137304ba15530b16778357dba3fbe61d7c74c34689a164f87242131ed03f2",
+      "afterSha256": "9186dc6aa9d94366035156efc4c1f4ff5be0b73242215eb5b68c8b91cf150425"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "4f77dede732fea81a91f6af84d118ccf0b654de225c154ac06bb4c8aac44c2a6",
+      "afterSha256": "8aa637bd6da87fb185bcc4df71418d2481e1a969f49edfd00990fa802c0ac914"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9cba05938e6478ab3e7b91faa644837be178018e6f55730eab9c713519f167a6",
+      "afterSha256": "7c0d7790e0fd820bd7ad976cf2cc2d69691c6aa6bdf0756f093fb6e354f5372f"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "34086e71b368f2948ab095278b7acb71d375d27795639d378b70761b26193814",
+      "afterSha256": "0e42168b1852f09bbc96260ba37572b1aa3c82070aef8f21c9e5e7a09b4fdcf2"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "8e368f64114cd25e0928d456c33fc1555a3d31e927842d02e5d49c34b7dc6336",
+      "afterSha256": "9c571a99581f300df5179205fecfd5ac482062d7ba04a713825988ca2894f669"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "5df4ebc73ed63c2527652fc91199d1a041c582b18f0616d5ccdd2ef1f1319e37",
+      "afterSha256": "4d946e3111c42b6d7b7e6dc9359dfb11ccf307bb8ba32c2eeb1c0d244dd421a7"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b43189dd5dd141ca8f17be21f633ecacdc504e22e727017e1da394f57dfbf114",
+      "afterSha256": "10633c714d3026a552dfb6bfabb8b95784fe183dd38278c1b4f36b17face3fca"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "dff781379089ec873940ca2dae484fcd9029957ca4e3ba3044513e370b532206",
+      "afterSha256": "50b5d02e7707d332143d9eda0abb5bd4cfb6d5ea685acd4d5fda9f4b8af469fd"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "cde4fbd437f7c4bd2f34d15fbc0592a36c0019e47fba895500118a8de97e5df4",
+      "afterSha256": "1da9784f2d77969ba5f9423844fccd557347908fba8c089f64f47c4900e455d5"
+    },
+    {
+      "path": "scripts/test-reviewed-midea-ge-dehumidifiers.mjs",
+      "beforeSha256": null,
+      "afterSha256": "703e75d38c1a349efec287834362f146717c6bd8317c32ad336358d3bfb4c449"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "57a5dd8bcafe5b6d1bbdd34047036155c20dabc5fbc68ea2d3b18f89aaf9d08a",
+      "afterSha256": "2d26c2001510c237ce884b788c1c6798eefab7c339391688c2bcaedc79aa45d7"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "ce436a92409ad5e88f6a4368878f96bbd48e1f10ed07b3ea5115958c262ad779",
+      "afterSha256": "e2a5036be8a4a7d13aa2ad68a7d70ca073ffe80ecdd257aec9fd182b59227a26"
+    }
+  ]
+}
