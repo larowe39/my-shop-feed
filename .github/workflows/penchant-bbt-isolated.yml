@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact reviewed kettle blender cookware creator Chromium
-            engine: chromium-container
-            mode: app
-            suites: "fellowLegacyKettleCreatorViewer vitamixLegacyBlenderCreatorViewer leCreusetLegacyCookwareCreatorViewer reviewedHomeKitchenCanonicalPhotoFunnel"
-          - group: Exact reviewed kettle blender cookware creator WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitFellowLegacyKettleCreatorViewer webkitVitamixLegacyBlenderCreatorViewer webkitLeCreusetLegacyCookwareCreatorViewer webkitReviewedHomeKitchenCanonicalPhotoFunnel"
-          - group: Exact legacy kitchen manual identity and photo privacy policy
+          - group: Correct dependency order for prior and current kitchen metadata policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired native source for kitchen creator taxonomy
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -708,11 +696,6 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived
           node --test scripts/test-reviewed-legacy-kitchen-creators.mjs scripts/test-check-catalog-candidate-local.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs
-      - name: Preserve prior Home kitchen metadata worksheet in disposable PGlite
-        if: matrix.mode == 'policy'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-staging-home-kitchen-catalog-readiness.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -862,6 +845,11 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
           node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --creator-tagged-home-fixture --creator-label-related-fixture lib/creatorTaggedFitnessBrowse.ts lib/creatorLabelRelatedPhotos.ts 'app/category/[category].tsx' lib/reviewedManufacturerPagePick.ts lib/uploadProductSuggestionRank.ts components/TaggedUploadFields.tsx lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+      - name: Preserve prior Home kitchen metadata worksheet in disposable PGlite
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-staging-home-kitchen-catalog-readiness.mjs
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
