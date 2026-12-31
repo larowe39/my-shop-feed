@@ -1,0 +1,33 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "e590712144a35a88e53ad1b3257ab7be9c77c38d745ce09833f870c51a2c929a",
+  "candidateProjectionSha256": "2992b66dea34de376e35c33727ae2a49a6ca704447d361a67bbe990e960ce7e9",
+  "patchSha256": "663acc20c54dc7b9251e0e012ad2f8bc02ba3f7e7e6b9af33988896cc8a7b6b9",
+  "files": [
+    {
+      "path": "docs/photo-search-preparation-cache.md",
+      "beforeSha256": "7df970dea9f93b0535911299e58c1dcb218e245b6aabeaa95a93ab61f634fd2d",
+      "afterSha256": "7bc9f623683c5d4dbcb9694d54a52adbce6dd75e7e185e5cf476067a5c51810e"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7550b91a906a495901e1432857e795cc43eaccc27bacb38a5994ce5dca1f9dd0",
+      "afterSha256": "d47b8410560b0b38d97dc7c5ecf174e93eb03ba58aa0084e1be064e93a4bfcac"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "f276c8275c0b3c7662e52af096a6bc59fa8e790ac548a81b1f1aff791c1ab561",
+      "afterSha256": "9a6de01328b36f0048d96454cbe80aa61c4753665ac7aa4b829a0dc2a9f06872"
+    },
+    {
+      "path": "scripts/test-assess-pilot-flag-plan.mjs",
+      "beforeSha256": "96d04ce1ee5de1f07b43fba2e9dc29fa598e71942dd2b0aefaf213284e87b326",
+      "afterSha256": "1f42c29b6f30d8c709d9bedb603e7eed84c4809a0af93db2e3375290759d2292"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "e14e72368a439e10c5147314eaa012d3b96535560d250da0934a16ced8cc097c",
+      "afterSha256": "a09da2484a72bddca951f0ec5a82a222307066481b3eabda9cfbc4a188c6825b"
+    }
+  ]
+}
