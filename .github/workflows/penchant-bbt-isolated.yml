@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact caption author and independent discovery Chromium
+          - group: Authenticated metadata Discover retry and older collection Chromium
             engine: chromium-container
             mode: app
-            suites: "captionEditDiscoveryContinuity"
-          - group: Exact caption author and category Chromium
-            engine: chromium-container
+            suites: "pagedDiscoverRetriesAndContinues privateCollectionOlderPhotoReturnAcrossAccounts"
+          - group: Authenticated metadata Discover and publish receipt WebKit
+            engine: webkit-container
             mode: app
-            suites: "captionEditCollectionContinuity workshopCategoryHandoff"
-          - group: Exact caption author and Saved refresh Chromium
-            engine: chromium-container
-            mode: app
-            suites: "savedCaptionEditRefresh"
-          - group: Exact caption approval policy and native readiness
+            suites: "webkitParityPagedDiscoverRetriesAndContinues webkitParityStudioPublishEditViewerReceipts"
+          - group: Authenticated metadata complete response policy
             engine: none
             mode: policy
             suites: ""
@@ -78,6 +74,30 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-search-ranking.mjs scripts/test-creator-post-search.mjs scripts/test-related-listings.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact bounded metadata transport integrity
+        run: |
+          python3 - <<'PYMETADATA'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/bounded-metadata-integrity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="3034c73ea1b406d0a5ecadf8914a3f8aa16b296f1300a9ccfc7d9a57a41c6016"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0d283de13915248a7a2c7363733a19f7157ae6d7da77290b5d43114c24435c53"
+          assert m["baseRuntimeProjection"]=="54f65c3646617c79a92c32ae77369d9896d8cbad9893f880b038dbc00e0eaa23"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="9189b50f7c6810e040f2a0fa135cde925ad3254895396081b3b822ca40c8a35c"
+          assert [f["path"] for f in m["files"]]==['lib/boundedPhotoJsonResponse.ts', 'scripts/test-bounded-photo-json-retirement.mjs', 'scripts/test-discovery-catalog-page-adapter.mjs', 'scripts/test-owner-bound-photo-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact bounded JSON transport identity and regression source.")
+          PYMETADATA
+      - name: Exact authenticated metadata completeness and recovery policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-bounded-photo-json-retirement.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-owner-bound-seller-profiles.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-share-public-post.mjs scripts/test-staging-reviewed-viewer-photo-batch.mjs scripts/test-staging-reviewed-viewer-photo-client.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

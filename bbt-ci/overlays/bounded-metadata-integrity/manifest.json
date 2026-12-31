@@ -1,0 +1,28 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "54f65c3646617c79a92c32ae77369d9896d8cbad9893f880b038dbc00e0eaa23",
+  "candidateProjectionSha256": "9189b50f7c6810e040f2a0fa135cde925ad3254895396081b3b822ca40c8a35c",
+  "patchSha256": "0d283de13915248a7a2c7363733a19f7157ae6d7da77290b5d43114c24435c53",
+  "files": [
+    {
+      "path": "lib/boundedPhotoJsonResponse.ts",
+      "beforeSha256": "954be83f7642e497905acb2c2ff6533100991776c2f140b1b7a14af407fdf6ac",
+      "afterSha256": "28675a559eea024eb385ff9d3b824a8296fb39d0cfe584b43a8ce8a92168ab9a"
+    },
+    {
+      "path": "scripts/test-bounded-photo-json-retirement.mjs",
+      "beforeSha256": "a41b9681c509e1663d8a3e9eb6b9fb652e3feea8f3463ca5f14c71fdb1dc4018",
+      "afterSha256": "2f11083d09d6119f2471372ecd104a0fdba56429c6db9e59c7c3ced09dd799d5"
+    },
+    {
+      "path": "scripts/test-discovery-catalog-page-adapter.mjs",
+      "beforeSha256": "66536e6b482d312ca83100d182d9b3f1da221fb66e1a9654c9fa242108d38728",
+      "afterSha256": "a8da0fe31d2afbcf0dab0829309a78d6b7d12a622ce01718679c422c987aa001"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-receipt.mjs",
+      "beforeSha256": "a02a7ffca9027c510da7e5515175b634386a9c84862d03a1fd89ce93465c5224",
+      "afterSha256": "0cdbd9411e3742222969f1e5c7799021e83ce48dda08c9605464e8170c4b2c57"
+    }
+  ]
+}
