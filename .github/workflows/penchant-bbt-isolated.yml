@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Arai maker-bound style parent and SHOEI parity
+          - group: Riding gear current default-off parity
             engine: chromium-container
             mode: app
-            suites: "araiMakerHeldStylePageCreatorViewer shoeiMakerHeldFamilyPageCreatorViewer"
-          - group: Arai global style parent and SHOEI parity
-            engine: webkit-container
-            mode: app
-            suites: "webkitAraiGlobalHeldStylePageCreatorViewer webkitShoeiGlobalHeldFamilyPageCreatorViewer"
-          - group: Arai held family and distinct eligibility audit policy
+            suites: "ridingGearCreatorViewerOff"
+          - group: Riding Gear private review and native receipt policy
             engine: none
             mode: policy
             suites: ""
-          - group: Arai exact paired native riding gear and identity source inputs
+          - group: Riding Gear exact paired category and related source exports
             engine: webkit-container
             mode: native
             suites: ""
@@ -3338,6 +3334,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified fourteen exact Arai held style source, audit and creator-viewer files; no optional source offers or safety claims.")
           PYOVERLAY
+      - name: Verify exact private Riding Gear review and native receipt gate
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/riding-gear-private-review-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='d455d927e4dffecefe5f836e0fbcaca76e8d6bab5414fea188aac90c8e2b1180'
+          assert m["runtimeProjectionIdenticalTo"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d' and m["baseOverlaySha256"]=='21fa7e9c2dcb1eddd36e671370ff88f1560358d465cb488855bb3a8ee8ac98ee'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["reviewProjectionSha256"]=='a00f0e44acf39dbd01e61bbe1c97f00fb5ea5342a9c66ebc60fed0f3a3100862'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='75c19e4260d027ee1ea7412678653408f6ee31645c00d01fdb78e40146dd9539'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified five exact Riding Gear review policy and native receipt inputs; runtime and data unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3486,20 +3504,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Arai held identity native source-input witness
+      - name: Verify exact Riding Gear private review native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/arai-held-style-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/riding-gear-private-review-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='d8e97b15fa41f9adc1c0192b106e8219d42cf76540d6f0dbd7963d316a05dcce'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e' and m["candidateProjectionSha256"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==8
+          assert sha(p.read_bytes())=='e702ee413f986f25c755f05dc9af63eee9af3c0ee5b179017f588b52a8c4a68c'
+          m=json.loads(p.read_bytes());assert m["runtimeProjectionIdenticalTo"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d' and m["reviewProjectionSha256"]=='a00f0e44acf39dbd01e61bbe1c97f00fb5ea5342a9c66ebc60fed0f3a3100862'
+          assert len(m["explicitNativeSources"])==16 and len(m["exactDataInputs"])==8
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact Arai held identity native source fingerprints and 8 catalog data inputs before paired JS export.")
+          print("Verified 16 exact Riding Gear native source fingerprints and 8 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3516,7 +3534,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-riding-gear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture --tagged-composer-fixture --official-product-source-fixture --product-suggestion-rank-fixture --creator-tagged-riding-gear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/localManualPageRecognitionFence.ts" "lib/uploadCatalog.ts" "lib/uploadProductSuggestionRank.ts" "lib/storeLink.ts" "lib/officialProductSource.ts" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts" "app/[id].tsx" "components/RelatedPhotoWall.tsx" "lib/creatorLabelRelatedPhotos.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
