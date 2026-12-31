@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Sony camera maker-bound and audio global exact parent journeys
+          - group: Sony package code review and separate held page on-off
             engine: chromium-container
             mode: app
-            suites: "sonyCameraMakerHeldPageCreatorViewer sonyAudioGlobalHeldPageCreatorViewer"
-          - group: Sony camera global and audio maker-bound exact parent journeys
-            engine: webkit-container
-            mode: app
-            suites: "webkitSonyCameraGlobalHeldPageCreatorViewer webkitSonyAudioMakerHeldPageCreatorViewer"
-          - group: Sony exact held page and distinct eligibility audit policy
+            suites: "realWebReviewedSonyPackages realWebReviewedSonyPackagesOff"
+          - group: Sony exact package provenance full revised policy
             engine: none
             mode: policy
             suites: ""
-          - group: Sony exact paired native local page and Electronics source inputs
+          - group: Sony exact paired native reviewed held and separate package data
             engine: webkit-container
             mode: native
             suites: ""
@@ -3426,6 +3422,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified fifteen exact Sony parent identity, count and creator-viewer source files; no new codes or optional source offers.")
           PYOVERLAY
+      - name: Verify exact Sony held parent and package provenance reconciliation
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/sony-held-package-bridge')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='2240b8d63e8cc5114cd436465f371781a826730a1df312987aaaf6dd530cd909'
+          assert m["basePartialProjection"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223' and m["baseOverlaySha256"]=='7f75c8d18506c6229ca03f3aa232bf7dab9e8a6e61f182e177f9475093fcbf76'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='d5fc6744db10ab75fca7ae91e0d0a2cfd730d9719199456b7d062c22525209b8'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==4 and sha(patch)==m["patchSha256"]=='2440a5bfde8381ad7eaa2789294ba79a49c037a5daa8c37287706b4a31f552e0'
+          assert [f["path"] for f in m["files"]]==['docs/sony-held-identity-review.md', 'lib/reviewedElectronicsPackageRoster.json', 'scripts/sync-reviewed-electronics-barcode-starter.mjs', 'scripts/test-sony-held-package-provenance.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified four exact Sony package and held parent reconciliation source files; distinct package UPC evidence unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3522,6 +3538,12 @@ jobs:
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
           npx --no-install tsc --noEmit
+      - name: Exact Sony distinct package provenance and unchanged code generator
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/sync-reviewed-electronics-barcode-starter.mjs --check
+          node --test scripts/test-sony-held-package-provenance.mjs scripts/test-reviewed-local-electronics-barcode.mjs scripts/test-reviewed-logitech-business-barcode.mjs
       - name: Exact Sony held page identity and count policy in both visibility modes
         if: matrix.mode == 'policy'
         run: |
@@ -3587,20 +3609,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact Sony held parent identity native source-input witness
+      - name: Verify exact Sony package review native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/sony-held-parent-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/sony-held-package-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='04b01d47f5d0822dcbd4c98b6c4bb3c7ccb559bcb51cf46dd3805099a0939085'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["candidateProjectionSha256"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==7
+          assert sha(p.read_bytes())=='9b1a3241095348058397b164580819fb8d4da1c666371802b1081fe9a5bd8e9b'
+          m=json.loads(p.read_bytes());assert m["basePartialProjection"]=='cb591528927b14251d3c47a1508b11718a111ad12b47ac2434c723fb48ce1223' and m["candidateProjectionSha256"]=='d5fc6744db10ab75fca7ae91e0d0a2cfd730d9719199456b7d062c22525209b8'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==10
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact Sony identity native source fingerprints and 7 catalog data inputs before paired JS export.")
+          print("Verified 14 exact Sony native source fingerprints and 10 separate held and package data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
