@@ -22,27 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Personalized continuation ranking Chromium
+          - group: Feed older visibility retry and next cursor Chromium
             engine: chromium-container
             mode: app
-            suites: "personalizedFeedContinuationOn personalizedFeedContinuationOff personalizedDiscoverContinuationOn personalizedDiscoverContinuationOff"
-          - group: Personalized continuation exposure Chromium
-            engine: chromium-container
-            mode: app
-            suites: "continuationExposureFeedOn continuationExposureFeedOff continuationExposureDiscoverOn continuationExposureDiscoverOff"
-          - group: Personalized continuation ranking WebKit
+            suites: "reviewedViewerForYouVisibilityRetry"
+          - group: Feed older visibility retry and next cursor WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPersonalizedFeedContinuationOn webkitPersonalizedFeedContinuationOff webkitPersonalizedDiscoverContinuationOn webkitPersonalizedDiscoverContinuationOff"
-          - group: Personalized continuation exposure WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitContinuationExposureFeedOn webkitContinuationExposureFeedOff webkitContinuationExposureDiscoverOn webkitContinuationExposureDiscoverOff"
-          - group: Personalized and photo-first exact paired native sources
+            suites: "webkitParityReviewedViewerForYouVisibilityRetry"
+          - group: Feed review pagination paired native sources
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Personalized continuation exact review and receipt policy
+          - group: Feed review pagination exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4752,6 +4744,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 8 exact personalized continuation and source receipt fence files.")
           PYPERSONALCONT
+      - name: Verify exact Feed older-photo review continuation fence
+        run: |
+          python3 - <<'PYFEEDREVIEWCONT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/feed-review-pagination-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="64dbf8b80f1f64fd3e85bb9c2abbabef111cd106871f4e9ea303e28af9f09f84"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="46e0ad51aa9a8e9491fc3c846f901ad9b673d6899947020a1b44d8ff90567dc7"
+          assert m["baseRuntimeProjection"]=="4761db2dbdf220838596f92a2dd1d1fe19fddd2d794d1c48f11f903f1caae6fa"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="36163f205ac861376f19b307910daaf7fa4ed72e4c6cf8eb80c1b33bdd86c8fe"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'lib/feedPageContinuation.ts', 'scripts/test-feed-page-continuation.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 4 exact Feed older-photo review continuation fence files.")
+          PYFEEDREVIEWCONT
+      - name: Exact Feed review pagination and sparse continuation policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-feed-page-continuation.mjs scripts/test-discovery-continuation-curation.mjs scripts/test-discover-sparse-continuation.mjs
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Exact personalized continuation private review and receipt policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5077,7 +5094,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --personalized-continuation-fixture --photo-first-affinity-fixture "lib/feedRanking.ts" "lib/feedPagePresentation.ts" "lib/discoveryContinuationCuration.ts" "lib/discoveryPageNicheMix.ts" "hooks/ProductsContext.tsx" "lib/photoFirstAffinityRead.ts" "lib/tasteAffinities.ts" "lib/forYouV2.ts" "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/_layout.tsx"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture "app/(tabs)/index.tsx" "lib/feedPageContinuation.ts" "hooks/useReviewedViewerOlderPages.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
