@@ -1,0 +1,49 @@
+{
+  "runtimeProjectionIdenticalTo": "5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d",
+  "reviewProjectionSha256": "c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "b9644e85cd1a224ef29c680d1ee098505a45cb8ef207c2510595fbc02e7b8ca5"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "sha256": "17d3f4e94861db96ca5553b3a872492360827dfb19829d7116ef9b95b36407aa"
+    },
+    {
+      "path": "lib/uploadCatalogAliasReceipt.ts",
+      "sha256": "bc675ffb53b5d6cc6ee27d4d56348c5e3b40350c9f6c581dc674c7cffe9b0dc2"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "f3d4315aa00538262a8b20b4056a89528ec861cb687d9d2d753e12e8a8fb3fe6"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "sha256": "ee8c6908c145e652ad4aa73f71f54dee4321ab08d65c002acc7f07fb5f74b21b"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "sha256": "d5cb678cdb6873bfae20e13b688ac08280f885740a851ad3073a4991c2ea8e1b"
+    }
+  ],
+  "scope": "Exact native JS source inclusion with explicit ranked starter fixture; no actual phone execution or hosted index access"
+}

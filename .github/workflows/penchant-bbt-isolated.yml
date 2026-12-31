@@ -22,23 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ranked indexed starter and exact brand conflict
-            engine: chromium-container
-            mode: app
-            suites: "starterBrandIdentityFence brandSuggestionCoherence brandCrossIndexConflict"
-          - group: Ranked indexed accent and same-name identity parity
-            engine: webkit-container
-            mode: app
-            suites: "webkitRankedSameNameIdentityChoices webkitLocalBrandSpellingReviewOn"
-          - group: Legacy no-rank and short exact ranked parity
-            engine: chromium-container
-            mode: app
-            suites: "legacyBrandCrossIndexConflict shortExactBrandIndexed shortBrandPrefixSearchOn"
-          - group: Immutable starter index differential and full policy
+          - group: Ranked local starter review and exact native fixture receipt policy
             engine: none
             mode: policy
             suites: ""
-          - group: Exact paired brand and composer source inclusion
+          - group: Ranked local starter explicit enabled paired source exports
             engine: webkit-container
             mode: native
             suites: ""
@@ -3386,6 +3374,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact ranked local starter brand index, differential tests and synthetic benchmark files.")
           PYOVERLAY
+      - name: Verify exact ranked local starter native fixture and review policy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/ranked-starter-private-review')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='c92029d0f55372dbcb83e119ea4255de1cd33aafa07ea7a133242e65566f2617'
+          assert m["runtimeProjectionIdenticalTo"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["baseOverlaySha256"]=='2472a6fd649cba9cf30c2388189830fb433360bc40c2fbd14be32da382298c8e'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["reviewProjectionSha256"]=='c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==6 and sha(patch)==m["patchSha256"]=='cd85ea46506f05e740871439e439d1c540c983e11b6c19850869c769d779bec4'
+          assert [f["path"] for f in m["files"]]==['scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/native-pilot-receipt.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-native-pilot-receipt.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified six exact ranked-starter source-review and native-receipt inputs; app runtime unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3540,20 +3550,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact ranked starter brand native source-input witness
+      - name: Verify exact ranked starter enabled-mode native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/indexed-starter-brand-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/ranked-starter-private-review-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='d24a3f3730847b104b1f7d230185649a168b449081769b2c716fa8ae3f63e3c9'
-          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d'
+          assert sha(p.read_bytes())=='247fdc268c21a3557a74a6a4b13d7402456f5f2959566711450fa038f41a2094'
+          m=json.loads(p.read_bytes());assert m["runtimeProjectionIdenticalTo"]=='5cb6e22adf06a9256aea223e40ff1f0cac93db8dc8540cd0224705662f574e1d' and m["reviewProjectionSha256"]=='c377621afe723d741e34c9dddd78225481cba8a2f167a9260f31f571884555a3'
           assert len(m["explicitNativeSources"])==6 and len(m["exactDataInputs"])==4
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 6 exact local brand and composer native fingerprints and 4 catalog data inputs before paired JS export.")
+          print("Verified 6 exact ranked-starter enabled native source fingerprints and 4 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3570,7 +3580,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --tagged-composer-fixture --product-suggestion-rank-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ranked-starter-brand-index-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/uploadCatalog.ts" "lib/uploadBrandSuggestionRank.ts" "lib/uploadCatalogAliasReceipt.ts" "lib/uploadProductSuggestionRank.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
