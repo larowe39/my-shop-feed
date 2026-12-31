@@ -1,0 +1,93 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "8a2eda0ad9273abcd505530237398527c9bacce7f17f68413516eb6e9dae6577",
+  "candidateProjectionSha256": "8013c37f2431064793b6e305149636f12feba7f07bc0eca23795ef763be73412",
+  "patchSha256": "b995619188a2ac6bd9e5a4d6fc0c657cd58e04b4bfb88d58d1f5069b1be8e33c",
+  "files": [
+    {
+      "path": "docs/private-breville-family-source-reference.md",
+      "beforeSha256": null,
+      "afterSha256": "6a82603f1eb6bac3d7755c6f495ee702e3fa7494dc7ce71db268664b7a9d478e"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2",
+      "afterSha256": "a0dab6ac2d33f66dbe97a57fe006c3451e46f80071e09a657310e0e42dc34faf"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "1a1cb01368dd3e2d5eff5eb938814fa1ffab78b509ab16d0a433587fbaa6e59c",
+      "afterSha256": "995df3efae8551f9ef08db20290d2b32fabeef5df8204a9b5c232dab2c3091ea"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "b4943426f0d94e2efdb2d2dfc7f4d3e0cf5999b554f2d930237b077bc872212e",
+      "afterSha256": "cab73ce6c3594d6473c4e9f9b3bc1ea2e6e040902a017da1f4d10971b399a88a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "7024954db96192a671c80eec98dcd25462c078ebbd79f1cc73997f7ed74c4edc",
+      "afterSha256": "dbbcb786c2c2a348006bae308519c85c5c727888225a21a0c89e00e027e16bbb"
+    },
+    {
+      "path": "scripts/report-official-reference-coverage.mjs",
+      "beforeSha256": "ee21f638166a788fa30e680448c8dca9282118314a1aff2e7f031d9b31a37398",
+      "afterSha256": "d4e90befc82a3c1c1d5f08934ddf4bd72254327c2d87f1495e21d114f45a39c5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "bf80b49a5b9554d3a5ead782a1d8ca062ceb24f14b98b20b0ddd7a9be5ce58d7",
+      "afterSha256": "d7c7dcd9229d8f134d7fb6f14420e9eae46c3b7abf3d10735e563544a2f57c6c"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "1bc22bb37bba8b6b0e8a5f393ca46181efe9fda3dfe36006dcc437302b81dd55",
+      "afterSha256": "1f5ef0d57c4d9d351d1d7804acc2ded3a60618caeaf34e9ec746d4839b90f148"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "d9baad79a2a5f1abf86bcf0c54bb2e9c24b3282686d3bf3b36c52b10cfd16ed5",
+      "afterSha256": "63d7c5be55a4f710a2970ae4b2f47d66b53e9fa2af9f1f0bcd9f6b8a0b6cd215"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "a1b25b01b165fc2c67356f52d8d39f40e85ed8022e242540c641d84dccf3a418",
+      "afterSha256": "23175b6a9cbc2ef30eaa76600da87efbd67d659b5b69311f350b272d9aa9d502"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "3fcb93c3057a3671996a557661ec2fadd74e5e6d426e31df58ae82d4c8838328",
+      "afterSha256": "675503f8644e3c256ae1cf3fecc6c84e211cfb6c8d0d287d93836c4778658fee"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "1ccbf290fea41703c771a977828bae806047f64566c61c8e7be072dcb7284a6e",
+      "afterSha256": "087ff10be6eda731b78631da37a22d23e563239e2a17344514647f398a616895"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "43f841e0db45c63e71edc6dc7059c0440a60443cd7bc09cb2701bcfcc0f276b1",
+      "afterSha256": "cffa72a6ae5eb3ccf43e37b4abf6525ae626e47c25f9d86df107493eff017c0d"
+    },
+    {
+      "path": "scripts/test-reviewed-legacy-coffee-creators.mjs",
+      "beforeSha256": "7046f384a617fee6a1d36f11f3b80e986f0508041e782a3882f4c825e70d431f",
+      "afterSha256": "9a5f420312f7ade13910b2d08acf366aa499df8a1de185fa1e00e43e2950840b"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "1da9784f2d77969ba5f9423844fccd557347908fba8c089f64f47c4900e455d5",
+      "afterSha256": "ad96bc3e4868e89301a9d55bbbcfe6cbff3785399f9b065cfde8c025b4d155d4"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "1180b7645ac8f8fa294ae7b350596a30bc293292e99c630bbe76dffb76fa1c67",
+      "afterSha256": "b12adee160317906f2eda910fafd9ac461c50ebb16d075295d4910046b4f55ba"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "c453051f1e9418aa0cfbc40499725cb01003b0c226dcaa79e8be6bdf297aeb2a",
+      "afterSha256": "702767680a1896c15353b0effd2ac1d75c7631c1bd42adc4e560ae8935c69573"
+    }
+  ]
+}
