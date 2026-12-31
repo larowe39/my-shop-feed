@@ -1,0 +1,18 @@
+{
+  "scope": "Noncooperative photo metadata response stream retirement now races each chunk independently; abort returns promptly, late chunk ignored, byte limits, no duplicate JSON fields and exact destination validation unchanged. No new read or authorization.",
+  "baseRuntimeProjection": "53b74a90eb84a399d8693ddf8ad3f07abbc0d596fd26a579b1f7008b51e47f2c",
+  "candidateProjectionSha256": "7af1b4469c583d83cf4a3d8a1b7cb31a12eaa7f13ad957ffd06ff058e951f018",
+  "patchSha256": "7ab8d36d2433170e8a7e0037b4781d4a5e33c00b192b2143c89d3d26a3ef3a45",
+  "files": [
+    {
+      "path": "lib/boundedPhotoJsonResponse.ts",
+      "beforeSha256": "565c6386cfa6b9f0d438857e4e82aae2bdb760e82a1560b30135581bf02dc499",
+      "afterSha256": "954be83f7642e497905acb2c2ff6533100991776c2f140b1b7a14af407fdf6ac"
+    },
+    {
+      "path": "scripts/test-bounded-photo-json-retirement.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a41b9681c509e1663d8a3e9eb6b9fb652e3feea8f3463ca5f14c71fdb1dc4018"
+    }
+  ]
+}
