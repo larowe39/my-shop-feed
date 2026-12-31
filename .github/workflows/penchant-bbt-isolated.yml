@@ -4615,7 +4615,7 @@ jobs:
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
           assert sha(patch)==m["patchSha256"]=="e243da3dcd22a2473ddeb0044de313bb70247b7ee8381a31a8f1f68f68cf7afb"
           assert m["baseRuntimeProjection"]=="36753903ea19ed3f551bdc3d4b9867a4e8e591e98caaecf881cf89ef1154a0b1"
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="86852a5c9119a92e9afb9f04eeb48ffa72f0601eccb31b270a8145c364b81c5e"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="dd8d9ac743614667e60f8d80644987cde580efa4ae6db283437f397bb9653f19"
           assert [f["path"] for f in m["files"]]==['docs/workshop-channellock-estwing-typed-catalog.md', 'lib/typedOnlyCatalogMakerEvidence.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-typed-only-contained-maker.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
