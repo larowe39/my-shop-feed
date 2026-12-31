@@ -22,7 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact apparel parent worksheet, printed-boundary, full policy and TypeScript
+          - group: Expanded name-only apparel and existing promoted maker journey
+            engine: chromium-container
+            mode: app
+            suites: "expandedApparelNameHintsOn expandedApparelNameHintsOff classicStyleBrandHintsViewer"
+          - group: WebKit expanded name-only apparel and existing promoted maker journey
+            engine: webkit-container
+            mode: app
+            suites: "webkitExpandedApparelNameHintsOn webkitExpandedApparelNameHintsOff webkitClassicStyleBrandHintsOff"
+          - group: Actual local high-confidence typed-only apparel label abstention
+            engine: chromium-container
+            mode: app
+            suites: "printedNewTypedOnlyApparelName"
+          - group: WebKit actual local high-confidence typed-only apparel label abstention
+            engine: webkit-container
+            mode: app
+            suites: "webkitPrintedNewTypedOnlyApparelName"
+          - group: Default-deny printed-name policy and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3844,6 +3860,31 @@ jobs:
           node scripts/build-reviewed-fashion-readiness.mjs --check
           node scripts/build-reviewed-fashion-source-tokens.mjs --check
           node --test scripts/test-reviewed-under-armour-lacoste-fashion.mjs scripts/test-reviewed-fashion-source-tokens.mjs
+      - name: Verify exact default-deny expanded named apparel choices
+        shell: bash
+        run: |
+          python3 - <<'PYHINT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/expanded-apparel-name-hints")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="4613b4c5a7e5f634de79e5cfbc7a2ba269efccd36db01b2d18c53c5fe002a133"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ecdd48f3e9e8d45f398ee98b1d07102960f4028a0713c9a5eb767060a45a5dd1"
+          assert m["baseRuntimeProjection"]=="c0bac64a9cefe78c565458765b5ab360b8d48ebfdffbf6583869a240bfecb293"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="eaefe1a9a13ba4acf3e803d36234158558d4e99f19ce30bee5a309a15d024910"
+          assert [f["path"] for f in m["files"]]==['docs/reviewed-brand-name-hints.json', 'lib/localKnownPrintedBrand.ts', 'lib/reviewedBrandNameHints.json', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-brand-name-hints.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified eight exact name-only apparel and printed-policy files; no new printed adoption or veto eligibility, linked products, or source offers.")
+          PYHINT
+      - name: Exact typed name hint and printed default-deny policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-report-local-recognition-scope.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

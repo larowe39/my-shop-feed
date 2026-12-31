@@ -1,0 +1,48 @@
+{
+  "scope": "Twenty-one verified official maker name-only text choices; default deny printed-name adoption or veto for unreviewed hints, preserve existing 86 eligible legacy slug scope and existing dynamic typed-only restrictions.",
+  "baseRuntimeProjection": "c0bac64a9cefe78c565458765b5ab360b8d48ebfdffbf6583869a240bfecb293",
+  "candidateProjectionSha256": "eaefe1a9a13ba4acf3e803d36234158558d4e99f19ce30bee5a309a15d024910",
+  "patchSha256": "ecdd48f3e9e8d45f398ee98b1d07102960f4028a0713c9a5eb767060a45a5dd1",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "629d5d995d98e215bb63463ac264177c3b801a525de028035480e6f8e67e82a7",
+      "afterSha256": "d5a8a5fb7005d425ad774d99bb3ad29d069f87282bfb64388db61729dc1f3cc2"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "3488b06c89a7070431f74de45d534ab24313b450a1d9282ff369b3885cec5dbc",
+      "afterSha256": "d168755e99ff5febd69afcaa887160cb6f82fab542c044f8c1c6a33632a20424"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "d5cb678cdb6873bfae20e13b688ac08280f885740a851ad3073a4991c2ea8e1b",
+      "afterSha256": "96de4b9a3938a6d72eb1451f0142f12d333dbe946b508eafefd04f4a21092cef"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e4760d1c3e853dcc22cab38082430c44cce2da7f1097e0d65ab3d139f20d4c63",
+      "afterSha256": "e2d8cfc115df293ff3a2aec17f300271711d540698c260e5dab6df071d79f7a2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7cdcd64f8c5033f33b677ea629dde9f29de472c4536fa58778d71fb682601c61",
+      "afterSha256": "fef5cb96e98bd11ac5f506fd33dcaf141bf72b15d7074f79054d9eb585420480"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "35200fcc255468a214edcb9d7df8c3ba56a45298f190db99e876233357026dc5",
+      "afterSha256": "358a788095ee496d622cfceadfc89b2ef9bd6b0913156ed65005e21eb5aebaaf"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "c4600a1aab55dda88c6d7f386655690ca33b2108052ee73b1c980b70d59e0b57",
+      "afterSha256": "b6c646fabc252a3fb2ae2174a07a1edc308abce78ddf6c457ff4fd83cc7a7469"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "24c5e8bdf4e150b313a14625c8d94357ef70ec9d24caadbee4895d9f809809af",
+      "afterSha256": "08a4346bf2b3a5f1c2dcf2afbb0f099910721d73818060d2fc8ef789c11f6e08"
+    }
+  ]
+}
