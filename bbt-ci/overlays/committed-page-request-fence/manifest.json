@@ -1,0 +1,33 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "e08375a918425a561ea260374dd9e4ee8b277d0c50dc7a2080c7a26287ad68e5",
+  "candidateProjectionSha256": "adc24c2641f2ef17d5fe852c2b0f41d03220de9076e21a0b18ab90591ed2c827",
+  "patchSha256": "2a4e8eafe7d16e2acbca7004fe2d5ef48192896633d2265d13067998fe9d5bf8",
+  "files": [
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "beforeSha256": "e04ebe7a16430ae3a0cc3dc08d34ccd779f64d5e87295480cccdc31362d9b391",
+      "afterSha256": "0f089f841c7827f1ae1416b7f04da5cd1f0d574abe336cd5bcd4db76a45fb287"
+    },
+    {
+      "path": "hooks/useLoopbackPhotoWordScan.ts",
+      "beforeSha256": "ec25568fef9e5d769b4c5c15a225850bd5251ea13d7a4d4035f63bdb24925f32",
+      "afterSha256": "7447c35e32fc5f4dca4fe97eed0f278f098925cc5123853c656ef3c2ca7a1622"
+    },
+    {
+      "path": "hooks/useLoopbackPublicLabelIndex.ts",
+      "beforeSha256": "623b2b9dbdd11e4163ca11e763af49975afcf8f34e0313a00450025349b7515d",
+      "afterSha256": "4fcb5105bd4a44330d045bc41c3065b57262d99f925dbe76f208872e6674187a"
+    },
+    {
+      "path": "lib/committedPageRequest.ts",
+      "beforeSha256": null,
+      "afterSha256": "3022f440e77a362f2e8dba79111d44ee33201474c219ae64fa8dcbe6fe20f930"
+    },
+    {
+      "path": "scripts/test-committed-page-request.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2950e20e0d81510d2c41a9c45725da6605f5d98548bbfa9ab0bde50976434c9e"
+    }
+  ]
+}

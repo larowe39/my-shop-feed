@@ -22,19 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Category and root directory continuation Chromium
+          - group: Committed cursor gallery and credential recovery Chromium
             engine: chromium-container
             mode: app
-            suites: "reviewedViewerCategoryVisibilityRetry rootCategoryDirectoryPaged rootCategoryDirectoryPagedSparse"
-          - group: Category and root directory continuation WebKit
+            suites: "reviewedCreatorOlderVisibilityRetry reviewedBrandOlderVisibilityRetry discoverReturnCredentialFence"
+          - group: Committed cursor gallery and credential recovery WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitParityReviewedViewerCategoryVisibilityRetry webkitParityRootCategoryDirectoryPaged"
-          - group: Category and directory paired native sources
+            suites: "webkitParityReviewedCreatorOlderVisibilityRetry webkitParityReviewedBrandOlderVisibilityRetry webkitDiscoverReturnCredentialFence"
+          - group: Committed cursor disposable word and label search Chromium
+            engine: chromium-container
+            mode: app
+            suites: "loopbackPhotoWordScan indexedPublicLabelSession"
+          - group: Committed cursor paired native sources
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Category and directory exact policy
+          - group: Committed cursor exact request policy
             engine: none
             mode: policy
             suites: ""
@@ -4824,6 +4828,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 1 exact root directory review continuation fence file.")
           PYROOTDIRREVIEW
+      - name: Verify exact committed cursor request interval fence
+        run: |
+          python3 - <<'PYCOMMITTEDPAGE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/committed-page-request-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="1d77aa08fcd6385ceeacda8a92a839bda716839a887d9afcf4ad4e8d653f4b3c"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2a4e8eafe7d16e2acbca7004fe2d5ef48192896633d2265d13067998fe9d5bf8"
+          assert m["baseRuntimeProjection"]=="e08375a918425a561ea260374dd9e4ee8b277d0c50dc7a2080c7a26287ad68e5"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="adc24c2641f2ef17d5fe852c2b0f41d03220de9076e21a0b18ab90591ed2c827"
+          assert [f["path"] for f in m["files"]]==['hooks/useDiscoveryCatalogPages.ts', 'hooks/useLoopbackPhotoWordScan.ts', 'hooks/useLoopbackPublicLabelIndex.ts', 'lib/committedPageRequest.ts', 'scripts/test-committed-page-request.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 5 exact committed cursor request interval fence files.")
+          PYCOMMITTEDPAGE
+      - name: Exact committed cursor request interval and recovery policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-committed-page-request.mjs scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-feed-page-continuation.mjs scripts/test-discover-sparse-continuation.mjs scripts/test-category-sparse-continuation.mjs scripts/test-private-photo-word-flow.mjs scripts/test-loopback-photo-word-reader.mjs scripts/test-indexed-public-label-search.mjs scripts/test-loopback-public-label-index-reader.mjs
       - name: Exact root directory continuation policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5168,7 +5196,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --root-category-continuation-fixture "components/CategoryDirectoryPhotoWall.tsx" "app/category/[category].tsx" "lib/categorySparseContinuation.ts" "hooks/useReviewedViewerOlderPages.ts" "hooks/useDiscoveryCatalogPages.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-viewer-photo-fixture --reviewed-viewer-wall-fixture --reviewed-community-photo-fixture --scoped-typed-discover-fixture "lib/committedPageRequest.ts" "hooks/useDiscoveryCatalogPages.ts" "hooks/useLoopbackPhotoWordScan.ts" "hooks/useLoopbackPublicLabelIndex.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
