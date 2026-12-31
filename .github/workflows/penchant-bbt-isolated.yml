@@ -22,11 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Search private Ledger held query and feature off
+          - group: Category private Ledger held filters and selected creator
             engine: chromium-container
             mode: app
-            suites: "searchDiagnosticLedgerHeldQuery searchDiagnosticLedgerOff"
-          - group: Search diagnostic contact policy and TypeScript
+            suites: "categoryDiagnosticLedgerHeldQuery categoryDiagnosticCreatorSelection"
+          - group: Private visibility feedback held route and recovery
+            engine: chromium-container
+            mode: app
+            suites: "privatePhotoVisibilityLedgerHeldRoute"
+          - group: WebKit current category diagnostic and visibility feature off
+            engine: webkit-container
+            mode: app
+            suites: "webkitCategoryDiagnosticLedgerCurrent webkitPrivatePhotoVisibilityLedgerSearchOff"
+          - group: Private diagnostic surface contact policy and TypeScript
             engine: none
             mode: policy
             suites: ""
@@ -3778,6 +3786,25 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified exact three Search diagnostic contact sources; private report content and automatic events unchanged.")
+          PYOVERLAY
+      - name: Verify exact category and visibility contact sources
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/ledger-surface-contact")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="2540087bccd89d980214725fa19d8af3e289153ef77b08434ca8a63c1a8eb242"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1dae0e83ae6e593aee3f65e0e0483b0c8747a78aec7ab5f40757f50d2e448b72"
+          assert m["baseRuntimeProjection"]=="c3dd6c860583654b53e32cc68529764875cd1bc62d67165337c69956f69b71a9" and m["candidateProjectionSha256"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524"
+          assert [f["path"] for f in m["files"]]==['app/category/[category].tsx', 'components/PhotoVisibilityFeedbackAction.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified four exact category and photo visibility Ledger contact source and fixture files; no report content or automatic events changed.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

@@ -1,0 +1,28 @@
+{
+  "baseRuntimeProjection": "c3dd6c860583654b53e32cc68529764875cd1bc62d67165337c69956f69b71a9",
+  "scope": "Private category diagnostic invitation exact contact and visibility feedback route retirement; no report/authorization changes",
+  "candidateProjectionSha256": "b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524",
+  "patchSha256": "1dae0e83ae6e593aee3f65e0e0483b0c8747a78aec7ab5f40757f50d2e448b72",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586",
+      "afterSha256": "31d52483033ad90fcf95412b4a2ff26d1ab61d417bfbe2858651db7dc0e208be"
+    },
+    {
+      "path": "components/PhotoVisibilityFeedbackAction.tsx",
+      "beforeSha256": "f2c580eadda7587cd7dd51b4d6e0ca632ed6e6bb700a3b51bd77a8f1c75cd7c4",
+      "afterSha256": "c863c8a54ac13b817266abeb4833bbb27bbef0fc5cb227025edc72fc62716942"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8a577bb46386f5163bf29fa823504233a900f69ce236a12be3a95704c0dbf2b5",
+      "afterSha256": "e109133037ff657905451205ee2ef3fb3c01b8915a93bb295b6012833b0d6f2b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "63ed52f9defb926fe08511422c3928238cb9dd02369608e6b625bcf5ea9f536e",
+      "afterSha256": "1207117ee07ad42f6c3e3b81d381b5ce75fabcc5d2ea4c989245e10bdde20449"
+    }
+  ]
+}
