@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Nothing ordinary-word and corroborated maker Chromium
+          - group: Apple ordinary food word and corroborated maker Chromium
             engine: chromium-container
             mode: app
-            suites: "nothingContextCreatorOn nothingContextCreatorOff"
-          - group: Nothing ordinary-word and corroborated maker WebKit
+            suites: "appleContextCreatorOn appleContextCreatorOff"
+          - group: Apple ordinary food word and corroborated maker WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitNothingContextCreatorOn webkitNothingContextCreatorOff"
-          - group: Exact Nothing context and competing-maker policy
+            suites: "webkitAppleContextCreatorOn webkitAppleContextCreatorOff"
+          - group: Exact Apple context and competing-maker policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired native source for Nothing maker safety
+          - group: Paired native source for Apple maker safety
             engine: none
             mode: native
             suites: ""
@@ -1018,6 +1018,32 @@ jobs:
           print("Verified ordinary-word Nothing veto and exact aligned smartphone family context for manual maker only.")
           PYNOTHINGCONTEXT
       - name: Exact Nothing maker context, native policy and quick recovery
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-home-appliance-printed-parent.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-native-vision-label-policy.mjs scripts/test-quick-printed-brand-review.mjs scripts/test-local-possible-printed-brand.mjs scripts/test-typed-only-contained-maker.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-local-known-printed-brand.mjs scripts/test-quick-printed-brand-review.mjs
+      - name: Replay exact Apple ordinary food word maker guard
+        run: |
+          python3 - <<'PYAPPLECONTEXT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/apple-context")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="ffd8df08de91d94df89f22420054cecc8e5a4758f32782b5bdf9ec3dd810b7d6"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="cdc853fad38de8c7dc41d0378c6a6263334ea7dd96d83b8f3023d88ce4c60cd6"
+          assert m["baseRuntimeProjection"]=="d4ba2b7d241d41c858e79e8744b3c1ec551121d8f65ca4b7f4db5f80c398dca6"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="1314c98390f648a8c779ad23f1f264a30d37fb2debb9a2160bf17d90722295c0"
+          assert [f["path"] for f in m["files"]]==['docs/reviewed-apple-context-maker.md', 'lib/localKnownPrintedBrand.ts', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-local-known-printed-brand.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-quick-printed-brand-review.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified ordinary food word Apple veto and exact aligned reviewed iPhone context for manual maker only.")
+          PYAPPLECONTEXT
+      - name: Exact Apple maker context, native policy and quick recovery
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/check-catalog-candidate-local.mjs --diagnose-derived

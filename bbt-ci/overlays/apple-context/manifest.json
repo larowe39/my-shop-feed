@@ -1,0 +1,53 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "d4ba2b7d241d41c858e79e8744b3c1ec551121d8f65ca4b7f4db5f80c398dca6",
+  "candidateProjectionSha256": "1314c98390f648a8c779ad23f1f264a30d37fb2debb9a2160bf17d90722295c0",
+  "patchSha256": "cdc853fad38de8c7dc41d0378c6a6263334ea7dd96d83b8f3023d88ce4c60cd6",
+  "files": [
+    {
+      "path": "docs/reviewed-apple-context-maker.md",
+      "beforeSha256": null,
+      "afterSha256": "ac9c27ef4114b9e0a2e90062d3d57913d1e4fb48595fee416136a710e2cdd9ee"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "2176ed49bacbf6453f475bcf7874a818de1897341180c9ca1cefe5e05760fe2f",
+      "afterSha256": "f93919898ed2c3d0bc06ead89cb3d1c3bfea8513261ad663408a1fa2b88c95d6"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "17ebdadc0e04c7a734431b941bd40dda371c88e1ab2faed4f2e6db608be66b6f",
+      "afterSha256": "2175cbcc7165e77eb680ae381e760a7dd7fc00eea81801de1b6eac24be0e032e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d6f4f6d3ea62394e459e0c6876a3ed93f436d616986ede10f78cd985689e6807",
+      "afterSha256": "a134eaee29d3b6812f3382353a92d44eed74555a5a5163b087d09885921ce836"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "f189a2e23a132c436d814c9d2662eaf316bed83d13d5903879bb72974c1532c3",
+      "afterSha256": "7706f9c1e21dbc9b46acd2fcd6db9e2098e4e0ea1c6436c7602b33942408538d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "12650d42a89532d32daef85ba3670bfd62b67f931b806df03babaff5e28524dc",
+      "afterSha256": "ff38bc1d886da66c07953b464fb9c3fdad959ed0dfbf8459d13e68a710ce30fe"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "28375fe9b42562a6cf979e30e4a607164f250f8ef9400f722d5f7a20fbc3a8fa",
+      "afterSha256": "29798ce7ce3cd30234e685df8cc75d2843fab5b4f4dc805d19a083353c52e19f"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "9336ac1fec5e86af45d36dd1941ad298e8d9004599399615a0488bd1a656df35",
+      "afterSha256": "01b011580ced6f8456b0a91a5124b22d150bdfdab72bad6f02617d6a19daf04c"
+    },
+    {
+      "path": "scripts/test-quick-printed-brand-review.mjs",
+      "beforeSha256": "3bfa498f8f4e0741f3442f2f6fe47cb0882019f76e5e4d563152dccee008cb84",
+      "afterSha256": "561086b82960cef9cccb3b02012a8f4ffb7751a79ea6f19cc34ca85a9ac6f346"
+    }
+  ]
+}
