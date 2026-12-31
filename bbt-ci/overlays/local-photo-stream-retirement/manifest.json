@@ -1,0 +1,23 @@
+{
+  "scope": "Retire local photo and barcode response reads independently of noncooperative stream cancellation; preserve exact picked-file bytes and stale contact boundary. No scan provider, network, hosted or catalog change.",
+  "baseRuntimeProjection": "b5094acde3b49ab744ccdcda3d9257d249ca68ca0fc65ca0f5fade16ddea4316",
+  "candidateProjectionSha256": "b9c62957ae01883a6825b9322a7b4fe663e210ea2dbb3370d4ca647ce4f60ed8",
+  "patchSha256": "522e285162e7b6928e11b06dcb16de733bed93d31635de9cbc62de1fb8a73234",
+  "files": [
+    {
+      "path": "lib/boundedLocalPhotoResponse.ts",
+      "beforeSha256": "c600da80c851b1a998848a91d88b5192a0c3bdf82c3d1014a1dc2c002a131ad3",
+      "afterSha256": "1dcb947207489e83171335fb3f3c529a7c54d2fe79a1476ae0bb403c7a524aed"
+    },
+    {
+      "path": "scripts/test-browser-picked-photo-transport.mjs",
+      "beforeSha256": "217c8c34554a787cd99491d8ffaf89164c492d49e0026f22705761132051b242",
+      "afterSha256": "aaacad086492055a75772e260c617cbc971b4946fad1d0d25291d8034adadbe9"
+    },
+    {
+      "path": "scripts/test-local-picked-response-identity.mjs",
+      "beforeSha256": "7ff8f327df1f0c4ec37d1bbd7e73a26f7fcd4df752b87fe05a32aea1b2d7cba0",
+      "afterSha256": "97af4e5f83fcf7815a42a94f3d8ef5329de16836570f461135dcd95d73cf371d"
+    }
+  ]
+}
