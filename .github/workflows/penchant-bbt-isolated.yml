@@ -22,15 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bounded older detail and category photo receipt Chromium
+          - group: Expanded Home manual name choice and viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "olderDirectPhotoBoundedRetry categoryPagedWallBounded"
-          - group: Bounded older detail and head photo receipt WebKit
+            suites: "expandedHomeNameHintsOn expandedHomeNameHintsOff"
+          - group: Expanded Home manual name choice and viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitOlderDirectPhotoSavedRetry webkitSignedInHeadCatalogBoundedRecovery"
-          - group: Noncooperative photo response retirement and full policy
+            suites: "webkitExpandedHomeNameHintsOn webkitExpandedHomeNameHintsOff"
+          - group: Promoted Columbia versus typed apparel hints Chromium
+            engine: chromium-container
+            mode: app
+            suites: "expandedApparelNameHintsOn expandedApparelNameHintsOff"
+          - group: Promoted Columbia versus typed apparel hints WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitExpandedApparelNameHintsOn webkitExpandedApparelNameHintsOff"
+          - group: Home manual directory default-deny scope and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4029,6 +4037,31 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-bounded-photo-json-retirement.mjs scripts/test-owner-bound-photo-read.mjs
+      - name: Verify exact fourteen name-only Home maker choices
+        shell: bash
+        run: |
+          python3 - <<'PYHOMENAME'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/home-name-only-directory")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="eeea0fdeb079ee535645d1fc9733d7fb36c6c05a91b3bdbca796672a31eef520"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="398154fb418b171393dd4bfdbbafc6f18b4b712f95b38bba85728aed19804214"
+          assert m["baseRuntimeProjection"]=="7af1b4469c583d83cf4a3d8a1b7cb31a12eaa7f13ad957ffd06ff058e951f018"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b5094acde3b49ab744ccdcda3d9257d249ca68ca0fc65ca0f5fade16ddea4316"
+          assert [f["path"] for f in m["files"]]==['docs/reviewed-brand-name-hints.json', 'lib/reviewedBrandNameHints.json', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-brand-name-hints.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact fourteen manual Home maker names and prior promoted Columbia fixture; no printed or catalog expansion.")
+          PYHOMENAME
+      - name: Exact manual-only Home maker and promotion boundary
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-brand-name-hints.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"

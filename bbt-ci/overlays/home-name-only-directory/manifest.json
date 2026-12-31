@@ -1,0 +1,43 @@
+{
+  "scope": "Fourteen manufacturer-indexed Home furniture and tabletop maker names manual-only. Do not infer product, printed maker, veto, category or link; correct older apparel hint fixture after Columbia promotion, now exact catalog maker.",
+  "baseRuntimeProjection": "7af1b4469c583d83cf4a3d8a1b7cb31a12eaa7f13ad957ffd06ff058e951f018",
+  "candidateProjectionSha256": "b5094acde3b49ab744ccdcda3d9257d249ca68ca0fc65ca0f5fade16ddea4316",
+  "patchSha256": "398154fb418b171393dd4bfdbbafc6f18b4b712f95b38bba85728aed19804214",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "d5a8a5fb7005d425ad774d99bb3ad29d069f87282bfb64388db61729dc1f3cc2",
+      "afterSha256": "d61cb1988a4093abfb59674fe22a6dbd1bfa7d4a7badd54cb8120b631a4e7079"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "96de4b9a3938a6d72eb1451f0142f12d333dbe946b508eafefd04f4a21092cef",
+      "afterSha256": "27e793abd36ab675642f0ec9b8a93533ada5dc99d910b38e83f06051841a5f1c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8cb449b58fc96b388cb1972d9aae9dfa1a5f888de525ccd56c115da40b4c2629",
+      "afterSha256": "70034f5be7307db40f671d2adb7723ecb25eca52e7056328e01d871b4cef8c1c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "f8819e21d8878ed4ee120b33f934b671fc7296eb9a5d5d8c5422038d6508ce38",
+      "afterSha256": "26520b97348dc9515e1533d1fb9437f4435fb131b328ee65721d9acb990c180a"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "4abc082f0112a8ee0153ae9e646d5855b77180f510aacb657cbd5ed5f9a2dd9d",
+      "afterSha256": "06b17a283aeae948a67b81e86df675f28e88100652d9539b7694a783c592768b"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "8281a7df13fa99c9585e3d4e3d5048c5a52d8c4a1be64b9d8c5d71cf656cca04",
+      "afterSha256": "88dd907d062f8ef36d026290a982f5805a531dd943fbb8bb6616cbeffb06619e"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "e3efebf10444b1c0b1fbf7ffed55d7ce62fb4b6f4019b3dbf0044b7138a9ba8e",
+      "afterSha256": "2dd6c0da97ef9ca0be593468437d4072a80a949694f3e0f5fe749457a1c0640e"
+    }
+  ]
+}
