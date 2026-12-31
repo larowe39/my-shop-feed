@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Osprey travel bag creator viewer Chromium
+          - group: Photo-first taste signed-in ranking and fallback Chromium
             engine: chromium-container
             mode: app
-            suites: "ospreyTravelTypedCreatorViewer"
-          - group: Osprey travel bag creator viewer WebKit
+            suites: "photoFirstTasteAccountRanking photoFirstTasteAccountMissing photoFirstTasteAccountIncomplete photoFirstTasteAccountRetired"
+          - group: Photo-first taste signed-in ranking and fallback WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitOspreyTravelTypedCreatorViewer"
-          - group: Osprey Accessories paired native source maps
+            suites: "webkitPhotoFirstTasteAccountRanking webkitPhotoFirstTasteAccountMissing webkitPhotoFirstTasteAccountIncomplete webkitPhotoFirstTasteAccountRetired"
+          - group: Photo-first taste paired native account source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Osprey exact reviewed taxonomy and catalog policy
+          - group: Photo-first taste private evidence and replay policy
             engine: none
             mode: policy
             suites: ""
@@ -4704,6 +4704,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 17 exact Osprey travel pack catalog and viewer fixture files.")
           PYOSPREY
+      - name: Verify exact photo-first taste account private profile
+        run: |
+          python3 - <<'PYPHOTOTASTE'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/photo-first-taste-account-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="439ec784cef740aa6b41486d0af0e2215ee2aaf0a53a27b25e31d1cc44869bb6"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="18095c515a25bbca2515a11726f0030aa625895be7abc3f2c82f75083ad2e4d4"
+          assert m["baseRuntimeProjection"]=="e8e2dc00cfa993b4808527fa78363a723bb061b0910ba86fbe7fb3a347b5bf68"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="ea65a8f14722817c7a7c4bde725ef9ccdd4f2559315d214b170f5ce0136c87ca"
+          assert [f["path"] for f in m["files"]]==['docs/photo-first-taste-private-review.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/check-native-pilot.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-native-pilot-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 10 exact photo-first taste signed-in fixture and private review files.")
+          PYPHOTOTASTE
+      - name: Exact photo-first taste signed-in review and replay policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-native-pilot-receipt.mjs scripts/test-pilot-regressions.mjs scripts/test-photo-first-replay-candidate.mjs
       - name: Exact Osprey source classified travel pack policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -5020,7 +5044,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-accessories-fixture "app/(tabs)/upload.tsx" "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "lib/uploadCatalog.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --photo-first-affinity-fixture "hooks/ProductsContext.tsx" "lib/photoFirstAffinityRead.ts" "lib/tasteAffinities.ts" "lib/forYouV2.ts" "app/(tabs)/index.tsx" "app/(tabs)/search.tsx" "app/_layout.tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
