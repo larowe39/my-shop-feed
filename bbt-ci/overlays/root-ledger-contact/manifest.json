@@ -1,13 +1,13 @@
 {
   "baseRuntimeProjection": "b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524",
-  "scope": "Global and setup Ledger held opener retirement; no automatic report, selection or send change",
-  "candidateProjectionSha256": "3e8c21c857afca638d1795ae73457e4c70a5e02af640efb0646c13843b41fa5a",
-  "patchSha256": "f9f65b944ff1344c455dd821e105083c5336087c69db0feaa7384354282d69e2",
+  "scope": "Single global Ledger contact owner and unchanged full deliberate draft recovery regression",
+  "candidateProjectionSha256": "a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c",
+  "patchSha256": "e85010dfe81bef848453a276574377dda0fc56babc9dce9d9853ab902f297c55",
   "files": [
     {
       "path": "components/FeedbackLedger.tsx",
       "beforeSha256": "01a747e32a4d1a54eb8eb38796776510c8c2452f93ec5c12f4fa8297ca15d3be",
-      "afterSha256": "8d708e051200259782c045ba72448c1d989914084dd3767cdd75bdb680850be7"
+      "afterSha256": "3181179c46a9dc5648311558384ebf7d4349affbae57e4038968424b91aa7cb9"
     },
     {
       "path": "scripts/pilot-regressions.mjs",
@@ -17,7 +17,7 @@
     {
       "path": "scripts/test-iphone-beta-web.mjs",
       "beforeSha256": "1207117ee07ad42f6c3e3b81d381b5ce75fabcc5d2ea4c989245e10bdde20449",
-      "afterSha256": "fcbad6a804bf67e47058336e2ec57c750767757ee876ba13930eff9ef847d99d"
+      "afterSha256": "392b11cfe695a78ef74f563063b9c86b6aeed4ca9ade29b7ed4e917190c5d2a5"
     }
   ]
 }

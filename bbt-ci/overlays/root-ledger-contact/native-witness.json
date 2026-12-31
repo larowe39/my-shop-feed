@@ -1,0 +1,50 @@
+{
+  "candidateProjectionSha256": "a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c",
+  "scope": "Paired iOS and Android JS source exports only; no native runtime or phone test",
+  "sources": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "sha256": "6ec8e1221b329ec8633ca9b637544c480858f8c80203fa68fcbc1fde08e4b177"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "31d52483033ad90fcf95412b4a2ff26d1ab61d417bfbe2858651db7dc0e208be"
+    },
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "sha256": "3181179c46a9dc5648311558384ebf7d4349affbae57e4038968424b91aa7cb9"
+    },
+    {
+      "path": "components/PhotoVisibilityFeedbackAction.tsx",
+      "sha256": "c863c8a54ac13b817266abeb4833bbb27bbef0fc5cb227025edc72fc62716942"
+    },
+    {
+      "path": "hooks/LedgerEntryContext.tsx",
+      "sha256": "6525bc48a4c3dad84fd8051f944dbc341a39c1637234d238516a10b625a847b5"
+    },
+    {
+      "path": "lib/searchDiagnosticLedger.ts",
+      "sha256": "1de1fbe00ad75ef4e8d2c0957a38d460dc2b29b8ab5c2714cc32f5b808e45bb5"
+    },
+    {
+      "path": "lib/categoryDiagnosticLedger.ts",
+      "sha256": "065d9aac65134371566ff5b3106e5caffd8ab61a7ac74afe97a2572066338c50"
+    },
+    {
+      "path": "lib/photoVisibilityDiagnosticLedger.ts",
+      "sha256": "463b4c46c7541878f835c9c89e3a77191e008fc93e98f06eaa0f54105c8feba2"
+    },
+    {
+      "path": "components/ReviewedHeadPhotoStatus.tsx",
+      "sha256": "1df6cce8fb0a8be88d2a6dc44104bb01669c16c181c50e5a8a3f57d120e8742c"
+    },
+    {
+      "path": "lib/feedbackLedger.ts",
+      "sha256": "a6abdaf5a1366439e11663ad1fd2898293efaac0d6dcf9fd2e3f641f911db27c"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "sha256": "75f07c13c3ba75b6e8cf7fa51999662491af101076b6156434b5b72f7e01cb70"
+    }
+  ]
+}

@@ -26,6 +26,10 @@ jobs:
             engine: chromium-container
             mode: app
             suites: "ledgerOpenerContactScope"
+          - group: Paired private Ledger surface source exports
+            engine: chromium-container
+            mode: native
+            suites: ""
           - group: Private Ledger opener policy and TypeScript
             engine: none
             mode: policy
@@ -3806,10 +3810,10 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/root-ledger-contact")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="85c3c46a707430b7859861175a5bb705e17c63be7f3e223b219e78b8b2c29c2d"
+          assert sha((o/"manifest.json").read_bytes())=="9b581b236eb7e90baa272df5212c25cc5fe2ce757ec6e48b77effc0ea28f519e"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="f9f65b944ff1344c455dd821e105083c5336087c69db0feaa7384354282d69e2"
-          assert m["baseRuntimeProjection"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524" and m["candidateProjectionSha256"]=="3e8c21c857afca638d1795ae73457e4c70a5e02af640efb0646c13843b41fa5a"
+          assert sha(patch)==m["patchSha256"]=="e85010dfe81bef848453a276574377dda0fc56babc9dce9d9853ab902f297c55"
+          assert m["baseRuntimeProjection"]=="b933ba92981d2b5516573b66add6b63ed95934394d9d5523c800e71fe1bd1524" and m["candidateProjectionSha256"]=="a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c"
           assert [f["path"] for f in m["files"]]==['components/FeedbackLedger.tsx', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
@@ -4051,20 +4055,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact multi-family guidance and private gate native witness
+      - name: Verify exact shared private Ledger surface native witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/overlays/native-receipt-platform-scope/native-witness.json")
+          p=pathlib.Path("bbt-ci/overlays/root-ledger-contact/native-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='4026087e6a6fe3921db500783b00f44559b096e4ff532251b1b1a75507ff8762'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7' and m["candidateProjectionSha256"]=='aaba4846939a9052080d29ec50aaf50dadf7e73161458efc784c47d02a48e298'
-          assert len(m["explicitNativeSources"])==17 and len(m["exactDataInputs"])==5
-          for f in m["explicitNativeSources"]+m["exactDataInputs"]:
+          assert sha(p.read_bytes())=="d4a4ee315f96e9d3f22d1d7912eb235d31da9101157eb7ab4dcff59f22b69a00"
+          m=json.loads(p.read_bytes());assert m["candidateProjectionSha256"]=="a437980474016e3de01b96c2b9ffd4d4e7d944ad1591621f5d2e20977006494c"
+          assert len(m["sources"])==11
+          for f in m["sources"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 17 exact native/shared receipt and multi-family source fingerprints and 5 catalog data inputs before paired JS export.")
+          print("Verified 11 exact shared Ledger native source fingerprints; paired JS export only.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -4081,7 +4085,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture --selected-held-helmet-fixture --selected-held-eyewear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --reviewed-community-photo-fixture --search-ledger-fixture --category-ledger-fixture --photo-visibility-ledger-fixture "app/(tabs)/search.tsx" "app/category/[category].tsx" "components/FeedbackLedger.tsx" "components/PhotoVisibilityFeedbackAction.tsx" "hooks/LedgerEntryContext.tsx" "lib/searchDiagnosticLedger.ts" "lib/categoryDiagnosticLedger.ts" "lib/photoVisibilityDiagnosticLedger.ts" "components/ReviewedHeadPhotoStatus.tsx" "lib/feedbackLedger.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
