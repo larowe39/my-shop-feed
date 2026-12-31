@@ -22,23 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual Unicode caption tail Search Chromium
+          - group: Columbia canonical apparel and typed creator viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "approvedPhotoCaptionSearch"
-          - group: Actual Unicode caption tail Search WebKit
+            suites: "sourceReviewedColumbiaFashionFunnel columbiaTypedCreatorViewer"
+          - group: Columbia canonical apparel and typed creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitApprovedPhotoCaptionSearch"
-          - group: Actual Unicode caption category and brand Chromium
+            suites: "webkitSourceReviewedColumbiaFashionFunnel webkitColumbiaTypedCreatorViewer"
+          - group: Columbia exact typed website ID Chromium
             engine: chromium-container
             mode: app
-            suites: "collectionCaptionSearch"
-          - group: Actual Unicode caption category and brand WebKit
+            suites: "columbiaWebsiteIdCreatorViewer"
+          - group: Columbia exact typed website ID WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitCollectionCaptionSearch"
-          - group: Unicode caption search scope and TypeScript
+            suites: "webkitColumbiaWebsiteIdCreatorViewer"
+          - group: Columbia full source generator and policy gate
             engine: none
             mode: policy
             suites: ""
@@ -3958,6 +3958,34 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-search-ranking.mjs scripts/test-saved-collection.mjs scripts/test-brand-post-search.mjs scripts/test-measured-creator-label-search.mjs
+      - name: Verify exact Columbia source-held apparel parents
+        shell: bash
+        run: |
+          python3 - <<'PYCOLUMBIA'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/columbia-fashion-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="946359c04f14dfb77620c299f2d18c927986f239430e571d50401048ea1fa724"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c708c7e816d301ee352fbc95e02be8f8b0aba2424acfb0ea924672768687b739"
+          assert m["baseRuntimeProjection"]=="7f3640c471065fb5a1111fafb537b3fae5ddb8d0d69e8da0fe9edf934eebe20f"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="5aee08915abc0fcb0c70d9e95c961b738dadd2bc862de34cd70168eb80e19a15"
+          assert [f["path"] for f in m["files"]]==['catalog-data/fashion/columbia.json', 'docs/columbia-fashion-parent-review.md', 'lib/reviewedFashionSourceTokens.json', 'lib/reviewedFashionStarterDetails.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/build-reviewed-fashion-starter-details.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/review-parent-catalog-metadata.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/staging/read-reviewed-fashion-catalog-readiness.sql', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-creator-tagged-fitness-browse.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-review-parent-catalog-metadata.mjs', 'scripts/test-reviewed-brand-name-hints.mjs', 'scripts/test-reviewed-columbia-fashion.mjs', 'scripts/test-reviewed-fashion-readiness.mjs', 'scripts/test-reviewed-fashion-source-facets.mjs', 'scripts/test-reviewed-fashion-source-tokens.mjs', 'scripts/test-reviewed-fashion-starter-details.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact Columbia garment parents with three query-free and three color-parameter held sources; manual identity only.")
+          PYCOLUMBIA
+      - name: Exact post-overlay derived catalog and Columbia typed-only scope
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node scripts/check-catalog-candidate-local.mjs
+          node --test scripts/test-reviewed-columbia-fashion.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-reviewed-fashion-source-tokens.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
