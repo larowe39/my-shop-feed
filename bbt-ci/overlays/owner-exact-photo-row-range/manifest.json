@@ -1,0 +1,43 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "3c833c4a3c0f4bfa07f814996acd3621c091d013847ec007c069cf59fa1ca97e",
+  "candidateProjectionSha256": "785bc5612d51b8bc9d837f0d2f79f35e331235e04fb12a84ed33ee5ff449d51b",
+  "patchSha256": "dd46539bd1484b084bd9011c1b8bd6471d72cf47c39539af486ff47c6522a641",
+  "files": [
+    {
+      "path": "lib/boundedPhotoJsonResponse.ts",
+      "beforeSha256": "28675a559eea024eb385ff9d3b824a8296fb39d0cfe584b43a8ce8a92168ab9a",
+      "afterSha256": "0fd78aa77c12beb2841f9d040222ae54b7c501817f2dfb759bc50d57d16e2141"
+    },
+    {
+      "path": "lib/ownerBoundPhotoRead.ts",
+      "beforeSha256": "addac85591cd210dbd5c683aa032114fd08b5d5b5118c287344a3f652a00b081",
+      "afterSha256": "d0e70ae6a5d4e0f790ef719f97822f2d187240594d517936d80b99d67f432eb3"
+    },
+    {
+      "path": "lib/ownerBoundPhotoReceipt.ts",
+      "beforeSha256": "f1cb6f2c8c29f190f26c99332a4595c56efd86b39c162fa015abeec89503ef31",
+      "afterSha256": "3612d0850ff10468ef54f0682de5ffa574568385cc557a71d1582ac5f480afe9"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ac4798b3adf92335fa9c1c50584d3be97b5a197efe887c92728e76af22c5f89f",
+      "afterSha256": "13d05b4f1ff883319df95faded04861ac316c6f96d0610e69c58fe66487d0086"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c15312815962bb9bd6e0f92b48b1b8389f7ec8910bb6502475d0441c69c8757e",
+      "afterSha256": "b620a78851273face95ea3ee5f2752e343f6dfdf24b918c9d99ce9e2b7d7fa24"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-read.mjs",
+      "beforeSha256": "2cb7e729a598d30605d8cc8a893f5082c67e982f91ceff780d6b94318b9caa47",
+      "afterSha256": "bc308459e6bb6d20ec9599763f36f05dcc450b739c21aa3224af65f79b3484a9"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "6746c210ab52b063411566ca3bea8c93737595f166b4e6204061d18a94dad98a",
+      "afterSha256": "47333fa1cdf0ee8c325bb665e168be35e931789cb47fe4b68e0f9e13b04207e9"
+    }
+  ]
+}

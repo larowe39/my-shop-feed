@@ -22,7 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact paired native metadata and photo cursor sources
+          - group: Signed-in older collection partial success Chromium
+            engine: chromium-container
+            mode: app
+            suites: "privateCollectionOlderPhotoPartialRange"
+          - group: Signed-in older collection false empty Chromium
+            engine: chromium-container
+            mode: app
+            suites: "privateCollectionOlderPhotoFalseEmptyRange"
+          - group: Exact older photo and public terms policy
+            engine: none
+            mode: policy
+            suites: ""
+          - group: Paired offline native exact photo and metadata sources
             engine: none
             mode: native
             suites: ""
@@ -140,6 +152,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/fixtures/studio-publish-receipt-deadline.mjs
           node --test scripts/test-owner-bound-photo-receipt.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-earlier-post-lookup.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact signed-in known-ID photo row range
+        run: |
+          python3 - <<'PYEXACTREAD'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/owner-exact-photo-row-range")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="dcbd176443903ff784b44025602a551ec1efd9d0011a59f18dc6881e7ef74d92"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="dd46539bd1484b084bd9011c1b8bd6471d72cf47c39539af486ff47c6522a641"
+          assert m["baseRuntimeProjection"]=="3c833c4a3c0f4bfa07f814996acd3621c091d013847ec007c069cf59fa1ca97e"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="785bc5612d51b8bc9d837f0d2f79f35e331235e04fb12a84ed33ee5ff449d51b"
+          assert [f["path"] for f in m["files"]]==['lib/boundedPhotoJsonResponse.ts', 'lib/ownerBoundPhotoRead.ts', 'lib/ownerBoundPhotoReceipt.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-owner-bound-photo-read.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact signed-in older photo and optional terms row range overlay.")
+          PYEXACTREAD
+      - name: Exact authenticated older photo and optional terms completeness policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-collection-public-terms.mjs scripts/test-earlier-post-lookup.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -288,7 +325,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
