@@ -1,0 +1,105 @@
+{
+  "baseRuntimeProjection": "a86852ab882657236739b26ab55bf37f13928f0fdbc8462618295d05e8869442",
+  "candidateProjectionSha256": "1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b",
+  "explicitNativeSources": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "sha256": "6759168dddd8e65de1c8353edb29ce777f8f0e5be2761610da2477afeb2c8545"
+    },
+    {
+      "path": "components/TaggedUploadFields.tsx",
+      "sha256": "4b55a639c9be0e89af42f9afc5f59cf0c8c4df5c8e25dd4e5292149f08c5dce0"
+    },
+    {
+      "path": "lib/reviewedManufacturerPagePick.ts",
+      "sha256": "aa6b68df46909a6eca713fd54bfcd014b4cdc535c9b405dc5e61b886404b627d"
+    },
+    {
+      "path": "lib/localManualPageRecognitionFence.ts",
+      "sha256": "3ee5ff8efc520143279a62eb2a405f6b46868311db4d4bdf87e41e9e03211224"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "sha256": "b9644e85cd1a224ef29c680d1ee098505a45cb8ef207c2510595fbc02e7b8ca5"
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "sha256": "17d3f4e94861db96ca5553b3a872492360827dfb19829d7116ef9b95b36407aa"
+    },
+    {
+      "path": "lib/uploadProductSuggestionRank.ts",
+      "sha256": "fee732dd47cda5ffdbb3f0130a8c4daba3ef405a4a222317767e2cf89b15738e"
+    },
+    {
+      "path": "lib/storeLink.ts",
+      "sha256": "8dd264fb83c79e37429e7a160a0159ebfecc9b28a077895422802c9420b95c70"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "sha256": "6850d96b889e840a88a9fc50445c233fb4c34454e789f6f91eb46021ec3546f2"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "sha256": "68e3bb95981eca56b61fe630a0e66f0db6415e91b273cb73b74721598b5e7586"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "sha256": "218dde8624516eca754f41b4740dd0a09350397e78e788c58e711b70ef1323ca"
+    },
+    {
+      "path": "hooks/useDiscoveryCatalogPages.ts",
+      "sha256": "e04ebe7a16430ae3a0cc3dc08d34ccd779f64d5e87295480cccdc31362d9b391"
+    },
+    {
+      "path": "lib/olderPublicPhotoLabelHydration.ts",
+      "sha256": "50909b34d37f0bbd70591e4ea3ae4b3b1941f42432236db8a03b51c0d64035f8"
+    },
+    {
+      "path": "lib/photoProductLabel.ts",
+      "sha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8"
+    },
+    {
+      "path": "app/[id].tsx",
+      "sha256": "e38113d9b03763082f452bc5a7b4e780e2b57533eada6b207f3a412bb5192928"
+    }
+  ],
+  "exactDataInputs": [
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "sha256": "e8a4e12d3a0f339162eb8c37618af86223f39d3ded47add5e15f555b378b1a49"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "sha256": "1a1cb01368dd3e2d5eff5eb938814fa1ffab78b509ab16d0a433587fbaa6e59c"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "sha256": "dfbc87b4ea11273d1eaa658242b695aa4c6c08aa78a2cb4657eea4ee05655f06"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "817baac9b8fecc321e3f38af0109abf3087aabfeeb5e8ae5e6965af10d2b69fd"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "sha256": "92ee0af204948a4df5ddb024c85c27651447bb98ed05b2eeb36ab7afabe8bd86"
+    },
+    {
+      "path": "catalog-data/shoes/zz-batch-2/asics.json",
+      "sha256": "8bbf03b1d12362ac668c3d20e447dfd16ee7d0b8a9fc7538623e0668871ab430"
+    },
+    {
+      "path": "catalog-data/shoes/zz-batch-2/saucony.json",
+      "sha256": "93f9f47fa40032a917e8d9a8d391a320837d686029b90360748b3360f21ff572"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "sha256": "ff14a1b8a9830d543c85a206147d73855c4f8d98d9b9dfe166c56b6cf805edbb"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "sha256": "4f81b350557d1d7c459197c28c39947a271d8110891733c366c74a404fa50238"
+    }
+  ],
+  "scope": "Exact paired iOS and Android JavaScript source export inclusion only; no physical/native Swift test"
+}

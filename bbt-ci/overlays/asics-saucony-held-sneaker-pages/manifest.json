@@ -1,0 +1,98 @@
+{
+  "baseRuntimeProjection": "a86852ab882657236739b26ab55bf37f13928f0fdbc8462618295d05e8869442",
+  "baseOverlaySha256": "fc0e017752c54d62a51ff886374f1f08803707a6b3d0c25912aff4513aeb94bf",
+  "candidateProjectionSha256": "1adc0fbb715db82b88dfe91e05e111f53305cfd4789d3615f5d39fe184fe7c7b",
+  "patchSha256": "63c560068520db99cebba3c1e82a6b5283fd007487c37c17bd7c55f02bbe4c8c",
+  "files": [
+    {
+      "path": "catalog-data/shoes/zz-batch-2/asics.json",
+      "beforeSha256": "bc0deaf6898682e10170790d79da52b64abfc359440cb0196b63ad601b38c37e",
+      "afterSha256": "8bbf03b1d12362ac668c3d20e447dfd16ee7d0b8a9fc7538623e0668871ab430"
+    },
+    {
+      "path": "catalog-data/shoes/zz-batch-2/saucony.json",
+      "beforeSha256": "59b6ccb26b8c30c2dc47dcd06257bf7f4fb478d349444dea5fcc97393f530e82",
+      "afterSha256": "93f9f47fa40032a917e8d9a8d391a320837d686029b90360748b3360f21ff572"
+    },
+    {
+      "path": "docs/asics-saucony-held-sneaker-parent-review.md",
+      "beforeSha256": null,
+      "afterSha256": "32b9a45afda59e188fb399465e723af09d4022420eac86f5098704a097099e6b"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "b8f616ba91947dacbb55d7c0ab7c2b875acaac923b08277999313eb3ce2b81df",
+      "afterSha256": "d8004cb9720d96328833ce5493b6b5e0730cf4ae55a32e9b21df66aee471c1fb"
+    },
+    {
+      "path": "docs/token-free-model-portfolio.md",
+      "beforeSha256": "6ba767e962d44aaa7f681b8b9c90e6934a56770eb388d9a002b2b275328348af",
+      "afterSha256": "3e4f502bc6aa01dde4d450dc1a488251747d28548e5e0ac4d64d0aa4e1a26c63"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "2ff7fcd9cc1e01b1d707738deeaeaba46d77d499518aa110f67513e8da9ac7f7",
+      "afterSha256": "218dde8624516eca754f41b4740dd0a09350397e78e788c58e711b70ef1323ca"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "4ed4ec107bd9ab19da343be7dd1641827a6b9903fdb6ce40b47aa7d7dace9547",
+      "afterSha256": "e8a4e12d3a0f339162eb8c37618af86223f39d3ded47add5e15f555b378b1a49"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "01b317930af8ac7427e5f096997dc9ae5c8cb86c7ee7cf07f6eeb966d675ed9c",
+      "afterSha256": "dfbc87b4ea11273d1eaa658242b695aa4c6c08aa78a2cb4657eea4ee05655f06"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "6b72b29842d1d266f2376f1cc9b6103a37e420500ecb44d9c88edb03cae2910c",
+      "afterSha256": "30bc6525b316d538a7337ef1e65d9e008ac39e6768ad01682aea84bd2406ac0e"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "f47ad215e49b3ee27656edfcb5c09e0fae591ee7df225e94c5c1ce389d993a55",
+      "afterSha256": "ff14a1b8a9830d543c85a206147d73855c4f8d98d9b9dfe166c56b6cf805edbb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6ca6a9311e66378819217eb09a74f42c75c06c3abc4a3d048206c69d3c6fd339",
+      "afterSha256": "25f48a5a90d77085b627ca0d9cc1c97de9e960739b49fa8c2b97d4dc94bad079"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "7f2244c86840400a2099a09898e9045018a23618e1bf6848be2c0f79926352d4",
+      "afterSha256": "4f81b350557d1d7c459197c28c39947a271d8110891733c366c74a404fa50238"
+    },
+    {
+      "path": "scripts/test-asics-saucony-held-sneaker-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "faf41489fa728b475be62c5286c90d4beffa0e15b949d3f8e719ee28277c8745"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2f9e72e165a69c7f3a3a18410b9fc128d2d91d391fda4410d431bc1b42d54bd5",
+      "afterSha256": "64482383a1f22494ee879ece22803447debc58f771c02885895cd375c31e7e13"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "afca09c3ab875c5c612fc397c40e562023326de1b9e18f0c316d173b06ca13bf",
+      "afterSha256": "bcff2fd860112caa7c6843ffc50eb2006eb7074c969b5616330dc87407994aeb"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "54208e3f64bf5dbe3c1426ae15f360fab6fc74c1e88a9af6298c6c504bfd3726",
+      "afterSha256": "f85b204050a755326d78251b2c1ccf60366448ecddc3a81a3ecbeaab94e1f97b"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "b2dda5b70b9089f3460d237c81a94c6cf74fe8e45111d43016a1d1e92a554b76",
+      "afterSha256": "aa4fe5d8ac0acfd327c31a6de7e1843641a32cdfa945fc39f12d62f3545a552e"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "5850ff6aa8885ffc1a614146173a6247194a0f41a8d1877c912e3c4e955c1add",
+      "afterSha256": "cd54cb898c7bd78d331f44cfec3c2962d38832d996269c241e378b6916007e2f"
+    }
+  ]
+}
