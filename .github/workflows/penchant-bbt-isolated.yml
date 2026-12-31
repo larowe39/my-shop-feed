@@ -22,7 +22,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Lands End corrected all-manufacturer metadata and full policy
+          - group: Personalized Feed continuation Chromium on and off
+            engine: chromium-container
+            mode: app
+            suites: "personalizedFeedContinuationOn personalizedFeedContinuationOff"
+          - group: Personalized Discover continuation Chromium on and off
+            engine: chromium-container
+            mode: app
+            suites: "personalizedDiscoverContinuationOn personalizedDiscoverContinuationOff"
+          - group: Personalized Feed continuation WebKit on and off
+            engine: webkit-container
+            mode: app
+            suites: "webkitPersonalizedFeedContinuationOn webkitPersonalizedFeedContinuationOff"
+          - group: Personalized Discover continuation WebKit on and off
+            engine: webkit-container
+            mode: app
+            suites: "webkitPersonalizedDiscoverContinuationOn webkitPersonalizedDiscoverContinuationOff"
+          - group: Personalized continuation exact local and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4231,6 +4247,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Exact test-only correction: 172 reviewed Fashion parents minus two independently asserted drift rows.")
           PYLANDSCOUNT
+      - name: Verify exact personalized Feed and Discover continuation source
+        run: |
+          python3 - <<'PYPERCONT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/personalized-discovery-continuation")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="4c66b6c887bc2f5030f0c235a3754852ccd2ec0373180b26e160b19122b62520"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1d4fd98b0ef32ce19f1408016b3aeca17e03af9d7fab4494e292e2f3e3c890d2"
+          assert m["baseRuntimeProjection"]=="2e578d244ea80f054c7189276c8d9323b409178daf4c0cf520278e4d244d353a"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b36f0351837390f73545f5cdb4ec3d671f0f22bb0383eeb4480a483713396cb7"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/index.tsx', 'app/(tabs)/search.tsx', 'docs/personalized-discovery-continuation.md', 'lib/discoveryContinuationCuration.ts', 'lib/feedPagePresentation.ts', 'lib/feedRanking.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-discovery-continuation-curation.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified ten exact personalized continuation sources. No new signal, network or tracking.")
+          PYPERCONT
+      - name: Exact continuation affinity and existing photo visibility policies
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-discovery-continuation-curation.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-feed-page-presentation.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
