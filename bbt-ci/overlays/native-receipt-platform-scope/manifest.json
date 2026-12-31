@@ -1,0 +1,18 @@
+{
+  "baseRuntimeProjection": "99228856720e3c614b78e4bace8cd61a133357d955765bcc133645b6848653d7",
+  "scope": "Verifier scope only: receipt helper exact iOS source and Android absence, no runtime change",
+  "candidateProjectionSha256": "aaba4846939a9052080d29ec50aaf50dadf7e73161458efc784c47d02a48e298",
+  "patchSha256": "8af816089c3d6c5dff8b1c4da683dbd3fc34d78da7ec0150bf752d33a8c1c442",
+  "files": [
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "4c899bfe6f8ec7a0038ff04a01aae1c4645a5c6dc3f2cabcca55b2a377596698",
+      "afterSha256": "75f07c13c3ba75b6e8cf7fa51999662491af101076b6156434b5b72f7e01cb70"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "00d325fb8cd70cbf1fb52912b84ae3b6f3dbdd1723740188ce218277537f52f0",
+      "afterSha256": "f9fe6b18d294973c0f32e95faa28d2987cdfbb84029af56c14cf7f97599c86ba"
+    }
+  ]
+}
