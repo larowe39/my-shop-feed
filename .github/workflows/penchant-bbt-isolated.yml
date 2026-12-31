@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Signed-in head short partial and false empty recovery WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitSignedInHeadCatalogRangeRecovery"
-          - group: Required account setup partial row receipt recovery Chromium
-            engine: chromium-container
-            mode: app
-            suites: "setupOwnRowRangeRecovery"
-          - group: Exact head setup and public share row range policy
+          - group: Exact Smart Door Lock typed and held manufacturer page catalog policy
             engine: none
             mode: policy
             suites: ""
-          - group: Paired offline native head setup and share metadata sources
+          - group: Existing manufacturer page picker regression Chromium
+            engine: chromium-container
+            mode: app
+            suites: "rayBanMakerCanonicalSpaceCreatorViewer"
+          - group: Existing manufacturer page picker regression WebKit
+            engine: webkit-container
+            mode: app
+            suites: "webkitSkilMakerHeldIdentityPageCreatorViewer"
+          - group: Paired offline native catalog and identity picker sources
             engine: none
             mode: native
             suites: ""
@@ -301,6 +301,35 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-owner-bound-catalog-head.mjs scripts/test-owner-bound-taste-setup.mjs scripts/test-share-public-post.mjs scripts/test-owner-bound-search-terms.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-private-pilot-evidence.mjs
+      - name: Replay exact reviewed Smart Door Lock parent catalog
+        run: |
+          python3 - <<'PYSMARTLOCK'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/smart-door-lock-catalog")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="c50f1722b23fb1403b09a1f349085ab5f04461e0c7ee72053c144e76982eb7c0"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="bf6727e54768c8136ac7e3513348999bf73355e6ca3e579046f1e29cf092c80a"
+          assert m["baseRuntimeProjection"]=="f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="28a1faab3546a1b5df10e86115cbca5eb24d979c8db8a70950beecf2392867b3"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/kwikset.json', 'catalog-data/home/schlage.json', 'catalog-data/home/yale.json', 'catalog-data/taxonomy.json', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-smart-door-lock-catalog.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact ten manually reviewed Smart Door Lock parent choices and held page overlay.")
+          PYSMARTLOCK
+      - name: Exact Smart Door Lock catalog and no automatic source offer policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/check-photo-led-artifact-reproducibility.mjs
+          node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs
+          EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -449,7 +478,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
-          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture --older-public-label-fixture --manufacturer-page-picker-fixture --global-manufacturer-page-picker-fixture lib/reviewedManufacturerPagePick.ts lib/uploadProductSuggestionRank.ts components/TaggedUploadFields.tsx lib/ownerBoundCatalogHead.ts lib/ownerBoundTasteSetup.ts lib/sharePublicPost.ts lib/ownerBoundSearchTerms.ts lib/ownerBoundCategoryFacets.ts lib/ownerBoundSellerProfiles.ts lib/olderPublicPhotoLabelHydration.ts hooks/useOlderPublicPhotoLabelPages.ts lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/ownerBoundPhotoRead.ts lib/collectionPublicTerms.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts hooks/useOlderCollectionPhotos.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |

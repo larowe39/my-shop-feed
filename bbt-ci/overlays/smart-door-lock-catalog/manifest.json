@@ -1,0 +1,103 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b",
+  "candidateProjectionSha256": "28a1faab3546a1b5df10e86115cbca5eb24d979c8db8a70950beecf2392867b3",
+  "patchSha256": "bf6727e54768c8136ac7e3513348999bf73355e6ca3e579046f1e29cf092c80a",
+  "files": [
+    {
+      "path": "catalog-data/home/kwikset.json",
+      "beforeSha256": null,
+      "afterSha256": "1da092cd4b0a92bd53b06f73ebe232ecb8f023dbf0676f2a2a8f8b203f470229"
+    },
+    {
+      "path": "catalog-data/home/schlage.json",
+      "beforeSha256": null,
+      "afterSha256": "c439648fcd473a3292f4f4dbfa2d5d549c94892b35bad66c8b1a0629c127eda8"
+    },
+    {
+      "path": "catalog-data/home/yale.json",
+      "beforeSha256": null,
+      "afterSha256": "ae6599f5319334e94b6476c52fc468dfe195d186b90c952bbcdd2bb36b186ac0"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "1fdc39973e3c4d8bb20161be018d4ab867290826479535dd815e4fadd218bab3",
+      "afterSha256": "79c4824253032050a5e1e2dbc9ae55af5eac4cdc5abf9014bbda1f16944c3f7d"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "c320e629058a4fcfbcd0ceededdec6778d9df9ca0b9217b7ec7a2ee4f1a5a58e",
+      "afterSha256": "b54f5f3d9c9240d578f364159ef0867e851406b09b6c298cb66fd8ece35e8823"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "d9c031fc381da598db22b3884536ab9bad350141ab678e1ffbb15bc70d44f893",
+      "afterSha256": "3b41fcf0e5429498f7c258bd1a2a2d42563c578f5ce88989dd2980fd237b3187"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "8f54312c5044657edc65467845332b04ca78fe6eda2d0407ae70c73a9db71494",
+      "afterSha256": "abb11fb375ae3af3fcfb6ca3c117ce5a994847c7367e35a527b7a79f1b4a418e"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2084a09ae742af3e2ac7eb61f023ef54e73f3bbab4bbb50b483628c7a4f0f61e",
+      "afterSha256": "4331cd74995a212a38fddf97458bea4fe2f2c414d390d55f44bda3de1dafbd56"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "9509458f7aed7fd4c65eedb9d4896b83ae320483be290a9d6b55ad4037264e1f",
+      "afterSha256": "cd4f0e8068adf79db8b8505c6b685fa94679d437ba6a8f373e785d8eec0ab41d"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "b5cda12cbd96cdb55d13c175a66d900d798e130fb23165e5d8f003bd8115b362",
+      "afterSha256": "7a75b697070e0ce9b410369ec8dca1ca8d1e071c357184548ad576d5d087bfc7"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "47a040108ff262a3626c0e7d0a17d5485e3edc86d81aa440be0177eda2bc7835",
+      "afterSha256": "9df137304ba15530b16778357dba3fbe61d7c74c34689a164f87242131ed03f2"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "e4a9f0d7fae2c8d759194bac5dfc127ee71e2982fbf095db0b908d920e8a695a",
+      "afterSha256": "4b3963d33aa0202646175b6544ecba8b0781b977fd4a8e008d705a73591f7ebc"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "52e9df4e7fdd50d45f5284a0824ab3a8c61c54915c2ef4ccfcd34f1a15a505c4",
+      "afterSha256": "e3b2dc77809a0b1daa71128ab8a5887c58b6f71e0d1c282fc5bd37add624a0d9"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "ec2af3682e09e157571d2024ae015c24f97c89e7093ea9ac716432128cc3b515",
+      "afterSha256": "8d6315b4d30ffdfb44dd13a692b5cfc402de2d2ff92117693b6c5cc7ad190ec4"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "383549dbdc9391203faaa3e8b0a9198fa4ce887467086a62ecc3c61fc3b6d532",
+      "afterSha256": "fe53f8655f664a4bd4bde42a8a82741a7f815575b235ce55c199ef67378964ac"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "2f89ee6cc91eaaf8d4852af4c4373a7366c3950aafa3ed702fbd9bdc8731b7d8",
+      "afterSha256": "215ba3f9a076e29f0f1e62e2a48b321cde021289f8e435e3698ba1797160a7a8"
+    },
+    {
+      "path": "scripts/test-reviewed-smart-door-lock-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a3eed976b640b43e1b2c993418946be8ee7c62b483b534b12048554ed389a05a"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "5e15b8fd212836109fd93953b5576ea0279d7cb45abf493268d56ab59f9afb0d",
+      "afterSha256": "13d59b5cd92058c831bef7a7f215344f68a0db0a1342f691eb4d73a9ac8f11e3"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "c048029ab68d5f0ad74230d576bca5387103ef9263a83a91af097282bdb50662",
+      "afterSha256": "2e10397a596aefb627f7b2d3f940823434a0e3140215a7ea7cf6ad7c814b1faf"
+    }
+  ]
+}
