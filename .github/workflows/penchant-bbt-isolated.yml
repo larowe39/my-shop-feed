@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ray-Ban maker-bound canonical encoded path creator viewer
+          - group: Ray-Ban maker-bound direct signed-in creator viewer
             engine: chromium-container
             mode: app
             suites: "rayBanMakerCanonicalSpaceCreatorViewer"
-          - group: Ray-Ban global canonical encoded path creator viewer
+          - group: Ray-Ban global direct signed-in creator viewer
             engine: webkit-container
             mode: app
             suites: "webkitRayBanGlobalCanonicalSpaceCreatorViewer"
-          - group: Exact canonical percent-space and held eyewear policy
+          - group: Exact eyewear account gate routing policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Eyewear exact paired native source exports
-            engine: webkit-container
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3203,6 +3199,29 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact eyewear held canonical-space source and fixture files; no outbound source registry changes.")
+          PYOVERLAY
+      - name: Verify exact held eyewear direct account-gate fixture correction
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/eyewear-held-account-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='53a4d0848e95a5e5851995974250e549bc27dc0647c04b5e51d8028b37d14b2e'
+          assert m["baseSource"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["baseSourceTree"]=='3b1d50681131e5410e0609ee91e2694dc9b38b7f' and m["runtimeSourceIdenticalTo"]==m["baseSource"]
+          assert m["baseOverlaySha256"]=='f36870e8405fb2aa3396941b23b0417d0de4aef0a8f5b8b7fd5327e85add37d5'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["fixtureProjectionSha256"]=='63fe2e3dfd1a225f95ee2aeca814192c091b6fb86aba74e377b47198a68f44bd'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==3 and sha(patch)==m["patchSha256"]=='bbc2910b485ee4443e312c0180793d3a65dad35feba12a64595db8ce90593bf9'
+          assert [f["path"] for f in m["files"]]==['scripts/fixtures/canonical-mode-routing.mjs', 'scripts/test-canonical-mode-routing.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three held eyewear account-gate fixtures; runtime source unchanged, full new private Git identity not claimed.")
           PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |

@@ -1,0 +1,25 @@
+{
+  "baseSource": "1cebeb68fe2a85aa441d9f74293ae0733220f673",
+  "baseSourceTree": "3b1d50681131e5410e0609ee91e2694dc9b38b7f",
+  "runtimeSourceIdenticalTo": "1cebeb68fe2a85aa441d9f74293ae0733220f673",
+  "baseOverlaySha256": "f36870e8405fb2aa3396941b23b0417d0de4aef0a8f5b8b7fd5327e85add37d5",
+  "fixtureProjectionSha256": "63fe2e3dfd1a225f95ee2aeca814192c091b6fb86aba74e377b47198a68f44bd",
+  "patchSha256": "bbc2910b485ee4443e312c0180793d3a65dad35feba12a64595db8ce90593bf9",
+  "files": [
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "686149072e6073c0613dacd27cf9f43dfc55f3ae53ca09156b2ba53050e0c007",
+      "afterSha256": "f69b6695ac18e03dc444ce2e19e52b0e4e27c15e36c5c53a5dbe94fc763ad33b"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "09cc1c6d4b626d665013bbd4d2b45914f00420b4968301c4eab1fa04a5fe1fdc",
+      "afterSha256": "d113496fe94499377a0f877586fdd635c883b0dc6df5361c57a5bd06ce205596"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "050a2af86f824207b94fa894aa4bb5d7658a91d221deb35a26b11c073ba63923",
+      "afterSha256": "03a795bfec7fb51388e6e2540164a04ac3fe57c077fba793c53a0dd0ee0ebe06"
+    }
+  ]
+}
