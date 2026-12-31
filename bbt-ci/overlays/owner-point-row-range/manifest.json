@@ -1,13 +1,13 @@
 {
   "schema": "penchant-bbt-exact-source-overlay-v1",
   "baseRuntimeProjection": "c56d2cef01390641017d38781174987a44d40d9f78123dc7df4bc63c4de32eaf",
-  "candidateProjectionSha256": "0638e841d47b182890f4f72a36be8cd846ddf78842e40a9697e894ab5e515321",
-  "patchSha256": "7d75d88b2f7f91aecd2b21065afaa9b960afd26b3fb3a26b2fc42517bfc305eb",
+  "candidateProjectionSha256": "3c833c4a3c0f4bfa07f814996acd3621c091d013847ec007c069cf59fa1ca97e",
+  "patchSha256": "2a9af2fe7576556d814db02c3fc9798f344f85baa489dc271acae443c9b7d5a9",
   "files": [
     {
       "path": "lib/ownerBoundPhotoReceipt.ts",
       "beforeSha256": "993ce3906b794ef4b9d2bc3b121b2d9d67e56c7032702958b06bbde67f9932af",
-      "afterSha256": "d8a018aa437a2f090bb5f5df0f557171d0e007477b39486a2691442ff5b4a83b"
+      "afterSha256": "f1cb6f2c8c29f190f26c99332a4595c56efd86b39c162fa015abeec89503ef31"
     },
     {
       "path": "scripts/fixtures/studio-publish-receipt-deadline.mjs",

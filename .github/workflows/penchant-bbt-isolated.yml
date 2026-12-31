@@ -130,11 +130,11 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/owner-point-row-range")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="a0c4dfdf862628834a07a6ff03ec9ee9fa5386c4867adb889189c2a948878a2a"
+          assert sha((o/"manifest.json").read_bytes())=="0442488b92ff480cff97ffc666b78d3bff6ce2526d8636d0bed0bdcec7ed9b39"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="7d75d88b2f7f91aecd2b21065afaa9b960afd26b3fb3a26b2fc42517bfc305eb"
+          assert sha(patch)==m["patchSha256"]=="2a9af2fe7576556d814db02c3fc9798f344f85baa489dc271acae443c9b7d5a9"
           assert m["baseRuntimeProjection"]=="c56d2cef01390641017d38781174987a44d40d9f78123dc7df4bc63c4de32eaf"
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="0638e841d47b182890f4f72a36be8cd846ddf78842e40a9697e894ab5e515321"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="3c833c4a3c0f4bfa07f814996acd3621c091d013847ec007c069cf59fa1ca97e"
           assert [f["path"] for f in m["files"]]==['lib/ownerBoundPhotoReceipt.ts', 'scripts/fixtures/studio-publish-receipt-deadline.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-owner-bound-photo-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
