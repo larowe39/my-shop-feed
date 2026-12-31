@@ -1,0 +1,33 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "381b629a564447ba0b90819319d3521e3900f908ef67d7268e6b7faf36799cc5",
+  "candidateProjectionSha256": "9cc8599ec2929b5cf857f59f62d2c36d556135cad5d2b328a064627ff6b3e5d6",
+  "patchSha256": "5b7dba92b5f51f978b534f2aacbd634fdf60495e8fed33e0fec725323f914d64",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "db04ebf69d196f6995918ac99a3f0222687d868228eb1381c56c309f4d7d73a1",
+      "afterSha256": "55e0a28da0bda34a6883d1b188a20abadb79563d2d4f9115bb43cee2aafe72f6"
+    },
+    {
+      "path": "docs/brand-only-label-crop-recovery.md",
+      "beforeSha256": null,
+      "afterSha256": "262fcfd7d3da73d3abed60685ad94ebb3574bfd2bb36fc39c9c2ee999e62a139"
+    },
+    {
+      "path": "lib/localDirectCropRecovery.ts",
+      "beforeSha256": "9d46fa6cf078dede97edf9a03c9eddd03277e9d415eed27a754a546b3687b1f9",
+      "afterSha256": "ee314856a784f40e9e909beb5b04ca23346be36cfc844975c9280f32c0bfbfd4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "10d98df4ad112c84eea9ebc3d3bd83e8c276112b0baf7923ebb32681ec095aa5",
+      "afterSha256": "02bb121d5851d8658b727bc6f565d79f422975eebea32deb73d20cdbbeff233f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e3e3834b6894cffa270d0436c47f72ab0df9437538d24f4a087b159fef717e1e",
+      "afterSha256": "e801c5c569b53825a33df9ed157ccc36ee4d89e6eda95778747cddeed6e73656"
+    }
+  ]
+}

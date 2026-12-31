@@ -22,27 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cached Feed continuation Chromium relevance and exposure
+          - group: Brand-only local label crop and original photo Chromium
             engine: chromium-container
             mode: app
-            suites: "personalizedFeedContinuationOn continuationExposureFeedOn"
-          - group: Cached Discover continuation Chromium relevance and exposure
-            engine: chromium-container
-            mode: app
-            suites: "personalizedDiscoverContinuationOn continuationExposureDiscoverOn"
-          - group: Cached Feed continuation WebKit relevance and exposure
+            suites: "brandChoiceCropCreatorViewer directLocalCropRecoveryOn"
+          - group: Brand-only local label crop and original photo WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitPersonalizedFeedContinuationOn webkitContinuationExposureFeedOn"
-          - group: Cached Discover continuation WebKit relevance and exposure
-            engine: webkit-container
-            mode: app
-            suites: "webkitPersonalizedDiscoverContinuationOn webkitContinuationExposureDiscoverOn"
-          - group: Cached continuation paired native JS source maps
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Cached continuation exact policy and synthetic scale benchmark
+            suites: "webkitBrandChoiceCropCreatorViewer webkitDirectLocalCropRecoveryOn"
+          - group: Brand-only local crop exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4348,6 +4336,30 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-discovery-continuation-curation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-feed-page-presentation.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-for-you-v2.js scripts/test-pilot-regressions.mjs
           node scripts/benchmark-personalized-continuation-cache.mjs
+      - name: Verify exact local brand-only crop recovery source
+        run: |
+          python3 - <<'PYCROPBRAND'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/brand-only-label-crop-recovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="b0bc6a9079ebf3b536e2666c50c790006b71d1f125c549d20a5bba3b6dad4dd8"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5b7dba92b5f51f978b534f2aacbd634fdf60495e8fed33e0fec725323f914d64"
+          assert m["baseRuntimeProjection"]=="381b629a564447ba0b90819319d3521e3900f908ef67d7268e6b7faf36799cc5"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="9cc8599ec2929b5cf857f59f62d2c36d556135cad5d2b328a064627ff6b3e5d6"
+          assert [f["path"] for f in m["files"]]==['components/LocalWebLabelReview.web.tsx', 'docs/brand-only-label-crop-recovery.md', 'lib/localDirectCropRecovery.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified five exact brand-only crop recovery source and fixture files; no automatic new read.")
+          PYCROPBRAND
+      - name: Exact compact crop and recognition choice policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-local-direct-crop-recovery.mjs scripts/test-local-label-frame-hints.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
