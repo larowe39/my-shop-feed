@@ -1,8 +1,8 @@
 {
   "schema": "penchant-bbt-exact-source-overlay-v1",
   "baseRuntimeProjection": "f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b",
-  "candidateProjectionSha256": "28a1faab3546a1b5df10e86115cbca5eb24d979c8db8a70950beecf2392867b3",
-  "patchSha256": "bf6727e54768c8136ac7e3513348999bf73355e6ca3e579046f1e29cf092c80a",
+  "candidateProjectionSha256": "b936b043c3f8edab5443023fefb2b9db7f2ba661db5b5a98ed301c22c72b6104",
+  "patchSha256": "e701ca20bb6bf0057e6bae639af47b4cf5fc97dde12fcbab331b7a46a5154f3a",
   "files": [
     {
       "path": "catalog-data/home/kwikset.json",
@@ -53,6 +53,11 @@
       "path": "scripts/photo-led-core-review.mjs",
       "beforeSha256": "b5cda12cbd96cdb55d13c175a66d900d798e130fb23165e5d8f003bd8115b362",
       "afterSha256": "7a75b697070e0ce9b410369ec8dca1ca8d1e071c357184548ad576d5d087bfc7"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "10605dedec74125f40c9b933f9a4a7a5d23b14bfbdcee7e8ad2b1f89a9b83e3a",
+      "afterSha256": "e97bcb7e0da89a79944102bd05fc397e45dff7aa02ed575e13df0fd6cae49803"
     },
     {
       "path": "scripts/staging/read-photo-led-core-catalog.sql",

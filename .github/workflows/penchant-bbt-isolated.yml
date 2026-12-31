@@ -308,12 +308,12 @@ jobs:
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
           o=pathlib.Path("bbt-ci/overlays/smart-door-lock-catalog")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha((o/"manifest.json").read_bytes())=="c50f1722b23fb1403b09a1f349085ab5f04461e0c7ee72053c144e76982eb7c0"
+          assert sha((o/"manifest.json").read_bytes())=="b75eea0fa35f716822fdca4ff02d03cb405af1fffcedc0cead337cb0e9e765dd"
           m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
-          assert sha(patch)==m["patchSha256"]=="bf6727e54768c8136ac7e3513348999bf73355e6ca3e579046f1e29cf092c80a"
+          assert sha(patch)==m["patchSha256"]=="e701ca20bb6bf0057e6bae639af47b4cf5fc97dde12fcbab331b7a46a5154f3a"
           assert m["baseRuntimeProjection"]=="f864429332dd1381be6966521e0dc7adfab6e6d15aa9f53732c078fba9b04e6b"
-          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="28a1faab3546a1b5df10e86115cbca5eb24d979c8db8a70950beecf2392867b3"
-          assert [f["path"] for f in m["files"]]==['catalog-data/home/kwikset.json', 'catalog-data/home/schlage.json', 'catalog-data/home/yale.json', 'catalog-data/taxonomy.json', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-smart-door-lock-catalog.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b936b043c3f8edab5443023fefb2b9db7f2ba661db5b5a98ed301c22c72b6104"
+          assert [f["path"] for f in m["files"]]==['catalog-data/home/kwikset.json', 'catalog-data/home/schlage.json', 'catalog-data/home/yale.json', 'catalog-data/taxonomy.json', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-reviewed-smart-door-lock-catalog.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
           for f in m["files"]:
             p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
           subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
@@ -327,6 +327,7 @@ jobs:
           node scripts/validate-catalog-data.js
           node scripts/sync-upload-catalog-starter.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
           node scripts/check-photo-led-artifact-reproducibility.mjs
           node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-smart-door-lock-catalog.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
