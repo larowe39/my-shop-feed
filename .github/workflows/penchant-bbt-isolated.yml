@@ -22,15 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Fresh approved Unicode collection terms and malformed receipt Chromium
+          - group: Full Unicode caption backup and publish Chromium
             engine: chromium-container
             mode: app
-            suites: "unicodeStrictPrivateCollectionTerms strictPrivateCollectionMalformedTerms"
-          - group: Fresh approved Unicode collection terms and malformed receipt WebKit
+            suites: "unicodeCaptionBackup captionBackupRetiredRestore"
+          - group: Full Unicode caption backup and publish WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitUnicodeStrictPrivateCollectionTerms webkitStrictPrivateCollectionMalformedTerms"
-          - group: Fresh collection caption policy and full policy
+            suites: "webkitUnicodeCaptionBackup webkitCaptionBackupRetiredRestore"
+          - group: Paired native caption authoring and receipt source maps
+            engine: chromium-container
+            mode: native
+            suites: ""
+          - group: Unicode caption input and backup full policy
             engine: none
             mode: policy
             suites: ""
@@ -4150,6 +4154,30 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact Unicode caption author and backup source
+        run: |
+          python3 - <<'PYUNICODEAUTHOR'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/unicode-caption-author-backup")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="2d3388d479ea3da184356bbd9026c902851ed9041a4c9b9a893e1120af100e6a"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4de72b378ea7be246ea2fe5ea550688ef1c95247cea1403933eb0dbb23ceea11"
+          assert m["baseRuntimeProjection"]=="178c05a86ccfdd5363028b31988f5ed92a11f9973c6b7d2964a31ba0078a22e2"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="205c11f7e72ca50cbbbf87b04f73389025ae4a089d27ecbab5fee92bf370c0b1"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'app/edit/[id].tsx', 'lib/deviceCaptionDraft.ts', 'lib/listingDraft.ts', 'lib/ownerBoundPhotoReceipt.ts', 'lib/photoPostCaption.ts', 'scripts/fixtures/iphone-beta-tagged-upload.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-device-caption-draft.mjs', 'scripts/test-listing-draft.mjs', 'scripts/test-owner-bound-photo-receipt.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified twelve exact complete Unicode caption author, backup and receipt source and fixture files.")
+          PYUNICODEAUTHOR
+      - name: Exact caption validation backup and recovered receipt policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-reviewed-private-story.mjs scripts/test-photo-catalog-caption.mjs scripts/test-listing-draft.mjs scripts/test-device-caption-draft.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-collection-public-terms.mjs scripts/test-pilot-regressions.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4399,7 +4427,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --native-collection-drag-fixture "components/SavedListControls.tsx" "components/CollectionNativeDrag.tsx" "lib/nativeCollectionDrag.ts" "lib/privateCollectionDrop.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture "app/(tabs)/upload.tsx" "app/edit/[id].tsx" "lib/photoPostCaption.ts" "lib/listingDraft.ts" "lib/deviceCaptionDraft.ts" "lib/ownerBoundPhotoReceipt.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

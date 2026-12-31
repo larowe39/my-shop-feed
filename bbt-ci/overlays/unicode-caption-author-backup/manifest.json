@@ -1,0 +1,68 @@
+{
+  "scope": "Photo-led caption authoring, optional story, edit, backup and exact owner returned caption proof use bounded 280 Unicode code points rather than UTF-16 units. Disallow malformed surrogates and NUL; retain legacy title input policy. No schema, hosted or device change.",
+  "baseRuntimeProjection": "178c05a86ccfdd5363028b31988f5ed92a11f9973c6b7d2964a31ba0078a22e2",
+  "candidateProjectionSha256": "205c11f7e72ca50cbbbf87b04f73389025ae4a089d27ecbab5fee92bf370c0b1",
+  "patchSha256": "4de72b378ea7be246ea2fe5ea550688ef1c95247cea1403933eb0dbb23ceea11",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "4b4aa20de09ef409ce880724970cf9ad8c8967d3f45e872acda4d55d8684e340",
+      "afterSha256": "6c8b7f1c2f3e0f40d9f8a2af2d666ed686f90ae2b10935ea45370cedd91092d7"
+    },
+    {
+      "path": "app/edit/[id].tsx",
+      "beforeSha256": "eec23c7e02c60f73cd19086a91d3c06e359558a9f670ad7c19cda6c14244eb13",
+      "afterSha256": "3f38bf8f28d7c0b359d538a1371df49d256f6423ca90e710f5330e7f1ea7bfd6"
+    },
+    {
+      "path": "lib/deviceCaptionDraft.ts",
+      "beforeSha256": "93feada13e8262079dab5bcd74f7d0ff1b8601cadc56b313da78d1e8dfffe679",
+      "afterSha256": "e70c8a6da2de81703043963de85631a60d9982c24c939311d56658336ac3f7b8"
+    },
+    {
+      "path": "lib/listingDraft.ts",
+      "beforeSha256": "fbcfe89cf9f58cb34e963e70036bb494ff9e77d198addcba2d59b12a1d0404e0",
+      "afterSha256": "24252fbaaa7071b98683af65370caa44702fb4cbadb2f0e3f82339bc335745aa"
+    },
+    {
+      "path": "lib/ownerBoundPhotoReceipt.ts",
+      "beforeSha256": "21318f70f931e874721d5d942f3b6cd340766d0bf669743855a6a0f33768b4fd",
+      "afterSha256": "993ce3906b794ef4b9d2bc3b121b2d9d67e56c7032702958b06bbde67f9932af"
+    },
+    {
+      "path": "lib/photoPostCaption.ts",
+      "beforeSha256": "459da30e5dd4189ab20780019057692b73c4d9de8c67be56bd7b48cb7dc8ba95",
+      "afterSha256": "5e3772909f030fc6b581ac7761df1209e48eed11a83cddae58c26c86b9fc8597"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "b775343a57365e6a3606cb30222008a13404d5492fcec5c35e5129076c5df1c8",
+      "afterSha256": "6d7fc358e8e0eb246fdbfb96e7c72fac55bca11162b62c1c78240b47d4e63676"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e5940b1ba94878c5f1d233ab8fbcdc6939172bc84a70569ad8c7594238106e39",
+      "afterSha256": "7576f03cf74d4c77857842b35b2d6e0ebbbd08dc3270d4213e80322650e7b661"
+    },
+    {
+      "path": "scripts/test-device-caption-draft.mjs",
+      "beforeSha256": "477d0184a9474ea9c1d696d11ca35b76544496cdb7f5da14f73e9b4e2adc4a64",
+      "afterSha256": "493e4d686778621af5ea98a8c8033fa057268230bbf7c382fda804393d192595"
+    },
+    {
+      "path": "scripts/test-listing-draft.mjs",
+      "beforeSha256": "9478f3f1b59d333b437cd0c74bc074336410a4854026e0e8f8c833606a87aa09",
+      "afterSha256": "b452b9f7c241aae22a0f0b51ddb55a375834d05e97df606d8fbd8168bc7abefe"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-receipt.mjs",
+      "beforeSha256": "38801ca63bf7dd0172bab633bd96c3843fee0add3c10ebc430c896054d512b75",
+      "afterSha256": "a02a7ffca9027c510da7e5515175b634386a9c84862d03a1fd89ce93465c5224"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b2314c1bd359af5399391de3701d61613da82eafe37c4b67816389ba06ecc4c7",
+      "afterSha256": "e5b8e14d03ea820dcfb68dcfd57c589fe2fedba29d1e674ff0cdcd4b921db829"
+    }
+  ]
+}
