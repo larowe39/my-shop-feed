@@ -22,19 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Kennedy exact cabinet creator viewer Chromium
-            engine: chromium-container
-            mode: app
-            suites: "kennedyWorkshopCreatorViewer"
-          - group: Kennedy exact cabinet creator viewer WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitKennedyWorkshopCreatorViewer"
-          - group: Kennedy workshop paired native JS source maps
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Kennedy exact catalog and read-only taxonomy policy
+          - group: Kennedy corrected combined read-only catalog receipt
             engine: none
             mode: policy
             suites: ""
@@ -4404,6 +4392,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified 22 exact Kennedy typed cabinet catalog, photo funnel, and source-only readiness files.")
           PYKENNEDY
+      - name: Verify exact Kennedy combined read-only receipt correction
+        run: |
+          python3 - <<'PYKENNEDYRECEIPT'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/kennedy-readiness-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="bfa34e5a67935f776644131b72b7abb17c395e8e6cfde8057403355cddbc3b97"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="6705823fdbbb329249d4192b53db66ec1e498cf31b51d704b5693bf9043e750b"
+          assert m["baseRuntimeProjection"]=="0011c0f5d54837a0479107e705f05612fa341b969bd8f7e60a7fd34bf8fe034a"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="2011a015b8f485e2d924bd65621edc66efaf466471cb8b0af9b1f409f0344dfa"
+          assert [f["path"] for f in m["files"]]==['scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/test-reviewed-parent-readiness.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact combined read-only receipt and strengthened Kennedy drift test; no production or app runtime change.")
+          PYKENNEDYRECEIPT
       - name: Kennedy exact typed product and count-only policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4411,6 +4419,7 @@ jobs:
           node scripts/sync-creator-tagged-workshop-roster.mjs --check
           node scripts/build-reviewed-manufacturer-model-roster.mjs --check
           node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-parent-readiness.mjs --check
           node --test scripts/test-reviewed-kennedy-tool-storage.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
       - name: Install locked candidate dependencies
