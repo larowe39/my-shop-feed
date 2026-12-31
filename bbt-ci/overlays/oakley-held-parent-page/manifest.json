@@ -1,0 +1,60 @@
+{
+  "baseRuntimeSource": "1cebeb68fe2a85aa441d9f74293ae0733220f673",
+  "baseRuntimeTree": "3b1d50681131e5410e0609ee91e2694dc9b38b7f",
+  "priorTestFixtureProjectionSha256": "63fe2e3dfd1a225f95ee2aeca814192c091b6fb86aba74e377b47198a68f44bd",
+  "baseOverlaySha256": "bbc2910b485ee4443e312c0180793d3a65dad35feba12a64595db8ce90593bf9",
+  "candidateProjectionSha256": "6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd",
+  "patchSha256": "3f8c27a2942a93681f3d69c7f5552d0458f367f0c73b23777b6873afd993012b",
+  "files": [
+    {
+      "path": "docs/oakley-local-identity-review.md",
+      "beforeSha256": null,
+      "afterSha256": "b25f9791cde1d6b57efd3f05011d26d3c9787091dc53b2d88b7a604b77b83547"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "aad85b3a643bc1a3f8694d87e7004a3be2db2b059f7850b7604777ac239a67c6",
+      "afterSha256": "06b7153850626b9922e413da6394e82c34cd5975add6d7c9c1a4df758d12f7fa"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "e8279e947395c6af2d8a3a05929b14f407df2243eccd2cc5530303b92d768166",
+      "afterSha256": "0399880e463376c393c3cd2a0d5cde8307d590ee721dc084bd5bf752453a9f2a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "63c3aa3ced1c0c6a555ac66d842d0afcd30d1ba0e466b1a4ed45eb1cd267a65a",
+      "afterSha256": "08038b496007dcbb6646dfa1121f05ec5726818ca8bf64574f4371cbc7fb7351"
+    },
+    {
+      "path": "scripts/report-local-identity-page-coverage.mjs",
+      "beforeSha256": "9f2ecfbfed05ddafc73213337bb26c501ea8ddd42d293c277abb94b46311a86d",
+      "afterSha256": "f9b4ffae8741d4874522417384c69e24bb20c27ea9315456131e1657cfa17cfd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "03a795bfec7fb51388e6e2540164a04ac3fe57c077fba793c53a0dd0ee0ebe06",
+      "afterSha256": "d75379dd748c57b4b23cdb2871c8bd56b7b8a663ca93585f8bcfe07c4fb4e34c"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "832b142e54e023531d8197165225067136cc4a525d4a0cae4fa41c6e5a2334c1",
+      "afterSha256": "9aba99239f65f10d3f78d30cd2792a72441413e20f5cfa943bba8fd5af02a6aa"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "e7185acbc745a8944e90be4dfba5a58f5b1ee2e074f34fc7459762b143863da5",
+      "afterSha256": "a198f1b4a40076bf5c387ea0e7bb63c744c22a3565d724c56244544b698b58f2"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "13adbacc2c1ffab8f3768b4f62a11ca17f681aef6d2be901fbc4ba1970632a04",
+      "afterSha256": "2e178b212061560249e239c370945164f60d159d8812ea8962e239868a4dfa81"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "ce7af7c121a86583de91ba29d35060a4220d53d7578c20a8d1f63d3101fdbbbc",
+      "afterSha256": "436632e17a9be96eedd9d8aca27a3dc366e0f97135f78771d37f2dea9e604d3c"
+    }
+  ]
+}

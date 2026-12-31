@@ -22,17 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Ray-Ban maker-bound direct signed-in creator viewer
+          - group: Oakley maker-bound local identity and Ray-Ban parity
             engine: chromium-container
             mode: app
-            suites: "rayBanMakerCanonicalSpaceCreatorViewer"
-          - group: Ray-Ban global direct signed-in creator viewer
+            suites: "oakleyMakerHeldPageCreatorViewer rayBanMakerCanonicalSpaceCreatorViewer"
+          - group: Oakley global local identity and Ray-Ban parity
             engine: webkit-container
             mode: app
-            suites: "webkitRayBanGlobalCanonicalSpaceCreatorViewer"
-          - group: Exact eyewear account gate routing policy
+            suites: "webkitOakleyGlobalHeldPageCreatorViewer webkitRayBanGlobalCanonicalSpaceCreatorViewer"
+          - group: Oakley explicit null model held evidence and coverage policy
             engine: none
             mode: policy
+            suites: ""
+          - group: Oakley exact paired native identity input proof
+            engine: webkit-container
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -3223,6 +3227,29 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three held eyewear account-gate fixtures; runtime source unchanged, full new private Git identity not claimed.")
           PYOVERLAY
+      - name: Verify exact Oakley queryless family identity slice and explicit null model audit
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/oakley-held-parent-page')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='50f040ba014f13e5b97822a0a3d842a4ffa505a008c80842073c63e7401eff6a'
+          assert m["baseRuntimeSource"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["baseRuntimeTree"]=='3b1d50681131e5410e0609ee91e2694dc9b38b7f'
+          assert m["priorTestFixtureProjectionSha256"]=='63fe2e3dfd1a225f95ee2aeca814192c091b6fb86aba74e377b47198a68f44bd' and m["baseOverlaySha256"]=='bbc2910b485ee4443e312c0180793d3a65dad35feba12a64595db8ce90593bf9'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==10 and sha(patch)==m["patchSha256"]=='3f8c27a2942a93681f3d69c7f5552d0458f367f0c73b23777b6873afd993012b'
+          assert [f["path"] for f in m["files"]]==['docs/oakley-local-identity-review.md', 'docs/token-free-exact-assistance-coverage.md', 'lib/reviewedLocalIdentityPages.json', 'scripts/pilot-regressions.mjs', 'scripts/report-local-identity-page-coverage.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified ten exact Oakley held identity source, audit and browser fixture inputs; no outbound source registry changes.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3365,20 +3392,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact eyewear held identity native source-input witness
+      - name: Verify exact Oakley held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/v1405-eyewear-held-identity-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/oakley-held-parent-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='ad3b4f0c2fa4272f6bcf78539cd1f2707e7f8596efbe2a0f62f62abc5a49948e'
-          m=json.loads(p.read_bytes());assert m["sourceCommit"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["sourceTree"]=='3b1d50681131e5410e0609ee91e2694dc9b38b7f'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==5
+          assert sha(p.read_bytes())=='0ea066cfb8d69a6c59aa52d600192ffc2c39907397e457a571452e71834d2121'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeSource"]=='1cebeb68fe2a85aa441d9f74293ae0733220f673' and m["candidateProjectionSha256"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==6
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact eyewear held identity native source fingerprints and 5 catalog data inputs before paired JS export.")
+          print("Verified 14 exact Oakley held identity native source fingerprints and 6 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
