@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Coway Home combined search and global exact Search return with confirmed Save Chromium
+          - group: Older exact Air Purifier creator labels with retry and category search Chromium
             engine: chromium-container
             mode: app
-            suites: "cowayCreatorHomeAndGlobalSearchReturn"
-          - group: Kwikset Home combined search and global exact Search return with confirmed Save WebKit
+            suites: "airPurifierOlderCreatorLabelSearch"
+          - group: Smart Door Lock older-label held receipt across account switch WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitKwiksetCreatorHomeAndGlobalSearchReturn"
-          - group: Exact creator label category and global Search return policy
+            suites: "webkitSmartDoorLockOlderCreatorLabelSwitch"
+          - group: Exact new Home older creator label receipt and search policy
             engine: none
             mode: policy
             suites: ""
@@ -431,6 +431,31 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-pilot-regressions.mjs scripts/test-category-photo-search.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-measured-creator-label-search.mjs
+      - name: Replay exact Home older creator label pagination and account retirement fixtures
+        run: |
+          python3 - <<'PYHOMEOLDER'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/home-older-creator-labels")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="66b11ce207b5ed53d37dab0b92ac78963f45065d685acb6ca4d604b097e1cdf6"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="8d6af80c2fb47ccd871296871b3632fbf97f9e269311f2af08161d9278d48bb9"
+          assert m["baseRuntimeProjection"]=="daa34d98fb78ec0d2684d3c34c5a06f87830fb0e26d53fabb1a3188802cb25ca"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="9c07ed2716b69fc7f3aae7c31aa8fe190af34d08e36f778f61923ec517ca385e"
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact new Home older creator label pagination, retry and account retirement fixture overlay.")
+          PYHOMEOLDER
+      - name: Exact Home older public label hydration and account-bound search policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-category-photo-search.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
