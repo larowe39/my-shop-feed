@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Visible manual brand error and creator viewer Chromium
+          - group: Kreg and BESSEY typed workshop creator viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "visibleManualBrandGuard"
-          - group: Visible manual brand error and creator viewer WebKit
+            suites: "kregWorkshopCreatorViewer besseyWorkshopCreatorViewer"
+          - group: Kreg and BESSEY typed workshop creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitVisibleManualBrandGuard"
-          - group: Visible manual brand paired native JS source maps
+            suites: "webkitKregWorkshopCreatorViewer webkitBesseyWorkshopCreatorViewer"
+          - group: Kreg and BESSEY paired native workshop source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Visible brand and optional detail full policy
+          - group: Woodworking taxonomy and catalog exact policy
             engine: none
             mode: policy
             suites: ""
@@ -4524,6 +4524,31 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified six exact optional brand and accessible field validation source and fixture files.")
           PYVISIBLEBRAND
+      - name: Verify exact woodworking typed workshop catalog source
+        run: |
+          python3 - <<'PYWOODWORK'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/woodworking-kreg-bessey")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="400c3e0c1e9774414f9ebc6cc7adeb02c9c8d172d220f56e0c79d414cb32f8d3"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0fcf5701520f99caf2b4579d892d0f821baf9b421cd750d1c5ab99dde4dca8cb"
+          assert m["baseRuntimeProjection"]=="9cd2ad07323a8b4960434a643e08e540e127394116cddbfd803dd527036ea8de"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="630994f0c58e7b8ac8ea7bc7d53fc1fdc4d41d741685eb55a0b087f94dc74f33"
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/bessey.json', 'catalog-data/automotive/kreg.json', 'catalog-data/taxonomy.json', 'docs/woodworking-kreg-bessey-typed-catalog.md', 'lib/creatorTaggedWorkshopRoster.json', 'lib/reviewedOfficialReferenceHolds.json', 'lib/uploadCatalogBrands.json', 'lib/uploadCatalogProducts.json', 'scripts/README-photo-led-core-review.md', 'scripts/build-reviewed-manufacturer-model-roster.mjs', 'scripts/fixtures/canonical-mode-routing.mjs', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/photo-led-core-review.mjs', 'scripts/pilot-regressions.mjs', 'scripts/staging/read-all-reviewed-parent-metadata.sql', 'scripts/staging/read-photo-led-core-catalog.sql', 'scripts/sync-creator-tagged-workshop-roster.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-photo-led-artifact-reproducibility.mjs', 'scripts/test-photo-led-core-review.mjs', 'scripts/test-report-local-recognition-scope.mjs', 'scripts/test-reviewed-parent-readiness.mjs', 'scripts/test-reviewed-woodworking-catalog.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified 26 exact Kreg and BESSEY typed catalog and workshop source/fixture files.")
+          PYWOODWORK
+      - name: Exact woodworking starter catalog and workshop taxonomy policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-catalog-candidate-local.mjs --diagnose-derived
+          node --test scripts/test-reviewed-woodworking-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-official-reference-coverage.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs
       - name: Visible brand and shared Unicode policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4804,7 +4829,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --retired-model-label-fixture --caption-fixture "app/(tabs)/upload.tsx" "app/edit/[id].tsx" "components/TaggedUploadFields.tsx" "lib/listingDraft.ts" "lib/visiblePhotoText.ts" "hooks/useListingFieldErrors.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture "app/category/[category].tsx" "lib/creatorTaggedFitnessBrowse.ts" "hooks/useDiscoveryCatalogPages.ts" "lib/olderPublicPhotoLabelHydration.ts" "lib/photoProductLabel.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'

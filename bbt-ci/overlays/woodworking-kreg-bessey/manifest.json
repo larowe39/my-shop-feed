@@ -1,0 +1,138 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "9cd2ad07323a8b4960434a643e08e540e127394116cddbfd803dd527036ea8de",
+  "candidateProjectionSha256": "630994f0c58e7b8ac8ea7bc7d53fc1fdc4d41d741685eb55a0b087f94dc74f33",
+  "patchSha256": "0fcf5701520f99caf2b4579d892d0f821baf9b421cd750d1c5ab99dde4dca8cb",
+  "files": [
+    {
+      "path": "catalog-data/automotive/bessey.json",
+      "beforeSha256": null,
+      "afterSha256": "046325e03fa949d5d4fe63c306607686072333755ae7e4694431c55fac038841"
+    },
+    {
+      "path": "catalog-data/automotive/kreg.json",
+      "beforeSha256": null,
+      "afterSha256": "206d80d83064f2feb96287f796bc431183423ffffd41eb5c96300e91ce023072"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "a4b9e2fd14aea464f97ff92b03198358cbb5680e923d13b9ad900e801b9466ee",
+      "afterSha256": "92dbf00dd7eb7da2f9d5b18a5473ae5359a6f129d21064d363f25d89b56931e9"
+    },
+    {
+      "path": "docs/woodworking-kreg-bessey-typed-catalog.md",
+      "beforeSha256": null,
+      "afterSha256": "bf44ca826781327303b06b291d07d1a8503a77acb3a82cbad960ec6eff98eaee"
+    },
+    {
+      "path": "lib/creatorTaggedWorkshopRoster.json",
+      "beforeSha256": "4efd4cc6c20b6911e828877d8e8e21f1cb05e21d83d45e49c108f51ba31ca1d6",
+      "afterSha256": "7843f1f9ce37ee72e1ed20e7cc156569bea567196a0e241238031de77d402fa8"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "a3ab30eb89739181e626be8400fcfbe4f6a68359fc895183631f10a62fe59473",
+      "afterSha256": "0b9c17a51373a008c0a5b05ec9750cf63859bf8e47585678c5c8c19d6577b4fe"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "334208b77c72fb7fad40dc7faf9d052de3c0b384d9d59fcb77ac97157149026b",
+      "afterSha256": "af60752949d0583e7349bb3132d0ee0c2023af13ef901d4a0859c7a03e169a74"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "46cfeb32dd36d44832e05b253df2d2d045797157f82eede41f7245379cd6faee",
+      "afterSha256": "a54e9d80fe9c821f941a80e5a67ae454125172e10773fe7d9ef1e3a01053c778"
+    },
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": "fc2e83a994b54f5b51e8449c1895c39e83f3dbae71544c8fb46c8eb10e3d277c",
+      "afterSha256": "4e089a309f3aedd9651b388620976fc429988b4fca212743df49dfbe2fa771d6"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "24422d546d5cb02b05034cf57b601e6a870047c10f17c568aee2faac73cc7e38",
+      "afterSha256": "872d2bd556b315e8a67c34134618c34b67a9f12274233562ca86a217f1f3ce31"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "d9769475b9d187b3ed3d4a24f484ef541d5dc2520cf82650663d65bfd2b29a35",
+      "afterSha256": "00d27c9c8d10db144e68f4f70e6f62bf3105474a8cc711f931eafcd8c82442fe"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "675062c4a095871fda0d34024c18137a1ebd1cc2a16339abe4f4b22cb43647d5",
+      "afterSha256": "60476963b5b67386b67475af17ec309027057a50175c9173ebed8b105839cf85"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": "0871b033d28a538dea8d1ebfc786b0f98b3d544cce764a18fed39e78ad6d9b93",
+      "afterSha256": "633cad33c2d960688e51a64ca71ba73f0aa768f8dcb173930901bfe537f86f8b"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d2466534528c571b4f8f798c83cadb2e330a2190a75872a5779fcbd1ea8721f6",
+      "afterSha256": "5e6ba15cf4d20e3834a66ed1df41c4b3ab122af3e1950c91550282e00bc7a316"
+    },
+    {
+      "path": "scripts/staging/read-all-reviewed-parent-metadata.sql",
+      "beforeSha256": "c46a113b96a30197fb898faf65469c772a0a48cde61cbfb30cd47bda7652e158",
+      "afterSha256": "2487fb61b044f69f8e15ad31606923f8b9ac9d1f46a61afa931914217abf093d"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": "f851836930b039c0a94722894751844f74df3c160b06c2cf7a54625970aa9500",
+      "afterSha256": "cac2b2635dab3a63867f94b547e0e966a69422ccf4337ff15c45663774962dce"
+    },
+    {
+      "path": "scripts/sync-creator-tagged-workshop-roster.mjs",
+      "beforeSha256": "dff2e67c9a197faab0857eaec634bd40d73d7254edd1bbebfa6fd94611327b87",
+      "afterSha256": "ba3bd868ba21122b6bc25ba0f3fd22f1e2fbf9a9fdc959442a3067fdf859ee01"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2a150f3d0ae61deeb78713ee421bc6cf6e581d0a5a66d5769a81422700851046",
+      "afterSha256": "e3d209d3bc90a48a2c8bb4956e4134886438d67d898b55ca8b99ceac4304b137"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "72e8ebe1c243d2ca5301e8fe346f4aa6bd2e524c546e726f950ed7a018270210",
+      "afterSha256": "40c7995fa943cbbb07830c2c73e5bf18222526b4fd17a724a799d1a317f77a11"
+    },
+    {
+      "path": "scripts/test-photo-led-artifact-reproducibility.mjs",
+      "beforeSha256": "00dfca604ced3397f64426a1f9c297eb057011bc262b6ca3b617602905feda6a",
+      "afterSha256": "fdd90ebfb55f98921cccc7c3f8a4686b199d877bf0d709130748a11a77a6c680"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": "8e549edff48529d8a0f94660ce8d1e29f783e749f56e497d0b5c6bb5b8b66298",
+      "afterSha256": "cd4674111a94e1fd38d2e5bba891dcee460db7352a8d914519f5f2817e578759"
+    },
+    {
+      "path": "scripts/test-report-local-recognition-scope.mjs",
+      "beforeSha256": "f6c833b542b7cf064610e7ad08f77a695b9bbc8e8e1cc2a1181cdefeb8446db6",
+      "afterSha256": "343678722bab67dddceb930ae4c400377e628fb666519cd98796efc21cdab0c4"
+    },
+    {
+      "path": "scripts/test-reviewed-parent-readiness.mjs",
+      "beforeSha256": "49e7007be19aed5cd8e95242829dac54f58706ed82eb297236d72ab7b9f12daf",
+      "afterSha256": "d36b0d4e3c12c2528d9d0bf762243786e20a2ecf2e349bb07e13a6a83ebfa4ed"
+    },
+    {
+      "path": "scripts/test-reviewed-woodworking-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "70129b264980b512a357031c2fbceb13c1c6afc539dc1a0b26baad95f2ea10b5"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "f7f3031b60e19036de927d434759f6cee2472e2860e186effc87971bc34f2add",
+      "afterSha256": "f357252c09a2ce53b5133ca05a722f326cc27c3fa935fd2f848f8c6d511b81fa"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "74587ca482ef3302576df35f3c2f5ed9cdfe0c25a22bde84f5687932c151b692",
+      "afterSha256": "b99b1f9522095eab503cdcece87887d617ca361d68dcda2b709f6e9b0bcbda7a"
+    }
+  ]
+}
