@@ -22,19 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Visible caption publish edit search Chromium
+          - group: Visible manual brand error and creator viewer Chromium
             engine: chromium-container
             mode: app
-            suites: "visiblePrimaryCaptionGuard"
-          - group: Visible caption publish edit search WebKit
+            suites: "visibleManualBrandGuard"
+          - group: Visible manual brand error and creator viewer WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitVisiblePrimaryCaptionGuard"
-          - group: Visible caption and label paired native JS source maps
+            suites: "webkitVisibleManualBrandGuard"
+          - group: Visible manual brand paired native JS source maps
             engine: chromium-container
             mode: native
             suites: ""
-          - group: Visible caption and optional story full policy
+          - group: Visible brand and optional detail full policy
             engine: none
             mode: policy
             suites: ""
@@ -4504,6 +4504,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified nine exact visible caption and optional story source and regression files.")
           PYVISIBLECAPTION
+      - name: Verify exact visible manual brand and accessible error source
+        run: |
+          python3 - <<'PYVISIBLEBRAND'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/visible-manual-brand")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="588e12c29bacba0e9c5d39d75833d2ef685bf49aa22abcd8d4d43ab9246ad092"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4456cf22a0643dfde8c20088e06d2462f1a9c46349f523baf2a6941937667351"
+          assert m["baseRuntimeProjection"]=="5fd938cabe1274a4533fb47be3752c920ac027fcfaaa9a6f6d0f91dac4fc83b5"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="9cd2ad07323a8b4960434a643e08e540e127394116cddbfd803dd527036ea8de"
+          assert [f["path"] for f in m["files"]]==['app/(tabs)/upload.tsx', 'components/TaggedUploadFields.tsx', 'lib/listingDraft.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-listing-draft.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified six exact optional brand and accessible field validation source and fixture files.")
+          PYVISIBLEBRAND
+      - name: Visible brand and shared Unicode policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-listing-draft.mjs scripts/test-photo-product-label.mjs scripts/test-reviewed-private-story.mjs scripts/test-contextual-creator-photo-label-search.mjs
       - name: Visible caption and shared Unicode policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4780,7 +4804,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --retired-model-label-fixture --caption-fixture "app/(tabs)/upload.tsx" "app/edit/[id].tsx" "components/TaggedUploadFields.tsx" "lib/listingDraft.ts" "lib/photoPostCaption.ts" "lib/photoProductLabel.ts" "lib/visiblePhotoText.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --retired-model-label-fixture --caption-fixture "app/(tabs)/upload.tsx" "app/edit/[id].tsx" "components/TaggedUploadFields.tsx" "lib/listingDraft.ts" "lib/visiblePhotoText.ts" "hooks/useListingFieldErrors.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
