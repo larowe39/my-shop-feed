@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Signed-in older collection partial success Chromium
-            engine: chromium-container
-            mode: app
-            suites: "privateCollectionOlderPhotoPartialRange"
-          - group: Signed-in older collection false empty Chromium
-            engine: chromium-container
-            mode: app
-            suites: "privateCollectionOlderPhotoFalseEmptyRange"
-          - group: Exact older photo and public terms policy
+          - group: Exact current Safari and private recovery handoff evidence policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired offline native exact photo and metadata sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -177,6 +165,30 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --check scripts/test-iphone-beta-web.mjs
           node --test scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-bounded-photo-json-retirement.mjs scripts/test-collection-public-terms.mjs scripts/test-earlier-post-lookup.mjs scripts/test-older-public-photo-receipt.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
+      - name: Verify exact private pilot review requirement coverage
+        run: |
+          python3 - <<'PYHANDOFF'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/pilot-handoff-range-coverage")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6f290cc0c10b0ba919181e95f801a8b930cec92cfb4176c1149bc0e889399273"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="6bc6f2a8c9507631628ce24607ebf783bd667fbf6d871b8d16f1edb7007302d8"
+          assert m["baseRuntimeProjection"]=="785bc5612d51b8bc9d837f0d2f79f35e331235e04fb12a84ed33ee5ff449d51b"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="b0e086dde284d92a3a0eaf671f81d9484e24b4eedff7591ad5e4467b30b10431"
+          assert [f["path"] for f in m["files"]]==['scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact private pilot review requirement coverage; no app runtime changes.")
+          PYHANDOFF
+      - name: Exact range evidence and grouped physical review policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

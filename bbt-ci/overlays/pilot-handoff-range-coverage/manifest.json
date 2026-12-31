@@ -1,0 +1,18 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "785bc5612d51b8bc9d837f0d2f79f35e331235e04fb12a84ed33ee5ff449d51b",
+  "candidateProjectionSha256": "b0e086dde284d92a3a0eaf671f81d9484e24b4eedff7591ad5e4467b30b10431",
+  "patchSha256": "6bc6f2a8c9507631628ce24607ebf783bd667fbf6d871b8d16f1edb7007302d8",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "96ca218f1dc92b0ab0fd9f6ba38639813562c3ca6fa980f5a1f41c2dc78ba836",
+      "afterSha256": "ed3f402d59627506b96d5037cb347dfbe455b809dea6d9f6ca05cf7c9e44a4d1"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "1edc2bb1777e69878d962e5dbae201c53e0fbb350c4b009449826d5e5bfb5997",
+      "afterSha256": "3666a333e9d9ece424dedc507309d17e2700b6e350c1a9aa688b79ccac0b52d6"
+    }
+  ]
+}
