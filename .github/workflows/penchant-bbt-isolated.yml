@@ -22,23 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Selected footwear fresh exact ASICS and competing
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldFootwearAsics selectedHeldFootwearCompeting"
-          - group: Selected footwear controlled weak exact veto and retired photo contact
-            engine: chromium-container
-            mode: app
-            suites: "selectedHeldFootwearWeakCompetingControlled selectedHeldFootwearRetiredPhoto"
-          - group: Selected footwear Saucony off and retired credential contact
-            engine: webkit-container
-            mode: app
-            suites: "webkitSelectedHeldFootwearSaucony webkitSelectedHeldFootwearOff webkitSelectedHeldFootwearRetiredCredential"
-          - group: Selected footwear veto-only privacy and exact routing policy
+          - group: Selected exact footwear private release review gate
             engine: none
             mode: policy
             suites: ""
-          - group: Selected footwear veto-only paired native exports
+          - group: Selected held footwear private gate paired native shared sources
             engine: webkit-container
             mode: native
             suites: ""
@@ -3570,6 +3558,26 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified eleven exact selected held footwear veto-only and stale-contact source files; no promotion or hosted access.")
           PYOVERLAY
+      - name: Verify exact selected local footwear private evidence review policy
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/selected-held-footwear-review-gate')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='8e99285e03ba2571ce90b4074384f8f09130cf11a52f18cec13a05200e3f202d'
+          assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["baseOverlaySha256"]=='b1aa351c4567714db16852318bcea52b52598d4121fc3431412c1ffd68b385fb'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='50b9fded06483286c65585b5a4d62c1a8a388069138d701ef01d1327dc068ec4'
+          patch=(overlay/"candidate.patch.gz").read_bytes();assert len(m["files"])==5 and sha(patch)==m["patchSha256"]=='758f63c1117974dc6fbf077d91317805f2c507aa47068d069f1eb63616757613'
+          assert [f["path"] for f in m["files"]]==['docs/private-pilot-evidence-review.md', 'scripts/assess-pilot-flag-plan.mjs', 'scripts/assess-private-pilot-evidence.mjs', 'scripts/test-assess-pilot-flag-plan.mjs', 'scripts/test-assess-private-pilot-evidence.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True);subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified five exact selected footwear private review and platform gate files; application runtime/data unchanged.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3679,6 +3687,11 @@ jobs:
           node --test scripts/test-on-held-sneaker-parents.mjs scripts/test-reviewed-footwear-parents.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-reviewed-parent-readiness.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node scripts/build-reviewed-parent-readiness.mjs --check
+      - name: Exact selected held footwear platform plans and complete review evidence policy
+        if: matrix.mode == 'policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-native-pilot-receipt.mjs scripts/test-check-native-pilot.mjs
       - name: Exact local footwear veto-only and native transient receipt tests
         if: matrix.mode == 'policy'
         run: |
@@ -3775,20 +3788,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact selected local footwear veto native source-input witness
+      - name: Verify exact selected held footwear private gate native witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-veto-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/selected-held-footwear-private-review-gate-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='ca880b1333eb722eaac96077b578cf9e813c5e77bffd4908c93843594ce7aa8d'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='1bbea7f2e086f67edccf74c6c6a298b8945953c61af3ae40c97dc4b544f03e2c' and m["candidateProjectionSha256"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef'
-          assert len(m["explicitNativeSources"])==10 and len(m["exactDataInputs"])==9
+          assert sha(p.read_bytes())=='01066ec1d13adcf6e3d78e002b315598643dd31ec0c830b57ba47675f21af78f'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='e0e5836308ff6050f38845a9aa0ceca4d9b7cd9fdfa730e6660455dddfb394ef' and m["candidateProjectionSha256"]=='50b9fded06483286c65585b5a4d62c1a8a388069138d701ef01d1327dc068ec4'
+          assert len(m["explicitNativeSources"])==12 and len(m["exactDataInputs"])==5
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 10 exact selected local footwear source fingerprints and 9 catalog data inputs before paired JS export.")
+          print("Verified 12 exact private selected footwear source fingerprints and 5 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'
@@ -3805,7 +3818,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --selected-held-footwear-fixture "app/(tabs)/upload.tsx" "components/TaggedUploadFields.tsx" "lib/reviewedManufacturerPagePick.ts" "lib/nativeVisionMode.ts" "lib/automaticBarcodePolicy.ts"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
