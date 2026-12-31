@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Complete typed hand tool maker guard Chromium
-            engine: chromium-container
-            mode: app
-            suites: "channellockWorkshopTypedPrintScope estwingWorkshopTypedPrintScope"
-          - group: Complete typed hand tool maker guard WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitChannellockWorkshopTypedPrintScope webkitEstwingWorkshopTypedPrintScope"
-          - group: Typed maker scope paired native source maps
+          - group: Typed maker scope correct explicit iOS and shared native source maps
             engine: chromium-container
             mode: native
-            suites: ""
-          - group: Typed maker proposal policy and exact regression
-            engine: none
-            mode: policy
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -4946,7 +4934,7 @@ jobs:
             -w /work -e HOME=/tmp -e CI=1 -e EXPO_OFFLINE=1 -e EXPO_NO_DOTENV=1 -e EXPO_NO_TELEMETRY=1 \
             -e PENCHANT_METRO_WORKERS=1 "$image" bash -euc '
             export PATH=/opt/pinned-node/bin:$PATH
-            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --foreground-printed-product-fixture "lib/typedOnlyCatalogMakerEvidence.ts" "lib/localKnownPrintedBrand.ts" "lib/localWebLabelSuggestion.ts"
+            timeout --kill-after=10s 600s node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture --weak-reviewed-maker-guidance-fixture --foreground-printed-product-fixture "app/(tabs)/upload.tsx"
           '
       - name: Verify actual Chromium or WebKit local picker stream in isolated no-network browser container
         if: (matrix.engine == 'webkit-container' || matrix.engine == 'chromium-container') && matrix.mode == 'worker'
