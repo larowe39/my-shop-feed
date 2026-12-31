@@ -22,21 +22,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Coway creator exact local page publish and independent viewer Air Purifiers Chromium
+          - group: Coway Home combined search and global exact Search return with confirmed Save Chromium
             engine: chromium-container
             mode: app
-            suites: "cowayAirPurifierCreatorViewer"
-          - group: Winix typed parent publish and independent viewer Air Purifiers WebKit
+            suites: "cowayCreatorHomeAndGlobalSearchReturn"
+          - group: Kwikset Home combined search and global exact Search return with confirmed Save WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitWinixAirPurifierCreatorViewer"
-          - group: Eight reviewed Air Purifier identities and public photo funnel policy
+            suites: "webkitKwiksetCreatorHomeAndGlobalSearchReturn"
+          - group: Exact creator label category and global Search return policy
             engine: none
             mode: policy
-            suites: ""
-          - group: Paired offline native Air Purifier creator sources
-            engine: none
-            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -410,6 +406,31 @@ jobs:
           node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-catalog-digests.mjs scripts/test-official-reference-coverage.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs scripts/test-report-local-recognition-scope.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-photo-led-artifact-reproducibility.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
           EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY=1 node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-reviewed-manufacturer-page-pick.mjs scripts/test-token-free-exact-coverage.mjs scripts/test-token-free-model-portfolio.mjs
           node --test scripts/test-reviewed-coway-winix-air-purifiers.mjs scripts/test-pilot-regressions.mjs scripts/test-canonical-mode-routing.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-smart-door-lock-catalog.mjs
+      - name: Replay actual Home creator global Search and saved photo return fixtures
+        run: |
+          python3 - <<'PYHOMESEARCH'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/home-creator-search-return")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="ddf93265f10c5d3a231dbed6c4ceb0299bcbd7e2319ea3f5b4a0f298c0b39683"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="daea28735900b0351a56f63059ebb06a3c044dc770b0edf88ca94b987e6a79a0"
+          assert m["baseRuntimeProjection"]=="0975cb4d32bf6d46cbc4f08d8cfbea20b8fa1969d536ae6e584a3eef87fb51f4"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="daa34d98fb78ec0d2684d3c34c5a06f87830fb0e26d53fabb1a3188802cb25ca"
+          assert [f["path"] for f in m["files"]]==['scripts/pilot-regressions.mjs', 'scripts/test-category-photo-search.mjs', 'scripts/test-contextual-creator-photo-label-search.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-pilot-regressions.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified exact Home creator global Search and preserved Save return fixture overlay.")
+          PYHOMESEARCH
+      - name: Exact Home creator-label category, Search ranking and return policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --check scripts/test-iphone-beta-web.mjs
+          node --test scripts/test-pilot-regressions.mjs scripts/test-category-photo-search.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-measured-creator-label-search.mjs
       - name: Exact held snowmobile family page identity policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"
