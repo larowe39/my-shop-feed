@@ -22,19 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Older model exact contact Chromium
+          - group: Visible creator label publish edit search Chromium
             engine: chromium-container
             mode: app
-            suites: "retiredOwnedModelContact"
-          - group: Older model exact contact WebKit
+            suites: "visibleProductLabelGuard"
+          - group: Visible creator label publish edit search WebKit
             engine: webkit-container
             mode: app
-            suites: "webkitRetiredOwnedModelContact"
-          - group: Older model paired native JS source maps
-            engine: chromium-container
-            mode: native
-            suites: ""
-          - group: Older model contact native receipt and full policy
+            suites: "webkitVisibleProductLabelGuard"
+          - group: Visible creator label validation and full policy
             engine: none
             mode: policy
             suites: ""
@@ -4464,6 +4460,30 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
           print("Verified seven exact test-only older item contact and paired native source fixture files.")
           PYRETIREDCONTACT
+      - name: Verify exact visible creator label validation and fixtures
+        run: |
+          python3 - <<'PYVISIBLELABEL'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          o=pathlib.Path("bbt-ci/overlays/visible-creator-label")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha((o/"manifest.json").read_bytes())=="6da98489a04126d6f7b315f063a01589f0e142efd4c83260d52bc2f4983de5e1"
+          m=json.loads((o/"manifest.json").read_bytes());patch=(o/"candidate.patch.gz").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="82d903ae5c9fb443a28f2e57dd51e6f10634fcb1a52252fa10b3c69a22829200"
+          assert m["baseRuntimeProjection"]=="2a5e3e68009f67b6f59c47c8d8535ce9624deead5c4c834c54407f4281d6beb3"
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=="80eada1be29eae0111c96fdaeb109da76601ae00c18598fd50b82dc9d78296b0"
+          assert [f["path"] for f in m["files"]]==['lib/photoProductLabel.ts', 'scripts/pilot-regressions.mjs', 'scripts/test-iphone-beta-web.mjs', 'scripts/test-photo-product-label.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and sha(p.read_bytes())==f["beforeSha256"],f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"],f["path"]
+          print("Verified four exact visible label source and regression files.")
+          PYVISIBLELABEL
+      - name: Visible creator label publish edit and search policy
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-photo-product-label.mjs scripts/test-photo-product-label-search.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-creator-post-search.mjs
       - name: Retired exact typed model optional label policy
         run: |
           cd "$RUNNER_TEMP/penchant-source"

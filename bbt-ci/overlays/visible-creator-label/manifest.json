@@ -1,0 +1,28 @@
+{
+  "schema": "penchant-bbt-exact-source-overlay-v1",
+  "baseRuntimeProjection": "2a5e3e68009f67b6f59c47c8d8535ce9624deead5c4c834c54407f4281d6beb3",
+  "candidateProjectionSha256": "80eada1be29eae0111c96fdaeb109da76601ae00c18598fd50b82dc9d78296b0",
+  "patchSha256": "82d903ae5c9fb443a28f2e57dd51e6f10634fcb1a52252fa10b3c69a22829200",
+  "files": [
+    {
+      "path": "lib/photoProductLabel.ts",
+      "beforeSha256": "9570f7e4f02692d09ba903c902b12b757417584777e529f0021cbd833d05d2d8",
+      "afterSha256": "4b567049e0b8f81ae84c2db7457071e06fecf4a2ef727df8a0fe0af3e2538fb1"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ad20e39f769733d16a01be7f7cc191d19d85ea8c25b9931b6910cf902695b9af",
+      "afterSha256": "e712f2c2c0f92837f21845aaa48cf36cf279ef202a338764082c56dbb8968f39"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "dc11f9a44b988d8ff414fa840faebb55056c702dd3a75f675c1b7736c689b549",
+      "afterSha256": "be896b559fe233015c9f18677981ff0afcf5277406618165f6e7230ade4dca81"
+    },
+    {
+      "path": "scripts/test-photo-product-label.mjs",
+      "beforeSha256": "555af4bfcd1f629510758a37c59b32849157599318372649c099ebedf5e1b21c",
+      "afterSha256": "8584a52af3498575e822fbb7adbcdfdc9745ff33efd604fa7dd4d510d2fc7044"
+    }
+  ]
+}
