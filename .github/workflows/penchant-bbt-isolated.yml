@@ -22,17 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Contradictory owner receipt total and draft preservation Chromium
-            engine: chromium-container
-            mode: app
-            suites: "studioContradictoryPointTotalRecovery studioAmbiguousOwnerReceiptRecovery"
-          - group: Contradictory owner receipt count and draft preservation WebKit
-            engine: webkit-container
-            mode: app
-            suites: "webkitStudioContradictoryPointCountRecovery webkitStudioAmbiguousCaptionReceiptRecovery"
-          - group: Exact earlier post row range and caption backup policy
+          - group: Exact paired native metadata and photo cursor sources
             engine: none
-            mode: policy
+            mode: native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -290,6 +282,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify paired offline native photo metadata and cursor sources
+        if: matrix.mode == 'native'
+        timeout-minutes: 10
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-native-export-sources.mjs scripts/test-check-native-pilot.mjs
+          node scripts/check-native-pilot.mjs --caption-fixture --tagged-composer-fixture --windowed-discover-fixture lib/boundedPhotoJsonResponse.ts lib/discoveryCatalogPageAdapter.ts lib/ownerBoundPhotoReceipt.ts lib/earlierPostLookup.ts hooks/useDiscoveryCatalogPages.ts 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx'
       - name: Verify reviewed parent metadata worksheet in synthetic PGlite
         if: matrix.mode == 'policy'
         run: |
