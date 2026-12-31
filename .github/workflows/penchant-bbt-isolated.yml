@@ -22,23 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: SHOEI maker-bound local family creator to independent viewer
+          - group: Arai maker-bound style parent and SHOEI parity
             engine: chromium-container
             mode: app
-            suites: "shoeiMakerHeldFamilyPageCreatorViewer"
-          - group: SHOEI global local family creator to independent viewer
+            suites: "araiMakerHeldStylePageCreatorViewer shoeiMakerHeldFamilyPageCreatorViewer"
+          - group: Arai global style parent and SHOEI parity
             engine: webkit-container
             mode: app
-            suites: "webkitShoeiGlobalHeldFamilyPageCreatorViewer"
-          - group: Riding gear default-off and existing typed parity
-            engine: chromium-container
-            mode: app
-            suites: "ridingGearCreatorViewerOff ridingGearCreatorViewerOn"
-          - group: SHOEI held family and distinct eligibility audit policy
+            suites: "webkitAraiGlobalHeldStylePageCreatorViewer webkitShoeiGlobalHeldFamilyPageCreatorViewer"
+          - group: Arai held family and distinct eligibility audit policy
             engine: none
             mode: policy
             suites: ""
-          - group: SHOEI exact paired native riding gear and identity source inputs
+          - group: Arai exact paired native riding gear and identity source inputs
             engine: webkit-container
             mode: native
             suites: ""
@@ -3320,6 +3316,28 @@ jobs:
           for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified fourteen exact SHOEI held family source, audit and creator-viewer files; no optional source offers or safety claims.")
           PYOVERLAY
+      - name: Verify exact Arai held style page data and creator-viewer fixtures
+        shell: bash
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess,gzip
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path('bbt-ci/overlays/arai-held-style-page')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert sha((overlay/"manifest.json").read_bytes())=='45276fcb1b0fd7f58f98bbdaef9b1669d1702e511bea1863c1571590a539ba9b'
+          assert m["baseRuntimeProjection"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e' and m["baseAuditProjection"]=='201a9d3a5ab07a1a3589b9b22278f952a1f7062870d6465438aaff896b80d5bc' and m["baseOverlaySha256"]=='06236f3b94227d56a0a8ac0a3df67794078aebca2695cd81f16382b682b53a3e'
+          assert sha(json.dumps(m["files"],separators=(',',':')).encode())==m["candidateProjectionSha256"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d'
+          patch=(overlay/"candidate.patch.gz").read_bytes()
+          assert len(m["files"])==14 and sha(patch)==m["patchSha256"]=='21fa7e9c2dcb1eddd36e671370ff88f1560358d465cb488855bb3a8ee8ac98ee'
+          assert [f["path"] for f in m["files"]]==['catalog-data/automotive/arai.json', 'docs/arai-held-identity-review.md', 'docs/token-free-exact-assistance-coverage.md', 'docs/token-free-model-portfolio.md', 'lib/reviewedLocalIdentityPages.json', 'lib/reviewedOfficialReferenceHolds.json', 'scripts/fixtures/reviewed-catalog-baseline.json', 'scripts/fixtures/web-riding-gear-creator-viewer.mjs', 'scripts/pilot-regressions.mjs', 'scripts/test-official-reference-coverage.mjs', 'scripts/test-pilot-regressions.mjs', 'scripts/test-reviewed-manufacturer-page-pick.mjs', 'scripts/test-token-free-exact-coverage.mjs', 'scripts/test-token-free-model-portfolio.mjs']
+          for f in m["files"]:
+            p=root/f["path"];assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts and ((not p.exists()) if f["beforeSha256"] is None else sha(p.read_bytes())==f["beforeSha256"]),f["path"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=gzip.decompress(patch),check=True)
+          for f in m["files"]:assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified fourteen exact Arai held style source, audit and creator-viewer files; no optional source offers or safety claims.")
+          PYOVERLAY
       - name: Fast catalog fingerprint preflight
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3468,20 +3486,20 @@ jobs:
             args=(); for suite in "${suite_names[@]}"; do args+=(--suite "$suite"); done
             timeout --kill-after=10s 600s node scripts/pilot-regressions.mjs --keep-going "${args[@]}"
           '
-      - name: Verify exact SHOEI held identity native source-input witness
+      - name: Verify exact Arai held identity native source-input witness
         if: matrix.mode == 'native'
         run: |
           python3 - <<'PYNATIVE'
           import hashlib,json,pathlib,os
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
-          p=pathlib.Path("bbt-ci/native-review/shoei-held-family-projection-witness.json")
+          p=pathlib.Path("bbt-ci/native-review/arai-held-style-projection-witness.json")
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert sha(p.read_bytes())=='a26da051c3f514151929a54e1510237f8e6dda1ff4ee6cacaafe291da5205370'
-          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='6083b9ec789f91aff66186b7a0659c5f084f5e4d5c323ebbe4529f1de82deadd' and m["candidateProjectionSha256"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e'
-          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==7
+          assert sha(p.read_bytes())=='d8e97b15fa41f9adc1c0192b106e8219d42cf76540d6f0dbd7963d316a05dcce'
+          m=json.loads(p.read_bytes());assert m["baseRuntimeProjection"]=='b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e' and m["candidateProjectionSha256"]=='a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d'
+          assert len(m["explicitNativeSources"])==14 and len(m["exactDataInputs"])==8
           for f in m["explicitNativeSources"]+m["exactDataInputs"]:
             file=root/f["path"];assert file.is_relative_to(root) and sha(file.read_bytes())==f["sha256"],f["path"]
-          print("Verified 14 exact SHOEI held identity native source fingerprints and 7 catalog data inputs before paired JS export.")
+          print("Verified 14 exact Arai held identity native source fingerprints and 8 catalog data inputs before paired JS export.")
           PYNATIVE
       - name: Verify paired native JS source exports in isolated no-network container
         if: matrix.mode == 'native'

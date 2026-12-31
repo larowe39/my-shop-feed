@@ -1,0 +1,79 @@
+{
+  "baseRuntimeProjection": "b691cd2e4e31e1b49fa2092ed6f1ba97859e08aba564c7041ad65d5197af827e",
+  "baseAuditProjection": "201a9d3a5ab07a1a3589b9b22278f952a1f7062870d6465438aaff896b80d5bc",
+  "baseOverlaySha256": "06236f3b94227d56a0a8ac0a3df67794078aebca2695cd81f16382b682b53a3e",
+  "candidateProjectionSha256": "a581f166c8a3c80d2218914171550f4f3328413ebf9fdf8700f0d5061a05971d",
+  "patchSha256": "21fa7e9c2dcb1eddd36e671370ff88f1560358d465cb488855bb3a8ee8ac98ee",
+  "files": [
+    {
+      "path": "catalog-data/automotive/arai.json",
+      "beforeSha256": "01800cb65ea937b19644188759a599452176308a4437064492c010d7d8405bad",
+      "afterSha256": "6a33f89e44ba64372b6bdbfb92eac4971df456d3a8b94fdb65744f71f03dd59a"
+    },
+    {
+      "path": "docs/arai-held-identity-review.md",
+      "beforeSha256": null,
+      "afterSha256": "2a89d984739ad53503d631974497e1f5e3ac28fc80bc356f006691cdad7c6559"
+    },
+    {
+      "path": "docs/token-free-exact-assistance-coverage.md",
+      "beforeSha256": "f19e886cf96ad5dde6a61fbba65a13fc9386042a00dbad1c04ada0372b3c5edb",
+      "afterSha256": "62f6b4971605776be5746d206d7c3993d2a942bd344e5c43cfe9c72f8c79c484"
+    },
+    {
+      "path": "docs/token-free-model-portfolio.md",
+      "beforeSha256": "259a66b4314e47a26132c65365ab384fa8a18b6ce5c70b31dd59ea383ea6141b",
+      "afterSha256": "2dcb43d2d572cd0417a9baef1154407ac122c16c816d2baa6669e50659428ea7"
+    },
+    {
+      "path": "lib/reviewedLocalIdentityPages.json",
+      "beforeSha256": "54199ca34530de68e5a5cc05f10f19788137524c2a7b2ac74dcc70418c69a746",
+      "afterSha256": "cba2d96c4c87f05f77030c8bd6a2914a8c4747528c6587c5c39873c9b538754b"
+    },
+    {
+      "path": "lib/reviewedOfficialReferenceHolds.json",
+      "beforeSha256": "3341ced244d1884ee06b68c4dfb39ec9193704248ff7f7526293442269760c03",
+      "afterSha256": "0f0d5226bac92d521d210a41901208731eb1754f535b63ba3b8b5e16bbbda0b9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "6eb2d33548280c51002917c3ec610d38035368dc55f54ceb85569b8714704b44",
+      "afterSha256": "c2b76b43b6c065a4860fed4a2bb0a2ed3488e6ba3fd0fddecaf95c355a32664d"
+    },
+    {
+      "path": "scripts/fixtures/web-riding-gear-creator-viewer.mjs",
+      "beforeSha256": "d43622a70798eac086fc8e249a5fabd6837bc98eba807a25484cb18be7d610cc",
+      "afterSha256": "c5b5baa1e02a8858dd3320427c3eeaadb626c2a08b38291f8004e21d63f4b9dd"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "bdc0811381b13e44f4a1c8d94e7a5d6f5fd5fd88ca204290d22720daed0c4c09",
+      "afterSha256": "796e72eebd2d084845417ffcbed8ecccd4faab7c9e45775256285d8b7b260bc4"
+    },
+    {
+      "path": "scripts/test-official-reference-coverage.mjs",
+      "beforeSha256": "b080bf604a62c2ce423c900f3bde34653a1d33df19dcbefd7677544068f730fa",
+      "afterSha256": "0b3a2f834d8b6f03577b7f5d0cffc8908383d70a79a2d58b2adcef919d5f74f5"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "db73991182960a3267df817ca99c07134531b5a5040df11e1c7f67a1c06ea874",
+      "afterSha256": "2f47056013b28a3d7ffba4ca3241d2b86615770cb009948e4ee9b0254999e006"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-page-pick.mjs",
+      "beforeSha256": "ae6f9b2c5c8db2152900885b88f97554d650421438f209c39be164e6c312bba1",
+      "afterSha256": "4d87de62af886c43ae0377c7af4549a06dc3f4a6b1a29d244d79f5792f0fb44e"
+    },
+    {
+      "path": "scripts/test-token-free-exact-coverage.mjs",
+      "beforeSha256": "9b5e6fedbc1f64d93c41137132992cf9964685eae38c33fc1557abb35027d7f7",
+      "afterSha256": "a75430abb9c5b2a231a259d6a1fba7a669f9a31d45f6bdd740c25cfef46c54bd"
+    },
+    {
+      "path": "scripts/test-token-free-model-portfolio.mjs",
+      "beforeSha256": "e3220c46cc98d1da264cfbdccd72e490204a4263be0089e5cfd8662f014a5f75",
+      "afterSha256": "8d908f27653922f88c757a347094f076f52870c27d4ac593ed20b45d7072dd21"
+    }
+  ]
+}
